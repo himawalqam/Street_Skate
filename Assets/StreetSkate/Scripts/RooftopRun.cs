@@ -1,0 +1,344 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+
+namespace StreetSkate
+{
+    public sealed class RooftopRun : MonoBehaviour
+    {
+        [Serializable]
+        private struct Cue
+        {
+            public float x;
+            public string text;
+        }
+
+        [SerializeField] private RooftopSkater rider;
+        [SerializeField] private Transform spawn;
+        [SerializeField] private Transform finish;
+        [SerializeField] private Transform[] pickups = Array.Empty<Transform>();
+        [SerializeField] private Transform[] checkpoints = Array.Empty<Transform>();
+        [SerializeField] private Cue[] cues = Array.Empty<Cue>();
+        [SerializeField] private Camera routeCamera;
+        [SerializeField] private RooftopCamera shotCamera;
+        [SerializeField] private RooftopGate[] gates = Array.Empty<RooftopGate>();
+        [SerializeField] private SpriteRenderer skyline;
+        [SerializeField] private SpriteRenderer distanceLayer;
+        [SerializeField] private RooftopHud hud;
+        [SerializeField] private RooftopCampaign campaign;
+        [SerializeField] private int stageIndex;
+        [SerializeField] private float fallHeight = -4f;
+
+        private enum RunState { Ready, Riding, Fell, Finished }
+
+        private const float CameraHeight = 1.55f;
+        private const int TagPoints = 100;
+        private readonly HashSet<Collider2D> scoredRails = new HashSet<Collider2D>();
+        private readonly HashSet<Collider2D> chainRails = new HashSet<Collider2D>();
+        private readonly HashSet<Collider2D> savedRails = new HashSet<Collider2D>();
+        private RunState state;
+        private int collected;
+        private int trickScore;
+        private int savedTrickScore;
+        private int checkpointIndex = -1;
+        private bool[] savedPickups;
+        private bool loading;
+        private float elapsed;
+        private float cameraVelocity;
+        private float verticalVelocity;
+        private float cameraStart;
+        private float cameraEnd;
+
+        private int Score => collected * TagPoints + trickScore;
+        private int ChainPoints => chainRails.Count * (100 + 25 * (chainRails.Count - 1));
+
+        private void Start()
+        {
+            savedPickups = new bool[pickups.Length];
+            cameraStart = spawn.position.x + 3.5f;
+            cameraEnd = finish.position.x - 2f;
+            hud.Bind(this, rider, campaign, stageIndex);
+            Restart();
+        }
+
+        private void Update()
+        {
+            if (loading) return;
+            if (Input.GetKeyDown(KeyCode.Escape) && campaign != null)
+            {
+                if (hud.MapOpen) CloseMap();
+                else OpenMap();
+                return;
+            }
+
+            if (hud.MapOpen) return;
+            if (Input.GetKeyDown(KeyCode.R))
+            {
+                Restart();
+                return;
+            }
+
+            if (state == RunState.Ready)
+            {
+                if (rider.WantsToRide)
+                {
+                    state = RunState.Riding;
+                    rider.BeginRide();
+                    PauseGates(false);
+                }
+                return;
+            }
+
+            if (state != RunState.Riding)
+            {
+                if (Input.GetKeyDown(KeyCode.Return))
+                {
+                    if (state == RunState.Finished && HasNextLevel()) Advance();
+                    else Retry();
+                }
+                return;
+            }
+
+            elapsed += Time.deltaTime;
+            Vector2 position = rider.transform.position;
+            if (rider.HitBarrier || position.y < fallHeight)
+            {
+                state = RunState.Fell;
+                rider.StopRide(true);
+                PauseGates(true);
+                chainRails.Clear();
+                hud.SetScore(Score, 0);
+                hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0);
+                return;
+            }
+
+            CollectNearby(position + Vector2.up * 0.56f);
+            SaveReachedCheckpoints(position.x);
+            float progress = Mathf.InverseLerp(spawn.position.x, finish.position.x, position.x);
+            hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge, RouteHint(position.x));
+            hud.SetScore(Score, ChainPoints);
+
+            if (position.x >= finish.position.x && position.y > finish.position.y - 0.55f)
+            {
+                CompleteLevel();
+            }
+        }
+
+        private void FixedUpdate()
+        {
+            if (state != RunState.Riding || rider.HitBarrier || hud.MapOpen) return;
+
+            Collider2D rail = rider.GrindingRail;
+            if (rail != null && !scoredRails.Contains(rail)) chainRails.Add(rail);
+            if (rider.IsOnDeck && chainRails.Count > 0) BankChain();
+        }
+
+        private void BankChain()
+        {
+            if (chainRails.Count == 0) return;
+
+            trickScore += ChainPoints + 40;
+            scoredRails.UnionWith(chainRails);
+            chainRails.Clear();
+        }
+
+        private void SaveReachedCheckpoints(float x)
+        {
+            while (checkpointIndex + 1 < checkpoints.Length && x >= checkpoints[checkpointIndex + 1].position.x)
+            {
+                checkpointIndex++;
+                savedTrickScore = trickScore;
+                savedRails.Clear();
+                savedRails.UnionWith(scoredRails);
+                for (int i = 0; i < pickups.Length; i++)
+                {
+                    savedPickups[i] = pickups[i].gameObject.activeSelf;
+                }
+            }
+        }
+
+        private void CompleteLevel()
+        {
+            state = RunState.Finished;
+            PauseGates(true);
+            BankChain();
+            int stars = campaign == null ? 1 : campaign.EarnedStars(stageIndex, Score);
+            if (campaign != null) campaign.RecordClear(stageIndex, stars, elapsed);
+            rider.StopRide(false);
+            hud.SetScore(Score, 0);
+            hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false);
+        }
+
+        public void Restart()
+        {
+            checkpointIndex = -1;
+            elapsed = 0f;
+            ResetRun();
+        }
+
+        public void Retry()
+        {
+            if (state != RunState.Fell)
+            {
+                Restart();
+                return;
+            }
+
+            ResetRun();
+        }
+
+        public void OpenMap()
+        {
+            if (campaign == null || loading) return;
+
+            rider.SetPaused(true);
+            PauseGates(true);
+            hud.ShowMap(true);
+        }
+
+        public void CloseMap()
+        {
+            if (loading) return;
+
+            hud.ShowMap(false);
+            rider.SetPaused(false);
+            PauseGates(state != RunState.Riding);
+        }
+
+        public void Advance()
+        {
+            if (state == RunState.Finished && HasNextLevel()) LoadLevel(stageIndex + 1);
+        }
+
+        private bool HasNextLevel()
+        {
+            return campaign != null && stageIndex + 1 < campaign.Count;
+        }
+
+        public void LoadLevel(int index)
+        {
+            if (loading || campaign == null || !campaign.IsUnlocked(index)) return;
+
+            string sceneName = campaign.GetLevel(index).SceneName;
+            if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
+
+            loading = true;
+            rider.SetPaused(true);
+            PauseGates(true);
+            SceneManager.LoadScene(sceneName);
+        }
+
+        private void LateUpdate()
+        {
+            if (shotCamera != null)
+            {
+                shotCamera.Tick();
+                Vector3 position = routeCamera.transform.position;
+                FrameParallax(position.x, position.y);
+                return;
+            }
+
+            float lookAhead = rider.FacingDirection > 0f ? 3.5f : -2.7f;
+            float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
+            float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.18f);
+            float targetY = CameraHeight + Mathf.Clamp(rider.transform.position.y - 0.8f, 0f, 4.3f);
+            float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.24f);
+            FrameRoute(x, y);
+        }
+
+        private string RouteHint(float x)
+        {
+            for (int i = cues.Length - 1; i >= 0; i--)
+            {
+                if (x >= cues[i].x) return cues[i].text;
+            }
+
+            return "ROLL   /   HOLD AND RELEASE OLLIE";
+        }
+
+        private void ResetRun()
+        {
+            state = RunState.Ready;
+            Vector3 restart = checkpointIndex >= 0 ? checkpoints[checkpointIndex].position : spawn.position;
+            collected = 0;
+            trickScore = checkpointIndex >= 0 ? savedTrickScore : 0;
+            scoredRails.Clear();
+            if (checkpointIndex >= 0) scoredRails.UnionWith(savedRails);
+            chainRails.Clear();
+            cameraVelocity = 0f;
+            verticalVelocity = 0f;
+            Vector3 beforeReset = rider.transform.position;
+            rider.ResetRider(restart);
+            foreach (RooftopGate gate in gates)
+            {
+                gate.SetPaused(true);
+                gate.ResetCycle();
+            }
+            for (int i = 0; i < pickups.Length; i++)
+            {
+                bool available = checkpointIndex < 0 || savedPickups[i];
+                pickups[i].gameObject.SetActive(available);
+                if (!available) collected++;
+            }
+
+            if (shotCamera == null)
+            {
+                FrameRoute(restart.x + 3.5f, CameraHeight + Mathf.Max(0f, restart.y - 0.8f));
+            }
+            else
+            {
+                shotCamera.Warp(rider.transform.position - beforeReset);
+                Vector3 position = routeCamera.transform.position;
+                FrameParallax(position.x, position.y);
+            }
+            hud.ShowReady(pickups.Length, RouteHint(restart.x));
+            hud.SetCollection(collected, pickups.Length);
+            hud.SetScore(Score, 0);
+            hud.SetRouteProgress(Mathf.InverseLerp(spawn.position.x, finish.position.x, restart.x));
+        }
+
+        private void CollectNearby(Vector2 riderCenter)
+        {
+            foreach (Transform pickup in pickups)
+            {
+                if (!pickup.gameObject.activeSelf || ((Vector2)pickup.position - riderCenter).sqrMagnitude > 0.65f) continue;
+
+                pickup.gameObject.SetActive(false);
+                collected++;
+                hud.SetCollection(collected, pickups.Length);
+            }
+        }
+
+        private void FrameRoute(float x, float y)
+        {
+            routeCamera.transform.position = new Vector3(x, y, -10f);
+            FrameParallax(x, y);
+        }
+
+        private void PauseGates(bool paused)
+        {
+            foreach (RooftopGate gate in gates)
+            {
+                gate.SetPaused(paused);
+            }
+        }
+
+        private void FrameParallax(float x, float y)
+        {
+            float halfWidth = routeCamera.orthographicSize * routeCamera.aspect;
+            float scroll = Mathf.InverseLerp(cameraStart, cameraEnd, x);
+            FrameBackground(skyline, x, y, halfWidth, scroll);
+            if (distanceLayer != null) FrameBackground(distanceLayer, x, y, halfWidth, Mathf.Lerp(0.1f, 0.9f, scroll));
+        }
+
+        private void FrameBackground(SpriteRenderer layer, float x, float y, float halfWidth, float scroll)
+        {
+            float visibleHeight = 2f * routeCamera.orthographicSize + 0.15f;
+            float scale = Mathf.Max(visibleHeight / layer.sprite.bounds.size.y, (2f * halfWidth + 0.2f) / layer.sprite.bounds.size.x);
+            layer.transform.localScale = new Vector3(scale, scale, 1f);
+            float margin = layer.sprite.bounds.size.x * scale * 0.5f - halfWidth;
+            layer.transform.position = new Vector3(x + Mathf.Lerp(margin, -margin, scroll), y, 0f);
+        }
+    }
+}
