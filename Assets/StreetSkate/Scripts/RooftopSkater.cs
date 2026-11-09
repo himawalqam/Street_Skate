@@ -20,6 +20,8 @@ namespace StreetSkate
         private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind }
 
         private const float TopSpeed = 9.4f;
+        private const float TuckEnterSpeed = 8.25f;
+        private const float TuckExitSpeed = 7.4f;
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
         private static readonly int CoastState = Animator.StringToHash("Base Layer.Coast");
 
@@ -38,6 +40,7 @@ namespace StreetSkate
         private bool wasGrounded;
         private bool braking;
         private bool crouching;
+        private bool speedTuck;
         private bool touchLeft;
         private bool touchRight;
         private bool touchJump;
@@ -205,6 +208,7 @@ namespace StreetSkate
             keyboardJump = false;
             braking = false;
             crouching = false;
+            speedTuck = false;
             IsCharging = false;
             jumpBuffer = 0f;
         }
@@ -224,7 +228,10 @@ namespace StreetSkate
             Vector2 velocity = body.velocity;
             Collider2D rail = FindRail(contactCount);
             Vector2 normal = Vector2.up;
-            bool grounded = rail != null || ((wasGrounded || velocity.y <= 0.15f) && FindDeck(out normal));
+            RooftopLift lift = null;
+            bool supported = rail == null && FindDeck(out normal, out lift);
+            float liftSpeed = lift != null ? lift.VerticalSpeed : 0f;
+            bool grounded = rail != null || supported && (wasGrounded || velocity.y <= liftSpeed + 0.15f);
             GrindingRail = Mathf.Abs(velocity.x) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
             groundGrace = grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
@@ -235,6 +242,7 @@ namespace StreetSkate
             if (grounded)
             {
                 velocity.x = GroundSpeed(velocity.x, step, turning);
+                if (lift != null) velocity.y = liftSpeed;
             }
             else if (!braking && driveDirection != 0 && velocity.x * driveDirection < 3.8f)
             {
@@ -244,7 +252,7 @@ namespace StreetSkate
             if (jumpBuffer > 0f && groundGrace > 0f)
             {
                 float rampLift = grounded && rail == null ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
-                velocity.y = bufferedJump + rampLift;
+                velocity.y = bufferedJump + rampLift + (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
                 GrindingRail = null;
                 IsOnDeck = false;
                 jumpBuffer = 0f;
@@ -257,7 +265,9 @@ namespace StreetSkate
             body.velocity = velocity;
             approachSpeed = velocity.x;
             if (Mathf.Abs(velocity.x) > 0.18f) Face(Mathf.Sign(velocity.x));
-            SetPose(SelectPose(grounded, Mathf.Abs(velocity.x), turning));
+            float speed = Mathf.Abs(velocity.x);
+            speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
+            SetPose(SelectPose(grounded, speed, turning));
         }
 
         private float GroundSpeed(float speed, float step, bool turning)
@@ -268,8 +278,9 @@ namespace StreetSkate
             return Mathf.MoveTowards(speed, 0f, (crouching ? 0.38f : 0.72f) * step);
         }
 
-        private bool FindDeck(out Vector2 normal)
+        private bool FindDeck(out Vector2 normal, out RooftopLift lift)
         {
+            lift = null;
             int count = footprint.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
             for (int index = 0; index < count; index++)
             {
@@ -277,6 +288,11 @@ namespace StreetSkate
                 if (hit.normal.y < 0.55f || System.Array.IndexOf(rails, hit.collider) >= 0) continue;
 
                 normal = hit.normal;
+                Rigidbody2D support = hit.rigidbody;
+                if (support != null && support.bodyType == RigidbodyType2D.Kinematic)
+                {
+                    support.TryGetComponent(out lift);
+                }
                 return true;
             }
 
@@ -321,7 +337,7 @@ namespace StreetSkate
             if (!grounded) return Pose.Ollie;
             if (landingTime > 0f) return Pose.Land;
             if ((braking || turning) && speed > 0.2f) return Pose.Brake;
-            if (IsCharging || crouching) return Pose.Crouch;
+            if (IsCharging || crouching || speedTuck) return Pose.Crouch;
             return driveDirection != 0 && speed < TopSpeed - 0.05f ? Pose.Push : Pose.Coast;
         }
 
