@@ -1,0 +1,344 @@
+using UnityEngine;
+
+namespace StreetSkate
+{
+    [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
+    public sealed class RooftopSkater : MonoBehaviour
+    {
+        [SerializeField] private Animator animator;
+        [SerializeField] private Transform visual;
+        [SerializeField] private Collider2D[] rails = System.Array.Empty<Collider2D>();
+        [SerializeField] private Collider2D[] barriers = System.Array.Empty<Collider2D>();
+        [SerializeField, Min(0.1f)] private float chargeDuration = 0.7f;
+        [SerializeField, Min(0.1f)] private float shortJump = 6.6f;
+        [SerializeField, Min(0.1f)] private float peakJump = 11.8f;
+
+        public const float ChargePeak = 0.8f;
+
+        public enum Control { Left, Right, Jump }
+
+        private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind }
+
+        private const float TopSpeed = 9.4f;
+        private static readonly int PoseParameter = Animator.StringToHash("Pose");
+        private static readonly int CoastState = Animator.StringToHash("Base Layer.Coast");
+
+        private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
+        private readonly ContactPoint2D[] contacts = new ContactPoint2D[16];
+        private Rigidbody2D body;
+        private BoxCollider2D footprint;
+        private ContactFilter2D groundFilter;
+        private float jumpBuffer;
+        private float bufferedJump;
+        private float chargeStart;
+        private float groundGrace;
+        private float landingTime;
+        private float approachSpeed;
+        private int driveDirection;
+        private bool wasGrounded;
+        private bool braking;
+        private bool crouching;
+        private bool touchLeft;
+        private bool touchRight;
+        private bool touchJump;
+        private bool keyboardJump;
+        private bool acceptingInput;
+        private bool paused;
+        private Pose currentPose;
+        private Vector3 visualScale;
+
+        public float Speed => Mathf.Abs(body.velocity.x);
+        public float FacingDirection { get; private set; } = 1f;
+        public Collider2D GrindingRail { get; private set; }
+        public bool IsGrinding => GrindingRail != null;
+        public bool IsOnDeck { get; private set; }
+        public bool IsRiding { get; private set; }
+        public bool HitBarrier { get; private set; }
+        public bool IsCharging { get; private set; }
+        public float JumpCharge => IsCharging ? Mathf.Clamp01((Time.unscaledTime - chargeStart) / chargeDuration) : 0f;
+        public bool WantsToRide => ReadDirection() != 0 || IsCharging || jumpBuffer > 0f || Input.GetKey(KeyCode.Space);
+
+        private void Awake()
+        {
+            body = GetComponent<Rigidbody2D>();
+            footprint = GetComponent<BoxCollider2D>();
+            groundFilter = new ContactFilter2D { useTriggers = false };
+            if (visual == null && animator != null && animator.transform.childCount > 0)
+            {
+                visual = animator.transform.GetChild(0);
+            }
+
+            if (visual != null) visualScale = visual.localScale;
+        }
+
+        public void ResetRider(Vector2 spawn)
+        {
+            IsRiding = false;
+            paused = false;
+            body.simulated = false;
+            body.position = spawn;
+            transform.position = spawn;
+            body.velocity = Vector2.zero;
+            GrindingRail = null;
+            IsOnDeck = false;
+            groundGrace = 0f;
+            landingTime = 0f;
+            approachSpeed = 0f;
+            wasGrounded = false;
+            HitBarrier = false;
+            CancelControls();
+            acceptingInput = true;
+            Face(1f);
+            SetPose(Pose.Coast);
+            if (animator != null && animator.isInitialized) animator.Play(CoastState, 0, 0f);
+        }
+
+        public void BeginRide()
+        {
+            IsRiding = true;
+            body.simulated = !paused;
+        }
+
+        public void StopRide(bool fell)
+        {
+            IsRiding = false;
+            acceptingInput = false;
+            CancelControls();
+            body.velocity = Vector2.zero;
+            body.simulated = false;
+            GrindingRail = null;
+            IsOnDeck = false;
+            SetPose(fell ? Pose.Fall : Pose.Coast);
+        }
+
+        public void SetPaused(bool value)
+        {
+            paused = value;
+            body.simulated = IsRiding && !paused;
+            if (paused) CancelControls();
+        }
+
+        public void SetTouch(Control control, bool held, bool cancelled = false)
+        {
+            if (!acceptingInput || paused) return;
+
+            switch (control)
+            {
+                case Control.Left:
+                    touchLeft = held;
+                    break;
+                case Control.Right:
+                    touchRight = held;
+                    break;
+                case Control.Jump:
+                    touchJump = held;
+                    if (cancelled && !keyboardJump)
+                    {
+                        IsCharging = false;
+                        jumpBuffer = 0f;
+                    }
+                    else
+                    {
+                        ReadJumpInput(touchJump || keyboardJump, Time.unscaledTime);
+                    }
+                    break;
+            }
+        }
+
+        private void Update()
+        {
+            if (!acceptingInput || paused || HitBarrier) return;
+
+            driveDirection = ReadDirection();
+            braking = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
+            keyboardJump = Input.GetKey(KeyCode.Space);
+            ReadJumpInput(touchJump || keyboardJump, Time.unscaledTime);
+        }
+
+        private int ReadDirection()
+        {
+            bool right = touchRight || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
+            bool left = touchLeft || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
+            return (right ? 1 : 0) - (left ? 1 : 0);
+        }
+
+        private void ReadJumpInput(bool held, float now)
+        {
+            if (IsCharging == held) return;
+
+            IsCharging = held;
+            if (held)
+            {
+                chargeStart = now;
+                return;
+            }
+
+            QueueJump((now - chargeStart) / chargeDuration);
+        }
+
+        private void QueueJump(float charge)
+        {
+            float power = charge <= ChargePeak
+                ? Mathf.SmoothStep(0f, 1f, charge / ChargePeak)
+                : Mathf.SmoothStep(1f, 0f, (charge - ChargePeak) / (1f - ChargePeak));
+            bufferedJump = Mathf.Lerp(shortJump, peakJump, power);
+            jumpBuffer = 0.14f;
+        }
+
+        private void OnApplicationFocus(bool focused)
+        {
+            if (!focused) CancelControls();
+        }
+
+        private void OnApplicationPause(bool suspended)
+        {
+            if (suspended) CancelControls();
+        }
+
+        private void CancelControls()
+        {
+            driveDirection = 0;
+            touchLeft = false;
+            touchRight = false;
+            touchJump = false;
+            keyboardJump = false;
+            braking = false;
+            crouching = false;
+            IsCharging = false;
+            jumpBuffer = 0f;
+        }
+
+        private void FixedUpdate()
+        {
+            if (!IsRiding || paused || HitBarrier) return;
+
+            int contactCount = body.GetContacts(contacts);
+            if (HasBarrierImpact(contactCount))
+            {
+                HitBarrier = true;
+                return;
+            }
+
+            float step = Time.fixedDeltaTime;
+            Vector2 velocity = body.velocity;
+            Collider2D rail = FindRail(contactCount);
+            Vector2 normal = Vector2.up;
+            bool grounded = rail != null || ((wasGrounded || velocity.y <= 0.15f) && FindDeck(out normal));
+            GrindingRail = Mathf.Abs(velocity.x) > 0.7f ? rail : null;
+            IsOnDeck = grounded && rail == null;
+            groundGrace = grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
+            landingTime = grounded && !wasGrounded && velocity.y < -1f ? 0.2f : Mathf.Max(0f, landingTime - step);
+            wasGrounded = grounded;
+
+            bool turning = driveDirection != 0 && velocity.x * driveDirection < -0.15f;
+            if (grounded)
+            {
+                velocity.x = GroundSpeed(velocity.x, step, turning);
+            }
+            else if (!braking && driveDirection != 0 && velocity.x * driveDirection < 3.8f)
+            {
+                velocity.x = Mathf.MoveTowards(velocity.x, driveDirection * 3.8f, 8f * step);
+            }
+
+            if (jumpBuffer > 0f && groundGrace > 0f)
+            {
+                float rampLift = grounded && rail == null ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
+                velocity.y = bufferedJump + rampLift;
+                GrindingRail = null;
+                IsOnDeck = false;
+                jumpBuffer = 0f;
+                groundGrace = 0f;
+                grounded = false;
+                wasGrounded = false;
+            }
+
+            jumpBuffer = Mathf.Max(0f, jumpBuffer - step);
+            body.velocity = velocity;
+            approachSpeed = velocity.x;
+            if (Mathf.Abs(velocity.x) > 0.18f) Face(Mathf.Sign(velocity.x));
+            SetPose(SelectPose(grounded, Mathf.Abs(velocity.x), turning));
+        }
+
+        private float GroundSpeed(float speed, float step, bool turning)
+        {
+            if (braking || turning) return Mathf.MoveTowards(speed, 0f, 17f * step);
+            if (IsGrinding) return Mathf.MoveTowards(speed, 0f, 0.18f * step);
+            if (driveDirection != 0) return Mathf.MoveTowards(speed, driveDirection * TopSpeed, 15.5f * step);
+            return Mathf.MoveTowards(speed, 0f, (crouching ? 0.38f : 0.72f) * step);
+        }
+
+        private bool FindDeck(out Vector2 normal)
+        {
+            int count = footprint.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
+            for (int index = 0; index < count; index++)
+            {
+                RaycastHit2D hit = groundHits[index];
+                if (hit.normal.y < 0.55f || System.Array.IndexOf(rails, hit.collider) >= 0) continue;
+
+                normal = hit.normal;
+                return true;
+            }
+
+            normal = Vector2.up;
+            return false;
+        }
+
+        private Collider2D FindRail(int contactCount)
+        {
+            for (int index = 0; index < contactCount; index++)
+            {
+                ContactPoint2D contact = contacts[index];
+                // Contacts from the effector can include the rider's sides while passing underneath.
+                bool deckAboveContact = body.position.y >= contact.point.y - 0.09f;
+                if (deckAboveContact && contact.normal.y >= 0.65f && System.Array.IndexOf(rails, contact.collider) >= 0)
+                {
+                    return contact.collider;
+                }
+            }
+
+            return null;
+        }
+
+        private bool HasBarrierImpact(int contactCount)
+        {
+            if (Mathf.Abs(approachSpeed) < 2.5f) return false;
+
+            // The solver may zero horizontal velocity on impact, so use the preceding step's approach speed.
+            for (int index = 0; index < contactCount; index++)
+            {
+                ContactPoint2D contact = contacts[index];
+                if (contact.normal.x * Mathf.Sign(approachSpeed) < -0.55f &&
+                    System.Array.IndexOf(barriers, contact.collider) >= 0) return true;
+            }
+
+            return false;
+        }
+
+        private Pose SelectPose(bool grounded, float speed, bool turning)
+        {
+            if (IsGrinding) return Pose.Grind;
+            if (!grounded) return Pose.Ollie;
+            if (landingTime > 0f) return Pose.Land;
+            if ((braking || turning) && speed > 0.2f) return Pose.Brake;
+            if (IsCharging || crouching) return Pose.Crouch;
+            return driveDirection != 0 && speed < TopSpeed - 0.05f ? Pose.Push : Pose.Coast;
+        }
+
+        private void Face(float direction)
+        {
+            FacingDirection = direction;
+            if (visual == null) return;
+
+            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * direction, visualScale.y, visualScale.z);
+        }
+
+        private void SetPose(Pose pose)
+        {
+            if (currentPose == pose) return;
+
+            currentPose = pose;
+            if (animator != null && animator.isInitialized) animator.SetInteger(PoseParameter, (int)pose);
+        }
+    }
+}

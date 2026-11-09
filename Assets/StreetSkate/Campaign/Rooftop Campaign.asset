@@ -1,0 +1,115 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 6b686176625f21540942f099eedc97f0, type: 3}
+  m_Name: Rooftop Campaign
+  m_EditorClassIdentifier: 
+  levels:
+  - sceneName: 01_FIRSTPUSH
+    title: FIRST PUSH
+    district: MORNING BLOCK
+    twoStars: 600
+    threeStars: 1440
+  - sceneName: 02_RAILSCHOOL
+    title: RAIL SCHOOL
+    district: MORNING BLOCK
+    twoStars: 2300
+    threeStars: 5600
+  - sceneName: 03_ROOFTOPSTEPS
+    title: ROOFTOP STEPS
+    district: MORNING BLOCK
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 04_MORNINGCIRCUIT
+    title: MORNING CIRCUIT
+    district: MORNING BLOCK
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 05_LOADINGDOCKS
+    title: LOADING DOCKS
+    district: WORKS DISTRICT
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 06_CRANEYARD
+    title: CRANE YARD
+    district: WORKS DISTRICT
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 07_SCAFFOLDLINE
+    title: SCAFFOLD LINE
+    district: WORKS DISTRICT
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 08_SHIFTCHANGE
+    title: SHIFT CHANGE
+    district: WORKS DISTRICT
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 09_WATERFRONT
+    title: WATERFRONT
+    district: HIGH HARBOR
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 10_BREAKWATER
+    title: BREAKWATER
+    district: HIGH HARBOR
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 11_CONTAINERROOFS
+    title: CONTAINER ROOFS
+    district: HIGH HARBOR
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 12_HARBORCIRCUIT
+    title: HARBOR CIRCUIT
+    district: HIGH HARBOR
+    twoStars: 700
+    threeStars: 1540
+  - sceneName: 13_AMBERLINE
+    title: AMBER LINE
+    district: SUNSET CITY
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 14_SUNSETRELAY
+    title: SUNSET RELAY
+    district: SUNSET CITY
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 15_LONGSHADOWS
+    title: LONG SHADOWS
+    district: SUNSET CITY
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 16_LASTLIGHT
+    title: LAST LIGHT
+    district: SUNSET CITY
+    twoStars: 600
+    threeStars: 1440
+  - sceneName: 17_NEONENTRY
+    title: NEON ENTRY
+    district: NEON STREETS
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 18_NIGHTFREIGHT
+    title: NIGHT FREIGHT
+    district: NEON STREETS
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 19_SKYLINERELAY
+    title: SKYLINE RELAY
+    district: NEON STREETS
+    twoStars: 600
+    threeStars: 1340
+  - sceneName: 20_MIDNIGHTRUN
+    title: MIDNIGHT RUN
+    district: NEON STREETS
+    twoStars: 800
+    threeStars: 1640
