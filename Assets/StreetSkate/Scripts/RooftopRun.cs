@@ -23,6 +23,7 @@ namespace StreetSkate
         [SerializeField] private Camera routeCamera;
         [SerializeField] private RooftopCamera shotCamera;
         [SerializeField] private RooftopGate[] gates = Array.Empty<RooftopGate>();
+        [SerializeField] private RooftopLift[] lifts = Array.Empty<RooftopLift>();
         [SerializeField] private SpriteRenderer skyline;
         [SerializeField] private SpriteRenderer distanceLayer;
         [SerializeField] private RooftopHud hud;
@@ -85,7 +86,7 @@ namespace StreetSkate
                 {
                     state = RunState.Riding;
                     rider.BeginRide();
-                    PauseGates(false);
+                    PauseMechanisms(false);
                 }
                 return;
             }
@@ -106,7 +107,7 @@ namespace StreetSkate
             {
                 state = RunState.Fell;
                 rider.StopRide(true);
-                PauseGates(true);
+                PauseMechanisms(true);
                 chainRails.Clear();
                 hud.SetScore(Score, 0);
                 hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0);
@@ -161,7 +162,7 @@ namespace StreetSkate
         private void CompleteLevel()
         {
             state = RunState.Finished;
-            PauseGates(true);
+            PauseMechanisms(true);
             BankChain();
             int stars = campaign == null ? 1 : campaign.EarnedStars(stageIndex, Score);
             if (campaign != null) campaign.RecordClear(stageIndex, stars, elapsed);
@@ -193,7 +194,7 @@ namespace StreetSkate
             if (campaign == null || loading) return;
 
             rider.SetPaused(true);
-            PauseGates(true);
+            PauseMechanisms(true);
             hud.ShowMap(true);
         }
 
@@ -203,7 +204,7 @@ namespace StreetSkate
 
             hud.ShowMap(false);
             rider.SetPaused(false);
-            PauseGates(state != RunState.Riding);
+            PauseMechanisms(state != RunState.Riding);
         }
 
         public void Advance()
@@ -225,7 +226,7 @@ namespace StreetSkate
 
             loading = true;
             rider.SetPaused(true);
-            PauseGates(true);
+            PauseMechanisms(true);
             SceneManager.LoadScene(sceneName);
         }
 
@@ -275,6 +276,11 @@ namespace StreetSkate
                 gate.SetPaused(true);
                 gate.ResetCycle();
             }
+            foreach (RooftopLift lift in lifts)
+            {
+                lift.SetPaused(true);
+                lift.ResetCycle();
+            }
             for (int i = 0; i < pickups.Length; i++)
             {
                 bool available = checkpointIndex < 0 || savedPickups[i];
@@ -316,11 +322,15 @@ namespace StreetSkate
             FrameParallax(x, y);
         }
 
-        private void PauseGates(bool paused)
+        private void PauseMechanisms(bool paused)
         {
             foreach (RooftopGate gate in gates)
             {
                 gate.SetPaused(paused);
+            }
+            foreach (RooftopLift lift in lifts)
+            {
+                lift.SetPaused(paused);
             }
         }
 
