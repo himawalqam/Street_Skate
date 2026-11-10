@@ -24,6 +24,11 @@ namespace StreetSkate
         public void Bind(RooftopSkater target)
         {
             rider = target;
+            if (control == RooftopSkater.Control.Left && target.UsesTrackControls &&
+                GetComponentInChildren<Text>(true) is Text label)
+            {
+                label.text = "LIFT";
+            }
         }
 
         public void OnPointerDown(PointerEventData eventData)

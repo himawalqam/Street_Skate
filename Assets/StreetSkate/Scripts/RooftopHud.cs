@@ -155,11 +155,13 @@ namespace StreetSkate
             pushFill.rectTransform.anchorMax = new Vector2(charge, 1f);
         }
 
-        public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint)
+        public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
+            bool fellFromLoop = false)
         {
             speedLabel.text = "00  KM/H";
             displayedSpeed = 0;
-            resultTitle.text = finished ? "ROUTE CLEARED" : hitBarrier ? "HIT A BARRIER" : "MISSED THE ROOF";
+            resultTitle.text = finished ? "ROUTE CLEARED" : fellFromLoop ? "FELL FROM THE LOOP" :
+                hitBarrier ? "HIT A BARRIER" : "MISSED THE ROOF";
             resultDetail.text = finished
                 ? $"{stars}/3 STARS   /   {score} PTS   /   {elapsed:0.0}s"
                 : $"{count}/{total} TAGS   /   {score} PTS";

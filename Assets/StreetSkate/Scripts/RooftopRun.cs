@@ -50,6 +50,7 @@ namespace StreetSkate
         private float verticalVelocity;
         private float cameraStart;
         private float cameraEnd;
+        private float trackProgress;
 
         private int Score => collected * TagPoints + trickScore;
         private int ChainPoints => chainRails.Count * (100 + 25 * (chainRails.Count - 1));
@@ -103,20 +104,26 @@ namespace StreetSkate
 
             elapsed += Time.deltaTime;
             Vector2 position = rider.transform.position;
-            if (rider.HitBarrier || position.y < fallHeight)
+            if (rider.HitBarrier || rider.LoopFallImpact || position.y < fallHeight)
             {
                 state = RunState.Fell;
                 rider.StopRide(true);
                 PauseMechanisms(true);
                 chainRails.Clear();
                 hud.SetScore(Score, 0);
-                hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0);
+                hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0,
+                    rider.LoopFallImpact);
                 return;
             }
 
-            CollectNearby(position + Vector2.up * 0.56f);
-            SaveReachedCheckpoints(position.x);
+            CollectNearby(rider.PickupCenter);
+            if (!rider.IsGuided) SaveReachedCheckpoints(position.x);
             float progress = Mathf.InverseLerp(spawn.position.x, finish.position.x, position.x);
+            if (rider.UsesTrackControls)
+            {
+                trackProgress = Mathf.Max(trackProgress, progress);
+                progress = trackProgress;
+            }
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge, RouteHint(position.x));
             hud.SetScore(Score, ChainPoints);
 
@@ -301,7 +308,8 @@ namespace StreetSkate
             hud.ShowReady(pickups.Length, RouteHint(restart.x));
             hud.SetCollection(collected, pickups.Length);
             hud.SetScore(Score, 0);
-            hud.SetRouteProgress(Mathf.InverseLerp(spawn.position.x, finish.position.x, restart.x));
+            trackProgress = Mathf.InverseLerp(spawn.position.x, finish.position.x, restart.x);
+            hud.SetRouteProgress(trackProgress);
         }
 
         private void CollectNearby(Vector2 riderCenter)

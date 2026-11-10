@@ -3,7 +3,7 @@ using UnityEngine;
 namespace StreetSkate
 {
     [RequireComponent(typeof(Rigidbody2D), typeof(BoxCollider2D))]
-    public sealed class RooftopSkater : MonoBehaviour
+    public sealed partial class RooftopSkater : MonoBehaviour
     {
         [SerializeField] private Animator animator;
         [SerializeField] private Transform visual;
@@ -50,7 +50,12 @@ namespace StreetSkate
         private Pose currentPose;
         private Vector3 visualScale;
 
-        public float Speed => Mathf.Abs(body.velocity.x);
+        public float Speed => trackControls ? body.velocity.magnitude : Mathf.Abs(body.velocity.x);
+        public bool UsesTrackControls => trackControls;
+        public bool IsGuided => activeLoop != null || loopFalling;
+        public Vector2 PickupCenter => trackControls
+            ? (Vector2)transform.TransformPoint(new Vector3(0f, 0.56f))
+            : (Vector2)transform.position + Vector2.up * 0.56f;
         public float FacingDirection { get; private set; } = 1f;
         public Collider2D GrindingRail { get; private set; }
         public bool IsGrinding => GrindingRail != null;
@@ -59,13 +64,15 @@ namespace StreetSkate
         public bool HitBarrier { get; private set; }
         public bool IsCharging { get; private set; }
         public float JumpCharge => IsCharging ? Mathf.Clamp01((Time.unscaledTime - chargeStart) / chargeDuration) : 0f;
-        public bool WantsToRide => ReadDirection() != 0 || IsCharging || jumpBuffer > 0f || Input.GetKey(KeyCode.Space);
+        public bool WantsToRide => ReadDirection() != 0 || trackControls && ReadNoseLift() ||
+            IsCharging || jumpBuffer > 0f || Input.GetKey(KeyCode.Space);
 
         private void Awake()
         {
             body = GetComponent<Rigidbody2D>();
             footprint = GetComponent<BoxCollider2D>();
             groundFilter = new ContactFilter2D { useTriggers = false };
+            InitializeLoops();
             if (visual == null && animator != null && animator.transform.childCount > 0)
             {
                 visual = animator.transform.GetChild(0);
@@ -79,8 +86,16 @@ namespace StreetSkate
             IsRiding = false;
             paused = false;
             body.simulated = false;
+            ResetTrackMotion();
             body.position = spawn;
-            transform.position = spawn;
+            if (trackControls)
+            {
+                transform.SetPositionAndRotation(spawn, Quaternion.identity);
+            }
+            else
+            {
+                transform.position = spawn;
+            }
             body.velocity = Vector2.zero;
             GrindingRail = null;
             IsOnDeck = false;
@@ -109,6 +124,8 @@ namespace StreetSkate
             CancelControls();
             body.velocity = Vector2.zero;
             body.simulated = false;
+            ReleaseLoop();
+            SetLoopHull(false);
             GrindingRail = null;
             IsOnDeck = false;
             SetPose(fell ? Pose.Fall : Pose.Coast);
@@ -162,7 +179,7 @@ namespace StreetSkate
         private int ReadDirection()
         {
             bool right = touchRight || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
-            bool left = touchLeft || Input.GetKey(KeyCode.A) || Input.GetKey(KeyCode.LeftArrow);
+            bool left = !trackControls && ReadNoseLift();
             return (right ? 1 : 0) - (left ? 1 : 0);
         }
 
@@ -217,7 +234,12 @@ namespace StreetSkate
         {
             if (!IsRiding || paused || HitBarrier) return;
 
+            RooftopLoopTrack loopApproach = trackControls ? FindLoopApproach() : null;
+            RooftopWallTrack wall = trackControls ? FindWallTrack() : null;
+            if (trackControls) UseApproachHull(loopApproach, wall);
             int contactCount = body.GetContacts(contacts);
+            if (trackControls && RideLoop(loopApproach, contactCount)) return;
+
             if (HasBarrierImpact(contactCount))
             {
                 HitBarrier = true;
@@ -229,22 +251,29 @@ namespace StreetSkate
             Collider2D rail = FindRail(contactCount);
             Vector2 normal = Vector2.up;
             RooftopLift lift = null;
-            bool supported = rail == null && FindDeck(out normal, out lift);
+            bool supported = rail == null && FindDeck(out normal, out lift, wall?.Surface);
             float liftSpeed = lift != null ? lift.VerticalSpeed : 0f;
-            bool grounded = rail != null || supported && (wasGrounded || velocity.y <= liftSpeed + 0.15f);
+            float supportSpeed = trackControls ? Vector2.Dot(velocity, normal) : velocity.y;
+            bool grounded = rail != null || supported && (wasGrounded || supportSpeed <= liftSpeed + 0.15f);
             GrindingRail = Mathf.Abs(velocity.x) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
-            groundGrace = grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
+            groundGrace = wall != null ? 0f : grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
             landingTime = grounded && !wasGrounded && velocity.y < -1f ? 0.2f : Mathf.Max(0f, landingTime - step);
             wasGrounded = grounded;
 
-            bool turning = driveDirection != 0 && velocity.x * driveDirection < -0.15f;
+            bool turning = wall == null && driveDirection != 0 && velocity.x * driveDirection < -0.15f;
             if (grounded)
             {
-                velocity.x = GroundSpeed(velocity.x, step, turning);
+                if (wall == null || braking)
+                {
+                    Vector2 tangent = trackControls ? new Vector2(normal.y, -normal.x) : Vector2.right;
+                    float speedAlongDeck = Vector2.Dot(velocity, tangent);
+                    velocity += tangent * (GroundSpeed(speedAlongDeck, step, turning, loopApproach != null) - speedAlongDeck);
+                }
+
                 if (lift != null) velocity.y = liftSpeed;
             }
-            else if (!braking && driveDirection != 0 && velocity.x * driveDirection < 3.8f)
+            else if (wall == null && !braking && driveDirection != 0 && velocity.x * driveDirection < 3.8f)
             {
                 velocity.x = Mathf.MoveTowards(velocity.x, driveDirection * 3.8f, 8f * step);
             }
@@ -261,31 +290,40 @@ namespace StreetSkate
                 wasGrounded = false;
             }
 
-            jumpBuffer = Mathf.Max(0f, jumpBuffer - step);
+            jumpBuffer = wall != null ? 0f : Mathf.Max(0f, jumpBuffer - step);
             body.velocity = velocity;
+            if (grounded && loopApproach != null) BoostLoopApproach(loopApproach, step);
+            bool canLift = wall == null || body.position.x >= wall.LaunchLip.x;
+            if (trackControls) ApplyNoseLift(grounded, rail, normal, step, canLift);
             approachSpeed = velocity.x;
-            if (Mathf.Abs(velocity.x) > 0.18f) Face(Mathf.Sign(velocity.x));
+            if (!trackControls && Mathf.Abs(velocity.x) > 0.18f) Face(Mathf.Sign(velocity.x));
             float speed = Mathf.Abs(velocity.x);
             speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
             SetPose(SelectPose(grounded, speed, turning));
         }
 
-        private float GroundSpeed(float speed, float step, bool turning)
+        private float GroundSpeed(float speed, float step, bool turning, bool carryLoopSpeed)
         {
             if (braking || turning) return Mathf.MoveTowards(speed, 0f, 17f * step);
             if (IsGrinding) return Mathf.MoveTowards(speed, 0f, 0.18f * step);
-            if (driveDirection != 0) return Mathf.MoveTowards(speed, driveDirection * TopSpeed, 15.5f * step);
+            if (driveDirection != 0)
+            {
+                if (carryLoopSpeed && speed > TopSpeed) return speed;
+                return Mathf.MoveTowards(speed, driveDirection * TopSpeed, 15.5f * step);
+            }
             return Mathf.MoveTowards(speed, 0f, (crouching ? 0.38f : 0.72f) * step);
         }
 
-        private bool FindDeck(out Vector2 normal, out RooftopLift lift)
+        private bool FindDeck(out Vector2 normal, out RooftopLift lift, Collider2D wallSurface = null)
         {
             lift = null;
-            int count = footprint.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
+            Collider2D supportShape = loopHull != null && loopHull.enabled ? loopHull : footprint;
+            int count = supportShape.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
             for (int index = 0; index < count; index++)
             {
                 RaycastHit2D hit = groundHits[index];
-                if (hit.normal.y < 0.55f || System.Array.IndexOf(rails, hit.collider) >= 0) continue;
+                float minimumUp = hit.collider == wallSurface ? 0.3f : 0.55f;
+                if (hit.normal.y < minimumUp || System.Array.IndexOf(rails, hit.collider) >= 0) continue;
 
                 normal = hit.normal;
                 Rigidbody2D support = hit.rigidbody;
