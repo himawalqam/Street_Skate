@@ -1,0 +1,84 @@
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace StreetSkate.Editor
+{
+    internal sealed class CampaignTrackMesh
+    {
+        internal const float TileSurfaceV = 1f - 14.5f / 128f;
+        private const float TileGoldBottomV = 1f - 24.5f / 128f;
+        private readonly List<Vector3> vertices = new List<Vector3>();
+        private readonly List<Vector2> uv = new List<Vector2>();
+        private readonly List<Color32> colors = new List<Color32>();
+        private readonly List<int> triangles = new List<int>();
+
+        public void Ribbon(IReadOnlyList<Vector2> points, float thickness, float repeat, Color32 color,
+            float contactOffset = 0f, bool coping = false, bool vertical = false)
+        {
+            float u = 0f;
+            int first = vertices.Count;
+            float bottomV = coping ? TileGoldBottomV : 0f;
+            for (int i = 0; i < points.Count; i++)
+            {
+                Vector2 previous = points[Mathf.Max(i - 1, 0)];
+                Vector2 next = points[Mathf.Min(i + 1, points.Count - 1)];
+                Vector2 normal = Vector2.Perpendicular((next - previous).normalized);
+                Vector2 top = points[i] + normal * contactOffset;
+                Vector2 depth = vertical ? Vector2.up : normal;
+                if (i > 0) u += Vector2.Distance(previous, points[i]) / repeat;
+                Vertex(top, new Vector2(u, TileSurfaceV), color);
+                Vertex(top - depth * thickness, new Vector2(u, bottomV), color);
+                if (i > 0) Quad(first + (i - 1) * 2);
+            }
+        }
+
+        public void Beam(Vector2 start, Vector2 end, float width, Color32 color, bool coping = false)
+        {
+            Vector2 side = Vector2.Perpendicular((end - start).normalized) * (width * 0.5f);
+            float bottom = coping ? TileGoldBottomV : 0.23f;
+            float top = coping ? TileSurfaceV : 0.59f;
+            int first = vertices.Count;
+            Vertex(start + side, new Vector2(0.18f, top), color);
+            Vertex(start - side, new Vector2(0.18f, bottom), color);
+            Vertex(end + side, new Vector2(0.6f, top), color);
+            Vertex(end - side, new Vector2(0.6f, bottom), color);
+            Quad(first);
+        }
+
+        public Mesh Build(params CampaignTrackMesh[] layers)
+        {
+            foreach (CampaignTrackMesh layer in layers)
+            {
+                int offset = vertices.Count;
+                vertices.AddRange(layer.vertices);
+                uv.AddRange(layer.uv);
+                colors.AddRange(layer.colors);
+                foreach (int index in layer.triangles) triangles.Add(index + offset);
+            }
+
+            var mesh = new Mesh { name = "Skatepark track geometry" };
+            mesh.SetVertices(vertices);
+            mesh.SetUVs(0, uv);
+            mesh.SetColors(colors);
+            mesh.SetTriangles(triangles, 0);
+            return mesh;
+        }
+
+        private void Vertex(Vector2 position, Vector2 textureCoordinate, Color32 color)
+        {
+            vertices.Add(position);
+            uv.Add(textureCoordinate);
+            colors.Add(color);
+        }
+
+        private void Quad(int first)
+        {
+            triangles.Add(first);
+            triangles.Add(first + 2);
+            triangles.Add(first + 1);
+            triangles.Add(first + 2);
+            triangles.Add(first + 3);
+            triangles.Add(first + 1);
+        }
+    }
+}
