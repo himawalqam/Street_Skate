@@ -231,7 +231,7 @@ namespace StreetSkate.Editor
             Transform finish = Marker(root.transform, "Finish", course.Finish);
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
-            BindRun(run, start, finish, checkpoints, tags, course);
+            BindRun(run, start, finish, checkpoints, tags, course, index + 1);
             BindRider(rider, course);
             if (camera != null) BindCamera(roots, camera, course);
 
@@ -325,7 +325,7 @@ namespace StreetSkate.Editor
         }
 
         private static void BindRun(RooftopRun run, Transform start, Transform finish, Transform[] checkpoints, Transform[] tags,
-            CampaignTrackCourse course)
+            CampaignTrackCourse course, int stageNumber)
         {
             var data = new SerializedObject(run);
             data.FindProperty("spawn").objectReferenceValue = start;
@@ -348,7 +348,12 @@ namespace StreetSkate.Editor
                 challenge = run.gameObject.AddComponent<RooftopRouteChallenge>();
             }
 
-            challenge.Configure(course.TwoStarHint, course.ThreeStarHint, course.TwoStarSteps, course.ThreeStarSteps);
+            // @trace NUM-002, NUM-005
+            // 判定盒随关序收紧：01 关 1.35 倍，20 关 0.65 倍。
+            float tolerance = CampaignStageTuning.Tolerance(stageNumber);
+            challenge.Configure(course.TwoStarHint, course.ThreeStarHint,
+                RooftopRouteChallenge.Scale(course.TwoStarSteps, tolerance),
+                RooftopRouteChallenge.Scale(course.ThreeStarSteps, tolerance));
             EditorUtility.SetDirty(challenge);
         }
 

@@ -8,9 +8,6 @@ namespace StreetSkate
         [SerializeField] private bool trackControls;
         [SerializeField] private RooftopWallTrack[] wallTracks = Array.Empty<RooftopWallTrack>();
 
-        private const float AirLiftAcceleration = 6f;
-        private const float AirLiftTopSpeed = 14f;
-        private const float GroundLiftAngle = 13f;
         private const float LandingLookAheadTime = 0.1f;
         private const float LandingLookAheadDistance = 1.35f;
         private float noseAngle;
@@ -33,25 +30,10 @@ namespace StreetSkate
 
         private void ApplyNoseLift(bool grounded, Collider2D rail, Vector2 normal, float step, bool canLift)
         {
-            bool lifting = canLift && ReadNoseLift() && rail == null;
-            float target = lifting ? (grounded ? GroundLiftAngle : 23f) : 0f;
-            noseAngle = Mathf.MoveTowards(noseAngle, target, (lifting ? 54f : 96f) * step);
-
-            float slope = grounded ? Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg : LandingSlope();
-            AlignBoard(slope + noseAngle, grounded: grounded);
-            if (grounded && lifting)
-            {
-                float angle = body.rotation * Mathf.Deg2Rad;
-                float rearLever = footprint.size.x * 0.5f * Mathf.Cos(angle) - footprint.offset.y * Mathf.Sin(angle);
-                float rearLoad = body.mass * -Physics2D.gravity.y * body.gravityScale * Mathf.Max(0f, rearLever);
-                body.AddTorque(rearLoad * Mathf.Clamp01(noseAngle / GroundLiftAngle));
-            }
-
-            if (!grounded && lifting && !braking && body.velocity.x < AirLiftTopSpeed)
-            {
-                float acceleration = Mathf.Min(AirLiftAcceleration, (AirLiftTopSpeed - body.velocity.x) / step);
-                body.AddForce(Vector2.right * (body.mass * acceleration));
-            }
+            // v4 A 案：接地 LIFT = 减速（见 RooftopSkater.Update），腾空 LIFT = 受控旋转。
+            // 旧翘头扭矩与空中前向加速已移除，改由 RooftopSkater.Flip.cs 接管。
+            // @trace MECH-004
+            ApplyAirControl(grounded, rail, normal, step, canLift);
         }
 
         private float LandingSlope()

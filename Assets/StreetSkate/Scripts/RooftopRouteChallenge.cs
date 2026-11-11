@@ -26,6 +26,11 @@ namespace StreetSkate
 
             internal Action Kind => action;
 
+            internal Step Scaled(float factor)
+            {
+                return new Step(action, position, halfSize * factor, target);
+            }
+
             internal bool Matches(Action kind, Vector2 point, UnityEngine.Object source)
             {
                 Vector2 offset = point - position;
@@ -61,6 +66,19 @@ namespace StreetSkate
                 last = Mathf.Min(last, Mathf.Max(a, b));
                 return first <= last;
             }
+        }
+
+        /// <summary>
+        /// 按关卡难度系数缩放整组判定盒。容错越小，路线考核越严。
+        /// @trace NUM-002, NUM-005
+        /// </summary>
+        public static Step[] Scale(Step[] steps, float factor)
+        {
+            if (steps == null) return Array.Empty<Step>();
+            factor = Mathf.Clamp(factor, 0.5f, 1.5f);
+            var scaled = new Step[steps.Length];
+            for (int i = 0; i < steps.Length; i++) scaled[i] = steps[i].Scaled(factor);
+            return scaled;
         }
 
         [SerializeField] private string twoStarHint;

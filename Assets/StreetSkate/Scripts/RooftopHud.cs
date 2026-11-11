@@ -43,6 +43,7 @@ namespace StreetSkate
         private static readonly Color OverchargeOrange = new Color32(255, 130, 98, 255);
 
         public bool MapOpen => mapPanel != null && mapPanel.activeSelf;
+        public string TrickSummary { get; set; } = "NO TRICKS";
 
         public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index, bool routeGoals = false)
         {
@@ -172,20 +173,29 @@ namespace StreetSkate
         }
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
-            bool fellFromLoop = false, string nextGoal = null, int bestScore = -1)
+            bool fellFromLoop = false, string nextGoal = null, int bestScore = -1, float bestTime = -1f,
+            bool newRecord = false, bool flipBailed = false)
         {
             speedLabel.text = "00  KM/H";
             displayedSpeed = 0;
-            resultTitle.text = finished ? "ROUTE CLEARED" : fellFromLoop ? "FELL FROM THE LOOP" :
+            resultTitle.text = finished ? (newRecord ? "NEW RECORD  /  ROUTE CLEARED" : "ROUTE CLEARED") :
+                fellFromLoop ? "FELL FROM THE LOOP" : flipBailed ? "BAILED THE FLIP" :
                 hitBarrier ? "HIT A BARRIER" : "MISSED THE ROOF";
             resultDetail.text = finished
-                ? $"{stars}/3 STARS   /   {score} PTS   /   {elapsed:0.0}s"
+                ? $"{stars}/3 STARS   /   {elapsed:0.0}s   /   {score} PTS"
                 : $"{count}/{total} TAGS   /   {score} PTS";
-            if (finished && bestScore >= 0)
+            if (finished)
             {
-                resultDetail.text = $"{stars}/3 STARS   /   {elapsed:0.0}s   /   {score} PTS   /   BEST {bestScore}";
+                if (bestScore >= 0) resultDetail.text += $"   /   BEST {bestScore}";
+                if (bestTime > 0f && !float.IsPositiveInfinity(bestTime))
+                {
+                    resultDetail.text += $"\n<size=16>BEST TIME   {bestTime:0.0}s" +
+                        (newRecord ? "   /   NEW RECORD" : "") + "</size>";
+                }
+                if (!string.IsNullOrEmpty(nextGoal))
+                    resultDetail.text += $"\n<size=16>NEXT   /   {nextGoal}</size>";
+                resultDetail.text += $"\n<size=16>FLIPS   /   {TrickSummary}</size>";
             }
-            if (finished && !string.IsNullOrEmpty(nextGoal)) resultDetail.text += $"\n<size=18>NEXT   /   {nextGoal}</size>";
             if (retryLabel != null)
             {
                 retryLabel.text = checkpoint && !finished ? "CHECKPOINT" : campaign == null ? "ENTER  RETRY" : "TRY AGAIN";

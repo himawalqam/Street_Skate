@@ -41,6 +41,24 @@ namespace StreetSkate
             return PlayerPrefs.GetInt(Key(index, "score"), 0);
         }
 
+        /// <summary>最佳通关时间（秒）；未通关返回正无穷。</summary>
+        public float GetBestTime(int index)
+        {
+            return PlayerPrefs.GetFloat(Key(index, "time"), float.PositiveInfinity);
+        }
+
+        /// <summary>关卡内已到达的检查点索引，-1 表示无进度。@trace LEV-007</summary>
+        public int GetSavedCheckpoint(int index)
+        {
+            return PlayerPrefs.GetInt(Key(index, "checkpoint"), -1);
+        }
+
+        public void SetSavedCheckpoint(int index, int value)
+        {
+            PlayerPrefs.SetInt(Key(index, "checkpoint"), value);
+            PlayerPrefs.Save();
+        }
+
         public bool IsUnlocked(int index)
         {
             return index >= 0 && index < levels.Length && (index == 0 || GetStars(index - 1) > 0);
