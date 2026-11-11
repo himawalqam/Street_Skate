@@ -1,0 +1,182 @@
+{
+  "projectDir": "E:\\PrivateFile\\UnityProject\\Street_Skate",
+  "errorCount": 5,
+  "warningCount": 3,
+  "items": [
+    {
+      "level": "error",
+      "check": "layout",
+      "message": "缺少必需目录: Assets/Scripts",
+      "path": "Assets/Scripts",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "error",
+      "check": "layout",
+      "message": "缺少必需目录: Assets/Art",
+      "path": "Assets/Art",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "error",
+      "check": "layout",
+      "message": "缺少必需目录: Assets/Audio",
+      "path": "Assets/Audio",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "error",
+      "check": "layout",
+      "message": "缺少必需目录: Assets/Prefabs",
+      "path": "Assets/Prefabs",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "warn",
+      "check": "projectVersion",
+      "message": "版本号格式不常见，请人工确认: 2022.3.62f3c1",
+      "path": "ProjectSettings/ProjectVersion.txt",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "info",
+      "check": "manifest",
+      "message": "包依赖 43 项，格式合法",
+      "path": "Packages/manifest.json",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "info",
+      "check": "metaPairing",
+      "message": "132 个文件与 14 个目录的元数据配对完整",
+      "path": "",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "info",
+      "check": "guidUnique",
+      "message": "146 个 GUID 全部唯一",
+      "path": "",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "error",
+      "check": "scenes",
+      "message": "有 1 个场景未写入构建列表（构建后不会被打包）: Assets/Settings/Scenes/URP2DSceneTemplate.unity",
+      "path": "",
+      "hint": "在编辑器的构建设置里把场景加进 Scenes In Build",
+      "files": [
+        "Assets/Settings/Scenes/URP2DSceneTemplate.unity"
+      ]
+    },
+    {
+      "level": "warn",
+      "check": "buildSettings",
+      "message": "以下场景已列入构建列表但处于禁用状态，打包时不会被包含: Assets/StreetSkate/HarborLine.unity, Assets/StreetSkate/Dayline.unity, Assets/Scenes/SampleScene.unity",
+      "path": "",
+      "hint": "确认是刻意禁用，否则勾选启用",
+      "files": [
+        "Assets/Scenes/SampleScene.unity",
+        "Assets/StreetSkate/Dayline.unity",
+        "Assets/StreetSkate/HarborLine.unity"
+      ]
+    },
+    {
+      "level": "info",
+      "check": "csharp",
+      "message": "检查了 19 个 C# 脚本",
+      "path": "",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "warn",
+      "check": "danglingGuids",
+      "message": "有 38 个 GUID（共 1543 处引用）在 Assets 中找不到归属资源，疑似引用已删除资源或指向内置/包内资源。涉及文件示例: Assets/Scenes/SampleScene.unity, Assets/Settings/Renderer2D.asset, Assets/Settings/Scenes/URP2DSceneTemplate.unity, Assets/Settings/UniversalRP.asset, Assets/StreetSkate/Art/Track Fascia.mat, Assets/StreetSkate/Art/Track Tiles/Steel Track Tiles.mat, Assets/StreetSkate/Campaign/Shared/Campaign HUD.prefab, Assets/StreetSkate/Campaign/Shared/Campaign Skater.prefab",
+      "path": "",
+      "hint": "若确认是内置或包内资源，把它的 GUID 写入规格文件 builtinGuidAllowlist 即可消除噪音；否则说明有资源被误删，需要在编辑器里重新指派引用",
+      "files": [
+        "Assets/Scenes/SampleScene.unity",
+        "Assets/Settings/Renderer2D.asset",
+        "Assets/Settings/Scenes/URP2DSceneTemplate.unity",
+        "Assets/Settings/UniversalRP.asset",
+        "Assets/StreetSkate/Art/Track Fascia.mat",
+        "Assets/StreetSkate/Art/Track Tiles/Steel Track Tiles.mat",
+        "Assets/StreetSkate/Campaign/Shared/Campaign HUD.prefab",
+        "Assets/StreetSkate/Campaign/Shared/Campaign Skater.prefab",
+        "Assets/StreetSkate/Campaign/Stages/01_FIRSTPUSH.unity",
+        "Assets/StreetSkate/Campaign/Stages/02_RAILSCHOOL.unity",
+        "Assets/StreetSkate/Campaign/Stages/03_ROOFTOPSTEPS.unity",
+        "Assets/StreetSkate/Campaign/Stages/04_MORNINGCIRCUIT.unity",
+        "Assets/StreetSkate/Campaign/Stages/05_LOADINGDOCKS.unity",
+        "Assets/StreetSkate/Campaign/Stages/06_CRANEYARD.unity",
+        "Assets/StreetSkate/Campaign/Stages/07_SCAFFOLDLINE.unity",
+        "Assets/StreetSkate/Campaign/Stages/08_SHIFTCHANGE.unity",
+        "Assets/StreetSkate/Campaign/Stages/09_WATERFRONT.unity",
+        "Assets/StreetSkate/Campaign/Stages/10_BREAKWATER.unity",
+        "Assets/StreetSkate/Campaign/Stages/11_CONTAINERROOFS.unity",
+        "Assets/StreetSkate/Campaign/Stages/12_HARBORCIRCUIT.unity",
+        "Assets/StreetSkate/Campaign/Stages/13_AMBERLINE.unity",
+        "Assets/StreetSkate/Campaign/Stages/14_SUNSETRELAY.unity",
+        "Assets/StreetSkate/Campaign/Stages/15_LONGSHADOWS.unity",
+        "Assets/StreetSkate/Campaign/Stages/16_LASTLIGHT.unity",
+        "Assets/StreetSkate/Campaign/Stages/17_NEONENTRY.unity",
+        "Assets/StreetSkate/Campaign/Stages/18_NIGHTFREIGHT.unity",
+        "Assets/StreetSkate/Campaign/Stages/19_SKYLINERELAY.unity",
+        "Assets/StreetSkate/Campaign/Stages/20_MIDNIGHTRUN.unity",
+        "Assets/StreetSkate/Dayline.unity",
+        "Assets/StreetSkate/Harbor/Deck Coping.asset",
+        "Assets/StreetSkate/Harbor/Harbor Decks Palette.prefab",
+        "Assets/StreetSkate/Harbor/Hazard Edge.asset",
+        "Assets/StreetSkate/Harbor/Service Vent.asset",
+        "Assets/StreetSkate/Harbor/Utility Window.asset",
+        "Assets/StreetSkate/Harbor/Wall Panel A.asset",
+        "Assets/StreetSkate/Harbor/Wall Panel B.asset",
+        "Assets/StreetSkate/HarborLine.unity",
+        "Assets/UniversalRenderPipelineGlobalSettings.asset"
+      ]
+    },
+    {
+      "level": "info",
+      "check": "absolutePaths",
+      "message": "未发现机器绝对路径",
+      "path": "",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "info",
+      "check": "traceability",
+      "message": "未提供设计冻结清单，跳过可追溯性检查（加 --freeze 启用）",
+      "path": "",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "info",
+      "check": "compileLog",
+      "message": "未提供编译日志，跳过（加 --compile-log 可校验真实编译结果）",
+      "path": "",
+      "hint": "",
+      "files": []
+    },
+    {
+      "level": "info",
+      "check": "dotnetBuild",
+      "message": "未启用真实编译（加 --dotnet-build 启用，需要解决方案文件与 dotnet）",
+      "path": "",
+      "hint": "",
+      "files": []
+    }
+  ],
+  "scriptVersion": "1.1.0",
+  "ignored": {}
+}
