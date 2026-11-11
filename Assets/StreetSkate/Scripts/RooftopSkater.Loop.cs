@@ -37,7 +37,7 @@ namespace StreetSkate
 
             foreach (RooftopLoopTrack track in loopTracks)
             {
-                if (track.IsApproaching(body.position.x)) return track;
+                if (track.IsApproaching(body.position)) return track;
             }
 
             return null;
@@ -109,6 +109,7 @@ namespace StreetSkate
             }
             if (loopAngle >= 357f && body.position.x >= activeLoop.Entry.x - 0.08f)
             {
+                ObserveRouteLoop(activeLoop);
                 ReleaseLoop();
                 SetLoopHull(false);
                 return false;

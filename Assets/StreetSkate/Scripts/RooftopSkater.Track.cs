@@ -11,6 +11,8 @@ namespace StreetSkate
         private const float AirLiftAcceleration = 6f;
         private const float AirLiftTopSpeed = 14f;
         private const float GroundLiftAngle = 13f;
+        private const float LandingLookAheadTime = 0.1f;
+        private const float LandingLookAheadDistance = 1.35f;
         private float noseAngle;
 
         private bool ReadNoseLift()
@@ -35,7 +37,7 @@ namespace StreetSkate
             float target = lifting ? (grounded ? GroundLiftAngle : 23f) : 0f;
             noseAngle = Mathf.MoveTowards(noseAngle, target, (lifting ? 54f : 96f) * step);
 
-            float slope = grounded ? Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg : 0f;
+            float slope = grounded ? Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg : LandingSlope();
             AlignBoard(slope + noseAngle, grounded: grounded);
             if (grounded && lifting)
             {
@@ -50,6 +52,30 @@ namespace StreetSkate
                 float acceleration = Mathf.Min(AirLiftAcceleration, (AirLiftTopSpeed - body.velocity.x) / step);
                 body.AddForce(Vector2.right * (body.mass * acceleration));
             }
+        }
+
+        private float LandingSlope()
+        {
+            Vector2 velocity = body.velocity;
+            if (velocity.y >= -1f) return 0f;
+
+            Collider2D shape = loopHull != null && loopHull.enabled ? loopHull : footprint;
+            float distance = Mathf.Min(velocity.magnitude * LandingLookAheadTime, LandingLookAheadDistance);
+            int count = shape.Cast(velocity.normalized, groundFilter, groundHits, distance);
+            float closest = distance;
+            float slope = 0f;
+            for (int index = 0; index < count; index++)
+            {
+                RaycastHit2D hit = groundHits[index];
+                if (hit.distance <= 0f || hit.distance >= closest || hit.normal.y < 0.65f ||
+                    Vector2.Dot(velocity, hit.normal) >= 0f || hit.point.y > body.position.y) continue;
+
+                closest = hit.distance;
+                slope = Mathf.Atan2(-hit.normal.x, hit.normal.y) * Mathf.Rad2Deg;
+            }
+
+            // Prepare for the slope while airborne without changing the trajectory or snapping to it.
+            return slope * (1f - closest / distance);
         }
 
         private void AlignBoard(float angle, float angularSpeed = 0f, bool grounded = false)

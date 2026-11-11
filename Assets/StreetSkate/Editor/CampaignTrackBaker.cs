@@ -16,16 +16,24 @@ namespace StreetSkate.Editor
         private const string TrackTiles = Art + "/Track Tiles";
         private const string MeshFolder = Campaign + "/Track Geometry";
         private const string RouteName = "02  Skatepark course";
-        private const string BackupFolder = "Library/StreetSkateTrackBackup";
-        private const int ReviewedStage = 14;
+        private const string BackupFolder = "Library/StreetSkateBeforeCampaignRedesign";
+        private const int StageCount = 20;
+        private static readonly Vector2 Spawn = new Vector2(2.4f, 0.05f);
 
-        [MenuItem("Street Skate/Bake Campaign Tracks (Keep 01 and 14)")]
+        [MenuItem("Street Skate/Bake Campaign Routes")]
         public static void Bake()
         {
-            BakeCourses(0);
+            BakeCourses(1, StageCount);
         }
 
-        private static void BakeCourses(int stage)
+        public static void BakeStage(int stage)
+        {
+            if (stage < 1 || stage > StageCount) throw new ArgumentOutOfRangeException(nameof(stage));
+
+            BakeCourses(stage, stage);
+        }
+
+        private static void BakeCourses(int first, int last)
         {
             Scene active = SceneManager.GetActiveScene();
             if (EditorApplication.isPlayingOrWillChangePlaymode || Enumerable.Range(0, SceneManager.sceneCount)
@@ -35,9 +43,9 @@ namespace StreetSkate.Editor
             }
 
             var campaign = AssetDatabase.LoadAssetAtPath<RooftopCampaign>(Campaign + "/Rooftop Campaign.asset");
-            if (campaign.Count != CampaignTrackCourse.Routes.Length + 1)
+            if (campaign == null || campaign.Count != StageCount)
             {
-                throw new InvalidOperationException("The track layouts must cover every stage after First Push.");
+                throw new InvalidOperationException($"The campaign must contain {StageCount} levels.");
             }
 
             Material material = TrackMaterial();
@@ -47,42 +55,49 @@ namespace StreetSkate.Editor
             Sprite tag = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/GoldTag.png");
             if (tag == null || contact == null) throw new InvalidOperationException("Missing campaign track art or contact material.");
             Directory.CreateDirectory(BackupFolder);
-            var campaignData = new SerializedObject(campaign);
-            int bakedCount = 0;
-            for (int index = 1; index < campaign.Count; index++)
+            try
             {
-                if (index + 1 == ReviewedStage || (stage > 0 && index + 1 != stage)) continue;
-
-                string name = campaign.GetLevel(index).SceneName;
-                string path = Campaign + "/Stages/" + name + ".unity";
-                string backup = Path.Combine(BackupFolder, name + ".unity");
-                if (!File.Exists(backup)) File.Copy(path, backup);
-
-                Scene scene = SceneManager.GetSceneByPath(path);
-                bool alreadyOpen = scene.isLoaded;
-                if (!alreadyOpen) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                try
+                for (int stage = first; stage <= last; stage++)
                 {
-                    int tags = BakeScene(scene, index, material, contact, tag, hazard, boostArrow, out Mesh mesh);
-                    if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
+                    BakeStage(campaign.GetLevel(stage - 1).SceneName, stage - 1, material, contact, tag, hazard, boostArrow);
+                }
 
-                    SerializedProperty level = campaignData.FindProperty("levels").GetArrayElementAtIndex(index);
-                    level.FindPropertyRelative("twoStars").intValue = Mathf.CeilToInt(tags * 0.43f) * 100;
-                    level.FindPropertyRelative("threeStars").intValue = Mathf.CeilToInt(tags * 0.82f) * 100;
-                    campaignData.ApplyModifiedPropertiesWithoutUndo();
-                    AssetDatabase.SaveAssetIfDirty(mesh);
-                    AssetDatabase.SaveAssetIfDirty(campaign);
-                    bakedCount++;
-                }
-                finally
-                {
-                    if (!alreadyOpen) EditorSceneManager.CloseScene(scene, true);
-                }
+                AssetDatabase.SaveAssetIfDirty(material);
+                Debug.Log($"Baked Street Skate campaign routes {first:00}–{last:00}.");
             }
+            finally
+            {
+                if (active.isLoaded && SceneManager.GetActiveScene() != active) SceneManager.SetActiveScene(active);
+            }
+        }
 
-            SceneManager.SetActiveScene(active);
-            AssetDatabase.SaveAssetIfDirty(material);
-            Debug.Log($"Baked {bakedCount} skatepark courses.");
+        private static void BakeStage(string name, int index, Material material, PhysicsMaterial2D contact,
+            Sprite tag, Sprite hazard, Sprite boostArrow)
+        {
+            string path = Campaign + "/Stages/" + name + ".unity";
+            BackUp(path);
+            BackUp(MeshFolder + "/" + name + ".asset");
+
+            Scene scene = SceneManager.GetSceneByPath(path);
+            bool alreadyOpen = scene.isLoaded;
+            if (!alreadyOpen) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            try
+            {
+                Mesh mesh = BakeScene(scene, index, material, contact, tag, hazard, boostArrow);
+                if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
+
+                AssetDatabase.SaveAssetIfDirty(mesh);
+            }
+            finally
+            {
+                if (!alreadyOpen) EditorSceneManager.CloseScene(scene, true);
+            }
+        }
+
+        private static void BackUp(string path)
+        {
+            string backup = Path.Combine(BackupFolder, Path.GetFileName(path));
+            if (File.Exists(path) && !File.Exists(backup)) File.Copy(path, backup);
         }
 
         private static Material TrackMaterial()
@@ -116,8 +131,12 @@ namespace StreetSkate.Editor
                 AssetDatabase.CreateAsset(material, materialPath);
             }
 
-            material.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
-            EditorUtility.SetDirty(material);
+            Texture2D texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (material.mainTexture != texture)
+            {
+                material.mainTexture = texture;
+                EditorUtility.SetDirty(material);
+            }
             return material;
         }
 
@@ -152,19 +171,32 @@ namespace StreetSkate.Editor
             return sprite;
         }
 
-        private static int BakeScene(Scene scene, int index, Material material, PhysicsMaterial2D contact, Sprite tag,
-            Sprite hazard, Sprite boostArrow, out Mesh mesh)
+        private static Mesh BakeScene(Scene scene, int index, Material material, PhysicsMaterial2D contact,
+            Sprite tag, Sprite hazard, Sprite boostArrow)
         {
             GameObject[] roots = scene.GetRootGameObjects();
             RooftopRun run = roots.Select(root => root.GetComponent<RooftopRun>()).Single(component => component != null);
             RooftopSkater rider = roots.Select(root => root.GetComponent<RooftopSkater>()).Single(component => component != null);
-            RooftopCamera camera = roots.Select(root => root.GetComponent<RooftopCamera>()).Single(component => component != null);
+            RooftopCamera camera = roots.Select(root => root.GetComponent<RooftopCamera>()).SingleOrDefault(component => component != null);
 
             var root = new GameObject(RouteName);
             SceneManager.MoveGameObjectToScene(root, scene);
-            CampaignTrackCourse.Section[] route = CampaignTrackCourse.Routes[index - 1];
             var course = new CampaignTrackCourse(root.transform, contact, index, hazard, boostArrow);
-            mesh = SaveMesh(scene.name, course.Build(route));
+            Mesh mesh;
+            try
+            {
+                Mesh generated = course.Build();
+                ValidateCourse(course, scene.name);
+                CampaignRouteArt.Decorate(root.transform, index, course.Landmarks, course.Branches,
+                    course.HazardEdges, course.Landings, course.DeckHeightAt);
+                mesh = SaveMesh(scene.name, generated);
+            }
+            catch
+            {
+                UnityEngine.Object.DestroyImmediate(root);
+                throw;
+            }
+
             root.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = root.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = material;
@@ -172,14 +204,13 @@ namespace StreetSkate.Editor
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
-            Vector2 spawn = new Vector2(2.4f, 0.05f);
-            Transform start = Marker(root.transform, "Start", spawn);
+            Transform start = Marker(root.transform, "Start", Spawn);
             Transform finish = Marker(root.transform, "Finish", course.Finish);
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
-            BindRun(run, start, finish, checkpoints, tags, route, course.Starts);
-            BindRider(rider, spawn, course);
-            BindCamera(roots, camera, route, course.Starts, course.Finish.x);
+            BindRun(run, start, finish, checkpoints, tags, course);
+            BindRider(rider, course);
+            if (camera != null) BindCamera(roots, camera, course);
 
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
             foreach (GameObject previous in roots)
@@ -191,15 +222,35 @@ namespace StreetSkate.Editor
             }
 
             EditorSceneManager.MarkSceneDirty(scene);
-            return tags.Length;
+            return mesh;
+        }
+
+        private static void ValidateCourse(CampaignTrackCourse course, string name)
+        {
+            int acts = course.Starts.Count;
+            if (acts < 2 || acts != course.Cues.Count || acts != course.TallShots.Count ||
+                acts != course.Landmarks.Count || course.Finish.x <= Spawn.x ||
+                course.TwoStarSteps.Length == 0 || course.ThreeStarSteps.Length == 0)
+            {
+                throw new InvalidOperationException($"Incomplete route layout or challenge for {name}.");
+            }
+
+            float previous = Spawn.x;
+            foreach (Vector2 checkpoint in course.Checkpoints)
+            {
+                if (checkpoint.x <= previous || checkpoint.x >= course.Finish.x)
+                {
+                    throw new InvalidOperationException($"Checkpoints in {name} must be ordered between spawn and finish.");
+                }
+
+                previous = checkpoint.x;
+            }
         }
 
         private static bool IsOldRouteRoot(GameObject root)
         {
-            string name = root.name;
-            return name.StartsWith("02  ", StringComparison.Ordinal) || name.StartsWith("03  ", StringComparison.Ordinal) ||
-                name.StartsWith("04  ", StringComparison.Ordinal) || name.StartsWith("05  ", StringComparison.Ordinal) ||
-                name.StartsWith("06  ", StringComparison.Ordinal);
+            return root.name == "02  Roof Tilemap" || root.name == "03  Rails and ramps" ||
+                root.name == "04  Route props" || root.name == "05  Gold tags" || root.name == "06  Route markers";
         }
 
         private static Mesh SaveMesh(string name, Mesh mesh)
@@ -251,25 +302,31 @@ namespace StreetSkate.Editor
         }
 
         private static void BindRun(RooftopRun run, Transform start, Transform finish, Transform[] checkpoints, Transform[] tags,
-            CampaignTrackCourse.Section[] route, IReadOnlyList<float> starts)
+            CampaignTrackCourse course)
         {
             var data = new SerializedObject(run);
             data.FindProperty("spawn").objectReferenceValue = start;
             data.FindProperty("finish").objectReferenceValue = finish;
-            data.FindProperty("fallHeight").floatValue = -6.5f;
+            data.FindProperty("fallHeight").floatValue = -15f;
             data.FindProperty("gates").arraySize = 0;
             data.FindProperty("lifts").arraySize = 0;
             SetReferences(data.FindProperty("pickups"), tags);
             SetReferences(data.FindProperty("checkpoints"), checkpoints);
             SerializedProperty cues = data.FindProperty("cues");
-            cues.arraySize = route.Length + 1;
-            SetCue(cues.GetArrayElementAtIndex(0), 0f, "HOLD RIGHT TO PUSH   /   A OR LEFT TO LIFT");
-            for (int i = 0; i < route.Length; i++)
+            cues.arraySize = course.Cues.Count;
+            for (int i = 0; i < course.Cues.Count; i++)
             {
-                CampaignTrackCourse.Section section = route[i];
-                SetCue(cues.GetArrayElementAtIndex(i + 1), starts[i], Cue(section));
+                SetCue(cues.GetArrayElementAtIndex(i), course.Starts[i], course.Cues[i]);
             }
+
             data.ApplyModifiedPropertiesWithoutUndo();
+            if (!run.TryGetComponent(out RooftopRouteChallenge challenge))
+            {
+                challenge = run.gameObject.AddComponent<RooftopRouteChallenge>();
+            }
+
+            challenge.Configure(course.TwoStarHint, course.ThreeStarHint, course.TwoStarSteps, course.ThreeStarSteps);
+            EditorUtility.SetDirty(challenge);
         }
 
         private static void SetCue(SerializedProperty cue, float x, string text)
@@ -278,23 +335,9 @@ namespace StreetSkate.Editor
             cue.FindPropertyRelative("text").stringValue = text;
         }
 
-        private static string Cue(CampaignTrackCourse.Section section)
+        private static void BindRider(RooftopSkater rider, CampaignTrackCourse course)
         {
-            string count = section.Count > 1 ? $" x{section.Count}" : "";
-            switch (section.Kind)
-            {
-                case CampaignTrackCourse.Track.Stairs: return $"STAIR RAIL{count}   /   OLLIE ONTO THE HANDRAIL";
-                case CampaignTrackCourse.Track.Rollers: return $"PUMP TRACK{count}   /   LIFT OVER THE CREST";
-                case CampaignTrackCourse.Track.Bowl: return $"HALF PIPE{count}   /   RELEASE OLLIE ON THE WAY UP";
-                case CampaignTrackCourse.Track.Wall: return $"WALL TRANSFER{count}   /   GAIN SPEED DOWNHILL, LIFT AFTER THE LIP";
-                case CampaignTrackCourse.Track.Loop: return $"LOOP{count}   /   SPEED TO LOOP, SLOW TO BYPASS";
-                default: throw new ArgumentOutOfRangeException();
-            }
-        }
-
-        private static void BindRider(RooftopSkater rider, Vector2 spawn, CampaignTrackCourse course)
-        {
-            rider.transform.position = spawn;
+            rider.transform.position = Spawn;
             var data = new SerializedObject(rider);
             data.FindProperty("trackControls").boolValue = true;
             data.FindProperty("barriers").arraySize = 0;
@@ -319,29 +362,28 @@ namespace StreetSkate.Editor
             data.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static void BindCamera(GameObject[] roots, RooftopCamera camera, CampaignTrackCourse.Section[] route,
-            IReadOnlyList<float> starts, float finish)
+        private static void BindCamera(GameObject[] roots, RooftopCamera camera, CampaignTrackCourse course)
         {
             var confiner = roots.Single(root => root.name == "Camera framing bounds").GetComponent<PolygonCollider2D>();
             confiner.transform.position = Vector3.zero;
             confiner.offset = Vector2.zero;
             confiner.pathCount = 1;
-            confiner.SetPath(0, new[] { new Vector2(-18f, -10f), new Vector2(finish + 20f, -10f),
-                new Vector2(finish + 20f, 16f), new Vector2(-18f, 16f) });
+            float finish = course.Finish.x;
+            confiner.SetPath(0, new[] { new Vector2(-18f, -16f), new Vector2(finish + 20f, -16f),
+                new Vector2(finish + 20f, 22f), new Vector2(-18f, 22f) });
 
             var data = new SerializedObject(camera);
             SerializedProperty shots = data.FindProperty("shots");
-            shots.arraySize = route.Length;
-            for (int i = 0; i < route.Length; i++)
+            shots.arraySize = course.Starts.Count;
+            for (int i = 0; i < course.Starts.Count; i++)
             {
                 SerializedProperty shot = shots.GetArrayElementAtIndex(i);
-                CampaignTrackCourse.Track kind = route[i].Kind;
-                bool tall = kind == CampaignTrackCourse.Track.Loop || kind == CampaignTrackCourse.Track.Wall;
-                shot.FindPropertyRelative("from").floatValue = starts[i] - (i == 0 ? 9f : 4f);
-                shot.FindPropertyRelative("to").floatValue = i + 1 < route.Length ? starts[i + 1] - 4f : finish + 10f;
-                shot.FindPropertyRelative("size").floatValue = tall ? 5.2f : 4.35f;
+                bool tall = course.TallShots[i];
+                shot.FindPropertyRelative("from").floatValue = course.Starts[i] - (i == 0 ? 9f : 4f);
+                shot.FindPropertyRelative("to").floatValue = i + 1 < course.Starts.Count ? course.Starts[i + 1] - 4f : finish + 10f;
+                shot.FindPropertyRelative("size").floatValue = tall ? 5.45f : 4.45f;
                 shot.FindPropertyRelative("screenY").floatValue = tall ? 0.67f : 0.59f;
-                shot.FindPropertyRelative("forwardRoom").floatValue = tall ? 0.13f : 0.17f;
+                shot.FindPropertyRelative("forwardRoom").floatValue = tall ? 0.16f : 0.18f;
                 shot.FindPropertyRelative("speedZoom").floatValue = tall ? 0.65f : 0.38f;
                 shot.FindPropertyRelative("verticalDamping").floatValue = tall ? 1.05f : 0.62f;
             }

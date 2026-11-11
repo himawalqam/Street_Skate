@@ -51,6 +51,7 @@ namespace StreetSkate
         private float cameraStart;
         private float cameraEnd;
         private float trackProgress;
+        private RooftopRouteChallenge routeChallenge;
 
         private int Score => collected * TagPoints + trickScore;
         private int ChainPoints => chainRails.Count * (100 + 25 * (chainRails.Count - 1));
@@ -60,8 +61,22 @@ namespace StreetSkate
             savedPickups = new bool[pickups.Length];
             cameraStart = spawn.position.x + 3.5f;
             cameraEnd = finish.position.x - 2f;
-            hud.Bind(this, rider, campaign, stageIndex);
+            if (TryGetComponent(out RooftopRouteChallenge challenge) && challenge.isActiveAndEnabled && challenge.IsConfigured)
+            {
+                routeChallenge = challenge;
+                rider.ObserveRoute(challenge);
+                rider.RouteSampled += SampleRoute;
+            }
+            hud.Bind(this, rider, campaign, stageIndex, routeChallenge != null);
             Restart();
+        }
+
+        private void OnDestroy()
+        {
+            if (routeChallenge == null || rider == null) return;
+
+            rider.RouteSampled -= SampleRoute;
+            rider.ObserveRoute(null);
         }
 
         private void Update()
@@ -102,22 +117,26 @@ namespace StreetSkate
                 return;
             }
 
-            elapsed += Time.deltaTime;
             Vector2 position = rider.transform.position;
+            if (routeChallenge == null) elapsed += Time.deltaTime;
             if (rider.HitBarrier || rider.LoopFallImpact || position.y < fallHeight)
             {
                 state = RunState.Fell;
                 rider.StopRide(true);
                 PauseMechanisms(true);
                 chainRails.Clear();
+                if (routeChallenge != null) routeChallenge.ResetAttempt(checkpointIndex >= 0);
                 hud.SetScore(Score, 0);
                 hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0,
                     rider.LoopFallImpact);
                 return;
             }
 
-            CollectNearby(rider.PickupCenter);
-            if (!rider.IsGuided) SaveReachedCheckpoints(position.x);
+            if (routeChallenge == null)
+            {
+                CollectNearby(rider.PickupCenter);
+                if (!rider.IsGuided) SaveReachedCheckpoints(position.x);
+            }
             float progress = Mathf.InverseLerp(spawn.position.x, finish.position.x, position.x);
             if (rider.UsesTrackControls)
             {
@@ -127,16 +146,39 @@ namespace StreetSkate
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge, RouteHint(position.x));
             hud.SetScore(Score, ChainPoints);
 
-            if (position.x >= finish.position.x && position.y > finish.position.y - 0.55f)
-            {
-                CompleteLevel();
-            }
+            if (routeChallenge == null && ReachedFinish(position)) CompleteLevel();
         }
 
         private void FixedUpdate()
         {
-            if (state != RunState.Riding || rider.HitBarrier || hud.MapOpen) return;
+            if (routeChallenge != null || state != RunState.Riding || rider.HitBarrier || hud.MapOpen) return;
 
+            CollectRailChain();
+        }
+
+        private void SampleRoute(Vector2 position)
+        {
+            if (state != RunState.Riding || hud.MapOpen) return;
+
+            // This sample follows the rider's contact and action checks for the same physics step.
+            elapsed += Time.fixedDeltaTime;
+            if (rider.LoopFallImpact || position.y < fallHeight) return;
+
+            CollectRailChain();
+            CollectNearby(rider.PickupCenter);
+            if (rider.IsGuided) return;
+
+            SaveReachedCheckpoints(position.x);
+            if (ReachedFinish(position)) CompleteLevel();
+        }
+
+        private bool ReachedFinish(Vector2 position)
+        {
+            return position.x >= finish.position.x && position.y > finish.position.y - 0.55f;
+        }
+
+        private void CollectRailChain()
+        {
             Collider2D rail = rider.GrindingRail;
             if (rail != null && !scoredRails.Contains(rail)) chainRails.Add(rail);
             if (rider.IsOnDeck && chainRails.Count > 0) BankChain();
@@ -159,6 +201,7 @@ namespace StreetSkate
                 savedTrickScore = trickScore;
                 savedRails.Clear();
                 savedRails.UnionWith(scoredRails);
+                if (routeChallenge != null) routeChallenge.SaveCheckpoint();
                 for (int i = 0; i < pickups.Length; i++)
                 {
                     savedPickups[i] = pickups[i].gameObject.activeSelf;
@@ -171,17 +214,20 @@ namespace StreetSkate
             state = RunState.Finished;
             PauseMechanisms(true);
             BankChain();
-            int stars = campaign == null ? 1 : campaign.EarnedStars(stageIndex, Score);
-            if (campaign != null) campaign.RecordClear(stageIndex, stars, elapsed);
+            int stars = routeChallenge != null ? routeChallenge.EarnedStars : campaign == null ? 1 : campaign.EarnedStars(stageIndex, Score);
+            if (campaign != null) campaign.RecordClear(stageIndex, stars, elapsed, Score, routeChallenge != null);
             rider.StopRide(false);
             hud.SetScore(Score, 0);
-            hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false);
+            int bestScore = campaign != null && routeChallenge != null ? campaign.GetBestScore(stageIndex) : -1;
+            hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false,
+                nextGoal: RouteGoal(stars), bestScore: bestScore);
         }
 
         public void Restart()
         {
             checkpointIndex = -1;
             elapsed = 0f;
+            if (routeChallenge != null) routeChallenge.ResetAttempt(false);
             ResetRun();
         }
 
@@ -265,6 +311,14 @@ namespace StreetSkate
             return "ROLL   /   HOLD AND RELEASE OLLIE";
         }
 
+        private string RouteGoal(int stars)
+        {
+            if (routeChallenge == null) return null;
+
+            if (campaign != null) stars = Mathf.Max(stars, campaign.GetRouteStars(stageIndex));
+            return routeChallenge.NextGoal(stars);
+        }
+
         private void ResetRun()
         {
             state = RunState.Ready;
@@ -305,7 +359,8 @@ namespace StreetSkate
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
             }
-            hud.ShowReady(pickups.Length, RouteHint(restart.x));
+            string goal = routeChallenge == null ? null : RouteGoal(routeChallenge.EarnedStars) ?? routeChallenge.NextGoal(2);
+            hud.ShowReady(pickups.Length, goal ?? RouteHint(restart.x));
             hud.SetCollection(collected, pickups.Length);
             hud.SetScore(Score, 0);
             trackProgress = Mathf.InverseLerp(spawn.position.x, finish.position.x, restart.x);

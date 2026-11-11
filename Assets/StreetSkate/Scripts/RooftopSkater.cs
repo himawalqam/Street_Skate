@@ -14,12 +14,15 @@ namespace StreetSkate
         [SerializeField, Min(0.1f)] private float peakJump = 11.8f;
 
         public const float ChargePeak = 0.8f;
+        public const float ChargePeakTolerance = 0.07f;
 
         public enum Control { Left, Right, Jump }
 
         private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind }
 
         private const float TopSpeed = 9.4f;
+        private const float MomentumDrag = 0.6f;
+        private const float JumpBufferDuration = 0.16f;
         private const float TuckEnterSpeed = 8.25f;
         private const float TuckExitSpeed = 7.4f;
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
@@ -104,6 +107,7 @@ namespace StreetSkate
             approachSpeed = 0f;
             wasGrounded = false;
             HitBarrier = false;
+            ResetRouteMotion();
             CancelControls();
             acceptingInput = true;
             Face(1f);
@@ -133,6 +137,7 @@ namespace StreetSkate
 
         public void SetPaused(bool value)
         {
+            if (value && !paused && !routeAirborne) routeHasSupport = false;
             paused = value;
             body.simulated = IsRiding && !paused;
             if (paused) CancelControls();
@@ -199,11 +204,13 @@ namespace StreetSkate
 
         private void QueueJump(float charge)
         {
-            float power = charge <= ChargePeak
-                ? Mathf.SmoothStep(0f, 1f, charge / ChargePeak)
-                : Mathf.SmoothStep(1f, 0f, (charge - ChargePeak) / (1f - ChargePeak));
+            float peakStart = ChargePeak - ChargePeakTolerance;
+            float peakEnd = ChargePeak + ChargePeakTolerance;
+            float power = charge < peakStart
+                ? Mathf.SmoothStep(0f, 1f, charge / peakStart)
+                : Mathf.SmoothStep(1f, 0f, (charge - peakEnd) / (1f - peakEnd));
             bufferedJump = Mathf.Lerp(shortJump, peakJump, power);
-            jumpBuffer = 0.14f;
+            jumpBuffer = JumpBufferDuration;
         }
 
         private void OnApplicationFocus(bool focused)
@@ -238,7 +245,11 @@ namespace StreetSkate
             RooftopWallTrack wall = trackControls ? FindWallTrack() : null;
             if (trackControls) UseApproachHull(loopApproach, wall);
             int contactCount = body.GetContacts(contacts);
-            if (trackControls && RideLoop(loopApproach, contactCount)) return;
+            if (trackControls && RideLoop(loopApproach, contactCount))
+            {
+                ObserveGuidedRoute();
+                return;
+            }
 
             if (HasBarrierImpact(contactCount))
             {
@@ -248,15 +259,17 @@ namespace StreetSkate
 
             float step = Time.fixedDeltaTime;
             Vector2 velocity = body.velocity;
-            Collider2D rail = FindRail(contactCount);
-            Vector2 normal = Vector2.up;
+            Collider2D rail = FindRail(contactCount, out Vector2 normal);
             RooftopLift lift = null;
             bool supported = rail == null && FindDeck(out normal, out lift, wall?.Surface);
             float liftSpeed = lift != null ? lift.VerticalSpeed : 0f;
             float supportSpeed = trackControls ? Vector2.Dot(velocity, normal) : velocity.y;
             bool grounded = rail != null || supported && (wasGrounded || supportSpeed <= liftSpeed + 0.15f);
-            GrindingRail = Mathf.Abs(velocity.x) > 0.7f ? rail : null;
+            Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
+            float speedAlongSurface = Vector2.Dot(velocity, tangent);
+            GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
+            ObserveRouteMotion(grounded, rail, wall?.Surface, contactCount);
             groundGrace = wall != null ? 0f : grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
             landingTime = grounded && !wasGrounded && velocity.y < -1f ? 0.2f : Mathf.Max(0f, landingTime - step);
             wasGrounded = grounded;
@@ -266,9 +279,8 @@ namespace StreetSkate
             {
                 if (wall == null || braking)
                 {
-                    Vector2 tangent = trackControls ? new Vector2(normal.y, -normal.x) : Vector2.right;
-                    float speedAlongDeck = Vector2.Dot(velocity, tangent);
-                    velocity += tangent * (GroundSpeed(speedAlongDeck, step, turning, loopApproach != null) - speedAlongDeck);
+                    float targetSpeed = GroundSpeed(speedAlongSurface, step, turning, loopApproach != null);
+                    velocity += tangent * (targetSpeed - speedAlongSurface);
                 }
 
                 if (lift != null) velocity.y = liftSpeed;
@@ -280,7 +292,8 @@ namespace StreetSkate
 
             if (jumpBuffer > 0f && groundGrace > 0f)
             {
-                float rampLift = grounded && rail == null ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
+                ObserveRouteOllie();
+                float rampLift = grounded ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
                 velocity.y = bufferedJump + rampLift + (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
                 GrindingRail = null;
                 IsOnDeck = false;
@@ -300,6 +313,7 @@ namespace StreetSkate
             float speed = Mathf.Abs(velocity.x);
             speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
             SetPose(SelectPose(grounded, speed, turning));
+            RouteSampled?.Invoke(body.position);
         }
 
         private float GroundSpeed(float speed, float step, bool turning, bool carryLoopSpeed)
@@ -308,8 +322,14 @@ namespace StreetSkate
             if (IsGrinding) return Mathf.MoveTowards(speed, 0f, 0.18f * step);
             if (driveDirection != 0)
             {
-                if (carryLoopSpeed && speed > TopSpeed) return speed;
-                return Mathf.MoveTowards(speed, driveDirection * TopSpeed, 15.5f * step);
+                float targetSpeed = driveDirection * TopSpeed;
+                if (speed * driveDirection > TopSpeed)
+                {
+                    // Pushing sustains cruising speed without erasing momentum from a slope or a loop.
+                    return carryLoopSpeed ? speed : Mathf.MoveTowards(speed, targetSpeed, MomentumDrag * step);
+                }
+
+                return Mathf.MoveTowards(speed, targetSpeed, 15.5f * step);
             }
             return Mathf.MoveTowards(speed, 0f, (crouching ? 0.38f : 0.72f) * step);
         }
@@ -338,7 +358,7 @@ namespace StreetSkate
             return false;
         }
 
-        private Collider2D FindRail(int contactCount)
+        private Collider2D FindRail(int contactCount, out Vector2 normal)
         {
             for (int index = 0; index < contactCount; index++)
             {
@@ -347,10 +367,12 @@ namespace StreetSkate
                 bool deckAboveContact = body.position.y >= contact.point.y - 0.09f;
                 if (deckAboveContact && contact.normal.y >= 0.65f && System.Array.IndexOf(rails, contact.collider) >= 0)
                 {
+                    normal = contact.normal;
                     return contact.collider;
                 }
             }
 
+            normal = Vector2.up;
             return null;
         }
 
