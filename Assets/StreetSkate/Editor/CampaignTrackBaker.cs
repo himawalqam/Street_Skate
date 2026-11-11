@@ -19,6 +19,19 @@ namespace StreetSkate.Editor
         private const string BackupFolder = "Library/StreetSkateBeforeCampaignRedesign";
         private const int StageCount = 20;
         private static readonly Vector2 Spawn = new Vector2(2.4f, 0.05f);
+        private static string bakeSessionFolder;
+
+        /// <summary>
+        /// 每次烘焙开一个带时间戳的快照目录，避免旧 BackUp「只备份首次」导致反复烘焙后无法回退。
+        /// @trace LEV-003
+        /// </summary>
+        private static void BeginBakeSession()
+        {
+            string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
+            bakeSessionFolder = "Docs/snapshots/bake-" + stamp;
+            Directory.CreateDirectory(bakeSessionFolder + "/Stages");
+            Directory.CreateDirectory(bakeSessionFolder + "/TrackGeometry");
+        }
 
         [MenuItem("Street Skate/Bake Campaign Routes")]
         public static void Bake()
@@ -55,6 +68,7 @@ namespace StreetSkate.Editor
             Sprite tag = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/GoldTag.png");
             if (tag == null || contact == null) throw new InvalidOperationException("Missing campaign track art or contact material.");
             Directory.CreateDirectory(BackupFolder);
+            BeginBakeSession();
             try
             {
                 for (int stage = first; stage <= last; stage++)
@@ -96,8 +110,17 @@ namespace StreetSkate.Editor
 
         private static void BackUp(string path)
         {
-            string backup = Path.Combine(BackupFolder, Path.GetFileName(path));
-            if (File.Exists(path) && !File.Exists(backup)) File.Copy(path, backup);
+            if (!File.Exists(path)) return;
+
+            // 保留历史行为：旧目录只在首次烘焙时生成，供既有流程使用。
+            string legacy = Path.Combine(BackupFolder, Path.GetFileName(path));
+            if (!File.Exists(legacy)) File.Copy(path, legacy);
+
+            // 新增：每一轮烘焙都留一份可逐关还原的快照。
+            if (string.IsNullOrEmpty(bakeSessionFolder)) return;
+            string sub = path.Contains("/Stages/") ? "Stages" : "TrackGeometry";
+            string target = Path.Combine(bakeSessionFolder, sub, Path.GetFileName(path));
+            if (!File.Exists(target)) File.Copy(path, target);
         }
 
         private static Material TrackMaterial()

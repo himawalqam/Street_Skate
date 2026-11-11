@@ -1,5 +1,5 @@
 {
-  "version": 3,
+  "version": 4,
   "status": "frozen",
   "frozenAt": "2026-11-11",
   "project": "Street Skate · 20 关系统性重设计",
@@ -12,7 +12,7 @@
       "acceptance": "实施完成后由用户自行验收并反馈改进点；AI 仍须交付编辑器自检、diff 与按关自验清单"
     }
   },
-  "note": "v3 已冻结。四项决策记入 decisions；LIFT 语义二次确认完成：A 案（地面纯减速 / 空中纯旋转，移除翘头与空中加速）、物理补偿 TopSpeed 与 gravityScale 各约 5% 小幅联动、非轨道模式 LEFT 统一改为减速。所有条目 confirmed=true，允许进入工程阶段。后续变更必须递增 version 并同步改清单。",
+  "note": "v4 已冻结。v3 四项决策 + LIFT 二次确认保持不变；新增关卡时长约束（前期 2-3 分钟 / 后期约 5 分钟，C 混合口径：首通含重试），公式与逐关表落地在 Assets/StreetSkate/Editor/CampaignStageTuning.cs。策划接入核查结论见方案第 13.1 节。口径若要改成纯单趟，只需改 CampaignStageTuning 一张表并递增本清单版本。",
   "items": [
     { "id": "LEV-001", "type": "level", "name": "保留 20 关编号/名称/解锁存档、五章主题、20 个地标与全部招牌路线方向", "confirmed": true },
     { "id": "LEV-002", "type": "level", "name": "目标 DI 波形：B(n)=28+3.1(n-1)、W=[0,5,10] 三关周期，回落关 04/07/10/13/16/19", "confirmed": true },
@@ -28,10 +28,13 @@
     { "id": "UI-002", "type": "ui", "name": "滑行中技巧名浮字、连击倍率、旋转角度环与落地评价反馈", "confirmed": true },
     { "id": "AUD-001", "type": "audio", "name": "空翻与通关音效：工程当前无音频资源，是否新增需用户确认；未确认前仅做视觉反馈", "confirmed": true },
     { "id": "ART-001", "type": "art", "name": "保留现有 19 张图集、16 个动画片段与 8 个姿态；空翻视觉用刚体旋转 + 程序化效果，不新增美术", "confirmed": true },
-    { "id": "PLAT-001", "type": "platform", "name": "手机横屏 H5 / WebGL 性能预算：单关 GameObject <=150、Mesh <=4000 顶点、构建体积增幅 <=20%", "confirmed": true },
+    { "id": "PLAT-001", "type": "platform", "name": "v4 修订性能预算：单关 GO <=900（优化目标 <=400）、Mesh <=16000 顶点、20 关场景总量 <=30MB、WebGL 构建 <=40MB；取代 v3 的 GO<=150/顶点<=4000", "confirmed": true },
     { "id": "LEV-005", "type": "level", "name": "激进档：允许重排个别关卡布局与顺序；须同步 stageIndex / 构建列表 / Campaign.asset / 地图按钮，旧存档星级不丢", "confirmed": true },
     { "id": "NUM-004", "type": "numeric", "name": "全局物理微调：TopSpeed / gravityScale / peakJump 只动 1-2 项、单次 <=10%，每改一项做 20 关全量演算", "confirmed": true },
     { "id": "PLAT-002", "type": "platform", "name": "交付按关卡自验清单；编辑器自检与 diff 由 AI 完成，真机手感标待实测", "confirmed": true },
-    { "id": "MECH-004", "type": "mechanic", "name": "LIFT 键地面减速 / 空中旋转的最终语义（A/B/C）、物理补偿优先项、非轨道模式 LEFT 处理：待二次确认", "confirmed": true }
+    { "id": "MECH-004", "type": "mechanic", "name": "LIFT 键 A 案：地面纯减速 / 空中纯旋转；TopSpeed 与 gravityScale 各约 5% 联动补偿；非轨道模式 LEFT 统一减速", "confirmed": true },
+    { "id": "LEV-006", "type": "level", "name": "关卡时长：前期 2-3 分钟 / 后期约 5 分钟，C 混合口径（首通含重试），每 30-50 秒一个可命名考核段", "confirmed": true },
+    { "id": "NUM-005", "type": "numeric", "name": "时长公式 DI(n)/T_play(n)/R(n)/T_run(n)/tol(n)/Span(n)/CP(n) 与 20 关目标表，落地在 CampaignStageTuning.cs", "confirmed": true },
+    { "id": "LEV-007", "type": "level", "name": "关卡内进度持久化：支持从检查点恢复、切后台或来电后不丢进度", "confirmed": true }
   ]
 }
