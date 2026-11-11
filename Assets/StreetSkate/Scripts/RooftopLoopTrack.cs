@@ -15,9 +15,11 @@ namespace StreetSkate
         public float Radius => radius;
         public bool UsesGravityRun => boostLength <= 0f;
 
-        public bool IsApproaching(float x)
+        public bool IsApproaching(Vector2 position)
         {
-            return x >= Entry.x - approachLength && x < Entry.x + 0.85f;
+            Vector2 entry = Entry;
+            return position.x >= entry.x - approachLength && position.x < entry.x + 0.85f &&
+                position.y >= entry.y - 0.55f;
         }
 
         public bool IsOnBoostStrip(float x)

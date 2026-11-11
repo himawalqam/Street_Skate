@@ -37,19 +37,33 @@ namespace StreetSkate
         private Vector2Int lastScreenSize;
         private RooftopCampaign campaign;
         private int stageIndex;
+        private bool showRouteStars;
         private static readonly Color ChargeGold = new Color32(255, 212, 74, 255);
         private static readonly Color SweetSpot = new Color32(152, 242, 196, 255);
         private static readonly Color OverchargeOrange = new Color32(255, 130, 98, 255);
 
         public bool MapOpen => mapPanel != null && mapPanel.activeSelf;
 
-        public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index)
+        public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index, bool routeGoals = false)
         {
             campaign = stages;
             stageIndex = index;
+            showRouteStars = routeGoals;
             foreach (RooftopHoldButton hold in holdButtons)
             {
                 hold.Bind(rider);
+            }
+
+            if (routeGoals)
+            {
+                resultDetail.rectTransform.offsetMin -= Vector2.up * 24f;
+                resultDetail.alignment = TextAnchor.UpperLeft;
+                resultDetail.resizeTextForBestFit = true;
+                resultDetail.resizeTextMinSize = 16;
+                resultDetail.resizeTextMaxSize = resultDetail.fontSize;
+
+                Text replayLabel = restartButton != null ? restartButton.GetComponentInChildren<Text>(true) : null;
+                if (replayLabel != null) replayLabel.text = "REPLAY";
             }
 
             if (campaign == null) return;
@@ -132,7 +146,7 @@ namespace StreetSkate
                 for (int i = 0; i < levelButtons.Length; i++)
                 {
                     bool unlocked = campaign.IsUnlocked(i);
-                    int stars = campaign.GetStars(i);
+                    int stars = showRouteStars ? campaign.GetRouteStars(i) : campaign.GetStars(i);
                     levelButtons[i].interactable = unlocked;
                     string number = $"{i + 1:00}";
                     string label = unlocked ? (stars > 0 ? $"{stars}/3" : "OPEN") : "LOCKED";
@@ -147,16 +161,18 @@ namespace StreetSkate
 
         private void UpdateCharge(bool charging, float charge)
         {
-            bool sweet = charge >= 0.74f && charge <= 0.85f;
+            float peakStart = RooftopSkater.ChargePeak - RooftopSkater.ChargePeakTolerance;
+            float peakEnd = RooftopSkater.ChargePeak + RooftopSkater.ChargePeakTolerance;
+            bool sweet = charge >= peakStart && charge <= peakEnd;
             string label = "HOLD OLLIE";
-            if (charging) label = sweet ? "RELEASE NOW" : charge > 0.85f ? "POWER FADING" : "CHARGING";
+            if (charging) label = sweet ? "RELEASE NOW" : charge > peakEnd ? "POWER FADING" : "CHARGING";
             if (pushLabel.text != label) pushLabel.text = label;
-            pushFill.color = sweet ? SweetSpot : charge > 0.85f ? OverchargeOrange : ChargeGold;
+            pushFill.color = sweet ? SweetSpot : charge > peakEnd ? OverchargeOrange : ChargeGold;
             pushFill.rectTransform.anchorMax = new Vector2(charge, 1f);
         }
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
-            bool fellFromLoop = false)
+            bool fellFromLoop = false, string nextGoal = null, int bestScore = -1)
         {
             speedLabel.text = "00  KM/H";
             displayedSpeed = 0;
@@ -165,13 +181,18 @@ namespace StreetSkate
             resultDetail.text = finished
                 ? $"{stars}/3 STARS   /   {score} PTS   /   {elapsed:0.0}s"
                 : $"{count}/{total} TAGS   /   {score} PTS";
+            if (finished && bestScore >= 0)
+            {
+                resultDetail.text = $"{stars}/3 STARS   /   {elapsed:0.0}s   /   {score} PTS   /   BEST {bestScore}";
+            }
+            if (finished && !string.IsNullOrEmpty(nextGoal)) resultDetail.text += $"\n<size=18>NEXT   /   {nextGoal}</size>";
             if (retryLabel != null)
             {
                 retryLabel.text = checkpoint && !finished ? "CHECKPOINT" : campaign == null ? "ENTER  RETRY" : "TRY AGAIN";
             }
 
             if (retryButton != null) retryButton.gameObject.SetActive(!finished);
-            if (nextButton != null) nextButton.gameObject.SetActive(finished && stageIndex + 1 < campaign.Count);
+            if (nextButton != null) nextButton.gameObject.SetActive(finished && campaign != null && stageIndex + 1 < campaign.Count);
             if (touchControls != null) touchControls.SetActive(false);
             UpdateCharge(false, 0f);
             resultPanel.SetActive(true);

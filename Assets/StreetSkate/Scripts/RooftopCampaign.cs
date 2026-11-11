@@ -31,6 +31,16 @@ namespace StreetSkate
             return PlayerPrefs.GetInt(Key(index, "stars"), 0);
         }
 
+        public int GetRouteStars(int index)
+        {
+            return PlayerPrefs.GetInt(Key(index, "routeStars"), 0);
+        }
+
+        public int GetBestScore(int index)
+        {
+            return PlayerPrefs.GetInt(Key(index, "score"), 0);
+        }
+
         public bool IsUnlocked(int index)
         {
             return index >= 0 && index < levels.Length && (index == 0 || GetStars(index - 1) > 0);
@@ -43,10 +53,12 @@ namespace StreetSkate
             return score >= level.TwoStars ? 2 : 1;
         }
 
-        public void RecordClear(int index, int stars, float seconds)
+        public void RecordClear(int index, int stars, float seconds, int score = 0, bool routeChallenge = false)
         {
             int bestStars = GetStars(index);
             if (stars > bestStars) PlayerPrefs.SetInt(Key(index, "stars"), stars);
+            if (routeChallenge && stars > GetRouteStars(index)) PlayerPrefs.SetInt(Key(index, "routeStars"), stars);
+            if (score > GetBestScore(index)) PlayerPrefs.SetInt(Key(index, "score"), score);
 
             string timeKey = Key(index, "time");
             float bestTime = PlayerPrefs.GetFloat(timeKey, float.PositiveInfinity);

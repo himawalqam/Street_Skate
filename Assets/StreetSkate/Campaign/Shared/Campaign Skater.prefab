@@ -127,6 +127,10 @@ MonoBehaviour:
   chargeDuration: 0.7
   shortJump: 6.6
   peakJump: 11.8
+  loopTracks: []
+  loopHull: {fileID: 0}
+  trackControls: 0
+  trackGuides: []
 --- !u!95 &6243337477626254270
 Animator:
   serializedVersion: 5

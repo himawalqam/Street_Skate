@@ -2,56 +2,20 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
+using RouteAction = StreetSkate.RooftopRouteChallenge.Action;
+using Step = StreetSkate.RooftopRouteChallenge.Step;
 
 namespace StreetSkate.Editor
 {
-    internal sealed class CampaignTrackCourse
+    internal sealed partial class CampaignTrackCourse
     {
-        internal enum Track { Stairs, Rollers, Bowl, Wall, Loop }
-
-        internal readonly struct Section
-        {
-            public readonly Track Kind;
-            public readonly int Count;
-
-            public Section(Track kind, int count)
-            {
-                Kind = kind;
-                Count = count;
-            }
-        }
-
-        internal static readonly Section[][] Routes =
-        {
-            new[] { S(Track.Stairs, 1), S(Track.Stairs, 2) },
-            new[] { S(Track.Rollers, 2), S(Track.Rollers, 3), S(Track.Rollers, 3) },
-            new[] { S(Track.Bowl, 1), S(Track.Rollers, 3), S(Track.Bowl, 2) },
-            new[] { S(Track.Wall, 1), S(Track.Wall, 1), S(Track.Stairs, 1) },
-            new[] { S(Track.Loop, 1), S(Track.Rollers, 3), S(Track.Loop, 1) },
-            new[] { S(Track.Stairs, 2), S(Track.Wall, 2), S(Track.Stairs, 1) },
-            new[] { S(Track.Wall, 2), S(Track.Rollers, 4), S(Track.Wall, 2) },
-            new[] { S(Track.Bowl, 2), S(Track.Bowl, 2), S(Track.Stairs, 1) },
-            new[] { S(Track.Rollers, 4), S(Track.Bowl, 1), S(Track.Rollers, 5) },
-            new[] { S(Track.Stairs, 3), S(Track.Stairs, 2), S(Track.Wall, 2) },
-            new[] { S(Track.Loop, 2), S(Track.Bowl, 2), S(Track.Loop, 2) },
-            new[] { S(Track.Rollers, 4), S(Track.Stairs, 2), S(Track.Rollers, 5) },
-            new[] { S(Track.Loop, 2), S(Track.Rollers, 3), S(Track.Loop, 3) },
-            new[] { S(Track.Wall, 2), S(Track.Stairs, 3), S(Track.Wall, 2) },
-            new[] { S(Track.Bowl, 3), S(Track.Loop, 3), S(Track.Bowl, 2) },
-            new[] { S(Track.Stairs, 3), S(Track.Rollers, 5), S(Track.Stairs, 3) },
-            new[] { S(Track.Wall, 3), S(Track.Rollers, 4), S(Track.Wall, 3) },
-            new[] { S(Track.Loop, 3), S(Track.Wall, 2), S(Track.Loop, 3) },
-            new[] { S(Track.Rollers, 4), S(Track.Loop, 4), S(Track.Bowl, 2), S(Track.Wall, 3) }
-        };
-
-        private static Section S(Track kind, int count) => new Section(kind, count);
-
         private readonly Transform root;
         private readonly PhysicsMaterial2D contact;
-        private readonly float difficulty;
+        private readonly int stageIndex;
         private readonly Sprite hazard;
         private readonly Sprite boostArrow;
         private readonly List<Vector2> deck = new List<Vector2>();
+        private readonly List<Vector2[]> mainDecks = new List<Vector2[]>();
         private readonly CampaignTrackMesh structure = new CampaignTrackMesh();
         private readonly CampaignTrackMesh surfaces = new CampaignTrackMesh();
         private readonly CampaignTrackMesh markings = new CampaignTrackMesh();
@@ -63,159 +27,387 @@ namespace StreetSkate.Editor
         public readonly List<Vector2> Tags = new List<Vector2>();
         public readonly List<Vector2> Checkpoints = new List<Vector2>();
         public readonly List<float> Starts = new List<float>();
+        public IReadOnlyList<string> Cues => cues;
+        public IReadOnlyList<bool> TallShots => tallShots;
+        public IReadOnlyList<Vector2> Landmarks => landmarks;
+        public IReadOnlyList<Vector2> Branches => branches;
+        public IReadOnlyList<Vector2> HazardEdges => hazardEdges;
+        public IReadOnlyList<Vector2> Landings => landings;
+        public IReadOnlyList<Vector2> MainJumpEdges => mainJumpEdges;
+        public string TwoStarHint { get; private set; }
+        public string ThreeStarHint { get; private set; }
+        public Step[] TwoStarSteps { get; private set; }
+        public Step[] ThreeStarSteps { get; private set; }
         public Vector2 Finish { get; private set; }
+
+        private readonly List<string> cues = new List<string>();
+        private readonly List<bool> tallShots = new List<bool>();
+        private readonly List<Vector2> landmarks = new List<Vector2>();
+        private readonly List<Vector2> branches = new List<Vector2>();
+        private readonly List<Vector2> hazardEdges = new List<Vector2>();
+        private readonly List<Vector2> landings = new List<Vector2>();
+        private readonly List<Vector2> mainJumpEdges = new List<Vector2>();
 
         public CampaignTrackCourse(Transform root, PhysicsMaterial2D contact, int index, Sprite hazard, Sprite boostArrow)
         {
             this.root = root;
             this.contact = contact;
+            stageIndex = index;
             this.hazard = hazard;
             this.boostArrow = boostArrow;
-            difficulty = Mathf.InverseLerp(1, 19, index);
         }
 
-        public Mesh Build(Section[] route)
+        public Mesh Build()
         {
             deck.Add(cursor);
-            Flat(21f);
-            foreach (Section section in route)
+            Flat(13f);
+            Action buildRoute = stageIndex switch
             {
-                Starts.Add(cursor.x - 5f);
-                if (Starts.Count > 1 || section.Kind == Track.Loop)
-                {
-                    Vector2 checkpoint = cursor - Vector2.right * 4f;
-                    Checkpoints.Add(checkpoint + Vector2.up * 0.05f);
-                    Marker(checkpoint, false);
-                }
-
-                for (int index = 0; index < section.Count; index++)
-                {
-                    int variant = index + Starts.Count - 1;
-                    switch (section.Kind)
-                    {
-                        case Track.Stairs:
-                            Stairs(variant);
-                            break;
-                        case Track.Rollers:
-                            Roller(variant);
-                            break;
-                        case Track.Bowl:
-                            Bowl(variant);
-                            break;
-                        case Track.Wall:
-                            Wall(variant);
-                            break;
-                        case Track.Loop:
-                            Loop(variant, index == 0);
-                            break;
-                    }
-                }
-
-                Flat(11f);
-            }
+                0 => FirstPush,
+                1 => RailSchool,
+                2 => RooftopSteps,
+                3 => MorningCircuit,
+                4 => LoadingDocks,
+                5 => CraneYard,
+                6 => ScaffoldLine,
+                7 => ShiftChange,
+                8 => Waterfront,
+                9 => Breakwater,
+                10 => ContainerRoofs,
+                11 => HarborCircuit,
+                12 => AmberLine,
+                13 => SunsetRelay,
+                14 => LongShadows,
+                15 => LastLight,
+                16 => NeonEntry,
+                17 => NightFreight,
+                18 => SkylineRelay,
+                19 => MidnightRun,
+                _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
+            };
+            buildRoute();
 
             Finish = cursor + Vector2.right * 3.5f;
             Marker(Finish, true);
-            Flat(16f);
+            Flat(10f);
             FlushDeck();
             return structure.Build(surfaces, markings);
         }
 
-        private void Roller(int index)
+        internal float DeckHeightAt(float x, float fallback)
         {
-            float width = Mathf.Lerp(13f, 10f, difficulty) + (index % 3) * 1.3f;
-            float height = 0.7f + (index % 3) * 0.29f + difficulty * 0.38f;
-            Vector2 origin = cursor;
+            foreach (Vector2[] path in mainDecks)
+            {
+                if (x < path[0].x || x > path[path.Length - 1].x) continue;
+
+                for (int i = 1; i < path.Length; i++)
+                {
+                    Vector2 start = path[i - 1];
+                    Vector2 end = path[i];
+                    if (x > end.x) continue;
+
+                    float span = end.x - start.x;
+                    return span > 0f ? Mathf.Lerp(start.y, end.y, (x - start.x) / span) : end.y;
+                }
+            }
+
+            return fallback;
+        }
+
+        private void Segment(string cue, bool tall, Vector2 landmarkOffset, float branchOffset = -1f, bool checkpoint = true)
+        {
+            Starts.Add(cursor.x - 3.5f);
+            cues.Add(cue);
+            tallShots.Add(tall);
+            landmarks.Add(cursor + landmarkOffset);
+            if (checkpoint && (Starts.Count > 1 || branchOffset >= 0f))
+            {
+                Checkpoints.Add(cursor + Vector2.up * 0.05f);
+                Marker(cursor, false);
+            }
+
+            if (branchOffset >= 0f)
+            {
+                branches.Add(cursor + Vector2.right * branchOffset);
+            }
+        }
+
+        private void Goals(string twoStarHint, Step[] twoStarSteps, string threeStarHint, params Step[] threeStarSteps)
+        {
+            TwoStarHint = twoStarHint;
+            TwoStarSteps = twoStarSteps;
+            ThreeStarHint = threeStarHint;
+            ThreeStarSteps = threeStarSteps;
+        }
+
+        private void Slope(float width, float change)
+        {
+            Vector2 start = cursor;
+            Profile(width, t => change * Ease(t));
+            Support(Vector2.Lerp(start, cursor, 0.5f), Mathf.Min(start.y, cursor.y) - 2.2f);
+        }
+
+        private void Roller(float width, float height)
+        {
+            Vector2 start = cursor;
             Profile(width, t => height * Mathf.Pow(Mathf.Sin(t * Mathf.PI), 2f));
-            Vector2 crest = origin + new Vector2(width * 0.5f, height);
-            Support(crest, origin.y - 2.4f);
-            Tags.Add(origin + new Vector2(width * 0.22f, height * 0.42f + 0.66f));
-            Tags.Add(origin + new Vector2(width * 0.5f, height + 0.68f));
-            Tags.Add(origin + new Vector2(width * 0.76f, height * 0.48f + 0.66f));
+            Vector2 crest = start + new Vector2(width * 0.5f, height);
+            Support(crest, start.y - 2.4f);
+            Tags.Add(crest + Vector2.up * 0.68f);
         }
 
-        private void Bowl(int index)
+        private void Bowl(float depth, float descent, float floor, float rise, float exitRaise = 0f)
         {
-            float depth = 2.7f + difficulty * 0.96f + (index % 2) * 0.39f;
-            float slopeWidth = 7.9f + depth * 0.58f;
-            Vector2 origin = cursor;
-            Profile(slopeWidth, t => -depth * Ease(t));
-            Support(cursor + Vector2.right * 2.5f, cursor.y - 1.8f);
-            Flat(5f);
-            Profile(slopeWidth, t => depth * Ease(t));
-            Support(origin + new Vector2(slopeWidth * 0.37f, -depth * Ease(0.37f)), origin.y - depth - 1.8f);
-            Support(origin + new Vector2(slopeWidth * 1.65f + 5f, -depth * (1f - Ease(0.65f))), origin.y - depth - 1.8f);
-            Tags.Add(origin + new Vector2(slopeWidth * 0.42f, -depth * Ease(0.42f) + 0.7f));
-            Tags.Add(origin + new Vector2(slopeWidth + 2.5f, -depth + 0.65f));
-            Tags.Add(origin + new Vector2(slopeWidth * 1.68f + 5f, -depth * (1f - Ease(0.68f)) + 0.72f));
-            Tags.Add(cursor + new Vector2(-0.8f, 1.48f));
-            Flat(3f);
+            Slope(descent, -depth);
+            Flat(floor);
+            Slope(rise, depth + exitRaise);
+            Plate(cursor - Vector2.right * 0.5f);
         }
 
-        private void Stairs(int index)
+        private void Stairs(int steps, float rise, float tread)
         {
-            Flat(5f);
             Vector2 crest = cursor;
-            int steps = 7 + index % 3 + Mathf.RoundToInt(difficulty * 3f);
-            float tread = 0.94f;
-            float rise = 0.23f + difficulty * 0.035f;
             for (int step = 0; step < steps; step++)
             {
                 Add(cursor + Vector2.right * tread);
                 Add(cursor + Vector2.down * rise);
             }
 
-            Vector2 basePoint = cursor;
-            Support(crest - Vector2.right * 1.1f, basePoint.y - 1.9f);
-            Support(basePoint + Vector2.right * 0.8f, basePoint.y - 1.9f);
-            Vector2 start = crest + new Vector2(-0.8f, 0.68f);
-            Vector2 end = basePoint + new Vector2(1.55f, 0.57f);
-            Vector2[] railPath = { start, end };
-            EdgeCollider2D rail = Edge("Stair grind rail", railPath, 0.045f);
-            rail.usedByEffector = true;
-            PlatformEffector2D effector = rail.gameObject.AddComponent<PlatformEffector2D>();
-            effector.useOneWay = true;
-            effector.surfaceArc = 145f;
-            Rails.Add(rail);
+            Support(crest, cursor.y - 1.9f);
+            Support(cursor, cursor.y - 1.9f);
+            Tags.Add(crest + new Vector2(1.4f, 0.55f));
+        }
 
+        private readonly struct Surface
+        {
+            public readonly Vector2 Start;
+            public readonly Vector2 End;
+            public readonly EdgeCollider2D Collider;
+
+            public Surface(Vector2 start, Vector2 end, EdgeCollider2D collider)
+            {
+                Start = start;
+                End = end;
+                Collider = collider;
+            }
+        }
+
+        private readonly struct Crossing
+        {
+            public readonly Vector2 Lip;
+            public readonly Vector2 Landing;
+            public readonly float Width;
+            public readonly float ExitRise;
+            public readonly Surface Upper;
+
+            public Crossing(Vector2 lip, Vector2 landing, float width, float exitRise, Surface upper = default)
+            {
+                Lip = lip;
+                Landing = landing;
+                Width = width;
+                ExitRise = exitRise;
+                Upper = upper;
+            }
+        }
+
+        private Surface UpperDeck(string name, Vector2 start, Vector2 end, Color32? tint = null)
+        {
+            Vector2[] points = { start, end };
+            EdgeCollider2D edge = OneWayEdge(name, points, 0.022f);
+            Color32 color = tint ?? new Color32(214, 236, 249, 255);
+            surfaces.Ribbon(points, 0.46f, 1.15f, color, edge.edgeRadius, vertical: true);
+            Support(Vector2.Lerp(start, end, 0.24f), Mathf.Min(start.y, end.y) - 2.8f);
+            Support(Vector2.Lerp(start, end, 0.82f), Mathf.Min(start.y, end.y) - 2.8f);
+            Plate(start + Vector2.right * 0.38f);
+            Tags.Add(Vector2.Lerp(start, end, 0.32f) + Vector2.up * 0.64f);
+            Tags.Add(Vector2.Lerp(start, end, 0.72f) + Vector2.up * 0.64f);
+            return new Surface(start, end, edge);
+        }
+
+        private Surface Rail(string name, Vector2 start, Vector2 end, float floor)
+        {
+            Vector2[] points = { start, end };
+            EdgeCollider2D rail = OneWayEdge(name, points, 0.045f);
+            Rails.Add(rail);
+            surfaces.Ribbon(points, 0.13f, 1.25f, Color.white, rail.edgeRadius, coping: true);
             for (int post = 0; post < 4; post++)
             {
                 Vector2 top = Vector2.Lerp(start, end, post / 3f);
-                float floor = top.x <= crest.x ? crest.y : crest.y - Mathf.Min(steps, Mathf.FloorToInt((top.x - crest.x) / tread)) * rise;
-                structure.Beam(new Vector2(top.x, floor - 0.04f), top, 0.095f, new Color32(95, 128, 152, 255));
+                structure.Beam(new Vector2(top.x, Mathf.Min(top.y - 0.25f, floor)), top, 0.095f,
+                    new Color32(95, 128, 152, 255));
                 Tags.Add(top + Vector2.up * 0.64f);
             }
 
-            surfaces.Ribbon(railPath, 0.13f, 1.25f, Color.white, rail.edgeRadius, coping: true);
-            Tags.Add(Vector2.Lerp(crest, basePoint, 0.52f) + Vector2.up * 0.62f);
-            Flat(4f);
-            Profile(9f, t => (crest.y - basePoint.y) * Ease(t));
-            Flat(2f);
+            return new Surface(start, end, rail);
         }
 
-        private void Loop(int index, bool firstInSection)
+        private EdgeCollider2D OneWayEdge(string name, Vector2[] points, float radius)
         {
-            Flat(firstInSection ? 6f : 3.5f);
-            float radius = 2.85f + difficulty * 0.6f + (index % 2) * 0.23f;
-            bool boost = difficulty < 0.75f ? index % 2 == 0 : index % 3 == 2;
-            float approachStart = cursor.x;
-            float boostLength = 0f;
-            if (boost)
+            EdgeCollider2D edge = Edge(name, points, radius);
+            edge.usedByEffector = true;
+            PlatformEffector2D effector = edge.gameObject.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.surfaceArc = 170f;
+            return edge;
+        }
+
+        private Crossing Gap(float distance, float drop, float landingWidth, float exitRise = 0f)
+        {
+            Vector2 lip = cursor;
+            Vector2 landing = lip + new Vector2(distance, -drop);
+            FlushDeck();
+            hazardEdges.Add(lip);
+            RecordLanding(landing);
+            mainJumpEdges.Add(lip);
+            for (int i = 1; i <= 3; i++)
             {
-                boostLength = Mathf.Lerp(14f, 10.5f, difficulty);
-                Vector2 strip = cursor;
-                Flat(boostLength + 2f);
-                BoostStrip(strip, boostLength);
+                float t = i * 0.25f;
+                Tags.Add(Vector2.Lerp(lip, landing, t) + Vector2.up * (0.62f + 1.24f * Mathf.Sin(t * Mathf.PI)));
+            }
+
+            ResumeDeck(landing, landingWidth, exitRise);
+            return new Crossing(lip, landing, landingWidth, exitRise);
+        }
+
+        private void RecordLanding(Vector2 landing)
+        {
+            landings.Add(landing);
+            Support(landing + Vector2.right * 0.58f, landing.y - 2.6f);
+        }
+
+        private void ResumeDeck(Vector2 landing, float width, float exitRise)
+        {
+            Add(landing);
+            if (Mathf.Approximately(exitRise, 0f))
+            {
+                Flat(width);
             }
             else
             {
-                float height = 3.15f * (radius - 0.64f) - 0.8f;
-                approachStart = GravityRunIn(height, 22f, 1.6f).x;
+                Slope(width, exitRise);
+            }
+        }
+
+        private static Step SurfaceStep(RouteAction action, Surface surface)
+        {
+            Vector2 delta = surface.End - surface.Start;
+            Vector2 bounds = new Vector2(delta.x * 0.5f + 0.35f, Mathf.Abs(delta.y) * 0.5f + 0.42f);
+            return new Step(action, (surface.Start + surface.End) * 0.5f, bounds, surface.Collider);
+        }
+
+        private static Step RailExit(Surface rail)
+        {
+            return new Step(RouteAction.Ollie, rail.End + new Vector2(-0.48f, 0.06f), new Vector2(2.55f, 0.65f), rail.Collider);
+        }
+
+        private static Step OllieAt(Vector2 lip, float halfWidth = 2.6f)
+        {
+            return new Step(RouteAction.Ollie, lip + Vector2.up * 0.08f, new Vector2(halfWidth, 1.1f));
+        }
+
+        private static Step LandZone(Vector2 center, float halfWidth, float halfHeight)
+        {
+            return new Step(RouteAction.Land, center, new Vector2(halfWidth, halfHeight));
+        }
+
+        private static Step Land(Crossing crossing)
+        {
+            Vector2 center = crossing.Landing + new Vector2(crossing.Width * 0.48f, crossing.ExitRise * 0.5f + 0.06f);
+            Vector2 bounds = new Vector2(crossing.Width * 0.5f + 0.18f, Mathf.Abs(crossing.ExitRise) * 0.5f + 0.46f);
+            return new Step(RouteAction.Land, center, bounds);
+        }
+
+        private static Step LandAlternatives(Crossing crossing, Surface upper)
+        {
+            float floor = crossing.Landing.y + Mathf.Min(0f, crossing.ExitRise);
+            float ceiling = Mathf.Max(upper.Start.y, upper.End.y);
+            float halfHeight = (ceiling - floor) * 0.5f + 0.46f;
+            Vector2 center = new Vector2(crossing.Landing.x + crossing.Width * 0.48f, (ceiling + floor) * 0.5f);
+            return LandZone(center, crossing.Width * 0.5f + 0.18f, halfHeight);
+        }
+
+        private static Step Air(Crossing crossing)
+        {
+            Vector2 center = (crossing.Lip + crossing.Landing) * 0.5f + Vector2.up;
+            return new Step(RouteAction.Air, center, new Vector2(0.42f, Mathf.Abs(crossing.Lip.y - crossing.Landing.y) + 3.45f));
+        }
+
+        private static Step LoopStep(RooftopLoopTrack track)
+        {
+            return new Step(RouteAction.Loop, track.Entry + Vector2.up * 0.25f, new Vector2(1.45f, 0.85f), track);
+        }
+
+        private RooftopLoopTrack BoostLoop(float radius, bool elevated)
+        {
+            const float stripLength = 12.5f;
+            Vector2 strip = cursor;
+            if (elevated)
+            {
+                float elevation = 1.36f;
+                Vector2 approach = cursor;
+                Vector2 upperStart = approach + new Vector2(5.1f, elevation);
+                strip = upperStart + Vector2.right * 0.6f;
+                Vector2 entry = strip + Vector2.right * (stripLength + 2f);
+                UpperDeck("Elevated steel loop runway", upperStart, entry + Vector2.right * (radius + 6f));
+                Slope(10f, -0.65f);
+                Flat(entry.x + radius + 7f - cursor.x);
+                BoostStrip(strip, stripLength);
+                return SteelLoop(entry, strip.x, radius, stripLength);
             }
 
-            Vector2 entry = cursor;
+            Flat(stripLength + 2f);
+            RooftopLoopTrack loop = SteelLoop(cursor, strip.x, radius, stripLength);
+            BoostStrip(strip, stripLength);
+            Flat(radius + 4.7f);
+            return loop;
+        }
+
+        private RooftopLoopTrack GravityLoop(float radius, bool elevated)
+        {
+            float drop = 3.15f * (radius - 0.64f) - 0.8f;
+            if (!elevated)
+            {
+                Vector2 crest = GravityRunIn(drop, 20f, 1.6f);
+                RooftopLoopTrack loop = SteelLoop(cursor, crest.x, radius, 0f);
+                Flat(radius + 4f);
+                return loop;
+            }
+
+            Vector2 basePoint = cursor;
+            float rise = drop + 2.35f;
+            Slope(21f, rise);
+            Vector2 fork = cursor;
+            Vector2 upperStart = fork + new Vector2(2.1f, 1.7f);
+            const float descent = 25f;
+            const float entryFlat = 1.8f;
+            Vector2 approachEnd = new Vector2(upperStart.x + descent, basePoint.y + 1.4f);
+            Vector2 entry = approachEnd + Vector2.right * entryFlat;
+            Vector2 end = entry + Vector2.right * (radius + 5.2f);
+            const int samples = 100;
+            var upper = new Vector2[samples + 2];
+            for (int i = 0; i <= samples; i++)
+            {
+                float t = i / (float)samples;
+                upper[i] = new Vector2(Mathf.Lerp(upperStart.x, approachEnd.x, t), Mathf.Lerp(upperStart.y, approachEnd.y, Ease(t)));
+            }
+            upper[samples + 1] = end;
+            EdgeCollider2D edge = OneWayEdge("High gravity approach and loop floor", upper, 0.018f);
+            surfaces.Ribbon(upper, 0.58f, 1.15f, Color.white, edge.edgeRadius, vertical: true);
+            Support(upper[12], basePoint.y - 2.5f);
+            Support(upper[46], basePoint.y - 2.5f);
+            Support(upper[76], basePoint.y - 2.5f);
+            Plate(upperStart + Vector2.right * 0.44f);
+            Tags.Add(upperStart + Vector2.up * 0.65f);
+
+            Slope(25f, -(rise + 0.8f));
+            Flat(end.x - cursor.x + 1.3f);
+            return SteelLoop(entry, upperStart.x, radius, 0f);
+        }
+
+        private RooftopLoopTrack SteelLoop(Vector2 entry, float approachStart, float radius, float boostLength)
+        {
             Vector2 center = entry + Vector2.up * radius;
-            GameObject holder = Child("Steel loop / " + (boost ? "boost strip" : "gravity run-in"));
+            GameObject holder = Child(boostLength > 0f ? "Steel loop / boost strip" : "Steel loop / gravity run-in");
             holder.transform.localPosition = center;
             const int halfSamples = 64;
             var rising = new Vector2[halfSamples + 1];
@@ -228,6 +420,7 @@ namespace StreetSkate.Editor
                 rising[sample] = offset;
                 returning[sample] = -offset;
             }
+
             rising[0] = Vector2.down * radius;
             returning[halfSamples] = rising[0];
             rising[halfSamples] = Vector2.up * radius;
@@ -237,6 +430,7 @@ namespace StreetSkate.Editor
                 ribbon[i] = center + rising[i];
                 ribbon[halfSamples + i] = center + returning[i];
             }
+
             EdgeCollider2D riseEdge = LoopEdge(holder.transform, "Rising steel arc", rising);
             EdgeCollider2D returnEdge = LoopEdge(holder.transform, "Return steel arc", returning);
             surfaces.Ribbon(ribbon, 0.61f, 1.15f, Color.white, riseEdge.edgeRadius);
@@ -264,33 +458,21 @@ namespace StreetSkate.Editor
                 Vector2 inward = (center - ribbon[sample]).normalized;
                 Tags.Add(ribbon[sample] + inward * 0.67f);
             }
-            Support(center + Vector2.right * (radius + 0.28f), entry.y - 2.3f);
-            Support(center + Vector2.left * (radius + 0.28f), entry.y - 2.3f);
+
+            Support(entry + Vector2.right * (radius + 0.28f), entry.y - 2.3f);
+            Support(entry - Vector2.right * (radius + 0.28f), entry.y - 2.3f);
             Plate(entry - Vector2.right * 0.65f);
-            Flat(radius + 6.5f);
+            return loop;
         }
 
-        private EdgeCollider2D LoopEdge(Transform holder, string name, Vector2[] points)
+        private Crossing WallTransfer(float wallHeight, float gap, float width, float landingHeight,
+            float upperHeight = 0f, float exitRise = 0f, float climb = 20f, float upperSpan = 0f)
         {
-            var segment = new GameObject(name);
-            segment.transform.SetParent(holder, false);
-            var edge = segment.AddComponent<EdgeCollider2D>();
-            edge.points = points;
-            edge.edgeRadius = 0.018f;
-            edge.sharedMaterial = contact;
-            return edge;
-        }
-
-        private void Wall(int index)
-        {
-            float height = 4f + difficulty * 0.82f + (index % 2) * 0.28f;
-            float drop = height + Mathf.Lerp(2.5f, 1.55f, difficulty);
-            Flat(4f);
-            Vector2 crest = GravityRunIn(drop, 24f, 2.6f);
+            float drop = wallHeight + 2.6f;
+            Vector2 crest = GravityRunIn(drop, climb, 2.6f);
             Vector2 origin = cursor;
             const float run = 5.4f;
-            Profile(run, t => height * t * t, 0.14f);
-
+            Profile(run, t => wallHeight * t * t, 0.14f);
             Vector2 lip = cursor;
             EdgeCollider2D surface = FlushDeck("Wallride run-in and lip");
             GameObject holder = Child("Wall transfer");
@@ -303,30 +485,44 @@ namespace StreetSkate.Editor
             Walls.Add(track);
 
             Plate(origin - Vector2.right * 1.2f);
-            Tags.Add(origin + new Vector2(-1.5f, 0.64f));
             Support(lip - new Vector2(0.45f, 0.82f), origin.y - 2.15f);
             for (int i = 1; i <= 3; i++)
             {
                 float t = 0.32f + i * 0.17f;
-                Vector2 point = origin + new Vector2(run * t, height * t * t);
-                Vector2 tangent = new Vector2(run, 2f * height * t);
+                Vector2 point = origin + new Vector2(run * t, wallHeight * t * t);
+                Vector2 tangent = new Vector2(run, 2f * wallHeight * t);
                 Vector2 normal = Vector2.Perpendicular(tangent.normalized);
                 float angle = Mathf.Atan2(tangent.y, tangent.x) * Mathf.Rad2Deg;
                 Arrow(point - normal * 0.31f, angle);
             }
 
-            float landingHeight = origin.y + 2.12f;
-            float gap = 2.3f + difficulty * difficulty * 4.7f + (index % 2) * 0.24f;
-            cursor = new Vector2(lip.x + gap, landingHeight);
-            deck.Clear();
-            deck.Add(cursor);
-            Plate(cursor + Vector2.right * 0.65f);
-            Support(cursor + new Vector2(0.65f, 0f), origin.y - 2.15f);
-            Tags.Add(lip + new Vector2(0.6f, 0.9f));
-            Tags.Add(lip + new Vector2(gap * 0.83f, 1.1f));
-            Tags.Add(cursor + new Vector2(2.8f, 0.65f));
-            Flat(Mathf.Lerp(9f, 7f, difficulty));
-            Profile(10f, t => -(landingHeight - origin.y) * Ease(t));
+            Vector2 landing = lip + new Vector2(gap, landingHeight - wallHeight);
+            RecordLanding(landing);
+            Tags.Add(lip + new Vector2(gap * 0.35f, 1.1f));
+            Tags.Add(lip + new Vector2(gap * 0.8f, 1.05f));
+            Surface upper = default;
+            if (upperHeight > 0f)
+            {
+                Vector2 upperStart = landing + new Vector2(0.75f, upperHeight);
+                Vector2 upperEnd = landing + new Vector2(width - 0.45f + upperSpan, upperHeight + exitRise * 0.48f);
+                upper = UpperDeck("Upper transfer landing", upperStart, upperEnd);
+                landings.Add(upperStart);
+            }
+
+            ResumeDeck(landing, width, exitRise);
+            return new Crossing(lip, landing, width, exitRise, upper);
+        }
+
+
+        private EdgeCollider2D LoopEdge(Transform holder, string name, Vector2[] points)
+        {
+            var segment = new GameObject(name);
+            segment.transform.SetParent(holder, false);
+            var edge = segment.AddComponent<EdgeCollider2D>();
+            edge.points = points;
+            edge.edgeRadius = 0.018f;
+            edge.sharedMaterial = contact;
+            return edge;
         }
 
         private void Support(Vector2 top, float floor)
@@ -437,7 +633,9 @@ namespace StreetSkate.Editor
             EdgeCollider2D edge = null;
             if (deck.Count >= 2)
             {
-                edge = Edge(name, deck.ToArray(), 0.018f);
+                Vector2[] points = deck.ToArray();
+                mainDecks.Add(points);
+                edge = Edge(name, points, 0.018f);
                 surfaces.Ribbon(deck, 0.78f, 1.25f, Color.white, edge.edgeRadius, vertical: true);
             }
             deck.Clear();

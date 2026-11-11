@@ -1,5 +1,7 @@
 # Street Skate · 轨道战役
 
+本文记录上一版轨道战役。当前 20 关路线和星级规则见 [战役重设计](Street-Skate-Campaign-Redesign.md)。
+
 第 01 关保留原教学。第 02–20 关沿用各区天际线、关卡名称、解锁进度和角色，以短赛段为单位重排路线。每个组合前有一小段可重新起步的平地，第二段起在进场前设检查点。金标指示可走路线，金标分和磨栏连段一起计入星级。
 
 圆环关加入了独立的积速路段和低速平路。墙面飞渡改为先爬升、再下坡积速，路线相应延长。磨栏路线、收集路线和首次尝试的用时有待实玩记录。
@@ -36,4 +38,4 @@
 
 ## 调整方式
 
-轨道组和重复数在 `CampaignTrackCourse.Routes` 中维护。修改后可在 Unity 编辑器运行 **Street Skate → Bake Campaign Tracks (Keep 01 and 14)**，重新生成其余关卡的轨道网格和绑定。首次烘焙前的第 02–20 关场景备份位于 `Library/StreetSkateTrackBackup`。
+当前逐关路线在 `CampaignTrackCourse.Routes.cs` 中维护。修改后可在 Unity 编辑器运行 **Street Skate → Bake Campaign Routes**，重新生成 01–20 关的轨道、标识和挑战绑定。重设计前的场景及已有网格备份位于 `Library/StreetSkateBeforeCampaignRedesign`。
