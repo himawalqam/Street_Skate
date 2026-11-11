@@ -52,6 +52,8 @@ namespace StreetSkate
         private float cameraEnd;
         private float trackProgress;
         private RooftopRouteChallenge routeChallenge;
+        private string trickText;
+        private float trickTimer;
 
         private int Score => collected * TagPoints + trickScore;
         private int ChainPoints => chainRails.Count * (100 + 25 * (chainRails.Count - 1));
@@ -68,20 +70,35 @@ namespace StreetSkate
                 rider.RouteSampled += SampleRoute;
             }
             hud.Bind(this, rider, campaign, stageIndex, routeChallenge != null);
-            Restart();
+            rider.FlipResolved += OnFlipResolved;
+            // 切后台 / 来电后回到本关时，从已保存的检查点继续。@trace LEV-007
+            RestartInternal(true);
         }
 
         private void OnDestroy()
         {
-            if (routeChallenge == null || rider == null) return;
+            if (rider == null) return;
 
+            rider.FlipResolved -= OnFlipResolved;
             rider.RouteSampled -= SampleRoute;
             rider.ObserveRoute(null);
+        }
+
+        private void OnFlipResolved(int flips, string grade)
+        {
+            int bonus = grade == "CLEAN" ? flips * 300 : 0;
+            if (bonus > 0) trickScore += bonus;
+            trickText = bonus > 0
+                ? $"{flips} FLIP   /   {grade}   +{bonus}"
+                : $"LANDING   /   {grade}";
+            trickTimer = 1.4f;
+            hud.TrickSummary = $"{flips} FLIP   /   {grade}";
         }
 
         private void Update()
         {
             if (loading) return;
+            trickTimer = Mathf.Max(0f, trickTimer - Time.deltaTime);
             if (Input.GetKeyDown(KeyCode.Escape) && campaign != null)
             {
                 if (hud.MapOpen) CloseMap();
@@ -119,7 +136,7 @@ namespace StreetSkate
 
             Vector2 position = rider.transform.position;
             if (routeChallenge == null) elapsed += Time.deltaTime;
-            if (rider.HitBarrier || rider.LoopFallImpact || position.y < fallHeight)
+            if (rider.HitBarrier || rider.LoopFallImpact || rider.FlipBailed || position.y < fallHeight)
             {
                 state = RunState.Fell;
                 rider.StopRide(true);
@@ -128,7 +145,7 @@ namespace StreetSkate
                 if (routeChallenge != null) routeChallenge.ResetAttempt(checkpointIndex >= 0);
                 hud.SetScore(Score, 0);
                 hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0,
-                    rider.LoopFallImpact);
+                    rider.LoopFallImpact, flipBailed: rider.FlipBailed);
                 return;
             }
 
@@ -143,7 +160,8 @@ namespace StreetSkate
                 trackProgress = Mathf.Max(trackProgress, progress);
                 progress = trackProgress;
             }
-            hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge, RouteHint(position.x));
+            hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
+                trickTimer > 0f ? trickText : RouteHint(position.x));
             hud.SetScore(Score, ChainPoints);
 
             if (routeChallenge == null && ReachedFinish(position)) CompleteLevel();
@@ -198,6 +216,9 @@ namespace StreetSkate
             while (checkpointIndex + 1 < checkpoints.Length && x >= checkpoints[checkpointIndex + 1].position.x)
             {
                 checkpointIndex++;
+                // @trace LEV-007
+                // 每到达一个检查点即落盘，切后台可恢复。
+                if (campaign != null) campaign.SetSavedCheckpoint(stageIndex, checkpointIndex);
                 savedTrickScore = trickScore;
                 savedRails.Clear();
                 savedRails.UnionWith(scoredRails);
@@ -215,19 +236,39 @@ namespace StreetSkate
             PauseMechanisms(true);
             BankChain();
             int stars = routeChallenge != null ? routeChallenge.EarnedStars : campaign == null ? 1 : campaign.EarnedStars(stageIndex, Score);
-            if (campaign != null) campaign.RecordClear(stageIndex, stars, elapsed, Score, routeChallenge != null);
+            float previousBest = campaign != null ? campaign.GetBestTime(stageIndex) : float.PositiveInfinity;
+            bool newRecord = elapsed < previousBest;
+            if (campaign != null)
+            {
+                campaign.RecordClear(stageIndex, stars, elapsed, Score, routeChallenge != null);
+                campaign.SetSavedCheckpoint(stageIndex, -1);
+            }
             rider.StopRide(false);
             hud.SetScore(Score, 0);
             int bestScore = campaign != null && routeChallenge != null ? campaign.GetBestScore(stageIndex) : -1;
+            float bestTime = campaign != null ? campaign.GetBestTime(stageIndex) : -1f;
             hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false,
-                nextGoal: RouteGoal(stars), bestScore: bestScore);
+                nextGoal: RouteGoal(stars), bestScore: bestScore, bestTime: bestTime, newRecord: newRecord);
         }
 
         public void Restart()
         {
-            checkpointIndex = -1;
+            RestartInternal(false);
+        }
+
+        private void RestartInternal(bool resume)
+        {
+            // @trace LEV-007
+            // REPLAY 按钮走 Restart() 从头开始；Start() 走 resume=true 恢复进度。
+            checkpointIndex = resume && campaign != null
+                ? Mathf.Clamp(campaign.GetSavedCheckpoint(stageIndex), -1, checkpoints.Length - 1)
+                : -1;
+            if (checkpointIndex >= 0)
+            {
+                for (int i = 0; i < savedPickups.Length; i++) savedPickups[i] = true;
+            }
             elapsed = 0f;
-            if (routeChallenge != null) routeChallenge.ResetAttempt(false);
+            if (routeChallenge != null) routeChallenge.ResetAttempt(checkpointIndex >= 0);
             ResetRun();
         }
 

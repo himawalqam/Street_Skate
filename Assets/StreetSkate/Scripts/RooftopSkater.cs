@@ -108,6 +108,7 @@ namespace StreetSkate
             wasGrounded = false;
             HitBarrier = false;
             ResetRouteMotion();
+            ResetFlip();
             CancelControls();
             acceptingInput = true;
             Face(1f);
@@ -175,7 +176,7 @@ namespace StreetSkate
             if (!acceptingInput || paused || HitBarrier) return;
 
             driveDirection = ReadDirection();
-            braking = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            braking = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || ReadNoseLift();
             crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             keyboardJump = Input.GetKey(KeyCode.Space);
             ReadJumpInput(touchJump || keyboardJump, Time.unscaledTime);
@@ -184,8 +185,9 @@ namespace StreetSkate
         private int ReadDirection()
         {
             bool right = touchRight || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
-            bool left = !trackControls && ReadNoseLift();
-            return (right ? 1 : 0) - (left ? 1 : 0);
+            // v4 A 案：LEFT / LIFT 不再用于反向滑行，统一映射为 BRAKE。
+            // @trace MECH-004
+            return right ? 1 : 0;
         }
 
         private void ReadJumpInput(bool held, float now)

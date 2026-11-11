@@ -86,6 +86,7 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
+            ExtendCourse();
 
             Finish = cursor + Vector2.right * 3.5f;
             Marker(Finish, true);
