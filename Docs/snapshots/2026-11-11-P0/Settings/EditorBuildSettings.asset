@@ -1,0 +1,77 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!1045 &1
+EditorBuildSettings:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Scenes:
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/01_FIRSTPUSH.unity
+    guid: e9ea44a9da4c630438f49a706a8566aa
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/02_RAILSCHOOL.unity
+    guid: 6909f0347b647ad4d847c6ea45bf3de9
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/03_ROOFTOPSTEPS.unity
+    guid: fe13af2087831a74c8b8bef05a31316b
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/04_MORNINGCIRCUIT.unity
+    guid: e5001b17d5b877841aa5de0b86b6549f
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/05_LOADINGDOCKS.unity
+    guid: 34423d250df4b804a9191948f132a9c0
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/06_CRANEYARD.unity
+    guid: 805e83f6978385747a3da7ea187d662b
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/07_SCAFFOLDLINE.unity
+    guid: 34d9fce11f23921458854d37d6ca615c
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/08_SHIFTCHANGE.unity
+    guid: b82053aee74dc8b4fb90468a5eb000ca
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/09_WATERFRONT.unity
+    guid: 056f5259a93322045b52dbb83599ed50
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/10_BREAKWATER.unity
+    guid: 07d0a84123243014185d9db71eb34d6b
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/11_CONTAINERROOFS.unity
+    guid: 3fde279466494f74bbec0e25057b41f5
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/12_HARBORCIRCUIT.unity
+    guid: 15279691c8d155847b67503c8a2cd673
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/13_AMBERLINE.unity
+    guid: 04e31a11762309e43ab0d1f51c3a3e27
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/14_SUNSETRELAY.unity
+    guid: 8bf992d090f354c41bb3116313d2b794
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/15_LONGSHADOWS.unity
+    guid: ae7dab6db6b41fb4e9e4ff18cdbf0d8d
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/16_LASTLIGHT.unity
+    guid: 106d99e689cf45b4496e9a64005e44fe
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/17_NEONENTRY.unity
+    guid: d043422267b23d3428d502d6e6d74c79
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/18_NIGHTFREIGHT.unity
+    guid: d6ee7382fde4d004bbba88ba016d0f73
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/19_SKYLINERELAY.unity
+    guid: d67b9574fffaae04385c67bd4cf4a624
+  - enabled: 1
+    path: Assets/StreetSkate/Campaign/Stages/20_MIDNIGHTRUN.unity
+    guid: a2bc2cace5eb5d04a8b12d0a850ce7c6
+  - enabled: 0
+    path: Assets/StreetSkate/HarborLine.unity
+    guid: cfd3ba7c8d1b21f4499be8605394459a
+  - enabled: 0
+    path: Assets/StreetSkate/Dayline.unity
+    guid: 8df0b91807bd11b4daa9cddef71a7c86
+  - enabled: 0
+    path: Assets/Scenes/SampleScene.unity
+    guid: 8c9cfa26abfee488c85f1582747f6a02
+  m_configObjects: {}
