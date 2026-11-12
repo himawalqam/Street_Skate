@@ -165,13 +165,14 @@ namespace StreetSkate.Editor
             Plate(cursor - Vector2.right * 0.5f);
         }
 
-        private void Stairs(int steps, float rise, float tread)
+        private void Stairs(int steps, float rise, float tread, float bevel = 0f, float treadDropShare = 0f)
         {
             Vector2 crest = cursor;
+            float treadDrop = rise * treadDropShare;
             for (int step = 0; step < steps; step++)
             {
-                Add(cursor + Vector2.right * tread);
-                Add(cursor + Vector2.down * rise);
+                Add(cursor + new Vector2(tread - bevel, -treadDrop));
+                Add(cursor + new Vector2(bevel, -(rise - treadDrop)));
             }
 
             Support(crest, cursor.y - 1.9f);
@@ -228,7 +229,8 @@ namespace StreetSkate.Editor
         private Surface Rail(string name, Vector2 start, Vector2 end, float floor)
         {
             Vector2[] points = { start, end };
-            EdgeCollider2D rail = OneWayEdge(name, points, 0.045f);
+            // 第二关的下线允许从栏头侧下方通过，单向栏只接住从上方落下的板。
+            EdgeCollider2D rail = OneWayEdge(name, points, 0.045f, stageIndex == 1 ? 100f : 170f);
             Rails.Add(rail);
             surfaces.Ribbon(points, 0.13f, 1.25f, Color.white, rail.edgeRadius, coping: true);
             for (int post = 0; post < 4; post++)
@@ -242,13 +244,13 @@ namespace StreetSkate.Editor
             return new Surface(start, end, rail);
         }
 
-        private EdgeCollider2D OneWayEdge(string name, Vector2[] points, float radius)
+        private EdgeCollider2D OneWayEdge(string name, Vector2[] points, float radius, float surfaceArc = 170f)
         {
             EdgeCollider2D edge = Edge(name, points, radius);
             edge.usedByEffector = true;
             PlatformEffector2D effector = edge.gameObject.AddComponent<PlatformEffector2D>();
             effector.useOneWay = true;
-            effector.surfaceArc = 170f;
+            effector.surfaceArc = surfaceArc;
             return edge;
         }
 

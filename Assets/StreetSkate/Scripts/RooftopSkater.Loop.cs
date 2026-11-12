@@ -76,7 +76,9 @@ namespace StreetSkate
 
             if (activeLoop == null && !TryEnterLoop(approach)) return false;
 
-            Vector2 toCenter = activeLoop.Center - body.worldCenterOfMass;
+            // v7：质心改为人物躯干中心后，圆环轨道几何改用碰撞盒（hull）中心，
+            // 保证入环 / 环绕判定不受旋转中心调整影响。
+            Vector2 toCenter = activeLoop.Center - body.GetRelativePoint(loopHull.offset);
             float orbitRadius = OrbitRadius(activeLoop);
             Vector2 inward = toCenter.normalized;
             Vector2 tangent = new Vector2(inward.y, -inward.x);
@@ -133,7 +135,9 @@ namespace StreetSkate
         {
             if (track == null) return false;
 
-            Vector2 boardContact = loopHull.enabled ? body.worldCenterOfMass - Vector2.up * loopHull.radius : body.position;
+            Vector2 boardContact = loopHull.enabled
+                ? body.GetRelativePoint(loopHull.offset) - Vector2.up * loopHull.radius
+                : body.position;
             Vector2 offset = boardContact - track.Entry;
             if (offset.x < -0.85f || offset.x > 0.1f || Mathf.Abs(offset.y) > 0.25f) return false;
 
@@ -166,8 +170,10 @@ namespace StreetSkate
         {
             if (loopHull == null || loopHull.enabled == active) return;
 
+            if (active) SetRailSchoolGroundHull(false);
             loopHull.enabled = active;
             footprint.enabled = !active;
+            ConfigureBody();
         }
 
         private void ReleaseLoop()

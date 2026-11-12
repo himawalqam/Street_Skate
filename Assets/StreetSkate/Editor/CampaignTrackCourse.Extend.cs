@@ -20,6 +20,12 @@ namespace StreetSkate.Editor
         {
             int stage = stageIndex + 1;
             var tuning = CampaignStageTuning.For(stage);
+            if (stage == 2)
+            {
+                ExtendRailSchool(tuning.Checkpoints - Checkpoints.Count);
+                return;
+            }
+
             // span = Finish.x - Spawn.x = (cursor.x + 3.5f) - 2.4f = cursor.x + 1.1f
             float targetCursorX = tuning.TargetSpan - 1.1f;
             float extend = targetCursorX - cursor.x;
@@ -38,6 +44,107 @@ namespace StreetSkate.Editor
                 Segment(cue, tall, new Vector2(6f, 1.3f), branch, true);
                 BuildExtensionUnit(unitWidth, i, difficulty);
             }
+        }
+
+        private void ExtendRailSchool(int sections)
+        {
+            const float targetCursorX = 890.9f; // 892 units from spawn to finish.
+            float sectionWidth = (targetCursorX - cursor.x) / sections;
+            for (int index = 0; index < sections; index++)
+            {
+                float sectionEnd = cursor.x + sectionWidth;
+                if (index == sections - 1)
+                {
+                    Segment("Clear the first gap, then recharge for the higher final roof.", true, new Vector2(19f, 0.8f));
+                    Roller(13f, 0.5f);
+                    Flat(6f);
+                    Gap(6.55f, 0.08f, 13.5f);
+                    Gap(7.05f, -0.28f, 13f);
+                }
+                else if (index == 3)
+                {
+                    RailSchoolTransfer();
+                }
+                else if (index == 7)
+                {
+                    RailSchoolShortLanding();
+                }
+                else if (index == 10)
+                {
+                    RailSchoolStepUp();
+                }
+                else if (index % 4 == 0)
+                {
+                    Segment("Build speed down the bank. Charge on the straight before the gap.", false, new Vector2(12f, 0.6f));
+                    Flat(8f);
+                    Slope(16f, -0.9f);
+                    Flat(9f);
+                    Gap(index < sections / 2 ? 5.9f : 6.45f, 0.05f, 12f);
+                }
+                else if (index % 4 == 1)
+                {
+                    Segment("Ride out the dip. Try an ollie over the crest if you have room to land.", false, new Vector2(17f, 0.6f));
+                    Flat(8f);
+                    Bowl(1.45f, 12f, 6f, 14f);
+                    Roller(12f, 0.55f);
+                }
+                else if (index % 4 == 2)
+                {
+                    Segment("Settle after the crest. Charge again on the roof before the edge.", true, new Vector2(22f, 0.9f));
+                    QuietFlat(7f);
+                    Roller(18f, 0.78f);
+                    Flat(9f);
+                    Gap(index < sections / 2 ? 6.15f : 6.6f, 0.05f, 13f);
+                }
+                else
+                {
+                    Segment("Use the steps to build speed. Let the board settle before the climb.", false, new Vector2(13f, 0.7f));
+                    Flat(10f);
+                    Stairs(5, 0.22f, 1.1f, 0.32f);
+                    Flat(8f);
+                    Slope(16f, 1.1f);
+                    Roller(12f, 0.55f);
+                }
+
+                QuietFlat(sectionEnd - cursor.x);
+            }
+        }
+
+        private void RailSchoolTransfer()
+        {
+            Segment("Ollie onto the first rail. Jump from its tip to reach the upper deck.", true, new Vector2(20f, 1.4f), 11f);
+            QuietFlat(8f);
+            Slope(11f, 0.72f);
+            Vector2 crest = cursor;
+            Rail("Transfer entry rail", crest + new Vector2(-4.8f, 1.15f), crest + new Vector2(4.5f, 1.25f), crest.y - 0.72f);
+            UpperDeck("Transfer landing deck", crest + new Vector2(8.3f, 1.55f), crest + new Vector2(15.6f, 1.55f),
+                new Color32(249, 226, 167, 255));
+            Rail("Transfer exit rail", crest + new Vector2(18.15f, 1.16f), crest + new Vector2(25f, 0.93f), crest.y - 0.12f);
+            Flat(6f);
+            Gap(6.35f, 0.12f, 16f);
+        }
+
+        private void RailSchoolShortLanding()
+        {
+            Segment("Use a short ollie to land early on the middle roof. Charge again as soon as you land.", true,
+                new Vector2(23f, 0.45f));
+            QuietFlat(8f);
+            Slope(10f, -0.62f);
+            Flat(3.4f);
+            Gap(4.25f, 0.4f, 7.5f);
+            Gap(5.65f, 0.12f, 13f);
+            Slope(10f, 1.14f);
+        }
+
+        private void RailSchoolStepUp()
+        {
+            Segment("Keep pushing up the bank. Charge for the higher roof and release near the edge.", true,
+                new Vector2(35f, 1.25f));
+            QuietFlat(8f);
+            Roller(15f, 0.8f);
+            Slope(12f, 1f);
+            Flat(2.2f);
+            Gap(6.65f, -0.44f, 14f);
         }
 
         private static string ExtensionCue(int index, int units, int stage)
