@@ -21,7 +21,61 @@ namespace StreetSkate
         private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind }
 
         private const float TopSpeed = 9.4f;
-        private const float MomentumDrag = 0.6f;
+        [Header("Jump")]
+        [SerializeField, Min(0f)] private float jumpSpeedTransfer = 0.06f;
+        [SerializeField, Min(0f)] private float jumpSpeedTransferMax = 1.4f;
+
+        [Header("Slope smoothing")]
+        [SerializeField, Tooltip("坡面法线时间平滑系数（越小过渡越柔）")]
+        private float slopeNormalSmoothing = 8f;
+        [SerializeField, Tooltip("坡折处法向速度的渐进吸收系数")]
+        private float slopeNormalAbsorb = 7f;
+        [SerializeField, Tooltip("下坡时允许沿法线离地的速度容差，防止被误判腾空")]
+        private float groundSupportTolerance = 1.8f;
+        [SerializeField, Min(0f), Tooltip("离地超过此秒数才算真实落地，避免坡折抖动触发落地损速")]
+        private float slopeLandingGrace = 0.12f;
+        [SerializeField, Tooltip("上坡重力损失平滑系数（越小响应越慢）")]
+        private float uphillSmoothRate = 5f;
+
+        [Header("Ground feel")]
+        [SerializeField, Min(0f)] private float momentumDrag = 0.45f;
+        [SerializeField, Min(0f)] private float tuckDrag = 0.09f;
+        [SerializeField, Min(0f)] private float pushLaunchAccel = 19f;
+        [SerializeField, Min(0f)] private float pushCruiseAccel = 7.5f;
+        [SerializeField, Range(0f, 1.5f)] private float uphillAssist = 0.9f;
+        [SerializeField, Min(0f)] private float rollingAirDrag = 0.003f;
+
+        [Header("Braking")]
+        [SerializeField, Min(0f)] private float brakeLow = 9f;
+        [SerializeField, Min(0f)] private float brakeHigh = 18f;
+
+        [Header("Coasting drag")]
+        [SerializeField, Min(0f)] private float coastDragBase = 0.42f;
+        [SerializeField, Min(0f)] private float coastDragQuad = 0.008f;
+        [SerializeField, Range(0f, 1f)] private float coastDragCrouchMult = 0.4f;
+
+        [Header("Rail / grind")]
+        [SerializeField, Min(0f)] private float grindDrag = 0.15f;
+
+        [Header("Landing")]
+        [SerializeField, Min(0f)] private float landingSoftSpeed = 7f;
+        [SerializeField, Range(0f, 0.5f)] private float landingMaxLoss = 0.09f;
+        [SerializeField, Range(0f, 1f)] private float landingMaxLossCap = 0.3f;
+        [SerializeField, Range(0f, 1f)] private float landingCrouchAbsorb = 0.22f;
+        [SerializeField, Tooltip("板面偏角超过此值（度）时落地损速最大")]
+        private float landingAngleCutoff = 85f;
+        [SerializeField, Range(0f, 0.5f), Tooltip("角度对齐差时额外损速比例")]
+        private float landingAnglePenalty = 0.12f;
+        [SerializeField, Range(0f, 1f), Tooltip("总损速比例超过此值时触发失衡")]
+        private float landingBailThreshold = 0.42f;
+        [SerializeField, Min(0f), Tooltip("触发失衡所需的最低下落速度")]
+        private float landingBailImpact = 10f;
+
+        [Header("Air gravity (multipliers)")]
+        [SerializeField, Min(0f)] private float apexBand = 2f;
+        [SerializeField, Min(0.1f)] private float apexGravity = 0.8f;
+        [SerializeField, Min(0.1f)] private float fallGravity = 1.2f;
+        [SerializeField, Min(0.1f)] private float fastFallGravity = 1.45f;
         private const float JumpBufferDuration = 0.16f;
         private const float TuckEnterSpeed = 8.25f;
         private const float TuckExitSpeed = 7.4f;
@@ -39,6 +93,10 @@ namespace StreetSkate
         private float groundGrace;
         private float landingTime;
         private float approachSpeed;
+        private float smoothedUphillLoss;
+        private Vector2 smoothedNormal = Vector2.up;
+        private bool slopeSettled;
+        private float airborneTime;
         private int driveDirection;
         private bool wasGrounded;
         private bool braking;
@@ -74,6 +132,7 @@ namespace StreetSkate
         {
             body = GetComponent<Rigidbody2D>();
             footprint = GetComponent<BoxCollider2D>();
+            ConfigureBody();
             groundFilter = new ContactFilter2D { useTriggers = false };
             InitializeLoops();
             if (visual == null && animator != null && animator.transform.childCount > 0)
@@ -84,11 +143,33 @@ namespace StreetSkate
             if (visual != null) visualScale = visual.localScale;
         }
 
+        /// <summary>
+        /// 切换碰撞体后恢复对应的质心与旋转设置。
+        /// </summary>
+        private void ConfigureBody()
+        {
+            if (body == null) return;
+            Transform rotationPos = transform.Find("RotationPos");
+            Vector2 airCenter = rotationPos != null ? (Vector2)rotationPos.localPosition : riderCenterOfMass;
+            // 圆形接地碰撞体的法向力穿过圆心，坡面折点不会把板头撬起。
+            body.centerOfMass = railSchoolGroundHull != null && railSchoolGroundHull.enabled
+                ? railSchoolGroundHull.offset
+                : airCenter;
+            body.angularDrag = spinAngularDrag;
+            // 非轨道场景沿用 prefab 的 FreezeRotation，避免改变它们的既有行为。
+            if (trackControls) body.freezeRotation = false;
+        }
+
         public void ResetRider(Vector2 spawn)
         {
             IsRiding = false;
             paused = false;
             body.simulated = false;
+            SetRailSchoolGroundHull(false);
+            ConfigureBody();
+            smoothedNormal = Vector2.up;
+            slopeSettled = false;
+            airborneTime = 0f;
             ResetTrackMotion();
             body.position = spawn;
             if (trackControls)
@@ -105,6 +186,9 @@ namespace StreetSkate
             groundGrace = 0f;
             landingTime = 0f;
             approachSpeed = 0f;
+            smoothedUphillLoss = 0f;
+            railSchoolApproachVelocity = Vector2.zero;
+            railSchoolBrake = 0f;
             wasGrounded = false;
             HitBarrier = false;
             ResetRouteMotion();
@@ -241,7 +325,7 @@ namespace StreetSkate
 
         private void FixedUpdate()
         {
-            if (!IsRiding || paused || HitBarrier) return;
+            if (!IsRiding || paused || HitBarrier || flipBailed) return;
 
             RooftopLoopTrack loopApproach = trackControls ? FindLoopApproach() : null;
             RooftopWallTrack wall = trackControls ? FindWallTrack() : null;
@@ -261,28 +345,116 @@ namespace StreetSkate
 
             float step = Time.fixedDeltaTime;
             Vector2 velocity = body.velocity;
-            Collider2D rail = FindRail(contactCount, out Vector2 normal);
+            Collider2D rail = FindRail(contactCount, out Vector2 rawNormal);
             RooftopLift lift = null;
-            bool supported = rail == null && FindDeck(out normal, out lift, wall?.Surface);
+            bool supported = rail == null && (railSchoolMotion
+                ? FindRailSchoolDeck(contactCount, out rawNormal)
+                : FindDeck(out rawNormal, out lift, wall?.Surface));
+
+            // ── 坡面法线时间平滑 ──
+            // 赛道坡道由 0.28 单位一段的折线构成，逐段法线是离散跳变的；旧代码每帧
+            // 直接换 tangent 并硬性重定向速度，坡顶 / 坡底就像压过一次减速带。
+            Vector2 normal = rawNormal;
+            if (rail != null || supported)
+            {
+                float blend = slopeSettled ? 1f - Mathf.Exp(-slopeNormalSmoothing * step) : 1f;
+                smoothedNormal = Vector2.Lerp(smoothedNormal, rawNormal, blend).normalized;
+                if (smoothedNormal.sqrMagnitude < 0.01f) smoothedNormal = Vector2.up;
+                slopeSettled = true;
+                normal = smoothedNormal;
+            }
+            else
+            {
+                slopeSettled = false;
+                smoothedNormal = Vector2.up;
+            }
+
             float liftSpeed = lift != null ? lift.VerticalSpeed : 0f;
             float supportSpeed = trackControls ? Vector2.Dot(velocity, normal) : velocity.y;
-            bool grounded = rail != null || supported && (wasGrounded || supportSpeed <= liftSpeed + 0.15f);
+            // 下坡时水平速度在新法线上有正的离地分量，旧阈值 0.15 会把角色误判为腾空，
+            // 下一帧又立刻「落地」触发冲击损速 —— 这是减速带感的第二个来源。
+            float supportTolerance = groundSupportTolerance
+                + Mathf.Abs(normal.x) * Mathf.Abs(velocity.x) * 0.85f;
+            // 第二关的离地宽限只用于缓冲起跳，实际失去支撑时进入空中状态。
+            bool hasSupport = supported || (!railSchoolMotion && wasGrounded && groundGrace > 0f && jumpBuffer <= 0f);
+            bool grounded = rail != null || hasSupport &&
+                (wasGrounded || supportSpeed <= liftSpeed + supportTolerance);
+
+            // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
+            bool freshLanding = grounded && !wasGrounded && airborneTime >= slopeLandingGrace;
+            if (grounded && (flipActive || trackControls && freshLanding))
+            {
+                // 先用当前接触面的法线判定姿态，再处理缓冲起跳和回正。
+                float landingAngle = Mathf.Atan2(-rawNormal.x, rawNormal.y) * Mathf.Rad2Deg;
+                FinishFlip(landingAngle);
+                if (flipBailed) return;
+            }
+
             Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
             float speedAlongSurface = Vector2.Dot(velocity, tangent);
             GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
             ObserveRouteMotion(grounded, rail, wall?.Surface, contactCount);
             groundGrace = wall != null ? 0f : grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
-            landingTime = grounded && !wasGrounded && velocity.y < -1f ? 0.2f : Mathf.Max(0f, landingTime - step);
+
+            float impactSpeed = freshLanding ? -velocity.y : 0f;
+            if (railSchoolMotion && freshLanding)
+            {
+                impactSpeed = -Vector2.Dot(railSchoolApproachVelocity, normal);
+            }
+            landingTime = freshLanding && velocity.y < -1f ? 0.2f : Mathf.Max(0f, landingTime - step);
+            if (railSchoolMotion && impactSpeed > 2.5f) landingTime = 0.2f;
+            airborneTime = grounded ? 0f : airborneTime + step;
             wasGrounded = grounded;
 
             bool turning = wall == null && driveDirection != 0 && velocity.x * driveDirection < -0.15f;
+            // v7：刹车起刹延迟全关统一（原来只有 02 关有）。
+            float targetBrake = grounded && (braking || turning) ? 1f : 0f;
+            railSchoolBrake = Mathf.MoveTowards(railSchoolBrake, targetBrake,
+                step * (targetBrake > 0f ? 4.5f : 8f));
             if (grounded)
             {
+                if (wall == null && impactSpeed > landingSoftSpeed)
+                {
+                    // 落地缓冲：综合下落速度 + 板面与坡面的对齐角度。
+                    // 对齐越好（angleError 小）保留越多速度；歪了多损速。
+                    float slopeDeg = Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg;
+                    float angleError = Mathf.Abs(Mathf.DeltaAngle(body.rotation, slopeDeg));
+                    float alignFactor = Mathf.Clamp01(1f - angleError / landingAngleCutoff);
+                    // 下蹲/蓄力姿态吸收冲击，站直硬着陆损速更多
+                    float absorb = crouching || IsCharging ? landingCrouchAbsorb : 1f;
+                    float impactLoss = Mathf.Clamp01((impactSpeed - landingSoftSpeed) / 10f) * landingMaxLoss * absorb;
+                    // 对齐差的部分叠加额外损速
+                    float angleLoss = (1f - alignFactor) * landingAnglePenalty;
+                    float totalLoss = Mathf.Min(impactLoss + angleLoss, landingMaxLossCap);
+                    float lost = Mathf.Max(0f, speedAlongSurface) * totalLoss;
+                    velocity -= tangent * lost;
+                    speedAlongSurface -= lost;
+
+                    // 严重歪斜 + 高速 => 触发失衡标记，让上层判定摔倒
+                    if (totalLoss >= landingBailThreshold && impactSpeed > landingBailImpact)
+                    {
+                        HitBarrier = true;
+                    }
+                }
+
                 if (wall == null || braking)
                 {
-                    float targetSpeed = GroundSpeed(speedAlongSurface, step, turning, loopApproach != null);
+                    // 沿坡重力：指数平滑，坡折处不再一帧跳到新补偿值。
+                    float instantUphillLoss = Mathf.Max(0f, -GravityMagnitude * normal.x);
+                    smoothedUphillLoss = Mathf.Lerp(smoothedUphillLoss, instantUphillLoss,
+                        1f - Mathf.Exp(-uphillSmoothRate * step));
+                    float targetSpeed = GroundSpeedAlongSurface(speedAlongSurface, step,
+                        loopApproach != null, smoothedUphillLoss);
                     velocity += tangent * (targetSpeed - speedAlongSurface);
+
+                    // 坡折时速度仍沿旧方向，会在新法线上留下离地分量；
+                    // 渐进吸收（而非一帧清零）让贴坡连续，不再「咯噔」一下。
+                    float leavingSpeed = Vector2.Dot(velocity, normal);
+                    if (leavingSpeed > 0f)
+                    {
+                        velocity -= normal * leavingSpeed * Mathf.Clamp01(slopeNormalAbsorb * step);
+                    }
                 }
 
                 if (lift != null) velocity.y = liftSpeed;
@@ -295,8 +467,11 @@ namespace StreetSkate
             if (jumpBuffer > 0f && groundGrace > 0f)
             {
                 ObserveRouteOllie();
+                railSchoolOllie = true;
+                // 起跳时把水平速度的一小部分换算为额外冲量，让高速起跳弧度更饱满
+                float speedBoost = Mathf.Clamp(Mathf.Abs(velocity.x) * jumpSpeedTransfer, 0f, jumpSpeedTransferMax);
                 float rampLift = grounded ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
-                velocity.y = bufferedJump + rampLift + (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
+                velocity.y = bufferedJump + rampLift + speedBoost + (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
                 GrindingRail = null;
                 IsOnDeck = false;
                 jumpBuffer = 0f;
@@ -305,11 +480,15 @@ namespace StreetSkate
                 wasGrounded = false;
             }
 
+            if (!grounded && wall == null && !IsGuided) velocity.y += AirGravityBias(velocity.y) * step;
+
             jumpBuffer = wall != null ? 0f : Mathf.Max(0f, jumpBuffer - step);
+            if (railSchoolMotion) SetRailSchoolGroundHull(grounded && rail == null && (loopHull == null || !loopHull.enabled));
             body.velocity = velocity;
+            if (railSchoolMotion) railSchoolApproachVelocity = velocity;
             if (grounded && loopApproach != null) BoostLoopApproach(loopApproach, step);
             bool canLift = wall == null || body.position.x >= wall.LaunchLip.x;
-            if (trackControls) ApplyNoseLift(grounded, rail, normal, step, canLift);
+            ApplyNoseLift(grounded, rail, normal, step, canLift);
             approachSpeed = velocity.x;
             if (!trackControls && Mathf.Abs(velocity.x) > 0.18f) Face(Mathf.Sign(velocity.x));
             float speed = Mathf.Abs(velocity.x);
@@ -318,29 +497,33 @@ namespace StreetSkate
             RouteSampled?.Invoke(body.position);
         }
 
-        private float GroundSpeed(float speed, float step, bool turning, bool carryLoopSpeed)
+        /// <summary>
+        /// 空中重力偏置：顶点悬停 + 下落加重 + 下蹲速降。
+        /// 参数按峰值跳（0.908s 滞空）校准，总滞空时间与旧模型相差约 1%，关卡缺口跨度不变。
+        /// </summary>
+        private float AirGravityBias(float verticalSpeed)
         {
-            if (braking || turning) return Mathf.MoveTowards(speed, 0f, 17f * step);
-            if (IsGrinding) return Mathf.MoveTowards(speed, 0f, 0.18f * step);
-            if (driveDirection != 0)
+            float multiplier;
+            if (Mathf.Abs(verticalSpeed) < apexBand)
             {
-                float targetSpeed = driveDirection * TopSpeed;
-                if (speed * driveDirection > TopSpeed)
-                {
-                    // Pushing sustains cruising speed without erasing momentum from a slope or a loop.
-                    return carryLoopSpeed ? speed : Mathf.MoveTowards(speed, targetSpeed, MomentumDrag * step);
-                }
-
-                return Mathf.MoveTowards(speed, targetSpeed, 15.5f * step);
+                multiplier = apexGravity;
             }
-            return Mathf.MoveTowards(speed, 0f, (crouching ? 0.38f : 0.72f) * step);
+            else if (verticalSpeed < 0f)
+            {
+                multiplier = crouching ? fastFallGravity : fallGravity;
+            }
+            else
+            {
+                multiplier = 1f;
+            }
+
+            return -GravityMagnitude * (multiplier - 1f);
         }
 
         private bool FindDeck(out Vector2 normal, out RooftopLift lift, Collider2D wallSurface = null)
         {
             lift = null;
-            Collider2D supportShape = loopHull != null && loopHull.enabled ? loopHull : footprint;
-            int count = supportShape.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
+            int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
             for (int index = 0; index < count; index++)
             {
                 RaycastHit2D hit = groundHits[index];

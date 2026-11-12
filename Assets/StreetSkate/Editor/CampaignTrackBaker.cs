@@ -232,7 +232,7 @@ namespace StreetSkate.Editor
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
             BindRun(run, start, finish, checkpoints, tags, course, index + 1);
-            BindRider(rider, course);
+            BindRider(rider, course, index);
             if (camera != null) BindCamera(roots, camera, course);
 
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
@@ -363,11 +363,15 @@ namespace StreetSkate.Editor
             cue.FindPropertyRelative("text").stringValue = text;
         }
 
-        private static void BindRider(RooftopSkater rider, CampaignTrackCourse course)
+        private static void BindRider(RooftopSkater rider, CampaignTrackCourse course, int index)
         {
             rider.transform.position = Spawn;
             var data = new SerializedObject(rider);
             data.FindProperty("trackControls").boolValue = true;
+            if (index == 1)
+            {
+                BindRailSchoolGroundHull(rider, data);
+            }
             data.FindProperty("barriers").arraySize = 0;
             SetReferences(data.FindProperty("rails"), course.Rails);
             SetReferences(data.FindProperty("wallTracks"), course.Walls);
@@ -388,6 +392,28 @@ namespace StreetSkate.Editor
                 hull.enabled = false;
             }
             data.ApplyModifiedPropertiesWithoutUndo();
+        }
+
+        private static void BindRailSchoolGroundHull(RooftopSkater rider, SerializedObject data)
+        {
+            data.FindProperty("railSchoolMotion").boolValue = true;
+            BoxCollider2D footprint = rider.GetComponent<BoxCollider2D>();
+            footprint.edgeRadius = 0.065f;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(footprint);
+
+            SerializedProperty hullReference = data.FindProperty("railSchoolGroundHull");
+            if (!(hullReference.objectReferenceValue is CircleCollider2D hull))
+            {
+                hull = rider.gameObject.AddComponent<CircleCollider2D>();
+                hullReference.objectReferenceValue = hull;
+            }
+
+            hull.radius = footprint.size.x * 0.5f + footprint.edgeRadius;
+            float bottom = footprint.offset.y - footprint.size.y * 0.5f - footprint.edgeRadius;
+            hull.offset = new Vector2(footprint.offset.x, bottom + hull.radius);
+            hull.sharedMaterial = footprint.sharedMaterial;
+            hull.enabled = false;
+            PrefabUtility.RecordPrefabInstancePropertyModifications(hull);
         }
 
         private static void BindCamera(GameObject[] roots, RooftopCamera camera, CampaignTrackCourse course)

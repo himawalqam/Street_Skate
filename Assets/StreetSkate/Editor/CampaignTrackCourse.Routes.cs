@@ -26,33 +26,33 @@ namespace StreetSkate.Editor
 
         private void RailSchool()
         {
-            Segment("Ride down the first staircase. Try the handrail with room to land.", false, new Vector2(14f, 0.5f));
+            Segment("Ride down the steps. Charge an ollie to reach the handrail.", false, new Vector2(14f, 0.5f));
             Flat(8f);
             Vector2 crest = cursor;
-            Stairs(9, 0.18f, 0.95f);
-            Rail("Entrance handrail", crest + new Vector2(-1.1f, 0.68f), cursor + new Vector2(1.4f, 0.64f), cursor.y);
+            Stairs(9, 0.24f, 0.95f, bevel: 0.45f, treadDropShare: 0.39f);
+            Rail("Entrance handrail", crest + new Vector2(-1.1f, 0.94f), cursor + new Vector2(1.4f, 0.85f), cursor.y);
             Flat(8f);
             Slope(11f, 1.3f);
             Flat(3f);
 
-            Segment("The stairs lead to a short alley jump. The rail reaches the awning.", true, new Vector2(21f, 1.2f), 6f);
+            Segment("Charge on the stairs and release at the alley edge. The rail leads to the awning.", true, new Vector2(21f, 1.2f), 6f);
             Flat(7f);
             crest = cursor;
-            Stairs(8, 0.17f, 0.94f);
-            Surface rail = Rail("Awning approach rail", crest + new Vector2(-1.5f, 0.71f),
-                cursor + new Vector2(1.15f, 0.71f), cursor.y);
+            Stairs(8, 0.23f, 0.94f, bevel: 0.45f, treadDropShare: 0.39f);
+            Surface rail = Rail("Awning approach rail", crest + new Vector2(-1.5f, 0.96f),
+                cursor + new Vector2(1.55f, 0.96f), cursor.y);
             Flat(1.8f);
-            Crossing alley = Gap(2.95f, 0.28f, 15f);
-            Surface awning = UpperDeck("Sheet-metal awning", alley.Landing + new Vector2(-1.1f, 1.58f),
-                alley.Landing + new Vector2(6.1f, 1.58f));
-            Surface roofRail = Rail("Opposite rooftop rail", awning.End + new Vector2(2.55f, -0.27f),
-                awning.End + new Vector2(10.25f, -0.37f), alley.Landing.y);
-            Step roofLand = LandZone(roofRail.End + new Vector2(2.5f, -1.15f), 3.2f, 0.7f);
+            Crossing alley = Gap(6.1f, 0.2f, 16f);
+            Surface awning = UpperDeck("Sheet-metal awning", alley.Landing + new Vector2(-0.65f, 1.9f),
+                alley.Landing + new Vector2(7.1f, 1.9f));
+            Surface roofRail = Rail("Opposite rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
+                awning.End + new Vector2(10.25f, -0.38f), alley.Landing.y);
+            Step roofLand = LandZone(roofRail.End + new Vector2(2.5f, -1.52f), 3.2f, 0.7f);
             Flat(8f);
 
-            Segment("Set both feet on the roof before the last short jump.", false, new Vector2(10f, 0.4f));
-            Flat(9f);
-            Gap(3.65f, 0.1f, 15f);
+            Segment("Carry speed across the roof. Release a charged ollie near the edge.", false, new Vector2(10f, 0.4f));
+            Flat(11f);
+            Gap(6.3f, 0.12f, 15f);
             Goals("Ollie off the second handrail and land on the awning.",
                 new[] { SurfaceStep(RouteAction.Grind, rail), RailExit(rail), SurfaceStep(RouteAction.Land, awning) },
                 "Rail to awning, awning to the opposite rail, then ride it out.",

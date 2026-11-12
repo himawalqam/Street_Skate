@@ -4,27 +4,79 @@ using UnityEngine;
 namespace StreetSkate
 {
     /// <summary>
-    /// 空翻物理层（v4 · A 案）。
-    /// 接地时 LIFT 由 RooftopSkater 映射为 BRAKE；腾空时按住 LIFT 起转，松开进入回正窗口。
-    /// 只在起跳后的腾空状态生效，进入圆环/墙面引导、暂停、重生时强制退出，
-    /// 不改动重力、速度上限与跳跃冲量，因此 20 关原有落地链不受影响。
-    ///
-    /// 可复算：g_eff = 9.81 * 2.65 = 25.9965；峰值 Ollie 滞空 0.908s；
-    /// SpinRate 420 度/秒 => 峰值跳约 381 度（一周），坡道峰值跳约 456 度。
-    /// @trace MECH-001, MECH-002, MECH-004, NUM-004
+    /// 地面按住 Left 减速，腾空按住 Left 施加旋转扭矩，松开后逐渐对齐落地角。
     /// </summary>
     public sealed partial class RooftopSkater
     {
+        /// <summary>名义旋转角速度（度/秒），保留供 HUD / 外部参考；实际目标见 spinTargetOmega。</summary>
         public const float SpinRate = 420f;
-        private const float CleanAngle = 25f;
-        private const float SlipperyAngle = 45f;
-        private const float RecoverRate = 720f;
+
+        [Header("Spin — rigidbody")]
+        [SerializeField, Min(0f), Tooltip("旋转空气阻力（Rigidbody2D.angularDrag），越大越「黏」")]
+        private float spinAngularDrag = 2.2f;
+        [SerializeField, Tooltip("缺少 RotationPos 时使用的局部旋转中心")]
+        private Vector2 riderCenterOfMass = new Vector2(0f, 0.8f);
+
+        [Header("Spin — drive")]
+        [SerializeField, Min(0f), Tooltip("起转爆发初速（deg/s），刻意压低以保留发力过程")]
+        private float spinBurst = 35f;
+        [SerializeField, Min(0f), Tooltip("持转目标角速度（deg/s），实际转速受角阻力影响")]
+        private float spinTargetOmega = 465f;
+        [SerializeField, Min(0f), Tooltip("PD 比例系数：越小起转越慢")]
+        private float spinDriveFactor = 5.5f;
+        [SerializeField, Min(0f), Tooltip("PD 最大角加速度（deg/s²）")]
+        private float spinDriveLimit = 1450f;
+
+        [Header("Spin — 45° launch")]
+        [SerializeField, Min(0f), Tooltip("起转冲量：前方分量（m/s）")]
+        private float flipLaunchForward = 2.2f;
+        [SerializeField, Min(0f), Tooltip("起转冲量：上方分量（m/s）。与前方相等时为 45°")]
+        private float flipLaunchUpward = 2.2f;
+        [SerializeField, Range(0f, 1f), Tooltip("高速时冲量衰减比例，防止把人弹出赛道")]
+        private float flipLaunchSpeedFalloff = 0.4f;
+
+        [Header("Spin — settle (收势)")]
+        [SerializeField, Min(0f), Tooltip("松开后预测落地所用的角速度前瞻时间（秒）")]
+        private float spinCoastLookAhead = 0.18f;
+        [SerializeField, Min(0f), Tooltip("收势弹簧刚度（越小越靠惯性滑入）")]
+        private float spinSettleStiffness = 36f;
+        [SerializeField, Min(0f), Tooltip("收势阻尼")]
+        private float spinSettleDamping = 13f;
+        [SerializeField, Min(0f), Tooltip("收势最大角加速度")]
+        private float spinSettleLimit = 1300f;
+
+        [Header("Spin — air align (未起转时板面对齐)")]
+        [SerializeField] private float airAlignStiffness = 78f;
+        [SerializeField] private float airAlignDamping = 15f;
+        [SerializeField] private float airAlignLimit = 2000f;
+
+        [Header("Spin — ground align (落地回正)")]
+        [SerializeField] private float groundAlignStiffness = 130f;
+        [SerializeField] private float groundAlignDamping = 19f;
+        [SerializeField] private float groundAlignLimit = 3400f;
+
+        [Header("Spin — landing grade")]
+        [SerializeField, Min(0f), Tooltip("安全落地时，累计旋转达到此角度才参与评级")]
+        private float spinCommitAngle = 150f;
+        [SerializeField, Min(0f), Tooltip("CLEAN 判定的最大角度误差（deg）")]
+        private float spinCleanAngle = 28f;
+        [SerializeField, Min(0f), Tooltip("CLEAN 判定的最大角速度（deg/s）")]
+        private float spinCleanMaxOmega = 260f;
+        [SerializeField, Min(0f), Tooltip("SLIPPERY 判定的最大角度误差（deg）")]
+        private float spinSlipperyAngle = 60f;
+        [SerializeField, Min(0f), Tooltip("SLIPPERY 判定的最大角速度（deg/s）")]
+        private float spinSlipperyMaxOmega = 500f;
 
         private bool flipActive;
         private bool flipBailed;
         private float spinDegrees;
         private int completedFlips;
         private float landingSlope;
+        private float flipStartAngle;
+        private float previousSpinAngle;
+        private float flipLandingTurn;
+        private bool flipReleasing;
+        private bool railSchoolOllie;
 
         public bool FlipBailed => flipBailed;
         public int CompletedFlips => completedFlips;
@@ -39,61 +91,141 @@ namespace StreetSkate
             spinDegrees = 0f;
             completedFlips = 0;
             landingSlope = 0f;
+            flipStartAngle = 0f;
+            previousSpinAngle = 0f;
+            flipLandingTurn = 0f;
+            flipReleasing = false;
+            railSchoolOllie = false;
             if (body == null) return;
             body.angularVelocity = 0f;
             if (trackControls) body.rotation = 0f;
         }
 
-        /// <summary>替换旧的 ApplyNoseLift 行为：接地贴坡、腾空受控旋转。</summary>
-        private void ApplyAirControl(bool grounded, Collider2D rail, Vector2 normal, float step, bool canLift)
+        /// <summary>把所有关卡的旋转统一到这一条路径上（原 ApplyRailSchoolAirControl）。</summary>
+        private void ApplySpinPhysics(bool grounded, Collider2D rail, Vector2 normal, float step, bool canLift)
         {
+            float angle = body.rotation;
+            float angularSpeed = body.angularVelocity;
+
             if (grounded)
             {
-                if (flipActive) ResolveFlip(normal);
-                flipActive = false;
-                noseAngle = Mathf.MoveTowards(noseAngle, 0f, 96f * step);
+                railSchoolOllie = false;
                 float slope = Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg;
-                AlignBoard(slope, grounded: true);
-                return;
-            }
 
-            landingSlope = LandingSlope();
-            if (canLift && rail == null && !IsGuided && ReadNoseLift())
-            {
-                flipActive = true;
-                spinDegrees += SpinRate * step;
-                body.rotation += SpinRate * step;
-                body.angularVelocity = 0f;
+                // 落地后柔和弹簧回正，不硬设角度、不清零（保留一点余震）
+                float alignForce = Mathf.DeltaAngle(angle, slope) * groundAlignStiffness - angularSpeed * groundAlignDamping;
+                ApplyAngularAcceleration(alignForce, groundAlignLimit);
                 return;
             }
 
             if (flipActive)
             {
-                float nearest = Mathf.Round((body.rotation - landingSlope) / 360f) * 360f + landingSlope;
-                body.rotation = Mathf.MoveTowardsAngle(body.rotation, nearest, RecoverRate * step);
-                body.angularVelocity = 0f;
+                spinDegrees += Mathf.DeltaAngle(previousSpinAngle, angle);
+                previousSpinAngle = angle;
+            }
+
+            landingSlope = LandingSlope();
+            // 腾空即可起转，不再要求「必须先 Ollie」；杆上 / 圆环引导中禁用。
+            bool wantSpin = canLift && rail == null && !IsGuided && ReadNoseLift();
+
+            if (wantSpin)
+            {
+                if (!flipActive)
+                {
+                    flipActive = true;
+                    flipStartAngle = angle;
+                    previousSpinAngle = angle;
+                    body.angularVelocity = Mathf.Max(angularSpeed, spinBurst);
+                    ApplyFlipLaunch();
+                }
+
+                flipReleasing = false;
+                // 受限 PD 扭矩 + Rigidbody2D.angularDrag 共同作用：
+                // 起转有过程、持转有稳态上限、松手有惯性衰减。
+                float spinForce = (spinTargetOmega - angularSpeed) * spinDriveFactor;
+                ApplyAngularAcceleration(spinForce, spinDriveLimit);
+            }
+            else if (flipActive)
+            {
+                // 收势：不再强拉，先让角阻力自然衰减，再用弱弹簧软导向最近的整数圈落地角。
+                if (!flipReleasing)
+                {
+                    float slopeOffset = Mathf.DeltaAngle(flipStartAngle, landingSlope);
+                    float projected = spinDegrees + angularSpeed * spinCoastLookAhead - slopeOffset;
+                    flipLandingTurn = Mathf.Abs(projected) < spinCommitAngle
+                        ? 0f
+                        : Mathf.Round(projected / 360f) * 360f;
+                    flipReleasing = true;
+                }
+
+                float slopeOff = Mathf.DeltaAngle(flipStartAngle, landingSlope);
+                float remaining = flipLandingTurn + slopeOff - spinDegrees;
+                float settleForce = remaining * spinSettleStiffness - angularSpeed * spinSettleDamping;
+                ApplyAngularAcceleration(settleForce, spinSettleLimit);
             }
             else
             {
-                AlignBoard(landingSlope + noseAngle, grounded: false);
+                // 普通腾空：板面跟随预测落地坡面，柔和对齐。
+                float alignForce = Mathf.DeltaAngle(angle, landingSlope + noseAngle) * airAlignStiffness
+                    - angularSpeed * airAlignDamping;
+                ApplyAngularAcceleration(alignForce, airAlignLimit);
             }
         }
 
-        private void ResolveFlip(Vector2 normal)
+        /// <summary>起转瞬间的 45° 斜向冲量：前方与上方分量相等。</summary>
+        private void ApplyFlipLaunch()
         {
-            float slope = Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg;
-            float nearest = Mathf.Round((body.rotation - slope) / 360f) * 360f + slope;
-            float error = Mathf.Abs(Mathf.DeltaAngle(body.rotation, nearest));
-            int flips = Mathf.FloorToInt(spinDegrees / 360f);
-            string grade = error <= CleanAngle ? "CLEAN" : error <= SlipperyAngle ? "SLIPPERY" : "BAILED";
+            float speed = Mathf.Abs(body.velocity.x);
+            float forwardDir = speed < 0.5f ? FacingDirection : Mathf.Sign(body.velocity.x);
+            float falloff = Mathf.Lerp(1f, 1f - flipLaunchSpeedFalloff, Mathf.Clamp01(speed / TopSpeed));
+            // 起跳后主动翻转给全额；自然腾空（坡顶飞出）略减，避免推开赛道设计跨度。
+            float launchScale = railSchoolOllie ? 1f : 0.75f;
+            Vector2 boost = new Vector2(forwardDir * flipLaunchForward, flipLaunchUpward) * falloff * launchScale;
+            body.AddForce(boost * body.mass, ForceMode2D.Impulse);
+        }
 
+        private void FinishFlip(float slope)
+        {
+            float error = Mathf.Abs(Mathf.DeltaAngle(body.rotation, slope));
+            if (!flipActive)
+            {
+                if (error >= 90f) RecordFlip(0, error, "BAILED");
+                return;
+            }
+
+            float travelled = Mathf.Abs(spinDegrees + Mathf.DeltaAngle(previousSpinAngle, body.rotation));
+            body.angularVelocity *= 0.4f;
+
+            if (travelled < spinCommitAngle && error <= spinSlipperyAngle)
+            {
+                // 板面仍在安全角度内，轻微转动只需回正。
+                spinDegrees = 0f;
+                flipActive = false;
+                flipReleasing = false;
+                return;
+            }
+
+            int flips = Mathf.Max(0, Mathf.RoundToInt(travelled / 360f));
+            float speed = Mathf.Abs(body.angularVelocity);
+            string grade = error <= spinCleanAngle && speed <= spinCleanMaxOmega ? "CLEAN" :
+                error <= spinSlipperyAngle && speed <= spinSlipperyMaxOmega ? "SLIPPERY" : "BAILED";
+            RecordFlip(flips, error, grade);
+        }
+
+        private void ApplyAngularAcceleration(float acceleration, float limit)
+        {
+            body.AddTorque(Mathf.Clamp(acceleration, -limit, limit) * Mathf.Deg2Rad * body.inertia);
+        }
+
+        private void RecordFlip(int flips, float error, string grade)
+        {
             if (grade == "BAILED") flipBailed = true;
             else completedFlips += flips;
 
-            body.rotation = slope;
-            body.angularVelocity = 0f;
             spinDegrees = 0f;
-            if (flips > 0 || error > CleanAngle) FlipResolved?.Invoke(flips, grade);
+            flipActive = false;
+            flipReleasing = false;
+            if (flips > 0 || error > spinCleanAngle || grade != "CLEAN") FlipResolved?.Invoke(flips, grade);
         }
     }
 }
