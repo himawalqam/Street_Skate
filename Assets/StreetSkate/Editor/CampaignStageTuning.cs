@@ -5,8 +5,9 @@ using UnityEditor;
 namespace StreetSkate.Editor
 {
     /// <summary>
-    /// 20 关难度 / 时长 / 判定容错的统一目标表（v4）。
-    /// 公式与逐关数值见 Docs/Street-Skate-Systemic-Redesign-Plan.md 第 13 节。
+    /// 20 关难度 / 时长 / 判定容错的统一目标表（v5）。
+    /// 公式与逐关数值见 Docs/Street-Skate-Systemic-Redesign-Plan.md 第 13、14 节。
+    /// v5：前 5 关时长保持现状；第 6 关起按 LengthScale 逐关加长，后期更长。
     /// @trace NUM-001, NUM-002, NUM-005, LEV-002, LEV-003, LEV-006
     ///
     /// 注意：TopSpeed 同时存在于 RooftopSkater.TopSpeed（private const）。
@@ -45,13 +46,24 @@ namespace StreetSkate.Editor
             return Mathf.RoundToInt(28f + 3.1f * n + new[] { 0f, 5f, 10f }[n % 3]);
         }
 
-        /// <summary>目标首通时长：120 + 9(n-1) + 三关周期 [0,15,30]；第 20 关手工覆盖为 300s。</summary>
+        /// <summary>目标首通时长：120 + 9(n-1) + 三关周期 [0,15,30]，再乘关卡时长曲线。</summary>
         public static int TargetPlaySeconds(int stage)
         {
             Check(stage);
-            if (stage == StageCount) return 300;
             int n = stage - 1;
-            return Mathf.RoundToInt(120f + 9f * n + new[] { 0f, 15f, 30f }[n % 3]);
+            int baseSeconds = stage == StageCount ? 300 : Mathf.RoundToInt(120f + 9f * n + new[] { 0f, 15f, 30f }[n % 3]);
+            return Mathf.RoundToInt(baseSeconds * LengthScale(stage));
+        }
+
+        /// <summary>
+        /// 关卡时长曲线：前 5 关保持现状，从第 6 关起逐关加长，第 20 关约 1.24 倍。
+        /// 公式：n<=5 → 1；否则 1 + 0.24*(n-5)/15。
+        /// @trace LEV-006
+        /// </summary>
+        public static float LengthScale(int stage)
+        {
+            Check(stage);
+            return stage <= 5 ? 1f : 1f + 0.24f * (stage - 5) / 15f;
         }
 
         /// <summary>重试系数：R(n) = 0.55 + 0.75 * DI/100。难度越高，首通中重试占比越大。</summary>

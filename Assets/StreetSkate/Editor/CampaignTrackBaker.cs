@@ -343,7 +343,7 @@ namespace StreetSkate.Editor
             data.FindProperty("finish").objectReferenceValue = finish;
             data.FindProperty("fallHeight").floatValue = -15f;
             SetReferences(data.FindProperty("gates"), course.Gates);
-            data.FindProperty("lifts").arraySize = 0;
+            SetReferences(data.FindProperty("lifts"), course.Lifts);
             SetReferences(data.FindProperty("pickups"), tags);
             SetReferences(data.FindProperty("checkpoints"), checkpoints);
             SerializedProperty cues = data.FindProperty("cues");

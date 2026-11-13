@@ -25,9 +25,10 @@ namespace StreetSkate
         {
             rider = target;
             if (control == RooftopSkater.Control.Left && target.UsesTrackControls &&
-                GetComponentInChildren<Text>(true) is Text label && label.text == "LEFT")
+                GetComponentInChildren<Text>(true) is Text label &&
+                (label.text == "LEFT" || label.text == "LIFT"))
             {
-                label.text = "LIFT";
+                label.text = "BRAKE / SPIN";
             }
         }
 
