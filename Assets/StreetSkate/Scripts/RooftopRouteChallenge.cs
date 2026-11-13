@@ -68,6 +68,22 @@ namespace StreetSkate
             }
         }
 
+        [Serializable]
+        public struct Exam
+        {
+            [SerializeField] private Step[] steps;
+            [SerializeField] private string[] hints;
+
+            public Exam(Step[] steps, params string[] hints)
+            {
+                this.steps = steps;
+                this.hints = hints;
+            }
+
+            internal Step[] Steps => steps;
+            internal string Hint(int progress) => hints[Mathf.Min(progress, hints.Length - 1)];
+        }
+
         /// <summary>
         /// 按关卡难度系数缩放整组判定盒。容错越小，路线考核越严。
         /// @trace NUM-002, NUM-005
@@ -85,23 +101,59 @@ namespace StreetSkate
         [SerializeField] private string threeStarHint;
         [SerializeField] private Step[] twoStarSteps = Array.Empty<Step>();
         [SerializeField] private Step[] threeStarSteps = Array.Empty<Step>();
+        [SerializeField] private Exam[] exams = Array.Empty<Exam>();
 
         private int twoStarProgress;
         private int threeStarProgress;
         private bool twoStarsSaved;
         private bool threeStarsSaved;
+        private int examIndex;
+        private int examProgress;
+        private int examsMissed;
+        private int examsMissedSaved;
 
-        internal bool IsConfigured => twoStarSteps.Length > 0 || threeStarSteps.Length > 0;
-        internal int EarnedStars => IsComplete(threeStarSteps, threeStarProgress) ? 3 :
+        internal bool HasExams => exams.Length > 0;
+        internal bool IsConfigured => HasExams || twoStarSteps.Length > 0 || threeStarSteps.Length > 0;
+        internal string ExamHint => examIndex >= exams.Length ? null :
+            $"{examIndex + 1}/{exams.Length}   {exams[examIndex].Hint(examProgress)}";
+        internal int MissedExams => examsMissed;
+        // 漏做分段考核只压星级，不再判定死亡。
+        internal int EarnedStars => HasExams && examsMissed > 0 ? 1 :
+            IsComplete(threeStarSteps, threeStarProgress) ? 3 :
             IsComplete(twoStarSteps, twoStarProgress) ? 2 : 1;
 
-        public void Configure(string twoStarHint, string threeStarHint, Step[] twoStarSteps, Step[] threeStarSteps)
+        public void Configure(string twoStarHint, string threeStarHint, Step[] twoStarSteps, Step[] threeStarSteps,
+            Exam[] exams = null)
         {
             this.twoStarHint = twoStarHint;
             this.threeStarHint = threeStarHint;
             this.twoStarSteps = twoStarSteps ?? Array.Empty<Step>();
             this.threeStarSteps = threeStarSteps ?? Array.Empty<Step>();
+            this.exams = exams ?? Array.Empty<Exam>();
             ResetAttempt(false);
+        }
+
+        /// <summary>
+        /// 结算一段考核并推进到下一段，返回本段是否完成。
+        /// 未完成不再由上层判定死亡，只累计漏考次数用于星级封顶：
+        /// 关卡几何允许低速从环底平路通过，强制「必须绕环」与合法路线冲突。
+        /// </summary>
+        internal bool TryPassExam(int index)
+        {
+            if (!HasExams || index < examIndex) return true;
+            if (index != examIndex || index >= exams.Length) return false;
+
+            bool passed = IsComplete(exams[index].Steps, examProgress);
+            if (!passed) examsMissed++;
+            examIndex++;
+            examProgress = 0;
+            return passed;
+        }
+
+        internal void ResetExam(int checkpointIndex)
+        {
+            examIndex = Mathf.Clamp(checkpointIndex + 1, 0, exams.Length);
+            examProgress = 0;
         }
 
         internal string NextGoal(int stars)
@@ -116,18 +168,27 @@ namespace StreetSkate
 
             AdvanceMotion(twoStarSteps, ref twoStarProgress, start, end, airborne, rail);
             AdvanceMotion(threeStarSteps, ref threeStarProgress, start, end, airborne, rail);
+            if (examIndex < exams.Length)
+            {
+                AdvanceMotion(exams[examIndex].Steps, ref examProgress, start, end, airborne, rail);
+            }
         }
 
         internal void ObserveAction(Action action, Vector2 point, UnityEngine.Object source = null)
         {
             AdvanceAction(twoStarSteps, ref twoStarProgress, action, point, source);
             AdvanceAction(threeStarSteps, ref threeStarProgress, action, point, source);
+            if (examIndex < exams.Length)
+            {
+                AdvanceAction(exams[examIndex].Steps, ref examProgress, action, point, source);
+            }
         }
 
         internal void SaveCheckpoint()
         {
             twoStarsSaved = IsComplete(twoStarSteps, twoStarProgress);
             threeStarsSaved = IsComplete(threeStarSteps, threeStarProgress);
+            examsMissedSaved = examsMissed;
         }
 
         internal void ResetAttempt(bool fromCheckpoint)
@@ -136,10 +197,12 @@ namespace StreetSkate
             {
                 twoStarsSaved = false;
                 threeStarsSaved = false;
+                examsMissedSaved = 0;
             }
 
             twoStarProgress = twoStarsSaved ? twoStarSteps.Length : 0;
             threeStarProgress = threeStarsSaved ? threeStarSteps.Length : 0;
+            examsMissed = examsMissedSaved;
         }
 
         private static bool IsComplete(Step[] steps, int progress) => steps.Length > 0 && progress == steps.Length;

@@ -26,38 +26,137 @@ namespace StreetSkate.Editor
 
         private void RailSchool()
         {
-            Segment("Ride down the steps. Charge an ollie to reach the handrail.", false, new Vector2(14f, 0.5f));
-            Flat(8f);
-            Vector2 crest = cursor;
-            Stairs(9, 0.24f, 0.95f, bevel: 0.45f, treadDropShare: 0.39f);
-            Rail("Entrance handrail", crest + new Vector2(-1.1f, 0.94f), cursor + new Vector2(1.4f, 0.85f), cursor.y);
-            Flat(8f);
-            Slope(11f, 1.3f);
-            Flat(3f);
+            Segment("Use a short Ollie over the yellow hurdle.", false, new Vector2(10f, 0.5f), checkpoint: false);
+            Flat(10f);
+            RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.57f);
+            RailSchoolTakeoff(cursor - Vector2.right * 0.85f);
+            Flat(10f);
+            Slope(12f, 1.3f);
+            Flat(6.55f);
 
-            Segment("Charge on the stairs and release at the alley edge. The rail leads to the awning.", true, new Vector2(21f, 1.2f), 6f);
+            Segment("Ollie onto the gold stair rail, then jump from its tip onto the awning.", true,
+                new Vector2(22f, 1.2f), 6f, checkpoint: false);
             Flat(7f);
-            crest = cursor;
+            Vector2 crest = cursor;
+            Vector2 railTakeoff = crest + new Vector2(-4.9f, 0f);
+            RailSchoolTakeoff(railTakeoff + Vector2.right * 0.9f);
             Stairs(8, 0.23f, 0.94f, bevel: 0.45f, treadDropShare: 0.39f);
-            Surface rail = Rail("Awning approach rail", crest + new Vector2(-1.5f, 0.96f),
+            Surface rail = Rail("Exam stair rail", crest + new Vector2(-1.5f, 0.96f),
                 cursor + new Vector2(1.55f, 0.96f), cursor.y);
+            RailSchoolTakeoff(rail.End, -10f);
             Flat(1.8f);
             Crossing alley = Gap(6.1f, 0.2f, 16f);
-            Surface awning = UpperDeck("Sheet-metal awning", alley.Landing + new Vector2(-0.65f, 1.9f),
-                alley.Landing + new Vector2(7.1f, 1.9f));
-            Surface roofRail = Rail("Opposite rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
+            Surface awning = UpperDeck("Exam awning", alley.Landing + new Vector2(-0.65f, 1.9f),
+                alley.Landing + new Vector2(7.1f, 1.9f), new Color32(249, 226, 167, 255));
+            Surface bonusRail = Rail("Bonus rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
                 awning.End + new Vector2(10.25f, -0.38f), alley.Landing.y);
-            Step roofLand = LandZone(roofRail.End + new Vector2(2.5f, -1.52f), 3.2f, 0.7f);
-            Flat(8f);
+            Step roofLand = LandZone(bonusRail.End + new Vector2(2.5f, -1.52f), 3.2f, 0.7f);
+            Flat(13f);
+            var railOllie = OllieAt(railTakeoff, 2.3f);
+            var grind = SurfaceStep(RouteAction.Grind, rail);
+            var exit = RailExit(rail);
+            var awningLand = SurfaceStep(RouteAction.Land, awning);
+            var bonusGrind = SurfaceStep(RouteAction.Grind, bonusRail);
+            Exams.Add(new RooftopRouteChallenge.Exam(new[] { railOllie, grind, exit, awningLand },
+                "OLLIE AT THE ARROWS TO REACH THE RAIL", "LAND ON THE GOLD STAIR RAIL", "OLLIE FROM THE RAIL TIP",
+                "LAND ON THE GOLD AWNING", "RAIL TEST PASSED"));
+            Goals("Grind the bonus rail after the awning.", new[] { railOllie, grind, exit, awningLand, bonusGrind },
+                "Ollie from the awning to the bonus rail and land on the roof.",
+                railOllie, grind, exit, awningLand, OllieAt(awning.End, 1.65f), bonusGrind, roofLand);
 
-            Segment("Carry speed across the roof. Release a charged ollie near the edge.", false, new Vector2(10f, 0.4f));
+            Segment("Brake before the shutter. Push across the arrows and complete the steel loop.", true, new Vector2(45f, 2.6f));
+            Flat(10f);
+            RailSchoolGate(cursor);
+            Flat(5f);
+            Vector2 bowl = cursor;
+            Bowl(2.1f, 8f, 3f, 8f);
+            RailSchoolIndustrialProp("Up arrow", bowl + new Vector2(15.1f, -0.95f), 0.72f);
+            RailSchoolIndustrialProp("Steel grate", bowl + new Vector2(9.45f, -2.28f), 1.22f);
+            RooftopLoopTrack loop = BoostLoop(2.65f, false);
+            Flat(9f);
+            Exams.Add(new RooftopRouteChallenge.Exam(new[] { LoopStep(loop) },
+                "BRAKE AT THE STRIPE. GREEN: PUSH THROUGH THE LOOP", "LOOP TEST PASSED"));
+
+            Segment("Brake after the loop. Short Ollie to the middle deck, then charge for the higher roof.", true,
+                new Vector2(28f, 0.6f));
+            Plate(cursor + Vector2.right * 1.4f);
+            Slope(10f, -0.62f);
+            Flat(8f);
+            Crossing middle = Gap(4.15f, 0.38f, 8.5f);
+            Crossing final = Gap(6.55f, -0.40f, 14f);
+            RailSchoolTakeoff(middle.Lip);
+            RailSchoolTakeoff(final.Lip);
+            Exams.Add(new RooftopRouteChallenge.Exam(new[] { OllieAt(middle.Lip), Land(middle), OllieAt(final.Lip), Land(final) },
+                "BRAKE, THEN SHORT OLLIE TO THE MIDDLE DECK", "LAND ON THE MIDDLE DECK", "CHARGE AND JUMP TO THE HIGH ROOF",
+                "LAND ON THE HIGH ROOF", "LANDING TEST PASSED"));
+
+            RailSchoolWorkshop();
+            RailSchoolRailBridge();
+            RailSchoolFinalRun();
+        }
+
+        private void RailSchoolWorkshop()
+        {
+            Segment("Clear both workshop hurdles, then jump to the raised service roof.", true, new Vector2(37f, 0.6f));
+            Vector2 workshop = cursor;
+            Slope(10f, 0.95f);
+            Stairs(7, 0.14f, 1.3f, bevel: 0.48f, treadDropShare: 0.24f);
+            Slope(4.9f, 0.03f);
+            RailSchoolIndustrialProp("Ladder", workshop + new Vector2(10f, -0.6f), 1.65f);
+            RailSchoolIndustrialProp("Control panel", workshop + new Vector2(19.8f, 0.22f), 0.78f);
+            Flat(8f);
+            RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.57f);
+            RailSchoolTakeoff(cursor - Vector2.right * 0.85f);
+            Flat(13f);
+            RailSchoolBarrier("High red hurdle", cursor, 0.92f, 1.08f);
+            RailSchoolTakeoff(cursor - Vector2.right * 1.1f);
+            Flat(12f);
+            Crossing roof = Gap(5.2f, -0.48f, 15f);
+            RailSchoolTakeoff(roof.Lip);
+            Exams.Add(new RooftopRouteChallenge.Exam(new[] { OllieAt(roof.Lip), Land(roof) },
+                "JUMP BOTH HURDLES, THEN OLLIE TO THE HIGH ROOF", "LAND ON THE HIGH ROOF", "WORKSHOP PASSED"));
+        }
+
+        private void RailSchoolRailBridge()
+        {
+            Segment("Use the ascending rail to cross onto the bridge deck.", true, new Vector2(43f, 1.4f));
+            Roller(14f, 0.52f);
             Flat(11f);
-            Gap(6.3f, 0.12f, 15f);
-            Goals("Ollie off the second handrail and land on the awning.",
-                new[] { SurfaceStep(RouteAction.Grind, rail), RailExit(rail), SurfaceStep(RouteAction.Land, awning) },
-                "Rail to awning, awning to the opposite rail, then ride it out.",
-                SurfaceStep(RouteAction.Grind, rail), RailExit(rail), SurfaceStep(RouteAction.Land, awning),
-                SurfaceStep(RouteAction.Grind, roofRail), roofLand);
+            Vector2 takeoff = cursor;
+            RailSchoolTakeoff(takeoff + Vector2.right);
+            Surface rail = Rail("Bridge approach rail", takeoff + new Vector2(4.2f, 1.0f),
+                takeoff + new Vector2(18f, 1.8f), takeoff.y);
+            Flat(18.5f);
+            Crossing bridge = Gap(4.95f, -0.28f, 17f);
+            Surface bridgeDeck = UpperDeck("Rail bridge landing", bridge.Landing + new Vector2(-0.2f, 1.12f),
+                bridge.Landing + new Vector2(8.8f, 1.12f), new Color32(249, 226, 167, 255));
+            RailSchoolTakeoff(rail.End, 3f);
+            RailSchoolIndustrialProp("Caution stripe", rail.End + new Vector2(-0.75f, -0.12f), 1.1f);
+            Flat(10f);
+            Exams.Add(new RooftopRouteChallenge.Exam(new[] { OllieAt(takeoff), SurfaceStep(RouteAction.Grind, rail),
+                RailExit(rail), SurfaceStep(RouteAction.Land, bridgeDeck) },
+                "OLLIE ONTO THE ASCENDING RAIL", "LAND ON THE BRIDGE RAIL", "JUMP FROM THE RAIL TIP",
+                "LAND ON THE GOLD BRIDGE", "BRIDGE PASSED"));
+        }
+
+        private void RailSchoolFinalRun()
+        {
+            Segment("Link three jumps: long across the trench, short onto the roof, then up to the finish.", true,
+                new Vector2(34f, 1.2f));
+            Slope(18f, -1f);
+            Flat(9f);
+            Crossing trench = Gap(6.7f, 0.15f, 19f);
+            Roller(12f, 0.54f);
+            Flat(4f);
+            Crossing landing = Gap(4.35f, 0.25f, 9.2f);
+            Crossing finish = Gap(6.8f, -0.45f, 16f);
+            RailSchoolTakeoff(trench.Lip);
+            RailSchoolTakeoff(landing.Lip);
+            RailSchoolTakeoff(finish.Lip);
+            Exams.Add(new RooftopRouteChallenge.Exam(new[] { OllieAt(trench.Lip), Land(trench), OllieAt(landing.Lip),
+                Land(landing), OllieAt(finish.Lip), Land(finish) },
+                "CHARGE FOR THE FIRST TRENCH", "LAND AFTER THE TRENCH", "SHORT OLLIE TO THE NARROW ROOF",
+                "LAND ON THE NARROW ROOF", "CHARGE FOR THE FINAL ROOF", "LAND AT THE FINISH", "FINAL TEST PASSED"));
         }
 
         private void RooftopSteps()

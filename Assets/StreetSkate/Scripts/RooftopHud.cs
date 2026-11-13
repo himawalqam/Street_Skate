@@ -29,6 +29,7 @@ namespace StreetSkate
         [SerializeField] private GameObject mapPanel;
         [SerializeField] private Button[] levelButtons = Array.Empty<Button>();
         [SerializeField] private Text[] levelLabels = Array.Empty<Text>();
+        [SerializeField] private GameObject chargePanel;
 
         private int displayedSpeed = -1;
         private int displayedScore = -1;
@@ -118,7 +119,8 @@ namespace StreetSkate
             scoreLabel.text = chain > 0 ? $"{score:0000}   +{chain}" : $"{score:0000}";
         }
 
-        public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint)
+        public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint,
+            string examHint = null)
         {
             int rounded = Mathf.RoundToInt(speed * 3.6f);
             if (rounded != displayedSpeed)
@@ -128,7 +130,7 @@ namespace StreetSkate
             }
 
             SetRouteProgress(progress);
-            string status = grinding ? "GRIND   /   HOLD OLLIE TO LINK" : routeHint;
+            string status = examHint ?? (grinding ? "GRIND   /   HOLD OLLIE TO LINK" : routeHint);
             if (statusLabel.text != status) statusLabel.text = status;
             UpdateCharge(charging, charge);
         }
@@ -162,6 +164,7 @@ namespace StreetSkate
 
         private void UpdateCharge(bool charging, float charge)
         {
+            if (chargePanel != null && chargePanel.activeSelf != charging) chargePanel.SetActive(charging);
             float peakStart = RooftopSkater.ChargePeak - RooftopSkater.ChargePeakTolerance;
             float peakEnd = RooftopSkater.ChargePeak + RooftopSkater.ChargePeakTolerance;
             bool sweet = charge >= peakStart && charge <= peakEnd;
@@ -174,16 +177,16 @@ namespace StreetSkate
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
             bool fellFromLoop = false, string nextGoal = null, int bestScore = -1, float bestTime = -1f,
-            bool newRecord = false, bool flipBailed = false)
+            bool newRecord = false, bool flipBailed = false, string missedExam = null)
         {
             speedLabel.text = "00  KM/H";
             displayedSpeed = 0;
             resultTitle.text = finished ? (newRecord ? "NEW RECORD  /  ROUTE CLEARED" : "ROUTE CLEARED") :
-                fellFromLoop ? "FELL FROM THE LOOP" : flipBailed ? "BAILED THE FLIP" :
+                missedExam != null ? "EXAM INCOMPLETE" : fellFromLoop ? "FELL FROM THE LOOP" : flipBailed ? "BAILED THE FLIP" :
                 hitBarrier ? "HIT A BARRIER" : "MISSED THE ROOF";
             resultDetail.text = finished
                 ? $"{stars}/3 STARS   /   {elapsed:0.0}s   /   {score} PTS"
-                : $"{count}/{total} TAGS   /   {score} PTS";
+                : missedExam ?? $"{count}/{total} TAGS   /   {score} PTS";
             if (finished)
             {
                 if (bestScore >= 0) resultDetail.text += $"   /   BEST {bestScore}";
@@ -206,6 +209,14 @@ namespace StreetSkate
             if (touchControls != null) touchControls.SetActive(false);
             UpdateCharge(false, 0f);
             resultPanel.SetActive(true);
+        }
+
+        /// <summary>在结算面板详情末尾追加一行说明（漏做分段考核时使用）。</summary>
+        public void AppendResultNote(string note)
+        {
+            if (string.IsNullOrEmpty(note)) return;
+
+            resultDetail.text += "\n<size=16>" + note + "</size>";
         }
     }
 }

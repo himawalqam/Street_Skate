@@ -20,7 +20,7 @@ namespace StreetSkate
 
         private void ResetRouteMotion()
         {
-            routePosition = body.position;
+            routePosition = TrackPosition;
             routeRail = null;
             lastJumpRail = null;
             routeHasSupport = false;
@@ -31,7 +31,7 @@ namespace StreetSkate
         {
             if (routeChallenge == null) return;
 
-            Vector2 position = body.position;
+            Vector2 position = TrackPosition;
             Collider2D deck = rail == null ? FindRouteDeckContact(wallSurface, contactCount) : null;
             bool leavingSupport = !grounded && deck == null && routeHasSupport;
             Collider2D continuousRail = routeRail == GrindingRail ? routeRail : null;
@@ -93,7 +93,7 @@ namespace StreetSkate
         {
             if (routeChallenge == null) return;
 
-            routeChallenge.ObserveAction(RooftopRouteChallenge.Action.Ollie, body.position, lastJumpRail);
+            routeChallenge.ObserveAction(RooftopRouteChallenge.Action.Ollie, TrackPosition, lastJumpRail);
             routeHasSupport = true;
             routeAirborne = true;
             routeRail = null;
@@ -104,7 +104,7 @@ namespace StreetSkate
         {
             if (routeChallenge == null) return;
 
-            routePosition = body.position;
+            routePosition = TrackPosition;
             routeHasSupport = true;
             routeChallenge.ObserveAction(RooftopRouteChallenge.Action.Loop, routePosition, loop);
         }
@@ -113,7 +113,7 @@ namespace StreetSkate
         {
             if (routeChallenge == null) return;
 
-            routePosition = body.position;
+            routePosition = TrackPosition;
             routeAirborne = false;
             routeRail = null;
             lastJumpRail = null;

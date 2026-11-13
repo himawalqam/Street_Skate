@@ -8,6 +8,7 @@ namespace StreetSkate
         [SerializeField] private bool trackControls;
         [SerializeField] private bool railSchoolMotion;
         [SerializeField] private CircleCollider2D railSchoolGroundHull;
+        [SerializeField] private Vector2 trackBoardOffset;
         [SerializeField] private RooftopWallTrack[] wallTracks = Array.Empty<RooftopWallTrack>();
 
         private const float LandingLookAheadTime = 0.1f;
@@ -79,11 +80,13 @@ namespace StreetSkate
             const float probeDistance = 0.055f;
             int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, probeDistance);
             float closest = probeDistance;
+            bool wasRolling = wasGrounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled;
             for (int index = 0; index < count; index++)
             {
                 RaycastHit2D hit = groundHits[index];
-                // A cast starting inside a collider can report an artificial upward normal.
-                if (hit.distance <= 0f || hit.distance >= closest || hit.normal.y < 0.6f ||
+                // Keep support through resting contact loss, but reject overlap normals on arrival.
+                if (hit.distance >= closest || hit.normal.y < 0.6f ||
+                    (hit.distance <= 0f && !wasRolling) ||
                     Array.IndexOf(rails, hit.collider) >= 0) continue;
 
                 closest = hit.distance;
@@ -150,7 +153,7 @@ namespace StreetSkate
             {
                 RaycastHit2D hit = groundHits[index];
                 if (hit.distance <= 0f || hit.distance >= closest || hit.normal.y < 0.65f ||
-                    Vector2.Dot(velocity, hit.normal) >= 0f || hit.point.y > body.position.y) continue;
+                    Vector2.Dot(velocity, hit.normal) >= 0f || hit.point.y > TrackPosition.y) continue;
 
                 closest = hit.distance;
                 slope = Mathf.Atan2(-hit.normal.x, hit.normal.y) * Mathf.Rad2Deg;

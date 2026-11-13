@@ -115,8 +115,9 @@ namespace StreetSkate
         public bool UsesTrackControls => trackControls;
         public bool IsGuided => activeLoop != null || loopFalling;
         public Vector2 PickupCenter => trackControls
-            ? (Vector2)transform.TransformPoint(new Vector3(0f, 0.56f))
+            ? body.GetRelativePoint(trackBoardOffset + Vector2.up * 0.56f)
             : (Vector2)transform.position + Vector2.up * 0.56f;
+        public Vector2 TrackPosition => body.GetRelativePoint(trackBoardOffset);
         public float FacingDirection { get; private set; } = 1f;
         public Collider2D GrindingRail { get; private set; }
         public bool IsGrinding => GrindingRail != null;
@@ -155,6 +156,7 @@ namespace StreetSkate
             body.centerOfMass = railSchoolGroundHull != null && railSchoolGroundHull.enabled
                 ? railSchoolGroundHull.offset
                 : airCenter;
+            if (railSchoolMotion && loopHull != null && loopHull.enabled) body.centerOfMass = loopHull.offset;
             body.angularDrag = spinAngularDrag;
             // 非轨道场景沿用 prefab 的 FreezeRotation，避免改变它们的既有行为。
             if (trackControls) body.freezeRotation = false;
@@ -162,6 +164,8 @@ namespace StreetSkate
 
         public void ResetRider(Vector2 spawn)
         {
+            RestoreBoardPose();
+            trickInAir = false;
             IsRiding = false;
             paused = false;
             body.simulated = false;
@@ -171,6 +175,7 @@ namespace StreetSkate
             slopeSettled = false;
             airborneTime = 0f;
             ResetTrackMotion();
+            spawn -= trackBoardOffset;
             body.position = spawn;
             if (trackControls)
             {
@@ -208,6 +213,8 @@ namespace StreetSkate
 
         public void StopRide(bool fell)
         {
+            RestoreBoardPose();
+            trickInAir = false;
             IsRiding = false;
             acceptingInput = false;
             CancelControls();
@@ -257,6 +264,7 @@ namespace StreetSkate
 
         private void Update()
         {
+            RestoreBoardPose();
             if (!acceptingInput || paused || HitBarrier) return;
 
             driveDirection = ReadDirection();
@@ -382,6 +390,7 @@ namespace StreetSkate
 
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
             bool freshLanding = grounded && !wasGrounded && airborneTime >= slopeLandingGrace;
+            if (railSchoolMotion && CheckBodyFirstImpact(contactCount)) return;
             if (grounded && (flipActive || trackControls && freshLanding))
             {
                 // 先用当前接触面的法线判定姿态，再处理缓冲起跳和回正。
@@ -389,6 +398,7 @@ namespace StreetSkate
                 FinishFlip(landingAngle);
                 if (flipBailed) return;
             }
+            UpdateBoardTrick(grounded, step);
 
             Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
             float speedAlongSurface = Vector2.Dot(velocity, tangent);
@@ -472,6 +482,13 @@ namespace StreetSkate
                 float speedBoost = Mathf.Clamp(Mathf.Abs(velocity.x) * jumpSpeedTransfer, 0f, jumpSpeedTransferMax);
                 float rampLift = grounded ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
                 velocity.y = bufferedJump + rampLift + speedBoost + (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
+                if (trickBoard != null)
+                {
+                    float jumpSpeed = Mathf.Abs(velocity.x);
+                    float heightScale = Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, jumpSpeed));
+                    velocity.y *= heightScale;
+                    StartBoardTrick(jumpSpeed, velocity.y);
+                }
                 GrindingRail = null;
                 IsOnDeck = false;
                 jumpBuffer = 0f;
@@ -494,7 +511,7 @@ namespace StreetSkate
             float speed = Mathf.Abs(velocity.x);
             speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
             SetPose(SelectPose(grounded, speed, turning));
-            RouteSampled?.Invoke(body.position);
+            RouteSampled?.Invoke(TrackPosition);
         }
 
         /// <summary>
@@ -549,7 +566,7 @@ namespace StreetSkate
             {
                 ContactPoint2D contact = contacts[index];
                 // Contacts from the effector can include the rider's sides while passing underneath.
-                bool deckAboveContact = body.position.y >= contact.point.y - 0.09f;
+                bool deckAboveContact = TrackPosition.y >= contact.point.y - 0.09f;
                 if (deckAboveContact && contact.normal.y >= 0.65f && System.Array.IndexOf(rails, contact.collider) >= 0)
                 {
                     normal = contact.normal;
