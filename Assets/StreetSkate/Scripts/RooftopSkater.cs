@@ -76,7 +76,7 @@ namespace StreetSkate
         [SerializeField, Min(0.1f)] private float apexGravity = 0.8f;
         [SerializeField, Min(0.1f)] private float fallGravity = 1.2f;
         [SerializeField, Min(0.1f)] private float fastFallGravity = 1.45f;
-        private const float JumpBufferDuration = 0.16f;
+        private const float JumpBufferDuration = 0.18f;
         private const float TuckEnterSpeed = 8.25f;
         private const float TuckExitSpeed = 7.4f;
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
@@ -108,6 +108,7 @@ namespace StreetSkate
         private bool keyboardJump;
         private bool acceptingInput;
         private bool paused;
+        private float landingSquash;
         private Pose currentPose;
         private Vector3 visualScale;
 
@@ -272,6 +273,22 @@ namespace StreetSkate
             crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             keyboardJump = Input.GetKey(KeyCode.Space);
             ReadJumpInput(touchJump || keyboardJump, Time.unscaledTime);
+            ApplyLandingSquash(Time.deltaTime);
+        }
+
+        /// <summary>落地瞬间的轻微压扁回弹，给玩家一个可感知的“踩实了”反馈。</summary>
+        private void ApplyLandingSquash(float step)
+        {
+            landingSquash = Mathf.Max(0f, landingSquash - step);
+            if (visual == null) return;
+
+            float amount = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(landingSquash / 0.12f));
+            float width = 1f + 0.22f * amount;
+            float height = 1f - 0.30f * amount;
+            visual.localScale = new Vector3(
+                Mathf.Abs(visualScale.x) * FacingDirection * width,
+                visualScale.y * height,
+                visualScale.z);
         }
 
         private int ReadDirection()
@@ -390,6 +407,7 @@ namespace StreetSkate
 
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
             bool freshLanding = grounded && !wasGrounded && airborneTime >= slopeLandingGrace;
+            if (freshLanding) landingSquash = 0.12f;
             if (railSchoolMotion && CheckBodyFirstImpact(contactCount)) return;
             if (grounded && (flipActive || trackControls && freshLanding))
             {
@@ -405,7 +423,7 @@ namespace StreetSkate
             GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
             ObserveRouteMotion(grounded, rail, wall?.Surface, contactCount);
-            groundGrace = wall != null ? 0f : grounded ? 0.11f : Mathf.Max(0f, groundGrace - step);
+            groundGrace = wall != null ? 0f : grounded ? 0.16f : Mathf.Max(0f, groundGrace - step);
 
             float impactSpeed = freshLanding ? -velocity.y : 0f;
             if (railSchoolMotion && freshLanding)

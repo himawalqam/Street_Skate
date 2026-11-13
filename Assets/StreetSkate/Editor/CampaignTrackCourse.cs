@@ -14,6 +14,11 @@ namespace StreetSkate.Editor
         private readonly int stageIndex;
         private readonly Sprite hazard;
         private readonly Sprite boostArrow;
+        private readonly Sprite railCap;
+        private readonly Sprite railBeam;
+        private readonly Sprite platformPanel;
+        private readonly Sprite gateShutter;
+        private readonly Sprite gateLamp;
         private readonly List<Vector2> deck = new List<Vector2>();
         private readonly List<Vector2[]> mainDecks = new List<Vector2[]>();
         private readonly CampaignTrackMesh structure = new CampaignTrackMesh();
@@ -23,6 +28,7 @@ namespace StreetSkate.Editor
 
         public readonly List<RooftopWallTrack> Walls = new List<RooftopWallTrack>();
         public readonly List<RooftopLoopTrack> Loops = new List<RooftopLoopTrack>();
+        public readonly List<RooftopLift> Lifts = new List<RooftopLift>();
         public readonly List<Collider2D> Rails = new List<Collider2D>();
         public readonly List<Collider2D> Barriers = new List<Collider2D>();
         public readonly List<RooftopGate> Gates = new List<RooftopGate>();
@@ -58,6 +64,12 @@ namespace StreetSkate.Editor
             stageIndex = index;
             this.hazard = hazard;
             this.boostArrow = boostArrow;
+            const string variantFolder = "Assets/StreetSkate/Art/Rail Variants/";
+            railCap = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Rail Cap.png");
+            railBeam = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Rail Beam.png");
+            platformPanel = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Platform Panel.png");
+            gateShutter = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Gate Shutter.png");
+            gateLamp = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Gate Lamp.png");
         }
 
         public Mesh Build()
@@ -89,9 +101,28 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
+            int signatureCheckpoints = Checkpoints.Count;
+            int signatureExams = Exams.Count;
+            int missing = signatureCheckpoints + 1 - signatureExams;
+            if (missing > 1)
+            {
+                for (int i = 0; i < missing - 1; i++)
+                {
+                    Vector2 point = Checkpoints[signatureExams + i];
+                    Exams.Add(new RooftopRouteChallenge.Exam(
+                        new[] { new Step(RouteAction.Traverse, point, new Vector2(1.2f, 0.8f)) },
+                        "RIDE THROUGH THE CHECKPOINT", "CHECKPOINT PASSED"));
+                }
+            }
             ExtendCourse();
 
             Finish = cursor + Vector2.right * 3.5f;
+            if (missing > 0)
+            {
+                Exams.Add(new RooftopRouteChallenge.Exam(
+                    new[] { new Step(RouteAction.Traverse, Finish, new Vector2(1.2f, 0.8f)) },
+                    "RIDE THROUGH THE FINISH", "FINISH PASSED"));
+            }
             Marker(Finish, true);
             Flat(10f);
             FlushDeck();
@@ -242,6 +273,12 @@ namespace StreetSkate.Editor
                 structure.Beam(new Vector2(top.x, Mathf.Min(top.y - 0.25f, floor)), top, 0.095f,
                     new Color32(95, 128, 152, 255));
                 Tags.Add(top + Vector2.up * 0.64f);
+            }
+
+            if (railCap != null)
+            {
+                Decal("Rail cap", railCap, start, new Vector2(0.6f, 0.6f), 0f);
+                Decal("Rail cap", railCap, end, new Vector2(0.6f, 0.6f), 0f);
             }
 
             return new Surface(start, end, rail);
@@ -620,6 +657,70 @@ namespace StreetSkate.Editor
             data.FindProperty("startDistance").floatValue = 7.5f;
             data.ApplyModifiedPropertiesWithoutUndo();
             Gates.Add(gate);
+        }
+
+        /// <summary>通用节奏闸门：startDistance 控制起振距离，phaseOffset 控制开合相位。</summary>
+        private void TimingGate(Vector2 floor, float startDistance, float phaseOffset)
+        {
+            GameObject frame = Child("Signal gate");
+            frame.transform.localPosition = floor;
+            GameObject panel = Child("Signal shutter");
+            panel.transform.SetParent(frame.transform, false);
+            panel.transform.localPosition = Vector2.up * 1.16f;
+            var blocker = panel.AddComponent<BoxCollider2D>();
+            blocker.size = new Vector2(0.72f, 2.32f);
+            blocker.sharedMaterial = contact;
+            Barriers.Add(blocker);
+            SpriteRenderer shutterArt = panel.AddComponent<SpriteRenderer>();
+            shutterArt.sprite = gateShutter;
+            shutterArt.sortingOrder = 5;
+            Vector3 shutterBounds = gateShutter.bounds.size;
+            panel.transform.localScale = new Vector3(1.68f / shutterBounds.x, 2.32f / shutterBounds.y, 1f);
+
+            GameObject lamp = Child("Gate signal");
+            lamp.transform.SetParent(frame.transform, false);
+            lamp.transform.localPosition = new Vector2(-1.02f, 2.48f);
+            SpriteRenderer signal = lamp.AddComponent<SpriteRenderer>();
+            signal.sprite = gateLamp;
+            signal.sortingOrder = 6;
+
+            var gate = frame.AddComponent<RooftopGate>();
+            var data = new SerializedObject(gate);
+            data.FindProperty("panel").objectReferenceValue = panel.transform;
+            data.FindProperty("blocker").objectReferenceValue = blocker;
+            data.FindProperty("signal").objectReferenceValue = signal;
+            data.FindProperty("startDistance").floatValue = startDistance;
+            data.FindProperty("phaseOffset").floatValue = phaseOffset;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Gates.Add(gate);
+            Plate(floor - Vector2.right * 6.5f);
+        }
+
+        /// <summary>垂直移动平台：需要读节奏后起跳，不靠数值提升难度。</summary>
+        private void MovingPlatform(Vector2 floor, float width, float travel, float period)
+        {
+            GameObject platform = Child("Moving platform");
+            platform.transform.localPosition = floor + Vector2.up * 0.35f;
+            var body = platform.AddComponent<Rigidbody2D>();
+            body.bodyType = RigidbodyType2D.Kinematic;
+            body.interpolation = RigidbodyInterpolation2D.Interpolate;
+            var box = platform.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(width, 0.3f);
+            box.sharedMaterial = contact;
+            SpriteRenderer art = platform.AddComponent<SpriteRenderer>();
+            art.sprite = platformPanel;
+            art.sortingOrder = 4;
+            Vector3 panelBounds = platformPanel.bounds.size;
+            platform.transform.localScale = new Vector3(width / panelBounds.x, 0.3f / panelBounds.y, 1f);
+
+            var lift = platform.AddComponent<RooftopLift>();
+            var data = new SerializedObject(lift);
+            data.FindProperty("travel").floatValue = travel;
+            data.FindProperty("period").floatValue = period;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Lifts.Add(lift);
+            Support(floor + Vector2.right * (width * 0.5f), floor.y - 2.1f);
+            Tags.Add(floor + new Vector2(width * 0.5f, 0.68f));
         }
 
         private void RailSchoolTakeoff(Vector2 lip, float angle = 0f)

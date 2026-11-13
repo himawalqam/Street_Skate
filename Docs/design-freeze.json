@@ -1,7 +1,7 @@
 {
-  "version": 4,
+  "version": 5,
   "status": "frozen",
-  "frozenAt": "2026-11-11",
+  "frozenAt": "2026-11-13",
   "project": "Street Skate · 20 关系统性重设计",
   "plan": "Docs/Street-Skate-Systemic-Redesign-Plan.md",
   "decisions": {
@@ -10,9 +10,14 @@
       "scope": "激进：允许重排个别关卡布局甚至顺序",
       "physics": "允许微调全局物理常量",
       "acceptance": "实施完成后由用户自行验收并反馈改进点；AI 仍须交付编辑器自检、diff 与按关自验清单"
+    },
+    "2026-11-13": {
+      "input": "用户直接要求：解决关卡难度趋同、操作手感偏弱、滑道数量少、玩法重复；难度来自布局/路线/障碍组合，加入需要判断与节奏变化的操作；前期保持现有长度，后续逐关加长；增加滑道与变化；生成并接入与现有风格一致的美术素材",
+      "scope": "在既有 20 关结构上扩展 8 种布局家族、节奏闸门、移动平台与高低分岔，重写扩展段生成器并重烘焙",
+      "art": "通过 Unity MCP 程序化生成 Rail Cap / Rail Beam / Platform Panel / Gate Shutter / Gate Lamp 五张同风格素材并接入关卡生成"
     }
   },
-  "note": "v4 已冻结。v3 四项决策 + LIFT 二次确认保持不变；新增关卡时长约束（前期 2-3 分钟 / 后期约 5 分钟，C 混合口径：首通含重试），公式与逐关表落地在 Assets/StreetSkate/Editor/CampaignStageTuning.cs。策划接入核查结论见方案第 13.1 节。口径若要改成纯单趟，只需改 CampaignStageTuning 一张表并递增本清单版本。",
+  "note": "v5 已冻结。v3 四项决策 + LIFT 二次确认 + v4 时长口径保持不变；本轮新增：扩展段 8 种布局家族、节奏闸门 / 移动平台 / 高低分岔、落地压扁反馈与 5 张程序化新素材。长度曲线前 5 关保持现状，第 6 关起按 LengthScale 逐关加长。",
   "items": [
     { "id": "LEV-001", "type": "level", "name": "保留 20 关编号/名称/解锁存档、五章主题、20 个地标与全部招牌路线方向", "confirmed": true },
     { "id": "LEV-002", "type": "level", "name": "目标 DI 波形：B(n)=28+3.1(n-1)、W=[0,5,10] 三关周期，回落关 04/07/10/13/16/19", "confirmed": true },
@@ -35,6 +40,11 @@
     { "id": "MECH-004", "type": "mechanic", "name": "LIFT 键 A 案：地面纯减速 / 空中纯旋转；TopSpeed 与 gravityScale 各约 5% 联动补偿；非轨道模式 LEFT 统一减速", "confirmed": true },
     { "id": "LEV-006", "type": "level", "name": "关卡时长：前期 2-3 分钟 / 后期约 5 分钟，C 混合口径（首通含重试），每 30-50 秒一个可命名考核段", "confirmed": true },
     { "id": "NUM-005", "type": "numeric", "name": "时长公式 DI(n)/T_play(n)/R(n)/T_run(n)/tol(n)/Span(n)/CP(n) 与 20 关目标表，落地在 CampaignStageTuning.cs", "confirmed": true },
-    { "id": "LEV-007", "type": "level", "name": "关卡内进度持久化：支持从检查点恢复、切后台或来电后不丢进度", "confirmed": true }
+    { "id": "LEV-007", "type": "level", "name": "关卡内进度持久化：支持从检查点恢复、切后台或来电后不丢进度", "confirmed": true },
+    { "id": "LEV-008", "type": "level", "name": "扩展段布局家族扩展为 8 种： rollers / slopes / bowl / hurdle / rail / gate / lift / combo，第 9 关起加入高低分岔，难度来自布局组合而非数值", "confirmed": true },
+    { "id": "MECH-005", "type": "mechanic", "name": "节奏变化操作：TimingGate 需要读信号节奏，MovingPlatform 需要读平台相位，不再全程按住右键即可通关", "confirmed": true },
+    { "id": "NUM-006", "type": "numeric", "name": "关卡长度曲线 LengthScale：前 5 关保持现状，第 6 关起 1 + 0.24*(n-5)/15，第 20 关约 1.24 倍，后期更长", "confirmed": true },
+    { "id": "ART-002", "type": "art", "name": "新增 Rail Cap / Rail Beam / Platform Panel / Gate Shutter / Gate Lamp 五张扁平矢量风格程序化素材，通过 Unity MCP 生成并接入关卡", "confirmed": true },
+    { "id": "FEEL-001", "type": "feel", "name": "操作反馈：落地压扁回弹、跳跃缓冲 0.18s、落地宽限 0.16s，触屏左侧按钮文案改为 BRAKE / SPIN", "confirmed": true }
   ]
 }
