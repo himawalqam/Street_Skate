@@ -9,6 +9,7 @@ namespace StreetSkate
         [SerializeField] private SpriteRenderer signal;
         [SerializeField] private Transform rider;
         [SerializeField, Range(0f, 7f)] private float phaseOffset;
+        [SerializeField, Min(0f)] private float startDistance;
 
         private const float WarningStarts = 1.35f;
         private const float OpeningStarts = 2.25f;
@@ -23,6 +24,7 @@ namespace StreetSkate
         private float phase;
         private float panelRestY;
         private bool paused = true;
+        private bool started;
 
         public bool CanPass => !blocker.enabled;
 
@@ -35,6 +37,7 @@ namespace StreetSkate
         public void ResetCycle()
         {
             phase = phaseOffset;
+            started = startDistance <= 0f;
             ApplyPhase();
         }
 
@@ -51,6 +54,12 @@ namespace StreetSkate
         private void Advance(float seconds)
         {
             Vector3 delta = rider.position - transform.position;
+            if (!started)
+            {
+                if (delta.x < -startDistance) return;
+                started = true;
+            }
+
             // Keep the passage open while the rider is inside it.
             if (phase >= ClosingStarts - 0.24f && phase <= ClosingStarts &&
                 Mathf.Abs(delta.x) < 1.05f && delta.y > -0.3f && delta.y < 1.95f)

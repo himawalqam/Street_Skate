@@ -37,7 +37,7 @@ namespace StreetSkate
 
             foreach (RooftopLoopTrack track in loopTracks)
             {
-                if (track.IsApproaching(body.position)) return track;
+                if (track.IsApproaching(TrackPosition)) return track;
             }
 
             return null;
@@ -53,7 +53,7 @@ namespace StreetSkate
 
         private void BoostLoopApproach(RooftopLoopTrack track, float step)
         {
-            if (braking || driveDirection <= 0 || !track.IsOnBoostStrip(body.position.x)) return;
+            if (braking || driveDirection <= 0 || !track.IsOnBoostStrip(TrackPosition.x)) return;
 
             float target = Mathf.Sqrt(6.5f * GravityMagnitude * OrbitRadius(track));
             float acceleration = Mathf.Clamp((target - body.velocity.x) / step, 0f, 22f);
@@ -109,16 +109,33 @@ namespace StreetSkate
             {
                 activeLoop.SetArcs(false, true);
             }
-            if (loopAngle >= 357f && body.position.x >= activeLoop.Entry.x - 0.08f)
+            Vector2 hullCenter = activeLoop.Center - toCenter;
+            float exitX = railSchoolMotion ? hullCenter.x : body.position.x;
+            if (loopAngle >= 357f && exitX >= activeLoop.Entry.x - 0.08f)
             {
+                if (railSchoolMotion)
+                {
+                    // Keep the loop hull in place while returning the board to the exit deck.
+                    body.rotation = 0f;
+                    body.position = hullCenter - loopHull.offset;
+                    body.angularVelocity = 0f;
+                }
                 ObserveRouteLoop(activeLoop);
                 ReleaseLoop();
                 SetLoopHull(false);
+                if (railSchoolMotion) SetRailSchoolGroundHull(true);
                 return false;
             }
 
             float angularSpeed = speed / orbitRadius * Mathf.Rad2Deg;
-            if (loopAngle < 0f)
+            if (railSchoolMotion)
+            {
+                // Rotate around the contact hull center so alignment cannot pull the skater off the arc.
+                body.rotation = angle;
+                body.position = hullCenter - body.GetRelativeVector(loopHull.offset);
+                body.angularVelocity = angularSpeed;
+            }
+            else if (loopAngle < 0f)
             {
                 AlignBoard(0f, grounded: true);
             }
@@ -137,7 +154,7 @@ namespace StreetSkate
 
             Vector2 boardContact = loopHull.enabled
                 ? body.GetRelativePoint(loopHull.offset) - Vector2.up * loopHull.radius
-                : body.position;
+                : TrackPosition;
             Vector2 offset = boardContact - track.Entry;
             if (offset.x < -0.85f || offset.x > 0.1f || Mathf.Abs(offset.y) > 0.25f) return false;
 

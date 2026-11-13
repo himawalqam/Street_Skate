@@ -24,6 +24,9 @@ namespace StreetSkate.Editor
         public readonly List<RooftopWallTrack> Walls = new List<RooftopWallTrack>();
         public readonly List<RooftopLoopTrack> Loops = new List<RooftopLoopTrack>();
         public readonly List<Collider2D> Rails = new List<Collider2D>();
+        public readonly List<Collider2D> Barriers = new List<Collider2D>();
+        public readonly List<RooftopGate> Gates = new List<RooftopGate>();
+        public readonly List<RooftopRouteChallenge.Exam> Exams = new List<RooftopRouteChallenge.Exam>();
         public readonly List<Vector2> Tags = new List<Vector2>();
         public readonly List<Vector2> Checkpoints = new List<Vector2>();
         public readonly List<float> Starts = new List<float>();
@@ -570,6 +573,100 @@ namespace StreetSkate.Editor
         private void Plate(Vector2 point)
         {
             Decal("Hazard stripe", hazard, point + Vector2.down * 0.13f, new Vector2(1.05f, 0.64f), 0f);
+        }
+
+        private void RailSchoolBarrier(string name, Vector2 floor, float width, float height)
+        {
+            GameObject obstacle = Child(name);
+            obstacle.transform.localPosition = floor + Vector2.up * (height * 0.5f);
+            var box = obstacle.AddComponent<BoxCollider2D>();
+            box.size = new Vector2(width, height);
+            box.sharedMaterial = contact;
+            Barriers.Add(box);
+            RailSchoolSprite(obstacle, name, box.size);
+            Plate(floor - Vector2.right * 1.4f);
+        }
+
+        private void RailSchoolGate(Vector2 floor)
+        {
+            GameObject frame = Child("Signal gate");
+            frame.transform.localPosition = floor;
+            GameObject panel = Child("Signal shutter");
+            panel.transform.SetParent(frame.transform, false);
+            panel.transform.localPosition = Vector2.up * 1.16f;
+            var blocker = panel.AddComponent<BoxCollider2D>();
+            blocker.size = new Vector2(0.65f, 2.32f);
+            blocker.sharedMaterial = contact;
+            Barriers.Add(blocker);
+            RailSchoolSprite(panel, "Signal shutter", new Vector2(1.68f, 2.32f));
+
+            Vector2 top = floor + Vector2.up * 4.2f;
+            var steel = new Color32(84, 119, 140, 255);
+            structure.Beam(floor - Vector2.right * 0.95f, top - Vector2.right * 0.95f, 0.22f, steel);
+            structure.Beam(floor + Vector2.right * 0.95f, top + Vector2.right * 0.95f, 0.22f, steel);
+            structure.Beam(top - Vector2.right, top + Vector2.right, 0.22f, steel);
+            Plate(floor - Vector2.right * 6.5f);
+
+            GameObject lamp = Child("Gate signal");
+            lamp.transform.SetParent(frame.transform, false);
+            lamp.transform.localPosition = new Vector2(-1.02f, 2.48f);
+            SpriteRenderer signal = RailSchoolSprite(lamp, "Low yellow hurdle", new Vector2(0.65f, 0.43f));
+            signal.color = new Color32(246, 93, 69, 255);
+            var gate = frame.AddComponent<RooftopGate>();
+            var data = new SerializedObject(gate);
+            data.FindProperty("panel").objectReferenceValue = panel.transform;
+            data.FindProperty("blocker").objectReferenceValue = blocker;
+            data.FindProperty("signal").objectReferenceValue = signal;
+            data.FindProperty("startDistance").floatValue = 7.5f;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            Gates.Add(gate);
+        }
+
+        private void RailSchoolTakeoff(Vector2 lip, float angle = 0f)
+        {
+            Vector2 direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
+            for (int i = 1; i <= 3; i++)
+            {
+                Arrow(lip - direction * (0.22f + 0.43f * i) + Vector2.down * 0.12f, angle);
+            }
+        }
+
+        private void RailSchoolIndustrialProp(string name, Vector2 point, float width)
+        {
+            const string folder = "Assets/StreetSkate/Art/Rail School Industrial/";
+            string path = folder + name + ".png";
+            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
+            if (importer.textureType != TextureImporterType.Sprite)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.mipmapEnabled = false;
+                importer.SaveAndReimport();
+            }
+
+            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
+            float scale = width / sprite.bounds.size.x;
+            Decal(name, sprite, point, Vector2.one * scale, 0f);
+        }
+
+        private static SpriteRenderer RailSchoolSprite(GameObject target, string spriteName, Vector2 size)
+        {
+            const string atlas = "Assets/StreetSkate/Art/RailSchoolHazards.png";
+            foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(atlas))
+            {
+                if (!(asset is Sprite sprite) || sprite.name != spriteName) continue;
+
+                var art = new GameObject(spriteName + " art");
+                art.transform.SetParent(target.transform, false);
+                var renderer = art.AddComponent<SpriteRenderer>();
+                renderer.sprite = sprite;
+                Vector3 bounds = sprite.bounds.size;
+                art.transform.localScale = new Vector3(size.x / bounds.x, size.y / bounds.y, 1f);
+                renderer.sortingOrder = 5;
+                return renderer;
+            }
+
+            throw new InvalidOperationException("Missing Rail School sprite: " + spriteName);
         }
 
         private void BoostStrip(Vector2 start, float length)

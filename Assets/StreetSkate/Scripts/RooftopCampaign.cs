@@ -48,14 +48,14 @@ namespace StreetSkate
         }
 
         /// <summary>关卡内已到达的检查点索引，-1 表示无进度。@trace LEV-007</summary>
-        public int GetSavedCheckpoint(int index)
+        public int GetSavedCheckpoint(int index, bool hasExams = false)
         {
-            return PlayerPrefs.GetInt(Key(index, "checkpoint"), -1);
+            return PlayerPrefs.GetInt(Key(index, hasExams ? "examCheckpointV2" : "checkpoint"), -1);
         }
 
-        public void SetSavedCheckpoint(int index, int value)
+        public void SetSavedCheckpoint(int index, int value, bool hasExams = false)
         {
-            PlayerPrefs.SetInt(Key(index, "checkpoint"), value);
+            PlayerPrefs.SetInt(Key(index, hasExams ? "examCheckpointV2" : "checkpoint"), value);
             PlayerPrefs.Save();
         }
 

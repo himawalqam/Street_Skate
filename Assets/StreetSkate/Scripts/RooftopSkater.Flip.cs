@@ -126,7 +126,8 @@ namespace StreetSkate
 
             landingSlope = LandingSlope();
             // 腾空即可起转，不再要求「必须先 Ollie」；杆上 / 圆环引导中禁用。
-            bool wantSpin = canLift && rail == null && !IsGuided && ReadNoseLift();
+            // Rail School uses Left for braking across deck seams; start a flip after an Ollie.
+            bool wantSpin = canLift && rail == null && !IsGuided && (!railSchoolMotion || railSchoolOllie) && ReadNoseLift();
 
             if (wantSpin)
             {
@@ -210,6 +211,30 @@ namespace StreetSkate
             string grade = error <= spinCleanAngle && speed <= spinCleanMaxOmega ? "CLEAN" :
                 error <= spinSlipperyAngle && speed <= spinSlipperyMaxOmega ? "SLIPPERY" : "BAILED";
             RecordFlip(flips, error, grade);
+        }
+
+        private bool CheckBodyFirstImpact(int contactCount)
+        {
+            if (!footprint.enabled) return false;
+
+            for (int index = 0; index < contactCount; index++)
+            {
+                ContactPoint2D contact = contacts[index];
+                if (contact.normal.y < 0.35f) continue;
+
+                float slope = Mathf.Atan2(-contact.normal.x, contact.normal.y) * Mathf.Rad2Deg;
+                float pitch = Mathf.DeltaAngle(slope, body.rotation);
+                float error = Mathf.Abs(pitch);
+                float heightOnRider = Vector2.Dot(body.GetRelativeVector(Vector2.up), contact.point - body.position);
+                bool bodyFirst = error >= 58f && heightOnRider >= trackBoardOffset.y + 0.48f;
+                bool noseFirst = pitch * FacingDirection <= -65f;
+                if (!bodyFirst && !noseFirst) continue;
+
+                RecordFlip(0, error, "BAILED");
+                return true;
+            }
+
+            return false;
         }
 
         private void ApplyAngularAcceleration(float acceleration, float limit)

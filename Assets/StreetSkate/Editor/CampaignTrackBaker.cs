@@ -227,7 +227,13 @@ namespace StreetSkate.Editor
             renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             renderer.receiveShadows = false;
 
-            Transform start = Marker(root.transform, "Start", Spawn);
+            Vector2 spawnPoint = Spawn;
+            if (index == 1)
+            {
+                Vector2 boardOffset = RailSchoolBoardOffset(rider);
+                spawnPoint = (Vector2)rider.transform.position + boardOffset;
+            }
+            Transform start = Marker(root.transform, "Start", spawnPoint);
             Transform finish = Marker(root.transform, "Finish", course.Finish);
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
@@ -256,6 +262,11 @@ namespace StreetSkate.Editor
                 course.TwoStarSteps.Length == 0 || course.ThreeStarSteps.Length == 0)
             {
                 throw new InvalidOperationException($"Incomplete route layout or challenge for {name}.");
+            }
+
+            if (course.Exams.Count > 0 && course.Exams.Count != course.Checkpoints.Count + 1)
+            {
+                throw new InvalidOperationException($"Each exam in {name} needs a checkpoint or the finish as its exit.");
             }
 
             float previous = Spawn.x;
@@ -331,7 +342,7 @@ namespace StreetSkate.Editor
             data.FindProperty("spawn").objectReferenceValue = start;
             data.FindProperty("finish").objectReferenceValue = finish;
             data.FindProperty("fallHeight").floatValue = -15f;
-            data.FindProperty("gates").arraySize = 0;
+            SetReferences(data.FindProperty("gates"), course.Gates);
             data.FindProperty("lifts").arraySize = 0;
             SetReferences(data.FindProperty("pickups"), tags);
             SetReferences(data.FindProperty("checkpoints"), checkpoints);
@@ -353,7 +364,7 @@ namespace StreetSkate.Editor
             float tolerance = CampaignStageTuning.Tolerance(stageNumber);
             challenge.Configure(course.TwoStarHint, course.ThreeStarHint,
                 RooftopRouteChallenge.Scale(course.TwoStarSteps, tolerance),
-                RooftopRouteChallenge.Scale(course.ThreeStarSteps, tolerance));
+                RooftopRouteChallenge.Scale(course.ThreeStarSteps, tolerance), course.Exams.ToArray());
             EditorUtility.SetDirty(challenge);
         }
 
@@ -365,14 +376,20 @@ namespace StreetSkate.Editor
 
         private static void BindRider(RooftopSkater rider, CampaignTrackCourse course, int index)
         {
-            rider.transform.position = Spawn;
+            if (index != 1) rider.transform.position = Spawn;
             var data = new SerializedObject(rider);
             data.FindProperty("trackControls").boolValue = true;
             if (index == 1)
             {
                 BindRailSchoolGroundHull(rider, data);
             }
-            data.FindProperty("barriers").arraySize = 0;
+            SetReferences(data.FindProperty("barriers"), course.Barriers);
+            foreach (RooftopGate gate in course.Gates)
+            {
+                var gateData = new SerializedObject(gate);
+                gateData.FindProperty("rider").objectReferenceValue = rider.transform;
+                gateData.ApplyModifiedPropertiesWithoutUndo();
+            }
             SetReferences(data.FindProperty("rails"), course.Rails);
             SetReferences(data.FindProperty("wallTracks"), course.Walls);
             SetReferences(data.FindProperty("loopTracks"), course.Loops);
@@ -386,10 +403,11 @@ namespace StreetSkate.Editor
                 }
 
                 BoxCollider2D footprint = rider.GetComponent<BoxCollider2D>();
-                hull.offset = footprint.offset;
-                hull.radius = footprint.offset.y;
+                hull.radius = index == 1 ? 0.64f : footprint.offset.y;
+                hull.offset = index == 1 ? RailSchoolBoardOffset(rider) + Vector2.up * hull.radius : footprint.offset;
                 hull.sharedMaterial = footprint.sharedMaterial;
                 hull.enabled = false;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(hull);
             }
             data.ApplyModifiedPropertiesWithoutUndo();
         }
@@ -397,8 +415,21 @@ namespace StreetSkate.Editor
         private static void BindRailSchoolGroundHull(RooftopSkater rider, SerializedObject data)
         {
             data.FindProperty("railSchoolMotion").boolValue = true;
+            data.FindProperty("trickBoard").objectReferenceValue = rider.transform.Find("Rig/Deck");
+            data.FindProperty("trickFrontFoot").objectReferenceValue = rider.transform.Find("Rig/Front shoe");
+            data.FindProperty("trickBackFoot").objectReferenceValue = rider.transform.Find("Rig/Back shoe");
+            Vector2 boardOffset = RailSchoolBoardOffset(rider);
+            data.FindProperty("trackBoardOffset").vector2Value = boardOffset;
+            data.FindProperty("spinBurst").floatValue = 20f;
+            data.FindProperty("spinTargetOmega").floatValue = 360f;
+            data.FindProperty("spinDriveLimit").floatValue = 1050f;
+            data.FindProperty("spinSettleLimit").floatValue = 950f;
             BoxCollider2D footprint = rider.GetComponent<BoxCollider2D>();
             footprint.edgeRadius = 0.065f;
+            float bottom = boardOffset.y + footprint.edgeRadius;
+            float top = footprint.offset.y + footprint.size.y * 0.5f;
+            footprint.size = new Vector2(footprint.size.x, top - bottom);
+            footprint.offset = new Vector2(footprint.offset.x, (bottom + top) * 0.5f);
             PrefabUtility.RecordPrefabInstancePropertyModifications(footprint);
 
             SerializedProperty hullReference = data.FindProperty("railSchoolGroundHull");
@@ -409,11 +440,16 @@ namespace StreetSkate.Editor
             }
 
             hull.radius = footprint.size.x * 0.5f + footprint.edgeRadius;
-            float bottom = footprint.offset.y - footprint.size.y * 0.5f - footprint.edgeRadius;
-            hull.offset = new Vector2(footprint.offset.x, bottom + hull.radius);
+            hull.offset = boardOffset + Vector2.up * hull.radius;
             hull.sharedMaterial = footprint.sharedMaterial;
             hull.enabled = false;
             PrefabUtility.RecordPrefabInstancePropertyModifications(hull);
+        }
+
+        private static Vector2 RailSchoolBoardOffset(RooftopSkater rider)
+        {
+            Transform board = rider.transform.Find("Rig/Deck");
+            return board != null ? (Vector2)rider.transform.InverseTransformPoint(board.position) : Vector2.zero;
         }
 
         private static void BindCamera(GameObject[] roots, RooftopCamera camera, CampaignTrackCourse course)
