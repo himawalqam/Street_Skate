@@ -52,7 +52,7 @@ namespace StreetSkate
         {
             Vector3 position = rider.transform.position;
             Shot shot = GetShot(position.x);
-            float speed = Mathf.InverseLerp(1f, 9.4f, rider.Speed);
+            float speed = Mathf.InverseLerp(1f, RooftopSkater.TopSpeed, rider.Speed);
             float direction = rider.FacingDirection;
             float targetX = 0.5f - direction * shot.forwardRoom * Mathf.Lerp(0.48f, 1f, speed);
             float targetSize = shot.size + shot.speedZoom * speed;

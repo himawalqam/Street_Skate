@@ -9,14 +9,10 @@ namespace StreetSkate.Editor
     /// 公式与逐关数值见 Docs/Street-Skate-Systemic-Redesign-Plan.md 第 13、14 节。
     /// v5：前 5 关时长保持现状；第 6 关起按 LengthScale 逐关加长，后期更长。
     /// @trace NUM-001, NUM-002, NUM-005, LEV-002, LEV-003, LEV-006
-    ///
-    /// 注意：TopSpeed 同时存在于 RooftopSkater.TopSpeed（private const）。
-    /// 物理补偿阶段若调整速度，必须两处同步，否则目标跨度会与实际速度失配。
     /// </summary>
     internal static class CampaignStageTuning
     {
         public const int StageCount = 20;
-        public const float TopSpeed = 9.4f;
         public const float CheckpointSpacing = 55f;
 
         public struct Tuning
@@ -82,13 +78,13 @@ namespace StreetSkate.Editor
         public static float Tolerance(int stage)
         {
             Check(stage);
-            return Mathf.Clamp(1.35f - 0.70f * (stage - 1) / 19f, 0.65f, 1.35f);
+            return Mathf.Lerp(1.35f, 0.55f, (stage - 1) / 19f);
         }
 
         /// <summary>目标跨度（世界单位）：T_run * TopSpeed。</summary>
         public static int TargetSpan(int stage)
         {
-            return Mathf.RoundToInt(TargetRunSeconds(stage) * TopSpeed);
+            return Mathf.RoundToInt(TargetRunSeconds(stage) * RooftopSkater.TopSpeed);
         }
 
         public static Tuning For(int stage)

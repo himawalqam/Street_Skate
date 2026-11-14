@@ -78,7 +78,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ROOF MAP
+  m_Text: "\u5C4B\u9876\u5730\u56FE"
 --- !u!1 &43001213513131431
 GameObject:
   m_ObjectHideFlags: 0
@@ -140,7 +140,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7586949882337453153
 RectTransform:
   m_ObjectHideFlags: 0
@@ -158,11 +158,11 @@ RectTransform:
   - {fileID: 8649396216180964906}
   m_Father: {fileID: 3651829160241126995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 22}
-  m_SizeDelta: {x: 312, y: 60}
-  m_Pivot: {x: 0.5, y: 0}
+  m_AnchorMin: {x: 1, y: 0}
+  m_AnchorMax: {x: 1, y: 0}
+  m_AnchoredPosition: {x: -16, y: 88}
+  m_SizeDelta: {x: 186, y: 49}
+  m_Pivot: {x: 1, y: 0}
 --- !u!222 &1271747982302424663
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -316,6 +316,9 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: d792b592f56640b44b79168d7322a956, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
+  stageTitle: {fileID: 5767954220108643353}
+  districtLabel: {fileID: 7421639808364272323}
+  webChineseFont: {fileID: 12800000, guid: 3f4751219d9d2fa46ad346333320af40, type: 3}
   collectionLabel: {fileID: 4774224076398871625}
   speedLabel: {fileID: 1017508321777430834}
   statusLabel: {fileID: 2777559849730602166}
@@ -382,6 +385,7 @@ MonoBehaviour:
   - {fileID: 3939879562678209217}
   - {fileID: 8468114977104370056}
   - {fileID: 8210893296396898619}
+  chargePanel: {fileID: 188402581703268209}
 --- !u!1 &386749987780876245
 GameObject:
   m_ObjectHideFlags: 0
@@ -460,7 +464,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 06   LOCKED
+  m_Text: "06   \u672A\u89E3\u9501"
 --- !u!1 &424037484968634876
 GameObject:
   m_ObjectHideFlags: 0
@@ -539,7 +543,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 02   LOCKED
+  m_Text: "02   \u672A\u89E3\u9501"
 --- !u!1 &550991971280519601
 GameObject:
   m_ObjectHideFlags: 0
@@ -739,7 +743,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 04   LOCKED
+  m_Text: "04   \u672A\u89E3\u9501"
 --- !u!1 &837992876305975104
 GameObject:
   m_ObjectHideFlags: 0
@@ -1060,7 +1064,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SUNSET CITY
+  m_Text: "\u65E5\u843D\u57CE"
 --- !u!1 &964051159008169097
 GameObject:
   m_ObjectHideFlags: 0
@@ -1139,7 +1143,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 03   LOCKED
+  m_Text: "03   \u672A\u89E3\u9501"
 --- !u!1 &1253200423267625295
 GameObject:
   m_ObjectHideFlags: 0
@@ -1218,7 +1222,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 14   LOCKED
+  m_Text: "14   \u672A\u89E3\u9501"
 --- !u!1 &1271823087382406170
 GameObject:
   m_ObjectHideFlags: 0
@@ -1493,7 +1497,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 13   LOCKED
+  m_Text: "13   \u672A\u89E3\u9501"
 --- !u!1 &1423048736684661506
 GameObject:
   m_ObjectHideFlags: 0
@@ -1528,8 +1532,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 12, y: 9}
-  m_SizeDelta: {x: 302, y: 39}
+  m_AnchoredPosition: {x: 9, y: 2}
+  m_SizeDelta: {x: 172, y: 32}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &4138674695254653649
 CanvasRenderer:
@@ -1561,7 +1565,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 29
+    m_FontSize: 17
     m_FontStyle: 3
     m_BestFit: 0
     m_MinSize: 10
@@ -1572,7 +1576,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 01 / FIRST PUSH
+  m_Text: "02  \u6ED1\u6746\u8BAD\u7EC3"
 --- !u!1 &1669603127242427717
 GameObject:
   m_ObjectHideFlags: 0
@@ -1651,7 +1655,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LEVELS
+  m_Text: "\u5173\u5361"
 --- !u!1 &1815485758505764510
 GameObject:
   m_ObjectHideFlags: 0
@@ -1730,7 +1734,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 18   LOCKED
+  m_Text: "18   \u672A\u89E3\u9501"
 --- !u!1 &1957442089451310550
 GameObject:
   m_ObjectHideFlags: 0
@@ -1809,7 +1813,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: MORNING BLOCK
+  m_Text: "\u6668\u5149\u8857\u533A"
 --- !u!1 &2146895425066614363
 GameObject:
   m_ObjectHideFlags: 0
@@ -1963,7 +1967,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: TRY AGAIN
+  m_Text: "\u518D\u8BD5\u4E00\u6B21"
 --- !u!1 &2378994689959863715
 GameObject:
   m_ObjectHideFlags: 0
@@ -2076,8 +2080,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 1}
   m_AnchorMax: {x: 0, y: 1}
-  m_AnchoredPosition: {x: 25, y: -22}
-  m_SizeDelta: {x: 326, y: 78}
+  m_AnchoredPosition: {x: 16, y: -12}
+  m_SizeDelta: {x: 186, y: 38}
   m_Pivot: {x: 0, y: 1}
 --- !u!222 &5280792453245832614
 CanvasRenderer:
@@ -2195,7 +2199,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: NEON STREETS
+  m_Text: "\u9713\u8679\u8857\u533A"
 --- !u!1 &2816182878490902182
 GameObject:
   m_ObjectHideFlags: 0
@@ -2334,7 +2338,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &1794239338091685369
 RectTransform:
   m_ObjectHideFlags: 0
@@ -2837,7 +2841,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ROUTE CLEARED
+  m_Text: "\u8D5B\u9053\u901A\u8FC7"
 --- !u!1 &3219288389767793668
 GameObject:
   m_ObjectHideFlags: 0
@@ -2874,8 +2878,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 25, y: 22}
-  m_SizeDelta: {x: 112, y: 89}
+  m_AnchoredPosition: {x: 16, y: 16}
+  m_SizeDelta: {x: 74, y: 62}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &6261933724166077311
 CanvasRenderer:
@@ -3127,7 +3131,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: BACK
+  m_Text: "\u8FD4\u56DE"
 --- !u!1 &3429120625376676929
 GameObject:
   m_ObjectHideFlags: 0
@@ -3281,7 +3285,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 05   LOCKED
+  m_Text: "05   \u672A\u89E3\u9501"
 --- !u!1 &3479931750563114794
 GameObject:
   m_ObjectHideFlags: 0
@@ -3360,7 +3364,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: WORKS DISTRICT
+  m_Text: "\u5DE5\u4E1A\u533A"
 --- !u!1 &3537332603929800005
 GameObject:
   m_ObjectHideFlags: 0
@@ -3478,7 +3482,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 101, y: 78}
+  m_SizeDelta: {x: 85, y: 38}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &1063971205673966466
 CanvasRenderer:
@@ -3510,7 +3514,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 18
+    m_FontSize: 15
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -3521,7 +3525,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LEVELS
+  m_Text: "\u5173\u5361"
 --- !u!1 &3752638665703970804
 GameObject:
   m_ObjectHideFlags: 0
@@ -3660,7 +3664,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &293750617917884258
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3721,7 +3725,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: HOLD / RELEASE
+  m_Text: "\u6309\u4F4F\u540E\u677E\u5F00"
 --- !u!1 &3832424902697830761
 GameObject:
   m_ObjectHideFlags: 0
@@ -3739,7 +3743,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &265713692943431630
 RectTransform:
   m_ObjectHideFlags: 0
@@ -3780,7 +3784,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.69411767, g: 0.7921569, b: 0.81960785, a: 1}
+  m_Color: {r: 1, g: 0.8235294, b: 0.3254902, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -3800,7 +3804,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: MORNING BLOCK
+  m_Text: "\u6668\u5149\u8857\u533A"
 --- !u!1 &3891227626322058303
 GameObject:
   m_ObjectHideFlags: 0
@@ -4150,7 +4154,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: TAGS
+  m_Text: "\u91D1\u6807"
 --- !u!1 &4433270321999685295
 GameObject:
   m_ObjectHideFlags: 0
@@ -4229,7 +4233,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 19   LOCKED
+  m_Text: "19   \u672A\u89E3\u9501"
 --- !u!1 &4561951429620854064
 GameObject:
   m_ObjectHideFlags: 0
@@ -4387,8 +4391,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 1}
   m_AnchorMax: {x: 1, y: 1}
-  m_AnchoredPosition: {x: -25, y: -22}
-  m_SizeDelta: {x: 101, y: 78}
+  m_AnchoredPosition: {x: -16, y: -12}
+  m_SizeDelta: {x: 85, y: 38}
   m_Pivot: {x: 1, y: 1}
 --- !u!222 &1106271647055619076
 CanvasRenderer:
@@ -4671,7 +4675,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 09   LOCKED
+  m_Text: "09   \u672A\u89E3\u9501"
 --- !u!1 &4722956069151346032
 GameObject:
   m_ObjectHideFlags: 0
@@ -4689,7 +4693,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6026447255812056369
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4750,7 +4754,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 00  KM/H
+  m_Text: "00 \u516C\u91CC/\u65F6"
 --- !u!1 &5021148794744543274
 GameObject:
   m_ObjectHideFlags: 0
@@ -4889,7 +4893,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &3294205585257501532
 RectTransform:
   m_ObjectHideFlags: 0
@@ -4982,7 +4986,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 112, y: 89}
+  m_SizeDelta: {x: 74, y: 62}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &9009856864965237602
 CanvasRenderer:
@@ -5014,7 +5018,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
+    m_FontSize: 17
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -5025,7 +5029,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: LEFT
+  m_Text: "\u5239\u8F66"
 --- !u!1 &5247952698653389615
 GameObject:
   m_ObjectHideFlags: 0
@@ -5164,7 +5168,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &6916167542603761662
 RectTransform:
   m_ObjectHideFlags: 0
@@ -5225,7 +5229,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 80% PEAK
+  m_Text: "80% \u5CF0\u503C"
 --- !u!1 &5285660434293505598
 GameObject:
   m_ObjectHideFlags: 0
@@ -5654,7 +5658,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 08   LOCKED
+  m_Text: "08   \u672A\u89E3\u9501"
 --- !u!1 &5603930385312436328
 GameObject:
   m_ObjectHideFlags: 0
@@ -5689,8 +5693,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 11, y: 0}
-  m_SizeDelta: {x: 461, y: 33}
+  m_AnchoredPosition: {x: 10, y: 0}
+  m_SizeDelta: {x: 490, y: 29}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &4357978909920539341
 CanvasRenderer:
@@ -5722,7 +5726,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 13
+    m_FontSize: 15
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -5733,7 +5737,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ROLL   /   HOLD AND RELEASE OLLIE
+  m_Text: "\u77ED\u8DF3\u8D8A\u8FC7\u8DEF\u969C"
 --- !u!1 &5647879100072389574
 GameObject:
   m_ObjectHideFlags: 0
@@ -5812,7 +5816,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 16   LOCKED
+  m_Text: "16   \u672A\u89E3\u9501"
 --- !u!1 &5704859266786958097
 GameObject:
   m_ObjectHideFlags: 0
@@ -5891,7 +5895,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: SCORE
+  m_Text: "\u5F97\u5206"
 --- !u!1 &6045744732249003062
 GameObject:
   m_ObjectHideFlags: 0
@@ -5970,7 +5974,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 01   LOCKED
+  m_Text: "01   \u672A\u89E3\u9501"
 --- !u!1 &6101873638109820426
 GameObject:
   m_ObjectHideFlags: 0
@@ -6049,7 +6053,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 07   LOCKED
+  m_Text: "07   \u672A\u89E3\u9501"
 --- !u!1 &6246927888932733246
 GameObject:
   m_ObjectHideFlags: 0
@@ -6204,7 +6208,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 10   LOCKED
+  m_Text: "10   \u672A\u89E3\u9501"
 --- !u!1 &6591187017421403877
 GameObject:
   m_ObjectHideFlags: 0
@@ -6363,8 +6367,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 1, y: 0}
   m_AnchorMax: {x: 1, y: 0}
-  m_AnchoredPosition: {x: -25, y: 22}
-  m_SizeDelta: {x: 152, y: 94}
+  m_AnchoredPosition: {x: -16, y: 16}
+  m_SizeDelta: {x: 103, y: 62}
   m_Pivot: {x: 1, y: 0}
 --- !u!222 &4008558507100237543
 CanvasRenderer:
@@ -6495,7 +6499,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: NEXT STAGE
+  m_Text: "\u4E0B\u4E00\u5173"
 --- !u!1 &6926763446852876136
 GameObject:
   m_ObjectHideFlags: 0
@@ -6807,8 +6811,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 148, y: 22}
-  m_SizeDelta: {x: 112, y: 89}
+  m_AnchoredPosition: {x: 98, y: 16}
+  m_SizeDelta: {x: 74, y: 62}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &873207319860713376
 CanvasRenderer:
@@ -6939,7 +6943,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 20   LOCKED
+  m_Text: "20   \u672A\u89E3\u9501"
 --- !u!1 &7281428249405299136
 GameObject:
   m_ObjectHideFlags: 0
@@ -6973,11 +6977,11 @@ RectTransform:
   - {fileID: 3401670952392390559}
   m_Father: {fileID: 3651829160241126995}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
-  m_AnchorMin: {x: 0.5, y: 0}
-  m_AnchorMax: {x: 0.5, y: 0}
-  m_AnchoredPosition: {x: 0, y: 88}
-  m_SizeDelta: {x: 483, y: 33}
-  m_Pivot: {x: 0.5, y: 0}
+  m_AnchorMin: {x: 0.5, y: 1}
+  m_AnchorMax: {x: 0.5, y: 1}
+  m_AnchoredPosition: {x: 0, y: -55}
+  m_SizeDelta: {x: 510, y: 29}
+  m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &6104922330643598285
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6999,7 +7003,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.06666667, g: 0.10980392, b: 0.15294118, a: 0.98039216}
+  m_Color: {r: 0.07058824, g: 0.13333334, b: 0.16470589, a: 0.7529412}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -7094,7 +7098,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 15   LOCKED
+  m_Text: "15   \u672A\u89E3\u9501"
 --- !u!1 &7289447637416338924
 GameObject:
   m_ObjectHideFlags: 0
@@ -7294,7 +7298,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 11   LOCKED
+  m_Text: "11   \u672A\u89E3\u9501"
 --- !u!1 &7433462990527690731
 GameObject:
   m_ObjectHideFlags: 0
@@ -7329,8 +7333,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 0, y: 9}
-  m_SizeDelta: {x: 152, y: 94}
+  m_AnchoredPosition: {x: 0, y: 0}
+  m_SizeDelta: {x: 103, y: 62}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &6206298009124131624
 CanvasRenderer:
@@ -7362,7 +7366,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
+    m_FontSize: 17
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -7373,7 +7377,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: OLLIE
+  m_Text: "\u8DF3\u8DC3"
 --- !u!1 &7445889219904203074
 GameObject:
   m_ObjectHideFlags: 0
@@ -7411,8 +7415,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0.5, y: 1}
   m_AnchorMax: {x: 0.5, y: 1}
-  m_AnchoredPosition: {x: 0, y: -25}
-  m_SizeDelta: {x: 292, y: 58}
+  m_AnchoredPosition: {x: -86, y: -12}
+  m_SizeDelta: {x: 183, y: 32}
   m_Pivot: {x: 0.5, y: 1}
 --- !u!222 &1509150785835198849
 CanvasRenderer:
@@ -7469,7 +7473,7 @@ GameObject:
   m_Icon: {fileID: 0}
   m_NavMeshLayer: 0
   m_StaticEditorFlags: 0
-  m_IsActive: 1
+  m_IsActive: 0
 --- !u!224 &7844837441294843223
 RectTransform:
   m_ObjectHideFlags: 0
@@ -7530,7 +7534,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: ROUTE PROGRESS
+  m_Text: "\u8D5B\u9053\u8FDB\u5EA6"
 --- !u!1 &7542755039670625312
 GameObject:
   m_ObjectHideFlags: 0
@@ -7843,7 +7847,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 1/3 STARS   /   0000 PTS
+  m_Text: "1/3 \u661F   /   0000 \u5206"
 --- !u!1 &7877243978429823730
 GameObject:
   m_ObjectHideFlags: 0
@@ -8043,7 +8047,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: RESTART
+  m_Text: "\u91CD\u65B0\u5F00\u59CB"
 --- !u!1 &8120656745616439753
 GameObject:
   m_ObjectHideFlags: 0
@@ -8198,7 +8202,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 17   LOCKED
+  m_Text: "17   \u672A\u89E3\u9501"
 --- !u!1 &8171492064260474139
 GameObject:
   m_ObjectHideFlags: 0
@@ -8234,7 +8238,7 @@ RectTransform:
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
   m_AnchoredPosition: {x: 0, y: 0}
-  m_SizeDelta: {x: 112, y: 89}
+  m_SizeDelta: {x: 74, y: 62}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &7739406029599893293
 CanvasRenderer:
@@ -8266,7 +8270,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 24
+    m_FontSize: 17
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -8277,7 +8281,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: RIGHT
+  m_Text: "\u52A0\u901F"
 --- !u!1 &8182692442660034892
 GameObject:
   m_ObjectHideFlags: 0
@@ -8313,8 +8317,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 13, y: 12}
-  m_SizeDelta: {x: 266, y: 6}
+  m_AnchoredPosition: {x: 11, y: 14}
+  m_SizeDelta: {x: 161, y: 4}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &6574974379728236110
 CanvasRenderer:
@@ -8553,7 +8557,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 12   LOCKED
+  m_Text: "12   \u672A\u89E3\u9501"
 --- !u!1 &8628795299403923570
 GameObject:
   m_ObjectHideFlags: 0
@@ -8632,7 +8636,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: CLEAR A ROOFTOP TO OPEN THE NEXT
+  m_Text: "\u901A\u8FC7\u5F53\u524D\u5173\u5361\u5373\u53EF\u89E3\u9501\u4E0B\u4E00\u5173"
 --- !u!1 &8692850597097337593
 GameObject:
   m_ObjectHideFlags: 0
@@ -8788,8 +8792,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 13, y: 24}
-  m_SizeDelta: {x: 220, y: 25}
+  m_AnchoredPosition: {x: 10, y: 23}
+  m_SizeDelta: {x: 155, y: 23}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &8202550957720255266
 CanvasRenderer:
@@ -8821,7 +8825,7 @@ MonoBehaviour:
       m_Calls: []
   m_FontData:
     m_Font: {fileID: 10102, guid: 0000000000000000e000000000000000, type: 0}
-    m_FontSize: 15
+    m_FontSize: 13
     m_FontStyle: 1
     m_BestFit: 0
     m_MinSize: 10
@@ -8832,7 +8836,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: HOLD OLLIE
+  m_Text: "\u84C4\u529B\u4E2D"
 --- !u!1 &8761660860884011940
 GameObject:
   m_ObjectHideFlags: 0
@@ -9107,7 +9111,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: HIGH HARBOR
+  m_Text: "\u9AD8\u6E2F\u533A"
 --- !u!1 &8960759664690736905
 GameObject:
   m_ObjectHideFlags: 0
@@ -9186,7 +9190,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: 00 / 00
+  m_Text: 00 / 58
 --- !u!1 &9011358590277609168
 GameObject:
   m_ObjectHideFlags: 0
@@ -9223,8 +9227,8 @@ RectTransform:
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
   m_AnchorMin: {x: 0, y: 0}
   m_AnchorMax: {x: 0, y: 0}
-  m_AnchoredPosition: {x: 13, y: 13}
-  m_SizeDelta: {x: 286, y: 6}
+  m_AnchoredPosition: {x: 10, y: 12}
+  m_SizeDelta: {x: 166, y: 5}
   m_Pivot: {x: 0, y: 0}
 --- !u!222 &3503842610407131496
 CanvasRenderer:

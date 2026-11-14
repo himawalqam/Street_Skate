@@ -37,6 +37,7 @@ namespace StreetSkate
 
         private const float CameraHeight = 1.55f;
         private const int TagPoints = 100;
+        private const float ShakeDuration = 0.28f;
         private readonly HashSet<Collider2D> scoredRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> chainRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> savedRails = new HashSet<Collider2D>();
@@ -58,6 +59,9 @@ namespace StreetSkate
         private float trickTimer;
         private string skippedExamHint;
         private float skippedExamTimer;
+        private float shakeTime;
+        private float shakeStrength;
+        private Vector3 cameraShakeOffset;
 
         private int Score => collected * TagPoints + trickScore;
         private int ChainPoints => chainRails.Count * (100 + 25 * (chainRails.Count - 1));
@@ -76,6 +80,7 @@ namespace StreetSkate
             hud.Bind(this, rider, campaign, stageIndex, routeChallenge != null);
             rider.FlipResolved += OnFlipResolved;
             rider.BoardTrickLanded += OnBoardTrickLanded;
+            rider.Impact += ShakeCamera;
             // 切后台 / 来电后回到本关时，从已保存的检查点继续。@trace LEV-007
             RestartInternal(true);
         }
@@ -86,6 +91,7 @@ namespace StreetSkate
 
             rider.FlipResolved -= OnFlipResolved;
             rider.BoardTrickLanded -= OnBoardTrickLanded;
+            rider.Impact -= ShakeCamera;
             rider.RouteSampled -= SampleRoute;
             rider.ObserveRoute(null);
         }
@@ -94,11 +100,10 @@ namespace StreetSkate
         {
             int bonus = grade == "CLEAN" ? flips * 300 : 0;
             if (bonus > 0) trickScore += bonus;
-            trickText = bonus > 0
-                ? $"{flips} FLIP   /   {grade}   +{bonus}"
-                : $"LANDING   /   {grade}";
+            string landing = grade == "CLEAN" ? "稳稳落地" : grade == "SLIPPERY" ? "落地打滑" : "落地失败";
+            trickText = bonus > 0 ? $"翻滚 {flips} 圈   /   {landing}   +{bonus}" : landing;
             trickTimer = 1.4f;
-            hud.TrickSummary = $"{flips} FLIP   /   {grade}";
+            hud.TrickSummary = $"翻滚 {flips} 圈   /   {landing}";
         }
 
         private void OnBoardTrickLanded(string trick, int points)
@@ -220,8 +225,8 @@ namespace StreetSkate
             }
 
             skippedExamHint = hint == null
-                ? "EXAM SKIPPED   /   MAX 1 STAR"
-                : $"EXAM SKIPPED   /   {hint}";
+                ? "跳过考核，最多得一星"
+                : $"跳过考核   /   {hint}";
             skippedExamTimer = 2.6f;
             return true;
         }
@@ -303,7 +308,7 @@ namespace StreetSkate
                 nextGoal: RouteGoal(stars), bestScore: bestScore, bestTime: bestTime, newRecord: newRecord);
             if (routeChallenge != null && routeChallenge.MissedExams > 0)
             {
-                hud.AppendResultNote($"EXAMS SKIPPED   /   {routeChallenge.MissedExams}   /   MAX 1 STAR");
+                hud.AppendResultNote($"跳过 {routeChallenge.MissedExams} 项考核，最多得一星");
             }
         }
 
@@ -383,20 +388,37 @@ namespace StreetSkate
 
         private void LateUpdate()
         {
+            routeCamera.transform.position -= cameraShakeOffset;
             if (shotCamera != null)
             {
                 shotCamera.Tick();
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
-                return;
+            }
+            else
+            {
+                float lookAhead = rider.FacingDirection > 0f ? 3.5f : -2.7f;
+                float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
+                float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.18f);
+                float targetY = CameraHeight + Mathf.Clamp(rider.TrackPosition.y - 0.8f, 0f, 4.3f);
+                float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.24f);
+                FrameRoute(x, y);
             }
 
-            float lookAhead = rider.FacingDirection > 0f ? 3.5f : -2.7f;
-            float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
-            float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.18f);
-            float targetY = CameraHeight + Mathf.Clamp(rider.transform.position.y - 0.8f, 0f, 4.3f);
-            float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.24f);
-            FrameRoute(x, y);
+            shakeTime = Mathf.Max(0f, shakeTime - Time.unscaledDeltaTime);
+            float envelope = shakeTime / ShakeDuration;
+            float phase = (ShakeDuration - shakeTime) * 72f;
+            cameraShakeOffset = new Vector3(Mathf.Sin(phase), -Mathf.Sin(phase * 1.31f) * 0.85f) *
+                (0.13f * shakeStrength * envelope * envelope);
+            routeCamera.transform.position += cameraShakeOffset;
+        }
+
+        private void ShakeCamera(float strength)
+        {
+            if (strength < shakeStrength * shakeTime / ShakeDuration) return;
+
+            shakeStrength = Mathf.Clamp01(strength);
+            shakeTime = ShakeDuration;
         }
 
         private string RouteHint(float x)
@@ -406,7 +428,7 @@ namespace StreetSkate
                 if (x >= cues[i].x) return cues[i].text;
             }
 
-            return "ROLL   /   HOLD AND RELEASE OLLIE";
+            return "按住再松开跳跃键起跳，腾空后再次按住跳跃键可前空翻";
         }
 
         private string RouteGoal(int stars)
@@ -434,6 +456,8 @@ namespace StreetSkate
             chainRails.Clear();
             cameraVelocity = 0f;
             verticalVelocity = 0f;
+            shakeTime = 0f;
+            cameraShakeOffset = Vector3.zero;
             skippedExamHint = null;
             skippedExamTimer = 0f;
             Vector3 beforeReset = rider.transform.position;
@@ -468,6 +492,7 @@ namespace StreetSkate
             string goal = routeChallenge == null ? null : RouteGoal(routeChallenge.EarnedStars) ?? routeChallenge.NextGoal(2);
             string readyHint = routeChallenge?.HasExams == true ? CurrentExamHint(restart.x) : goal;
             hud.ShowReady(pickups.Length, readyHint ?? RouteHint(restart.x));
+            hud.TrickSummary = "未完成花式";
             hud.SetCollection(collected, pickups.Length);
             hud.SetScore(Score, 0);
             trackProgress = Mathf.InverseLerp(spawn.position.x, finish.position.x, restart.x);

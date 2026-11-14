@@ -28,7 +28,7 @@ namespace StreetSkate
                 GetComponentInChildren<Text>(true) is Text label &&
                 (label.text == "LEFT" || label.text == "LIFT"))
             {
-                label.text = "BRAKE / SPIN";
+                label.text = "刹车 / 翻滚";
             }
         }
 
