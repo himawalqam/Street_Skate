@@ -3,7 +3,7 @@ using UnityEngine;
 namespace StreetSkate.Editor
 {
     /// <summary>
-    /// 关卡长度扩展（v5）。在每关既有招牌路线之后追加若干「考核段」，把单关拉长到
+    /// 关卡长度扩展（v5）。在每关既有招牌路线之后追加若干赛道段，把单关拉长到
     /// CampaignStageTuning 的目标跨度，同时补足检查点、镜头段与路线提示。
     ///
     /// v5 改造重点：
@@ -28,7 +28,7 @@ namespace StreetSkate.Editor
             float extend = targetCursorX - cursor.x;
             if (extend < 60f) return;
 
-            // 检查点总数精确对齐目标表：既有检查点 + 新增考核段。
+            // 检查点总数精确对齐目标表：既有检查点 + 新增赛道段。
             int units = Mathf.Clamp(tuning.Checkpoints - Checkpoints.Count, 3, 40);
             float unitWidth = extend / units;
             float difficulty = (stage - 1) / 19f;
@@ -165,8 +165,6 @@ namespace StreetSkate.Editor
 
             Crossing unitGap = Gap(gapWidth, 0.05f, landingWidth);
             RailSchoolTakeoff(unitGap.Lip - Vector2.right * (shape == 9 ? 0.35f : 0.65f));
-            Exams.Add(new RooftopRouteChallenge.Exam(new[] { OllieAt(unitGap.Lip), Land(unitGap) },
-                "在赛道边缘起跳", "落到断口另一侧", "本段考核通过"));
 
             float remaining = width - (cursor.x - startX);
             if (remaining > 0f) QuietFlat(remaining);

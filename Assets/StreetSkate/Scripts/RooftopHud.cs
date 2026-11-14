@@ -41,7 +41,6 @@ namespace StreetSkate
         private Vector2Int lastScreenSize;
         private RooftopCampaign campaign;
         private int stageIndex;
-        private bool showRouteStars;
         private static readonly Color ChargeGold = new Color32(255, 212, 74, 255);
         private static readonly Color SweetSpot = new Color32(152, 242, 196, 255);
         private static readonly Color OverchargeOrange = new Color32(255, 130, 98, 255);
@@ -57,17 +56,16 @@ namespace StreetSkate
                 label.font = webChineseFont;
         }
 
-        public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index, bool routeGoals = false)
+        public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index)
         {
             campaign = stages;
             stageIndex = index;
-            showRouteStars = routeGoals;
             foreach (RooftopHoldButton hold in holdButtons)
             {
                 hold.Bind(rider);
             }
 
-            if (routeGoals)
+            if (campaign != null)
             {
                 resultDetail.rectTransform.offsetMin -= Vector2.up * 24f;
                 resultDetail.alignment = TextAnchor.UpperLeft;
@@ -135,7 +133,7 @@ namespace StreetSkate
         }
 
         public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint,
-            string examHint = null)
+            string actionHint = null)
         {
             int rounded = Mathf.RoundToInt(speed * 3.6f);
             if (rounded != displayedSpeed)
@@ -145,7 +143,7 @@ namespace StreetSkate
             }
 
             SetRouteProgress(progress);
-            string status = examHint ?? (grinding ? "滑杆中，按住跳跃准备接下一段" : routeHint);
+            string status = actionHint ?? (grinding ? "滑杆中，按住跳跃准备接下一段" : routeHint);
             if (statusLabel.text != status) statusLabel.text = status;
             UpdateCharge(charging, charge);
         }
@@ -164,7 +162,7 @@ namespace StreetSkate
                 for (int i = 0; i < levelButtons.Length; i++)
                 {
                     bool unlocked = campaign.IsUnlocked(i);
-                    int stars = showRouteStars ? campaign.GetRouteStars(i) : campaign.GetStars(i);
+                    int stars = campaign.GetStars(i);
                     levelButtons[i].interactable = unlocked;
                     string number = $"{i + 1:00}";
                     string label = unlocked ? (stars > 0 ? $"{stars}/3" : "已解锁") : "未解锁";
@@ -191,17 +189,17 @@ namespace StreetSkate
         }
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
-            bool fellFromLoop = false, string nextGoal = null, int bestScore = -1, float bestTime = -1f,
-            bool newRecord = false, bool flipBailed = false, string missedExam = null)
+            bool fellFromLoop = false, int bestScore = -1, float bestTime = -1f,
+            bool newRecord = false, bool flipBailed = false)
         {
             speedLabel.text = "00 公里/时";
             displayedSpeed = 0;
             resultTitle.text = finished ? (newRecord ? "刷新纪录  /  赛道通过" : "赛道通过") :
-                missedExam != null ? "考核未完成" : fellFromLoop ? "跌出圆环" : flipBailed ? "翻滚落地失败" :
+                fellFromLoop ? "跌出圆环" : flipBailed ? "翻滚落地失败" :
                 hitBarrier ? "撞上路障" : "掉出赛道";
             resultDetail.text = finished
                 ? $"{stars}/3 星   /   {elapsed:0.0} 秒   /   {score} 分"
-                : missedExam ?? $"{count}/{total} 金标   /   {score} 分";
+                : $"{count}/{total} 金标   /   {score} 分";
             if (finished)
             {
                 if (bestScore >= 0) resultDetail.text += $"   /   最高 {bestScore} 分";
@@ -210,8 +208,6 @@ namespace StreetSkate
                     resultDetail.text += $"\n<size=16>最快   {bestTime:0.0} 秒" +
                         (newRecord ? "   /   新纪录" : "") + "</size>";
                 }
-                if (!string.IsNullOrEmpty(nextGoal))
-                    resultDetail.text += $"\n<size=16>下一目标   /   {nextGoal}</size>";
                 resultDetail.text += $"\n<size=16>花式   /   {TrickSummary}</size>";
             }
             if (retryLabel != null)
@@ -226,12 +222,5 @@ namespace StreetSkate
             resultPanel.SetActive(true);
         }
 
-        /// <summary>在结算面板详情末尾追加一行说明（漏做分段考核时使用）。</summary>
-        public void AppendResultNote(string note)
-        {
-            if (string.IsNullOrEmpty(note)) return;
-
-            resultDetail.text += "\n<size=16>" + note + "</size>";
-        }
     }
 }

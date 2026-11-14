@@ -121,7 +121,6 @@ namespace StreetSkate
                     body.position = hullCenter - loopHull.offset;
                     body.angularVelocity = 0f;
                 }
-                ObserveRouteLoop(activeLoop);
                 ReleaseLoop();
                 SetLoopHull(false);
                 if (railSchoolMotion) SetRailSchoolGroundHull(true);
