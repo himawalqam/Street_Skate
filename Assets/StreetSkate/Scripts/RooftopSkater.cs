@@ -122,6 +122,9 @@ namespace StreetSkate
         private Vector3 visualScale;
 
         internal event System.Action<float> Impact;
+        internal event System.Action<Vector2> RouteSampled;
+        internal event System.Action OllieLaunched;
+        internal event System.Action<float> BoardLanded;
 
         public float Speed => trackControls ? body.velocity.magnitude : Mathf.Abs(body.velocity.x);
         public bool UsesTrackControls => trackControls;
@@ -218,7 +221,6 @@ namespace StreetSkate
             railSchoolBrake = 0f;
             wasGrounded = false;
             HitBarrier = false;
-            ResetRouteMotion();
             ResetFlip();
             CancelControls();
             acceptingInput = true;
@@ -251,7 +253,6 @@ namespace StreetSkate
 
         public void SetPaused(bool value)
         {
-            if (value && !paused && !routeAirborne) routeHasSupport = false;
             paused = value;
             body.simulated = IsRiding && !paused;
             if (paused) CancelControls();
@@ -392,7 +393,7 @@ namespace StreetSkate
             int contactCount = body.GetContacts(contacts);
             if (trackControls && RideLoop(loopApproach, contactCount))
             {
-                ObserveGuidedRoute();
+                RouteSampled?.Invoke(TrackPosition);
                 return;
             }
 
@@ -456,13 +457,13 @@ namespace StreetSkate
                 FinishFlip(landingAngle);
                 if (flipBailed) return;
             }
+            if (freshLanding && impactSpeed > 1f) BoardLanded?.Invoke(impactSpeed);
             UpdateBoardTrick(grounded, step);
 
             Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
             float speedAlongSurface = Vector2.Dot(velocity, tangent);
             GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
-            ObserveRouteMotion(grounded, rail, wall?.Surface, contactCount);
             CheckHurdleClearance(grounded);
             groundGrace = wall != null ? 0f : grounded ? 0.16f : Mathf.Max(0f, groundGrace - step);
 
@@ -536,7 +537,6 @@ namespace StreetSkate
 
             if (jumpBuffer > 0f && groundGrace > 0f)
             {
-                ObserveRouteOllie();
                 railSchoolOllie = true;
                 suppressOllieShake = Mathf.Abs(velocity.x) < QuietOllieSpeed;
                 // 起跳时把水平速度的一小部分换算为额外冲量，让高速起跳弧度更饱满
@@ -551,6 +551,7 @@ namespace StreetSkate
                     StartBoardTrick(jumpSpeed, velocity.y);
                 }
                 ollieDuration = Mathf.Max(0.2f, velocity.y * 2f / GravityMagnitude);
+                OllieLaunched?.Invoke();
                 airborneTime = 0f;
                 GrindingRail = null;
                 IsOnDeck = false;

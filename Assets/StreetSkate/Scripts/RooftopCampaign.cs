@@ -22,18 +22,15 @@ namespace StreetSkate
         }
 
         [SerializeField] private Level[] levels = Array.Empty<Level>();
+        [SerializeField] private bool unlockAllLevels;
 
         public int Count => levels.Length;
+        public bool UnlockAllLevels => unlockAllLevels;
         public Level GetLevel(int index) => levels[index];
 
         public int GetStars(int index)
         {
             return PlayerPrefs.GetInt(Key(index, "stars"), 0);
-        }
-
-        public int GetRouteStars(int index)
-        {
-            return PlayerPrefs.GetInt(Key(index, "routeStars"), 0);
         }
 
         public int GetBestScore(int index)
@@ -47,21 +44,9 @@ namespace StreetSkate
             return PlayerPrefs.GetFloat(Key(index, "time"), float.PositiveInfinity);
         }
 
-        /// <summary>关卡内已到达的检查点索引，-1 表示无进度。@trace LEV-007</summary>
-        public int GetSavedCheckpoint(int index, bool hasExams = false)
-        {
-            return PlayerPrefs.GetInt(Key(index, hasExams ? "examCheckpointV2" : "checkpoint"), -1);
-        }
-
-        public void SetSavedCheckpoint(int index, int value, bool hasExams = false)
-        {
-            PlayerPrefs.SetInt(Key(index, hasExams ? "examCheckpointV2" : "checkpoint"), value);
-            PlayerPrefs.Save();
-        }
-
         public bool IsUnlocked(int index)
         {
-            return index >= 0 && index < levels.Length && (index == 0 || GetStars(index - 1) > 0);
+            return index >= 0 && index < levels.Length && (unlockAllLevels || index == 0 || GetStars(index - 1) > 0);
         }
 
         public int EarnedStars(int index, int score)
@@ -71,11 +56,10 @@ namespace StreetSkate
             return score >= level.TwoStars ? 2 : 1;
         }
 
-        public void RecordClear(int index, int stars, float seconds, int score = 0, bool routeChallenge = false)
+        public void RecordClear(int index, int stars, float seconds, int score)
         {
             int bestStars = GetStars(index);
             if (stars > bestStars) PlayerPrefs.SetInt(Key(index, "stars"), stars);
-            if (routeChallenge && stars > GetRouteStars(index)) PlayerPrefs.SetInt(Key(index, "routeStars"), stars);
             if (score > GetBestScore(index)) PlayerPrefs.SetInt(Key(index, "score"), score);
 
             string timeKey = Key(index, "time");

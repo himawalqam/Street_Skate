@@ -2,8 +2,6 @@ using System;
 using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
-using RouteAction = StreetSkate.RooftopRouteChallenge.Action;
-using Step = StreetSkate.RooftopRouteChallenge.Step;
 
 namespace StreetSkate.Editor
 {
@@ -32,7 +30,6 @@ namespace StreetSkate.Editor
         public readonly List<Collider2D> Rails = new List<Collider2D>();
         public readonly List<Collider2D> Barriers = new List<Collider2D>();
         public readonly List<RooftopGate> Gates = new List<RooftopGate>();
-        public readonly List<RooftopRouteChallenge.Exam> Exams = new List<RooftopRouteChallenge.Exam>();
         public readonly List<Vector2> Tags = new List<Vector2>();
         public readonly List<Vector2> Checkpoints = new List<Vector2>();
         public readonly List<float> Starts = new List<float>();
@@ -43,10 +40,6 @@ namespace StreetSkate.Editor
         public IReadOnlyList<Vector2> HazardEdges => hazardEdges;
         public IReadOnlyList<Vector2> Landings => landings;
         public IReadOnlyList<Vector2> MainJumpEdges => mainJumpEdges;
-        public string TwoStarHint { get; private set; }
-        public string ThreeStarHint { get; private set; }
-        public Step[] TwoStarSteps { get; private set; }
-        public Step[] ThreeStarSteps { get; private set; }
         public Vector2 Finish { get; private set; }
 
         private readonly List<string> cues = new List<string>();
@@ -101,28 +94,9 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
-            int signatureCheckpoints = Checkpoints.Count;
-            int signatureExams = Exams.Count;
-            int missing = signatureCheckpoints + 1 - signatureExams;
-            if (missing > 1)
-            {
-                for (int i = 0; i < missing - 1; i++)
-                {
-                    Vector2 point = Checkpoints[signatureExams + i];
-                    Exams.Add(new RooftopRouteChallenge.Exam(
-                        new[] { new Step(RouteAction.Traverse, point, new Vector2(1.2f, 0.8f)) },
-                        "滑过检查点", "已通过检查点"));
-                }
-            }
             ExtendCourse();
 
             Finish = cursor + Vector2.right * 3.5f;
-            if (missing > 0)
-            {
-                Exams.Add(new RooftopRouteChallenge.Exam(
-                    new[] { new Step(RouteAction.Traverse, Finish, new Vector2(1.2f, 0.8f)) },
-                    "滑过终点", "已通过终点"));
-            }
             Marker(Finish, true);
             Flat(10f);
             FlushDeck();
@@ -165,14 +139,6 @@ namespace StreetSkate.Editor
             {
                 branches.Add(cursor + Vector2.right * branchOffset);
             }
-        }
-
-        private void Goals(string twoStarHint, Step[] twoStarSteps, string threeStarHint, params Step[] threeStarSteps)
-        {
-            TwoStarHint = twoStarHint;
-            TwoStarSteps = twoStarSteps;
-            ThreeStarHint = threeStarHint;
-            ThreeStarSteps = threeStarSteps;
         }
 
         private void Slope(float width, float change)
@@ -345,55 +311,6 @@ namespace StreetSkate.Editor
             {
                 Slope(width, exitRise);
             }
-        }
-
-        private static Step SurfaceStep(RouteAction action, Surface surface)
-        {
-            Vector2 delta = surface.End - surface.Start;
-            Vector2 bounds = new Vector2(delta.x * 0.5f + 0.35f, Mathf.Abs(delta.y) * 0.5f + 0.42f);
-            return new Step(action, (surface.Start + surface.End) * 0.5f, bounds, surface.Collider);
-        }
-
-        private static Step RailExit(Surface rail)
-        {
-            return new Step(RouteAction.Ollie, rail.End + new Vector2(-0.48f, 0.06f), new Vector2(2.55f, 0.65f), rail.Collider);
-        }
-
-        private static Step OllieAt(Vector2 lip, float halfWidth = 2.6f)
-        {
-            return new Step(RouteAction.Ollie, lip + Vector2.up * 0.08f, new Vector2(halfWidth, 1.1f));
-        }
-
-        private static Step LandZone(Vector2 center, float halfWidth, float halfHeight)
-        {
-            return new Step(RouteAction.Land, center, new Vector2(halfWidth, halfHeight));
-        }
-
-        private static Step Land(Crossing crossing)
-        {
-            Vector2 center = crossing.Landing + new Vector2(crossing.Width * 0.48f, crossing.ExitRise * 0.5f + 0.06f);
-            Vector2 bounds = new Vector2(crossing.Width * 0.5f + 0.18f, Mathf.Abs(crossing.ExitRise) * 0.5f + 0.46f);
-            return new Step(RouteAction.Land, center, bounds);
-        }
-
-        private static Step LandAlternatives(Crossing crossing, Surface upper)
-        {
-            float floor = crossing.Landing.y + Mathf.Min(0f, crossing.ExitRise);
-            float ceiling = Mathf.Max(upper.Start.y, upper.End.y);
-            float halfHeight = (ceiling - floor) * 0.5f + 0.46f;
-            Vector2 center = new Vector2(crossing.Landing.x + crossing.Width * 0.48f, (ceiling + floor) * 0.5f);
-            return LandZone(center, crossing.Width * 0.5f + 0.18f, halfHeight);
-        }
-
-        private static Step Air(Crossing crossing)
-        {
-            Vector2 center = (crossing.Lip + crossing.Landing) * 0.5f + Vector2.up;
-            return new Step(RouteAction.Air, center, new Vector2(0.42f, Mathf.Abs(crossing.Lip.y - crossing.Landing.y) + 3.45f));
-        }
-
-        private static Step LoopStep(RooftopLoopTrack track)
-        {
-            return new Step(RouteAction.Loop, track.Entry + Vector2.up * 0.25f, new Vector2(1.45f, 0.85f), track);
         }
 
         private RooftopLoopTrack BoostLoop(float radius, bool elevated)

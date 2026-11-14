@@ -5,7 +5,7 @@ using UnityEditor;
 namespace StreetSkate.Editor
 {
     /// <summary>
-    /// 20 关难度 / 时长 / 判定容错的统一目标表（v5）。
+    /// 20 关难度、时长和检查点的统一目标表。
     /// 公式与逐关数值见 Docs/Street-Skate-Systemic-Redesign-Plan.md 第 13、14 节。
     /// v5：前 5 关时长保持现状；第 6 关起按 LengthScale 逐关加长，后期更长。
     /// @trace NUM-001, NUM-002, NUM-005, LEV-002, LEV-003, LEV-006
@@ -22,15 +22,14 @@ namespace StreetSkate.Editor
             public int TargetPlaySeconds;   // 首次通关总时长（含重试、观察）
             public int TargetRunSeconds;    // 一趟无失误熟练滑行
             public float RetryFactor;       // R(n)，由难度驱动
-            public float Tolerance;         // Step halfSize 系数
             public int TargetSpan;          // 目标赛道跨度（世界单位）
             public int Checkpoints;         // 按 55 单位一个检查点
 
             public override string ToString()
             {
                 return string.Format(
-                    "{0:00}  DI={1:00}  play={2:000}s  run={3:000}s  R={4:0.00}  tol={5:0.00}  span={6:0000}  cp={7:00}",
-                    Stage, TargetDI, TargetPlaySeconds, TargetRunSeconds, RetryFactor, Tolerance, TargetSpan, Checkpoints);
+                    "{0:00}  DI={1:00}  play={2:000}s  run={3:000}s  R={4:0.00}  span={5:0000}  cp={6:00}",
+                    Stage, TargetDI, TargetPlaySeconds, TargetRunSeconds, RetryFactor, TargetSpan, Checkpoints);
             }
         }
 
@@ -74,13 +73,6 @@ namespace StreetSkate.Editor
             return Mathf.RoundToInt(TargetPlaySeconds(stage) / (1f + RetryFactor(stage)));
         }
 
-        /// <summary>判定容错：tol(n) = clamp(1.35 - 0.70(n-1)/19, 0.65, 1.35)。</summary>
-        public static float Tolerance(int stage)
-        {
-            Check(stage);
-            return Mathf.Lerp(1.35f, 0.55f, (stage - 1) / 19f);
-        }
-
         /// <summary>目标跨度（世界单位）：T_run * TopSpeed。</summary>
         public static int TargetSpan(int stage)
         {
@@ -98,7 +90,6 @@ namespace StreetSkate.Editor
                 TargetPlaySeconds = TargetPlaySeconds(stage),
                 TargetRunSeconds = TargetRunSeconds(stage),
                 RetryFactor = RetryFactor(stage),
-                Tolerance = Tolerance(stage),
                 TargetSpan = span,
                 Checkpoints = Mathf.CeilToInt(span / CheckpointSpacing),
             };

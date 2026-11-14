@@ -14,102 +14,103 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   levels:
   - sceneName: 01_FIRSTPUSH
-    title: 初次滑行
-    district: 晨光街区
+    title: "\u521D\u6B21\u6ED1\u884C"
+    district: "\u6668\u5149\u8857\u533A"
     twoStars: 600
     threeStars: 1440
   - sceneName: 02_RAILSCHOOL
-    title: 滑杆训练
-    district: 晨光街区
+    title: "\u6ED1\u6746\u8BAD\u7EC3"
+    district: "\u6668\u5149\u8857\u533A"
     twoStars: 1100
     threeStars: 2000
   - sceneName: 03_ROOFTOPSTEPS
-    title: 屋顶阶梯
-    district: 晨光街区
+    title: "\u5C4B\u9876\u9636\u68AF"
+    district: "\u6668\u5149\u8857\u533A"
     twoStars: 1400
     threeStars: 2700
   - sceneName: 04_MORNINGCIRCUIT
-    title: 晨间回路
-    district: 晨光街区
+    title: "\u6668\u95F4\u56DE\u8DEF"
+    district: "\u6668\u5149\u8857\u533A"
     twoStars: 1400
     threeStars: 2700
   - sceneName: 05_LOADINGDOCKS
-    title: 装卸码头
-    district: 工业区
+    title: "\u88C5\u5378\u7801\u5934"
+    district: "\u5DE5\u4E1A\u533A"
     twoStars: 1100
     threeStars: 2000
   - sceneName: 06_CRANEYARD
-    title: 起重机工地
-    district: 工业区
+    title: "\u8D77\u91CD\u673A\u5DE5\u5730"
+    district: "\u5DE5\u4E1A\u533A"
     twoStars: 1900
     threeStars: 3600
   - sceneName: 07_SCAFFOLDLINE
-    title: 脚手架路线
-    district: 工业区
+    title: "\u811A\u624B\u67B6\u8DEF\u7EBF"
+    district: "\u5DE5\u4E1A\u533A"
     twoStars: 1600
     threeStars: 3000
   - sceneName: 08_SHIFTCHANGE
-    title: 交班时刻
-    district: 工业区
+    title: "\u4EA4\u73ED\u65F6\u523B"
+    district: "\u5DE5\u4E1A\u533A"
     twoStars: 1800
     threeStars: 3300
   - sceneName: 09_WATERFRONT
-    title: 滨水步道
-    district: 高港区
+    title: "\u6EE8\u6C34\u6B65\u9053"
+    district: "\u9AD8\u6E2F\u533A"
     twoStars: 1500
     threeStars: 2800
   - sceneName: 10_BREAKWATER
-    title: 防波堤
-    district: 高港区
+    title: "\u9632\u6CE2\u5824"
+    district: "\u9AD8\u6E2F\u533A"
     twoStars: 1800
     threeStars: 3300
   - sceneName: 11_CONTAINERROOFS
-    title: 集装箱屋顶
-    district: 高港区
+    title: "\u96C6\u88C5\u7BB1\u5C4B\u9876"
+    district: "\u9AD8\u6E2F\u533A"
     twoStars: 2100
     threeStars: 4000
   - sceneName: 12_HARBORCIRCUIT
-    title: 港口回路
-    district: 高港区
+    title: "\u6E2F\u53E3\u56DE\u8DEF"
+    district: "\u9AD8\u6E2F\u533A"
     twoStars: 2700
     threeStars: 5100
   - sceneName: 13_AMBERLINE
-    title: 琥珀路线
-    district: 日落城
+    title: "\u7425\u73C0\u8DEF\u7EBF"
+    district: "\u65E5\u843D\u57CE"
     twoStars: 2100
     threeStars: 3900
   - sceneName: 14_SUNSETRELAY
-    title: 日落接力
-    district: 日落城
+    title: "\u65E5\u843D\u63A5\u529B"
+    district: "\u65E5\u843D\u57CE"
     twoStars: 3100
     threeStars: 5800
   - sceneName: 15_LONGSHADOWS
-    title: 长影区
-    district: 日落城
+    title: "\u957F\u5F71\u533A"
+    district: "\u65E5\u843D\u57CE"
     twoStars: 2000
     threeStars: 3800
   - sceneName: 16_LASTLIGHT
-    title: 最后一缕光
-    district: 日落城
+    title: "\u6700\u540E\u4E00\u7F15\u5149"
+    district: "\u65E5\u843D\u57CE"
     twoStars: 2800
     threeStars: 5200
   - sceneName: 17_NEONENTRY
-    title: 霓虹入口
-    district: 霓虹街区
+    title: "\u9713\u8679\u5165\u53E3"
+    district: "\u9713\u8679\u8857\u533A"
     twoStars: 2600
     threeStars: 4900
   - sceneName: 18_NIGHTFREIGHT
-    title: 夜间货运
-    district: 霓虹街区
+    title: "\u591C\u95F4\u8D27\u8FD0"
+    district: "\u9713\u8679\u8857\u533A"
     twoStars: 2200
     threeStars: 4100
   - sceneName: 19_SKYLINERELAY
-    title: 天际线接力
-    district: 霓虹街区
+    title: "\u5929\u9645\u7EBF\u63A5\u529B"
+    district: "\u9713\u8679\u8857\u533A"
     twoStars: 3400
     threeStars: 6400
   - sceneName: 20_MIDNIGHTRUN
-    title: 午夜疾驰
-    district: 霓虹街区
+    title: "\u5348\u591C\u75BE\u9A70"
+    district: "\u9713\u8679\u8857\u533A"
     twoStars: 3700
     threeStars: 7100
+  unlockAllLevels: 1

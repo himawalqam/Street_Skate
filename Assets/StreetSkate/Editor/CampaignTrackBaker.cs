@@ -237,7 +237,7 @@ namespace StreetSkate.Editor
             Transform finish = Marker(root.transform, "Finish", course.Finish);
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
-            BindRun(run, start, finish, checkpoints, tags, course, index + 1);
+            BindRun(run, start, finish, checkpoints, tags, course);
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course);
 
@@ -258,15 +258,9 @@ namespace StreetSkate.Editor
         {
             int acts = course.Starts.Count;
             if (acts < 2 || acts != course.Cues.Count || acts != course.TallShots.Count ||
-                acts != course.Landmarks.Count || course.Finish.x <= Spawn.x ||
-                course.TwoStarSteps.Length == 0 || course.ThreeStarSteps.Length == 0)
+                acts != course.Landmarks.Count || course.Finish.x <= Spawn.x)
             {
-                throw new InvalidOperationException($"Incomplete route layout or challenge for {name}.");
-            }
-
-            if (course.Exams.Count > 0 && course.Exams.Count != course.Checkpoints.Count + 1)
-            {
-                throw new InvalidOperationException($"Each exam in {name} needs a checkpoint or the finish as its exit.");
+                throw new InvalidOperationException($"Incomplete route layout for {name}.");
             }
 
             float previous = Spawn.x;
@@ -336,13 +330,12 @@ namespace StreetSkate.Editor
         }
 
         private static void BindRun(RooftopRun run, Transform start, Transform finish, Transform[] checkpoints, Transform[] tags,
-            CampaignTrackCourse course, int stageNumber)
+            CampaignTrackCourse course)
         {
             var data = new SerializedObject(run);
             data.FindProperty("spawn").objectReferenceValue = start;
             data.FindProperty("finish").objectReferenceValue = finish;
             data.FindProperty("fallHeight").floatValue = -15f;
-            data.FindProperty("examFailureIsFatal").boolValue = stageNumber >= 13;
             SetReferences(data.FindProperty("gates"), course.Gates);
             SetReferences(data.FindProperty("lifts"), course.Lifts);
             SetReferences(data.FindProperty("pickups"), tags);
@@ -355,19 +348,6 @@ namespace StreetSkate.Editor
             }
 
             data.ApplyModifiedPropertiesWithoutUndo();
-            if (!run.TryGetComponent(out RooftopRouteChallenge challenge))
-            {
-                challenge = run.gameObject.AddComponent<RooftopRouteChallenge>();
-            }
-
-            // @trace NUM-002, NUM-005
-            // 判定盒随关序收紧：01 关 1.35 倍，20 关 0.65 倍。
-            float tolerance = CampaignStageTuning.Tolerance(stageNumber);
-            challenge.Configure(course.TwoStarHint, course.ThreeStarHint,
-                RooftopRouteChallenge.Scale(course.TwoStarSteps, tolerance),
-                RooftopRouteChallenge.Scale(course.ThreeStarSteps, tolerance),
-                course.Exams.Select(exam => exam.WithTimingTolerance(tolerance)).ToArray());
-            EditorUtility.SetDirty(challenge);
         }
 
         private static void SetCue(SerializedProperty cue, float x, string text)
