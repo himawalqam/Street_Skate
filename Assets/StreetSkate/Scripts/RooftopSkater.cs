@@ -20,7 +20,7 @@ namespace StreetSkate
 
         private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind }
 
-        private const float TopSpeed = 9.4f;
+        public const float TopSpeed = 11.28f;
         [Header("Jump")]
         [SerializeField, Min(0f)] private float jumpSpeedTransfer = 0.06f;
         [SerializeField, Min(0f)] private float jumpSpeedTransferMax = 1.4f;
@@ -77,9 +77,11 @@ namespace StreetSkate
         [SerializeField, Min(0.1f)] private float fallGravity = 1.2f;
         [SerializeField, Min(0.1f)] private float fastFallGravity = 1.45f;
         private const float JumpBufferDuration = 0.18f;
+        private const float QuietOllieSpeed = 3f;
         private const float TuckEnterSpeed = 8.25f;
         private const float TuckExitSpeed = 7.4f;
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
+        private static readonly int OllieTimeParameter = Animator.StringToHash("OllieTime");
         private static readonly int CoastState = Animator.StringToHash("Base Layer.Coast");
 
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
@@ -97,6 +99,11 @@ namespace StreetSkate
         private Vector2 smoothedNormal = Vector2.up;
         private bool slopeSettled;
         private float airborneTime;
+        private float ollieDuration;
+        private bool suppressOllieShake;
+        private bool hasOllieTimeParameter;
+        private Vector2 approachVelocity;
+        private int hurdleIndex;
         private int driveDirection;
         private bool wasGrounded;
         private bool braking;
@@ -106,11 +113,15 @@ namespace StreetSkate
         private bool touchRight;
         private bool touchJump;
         private bool keyboardJump;
+        private bool jumpHeld;
+        private bool forwardFlipHeld;
         private bool acceptingInput;
         private bool paused;
         private float landingSquash;
         private Pose currentPose;
         private Vector3 visualScale;
+
+        internal event System.Action<float> Impact;
 
         public float Speed => trackControls ? body.velocity.magnitude : Mathf.Abs(body.velocity.x);
         public bool UsesTrackControls => trackControls;
@@ -143,6 +154,11 @@ namespace StreetSkate
             }
 
             if (visual != null) visualScale = visual.localScale;
+            if (animator != null)
+            {
+                foreach (AnimatorControllerParameter parameter in animator.parameters)
+                    if (parameter.nameHash == OllieTimeParameter) hasOllieTimeParameter = true;
+            }
         }
 
         /// <summary>
@@ -175,8 +191,14 @@ namespace StreetSkate
             smoothedNormal = Vector2.up;
             slopeSettled = false;
             airborneTime = 0f;
+            ollieDuration = 0f;
+            suppressOllieShake = false;
+            approachVelocity = Vector2.zero;
             ResetTrackMotion();
             spawn -= trackBoardOffset;
+            hurdleIndex = 0;
+            while (hurdleIndex < barriers.Length &&
+                (barriers[hurdleIndex] == null || barriers[hurdleIndex].transform.position.x + 1f < spawn.x)) hurdleIndex++;
             body.position = spawn;
             if (trackControls)
             {
@@ -193,7 +215,6 @@ namespace StreetSkate
             landingTime = 0f;
             approachSpeed = 0f;
             smoothedUphillLoss = 0f;
-            railSchoolApproachVelocity = Vector2.zero;
             railSchoolBrake = 0f;
             wasGrounded = false;
             HitBarrier = false;
@@ -252,6 +273,8 @@ namespace StreetSkate
                     touchJump = held;
                     if (cancelled && !keyboardJump)
                     {
+                        jumpHeld = false;
+                        forwardFlipHeld = false;
                         IsCharging = false;
                         jumpBuffer = 0f;
                     }
@@ -301,15 +324,24 @@ namespace StreetSkate
 
         private void ReadJumpInput(bool held, float now)
         {
-            if (IsCharging == held) return;
+            if (jumpHeld == held) return;
 
-            IsCharging = held;
+            jumpHeld = held;
             if (held)
             {
+                // Launched ollies use the second press for rotation instead of a new charge.
+                forwardFlipHeld = !IsGuided && (ollieDuration > 0f || jumpBuffer > 0f && groundGrace > 0f);
+                if (forwardFlipHeld) return;
+
+                IsCharging = true;
                 chargeStart = now;
                 return;
             }
 
+            forwardFlipHeld = false;
+            if (!IsCharging) return;
+
+            IsCharging = false;
             QueueJump((now - chargeStart) / chargeDuration);
         }
 
@@ -341,6 +373,8 @@ namespace StreetSkate
             touchRight = false;
             touchJump = false;
             keyboardJump = false;
+            jumpHeld = false;
+            forwardFlipHeld = false;
             braking = false;
             crouching = false;
             speedTuck = false;
@@ -365,6 +399,7 @@ namespace StreetSkate
             if (HasBarrierImpact(contactCount))
             {
                 HitBarrier = true;
+                ReportImpact(0.85f);
                 return;
             }
 
@@ -407,7 +442,12 @@ namespace StreetSkate
 
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
             bool freshLanding = grounded && !wasGrounded && airborneTime >= slopeLandingGrace;
-            if (freshLanding) landingSquash = 0.12f;
+            float impactSpeed = freshLanding ? Mathf.Max(0f, -Vector2.Dot(approachVelocity, normal)) : 0f;
+            if (freshLanding)
+            {
+                landingSquash = 0.12f;
+                if (impactSpeed > 2.5f) ReportImpact(Mathf.Lerp(0.20f, 0.80f, Mathf.InverseLerp(2.5f, 15f, impactSpeed)));
+            }
             if (railSchoolMotion && CheckBodyFirstImpact(contactCount)) return;
             if (grounded && (flipActive || trackControls && freshLanding))
             {
@@ -423,16 +463,18 @@ namespace StreetSkate
             GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
             ObserveRouteMotion(grounded, rail, wall?.Surface, contactCount);
+            CheckHurdleClearance(grounded);
             groundGrace = wall != null ? 0f : grounded ? 0.16f : Mathf.Max(0f, groundGrace - step);
 
-            float impactSpeed = freshLanding ? -velocity.y : 0f;
-            if (railSchoolMotion && freshLanding)
-            {
-                impactSpeed = -Vector2.Dot(railSchoolApproachVelocity, normal);
-            }
-            landingTime = freshLanding && velocity.y < -1f ? 0.2f : Mathf.Max(0f, landingTime - step);
-            if (railSchoolMotion && impactSpeed > 2.5f) landingTime = 0.2f;
+            landingTime = impactSpeed > 2.5f ? 0.2f : Mathf.Max(0f, landingTime - step);
             airborneTime = grounded ? 0f : airborneTime + step;
+            if (grounded)
+            {
+                // A queued takeoff can receive its second press before the next physics step.
+                if (ollieDuration > 0f) forwardFlipHeld = false;
+                ollieDuration = 0f;
+                suppressOllieShake = false;
+            }
             wasGrounded = grounded;
 
             bool turning = wall == null && driveDirection != 0 && velocity.x * driveDirection < -0.15f;
@@ -496,6 +538,7 @@ namespace StreetSkate
             {
                 ObserveRouteOllie();
                 railSchoolOllie = true;
+                suppressOllieShake = Mathf.Abs(velocity.x) < QuietOllieSpeed;
                 // 起跳时把水平速度的一小部分换算为额外冲量，让高速起跳弧度更饱满
                 float speedBoost = Mathf.Clamp(Mathf.Abs(velocity.x) * jumpSpeedTransfer, 0f, jumpSpeedTransferMax);
                 float rampLift = grounded ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
@@ -507,6 +550,8 @@ namespace StreetSkate
                     velocity.y *= heightScale;
                     StartBoardTrick(jumpSpeed, velocity.y);
                 }
+                ollieDuration = Mathf.Max(0.2f, velocity.y * 2f / GravityMagnitude);
+                airborneTime = 0f;
                 GrindingRail = null;
                 IsOnDeck = false;
                 jumpBuffer = 0f;
@@ -520,7 +565,7 @@ namespace StreetSkate
             jumpBuffer = wall != null ? 0f : Mathf.Max(0f, jumpBuffer - step);
             if (railSchoolMotion) SetRailSchoolGroundHull(grounded && rail == null && (loopHull == null || !loopHull.enabled));
             body.velocity = velocity;
-            if (railSchoolMotion) railSchoolApproachVelocity = velocity;
+            approachVelocity = velocity;
             if (grounded && loopApproach != null) BoostLoopApproach(loopApproach, step);
             bool canLift = wall == null || body.position.x >= wall.LaunchLip.x;
             ApplyNoseLift(grounded, rail, normal, step, canLift);
@@ -529,7 +574,40 @@ namespace StreetSkate
             float speed = Mathf.Abs(velocity.x);
             speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
             SetPose(SelectPose(grounded, speed, turning));
+            if (hasOllieTimeParameter && !grounded)
+            {
+                float phase = ollieDuration > 0f ? airborneTime / ollieDuration : 0.65f + airborneTime * 1.2f;
+                animator.SetFloat(OllieTimeParameter, Mathf.Clamp01(phase));
+            }
             RouteSampled?.Invoke(TrackPosition);
+        }
+
+        private void CheckHurdleClearance(bool grounded)
+        {
+            Vector2 board = TrackPosition;
+            while (hurdleIndex < barriers.Length)
+            {
+                Collider2D barrier = barriers[hurdleIndex];
+                if (barrier == null || !barrier.enabled)
+                {
+                    // A timed gate can re-enable its blocker later in the run.
+                    if (barrier != null && board.x < barrier.transform.position.x + 1f) return;
+                    hurdleIndex++;
+                    continue;
+                }
+
+                Bounds bounds = barrier.bounds;
+                if (board.x < bounds.max.x + 0.10f) return;
+
+                hurdleIndex++;
+                if (!grounded && board.x <= bounds.max.x + 1.1f && board.y >= bounds.max.y - 0.05f)
+                    ReportImpact(0.24f);
+            }
+        }
+
+        private void ReportImpact(float strength)
+        {
+            if (!suppressOllieShake) Impact?.Invoke(strength);
         }
 
         /// <summary>

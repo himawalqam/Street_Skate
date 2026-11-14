@@ -57,11 +57,11 @@ namespace StreetSkate
 
             string name = boardTrick switch
             {
-                BoardTrick.Kickflip => "KICKFLIP",
-                BoardTrick.Heelflip => "HEELFLIP",
-                BoardTrick.PopShoveIt => "POP SHOVE-IT",
-                BoardTrick.VarialKickflip => "VARIAL KICKFLIP",
-                _ => "TRE FLIP"
+                BoardTrick.Kickflip => "脚尖翻板",
+                BoardTrick.Heelflip => "脚跟翻板",
+                BoardTrick.PopShoveIt => "弹板转体",
+                BoardTrick.VarialKickflip => "转体脚尖翻板",
+                _ => "三百六十度翻板"
             };
             BoardTrickLanded?.Invoke(name, 100 + (int)boardTrick * 30);
         }

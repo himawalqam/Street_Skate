@@ -31,6 +31,13 @@ namespace StreetSkate
                 return new Step(action, position, halfSize * factor, target);
             }
 
+            internal Step WithTimingTolerance(float factor)
+            {
+                return action == Action.Ollie
+                    ? new Step(action, position, new Vector2(halfSize.x * factor, halfSize.y), target)
+                    : this;
+            }
+
             internal bool Matches(Action kind, Vector2 point, UnityEngine.Object source)
             {
                 Vector2 offset = point - position;
@@ -82,6 +89,11 @@ namespace StreetSkate
 
             internal Step[] Steps => steps;
             internal string Hint(int progress) => hints[Mathf.Min(progress, hints.Length - 1)];
+
+            public Exam WithTimingTolerance(float factor)
+            {
+                return new Exam(Array.ConvertAll(steps, step => step.WithTimingTolerance(factor)), hints);
+            }
         }
 
         /// <summary>

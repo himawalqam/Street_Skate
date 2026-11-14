@@ -28,7 +28,7 @@ namespace StreetSkate.Editor
         private static void BeginBakeSession()
         {
             string stamp = DateTime.Now.ToString("yyyyMMdd-HHmmss");
-            bakeSessionFolder = "Docs/snapshots/bake-" + stamp;
+            bakeSessionFolder = BackupFolder + "/bake-" + stamp;
             Directory.CreateDirectory(bakeSessionFolder + "/Stages");
             Directory.CreateDirectory(bakeSessionFolder + "/TrackGeometry");
         }
@@ -238,7 +238,7 @@ namespace StreetSkate.Editor
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
             BindRun(run, start, finish, checkpoints, tags, course, index + 1);
-            BindRider(rider, course, index);
+            BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course);
 
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
@@ -342,6 +342,7 @@ namespace StreetSkate.Editor
             data.FindProperty("spawn").objectReferenceValue = start;
             data.FindProperty("finish").objectReferenceValue = finish;
             data.FindProperty("fallHeight").floatValue = -15f;
+            data.FindProperty("examFailureIsFatal").boolValue = stageNumber >= 13;
             SetReferences(data.FindProperty("gates"), course.Gates);
             SetReferences(data.FindProperty("lifts"), course.Lifts);
             SetReferences(data.FindProperty("pickups"), tags);
@@ -364,7 +365,8 @@ namespace StreetSkate.Editor
             float tolerance = CampaignStageTuning.Tolerance(stageNumber);
             challenge.Configure(course.TwoStarHint, course.ThreeStarHint,
                 RooftopRouteChallenge.Scale(course.TwoStarSteps, tolerance),
-                RooftopRouteChallenge.Scale(course.ThreeStarSteps, tolerance), course.Exams.ToArray());
+                RooftopRouteChallenge.Scale(course.ThreeStarSteps, tolerance),
+                course.Exams.Select(exam => exam.WithTimingTolerance(tolerance)).ToArray());
             EditorUtility.SetDirty(challenge);
         }
 
@@ -374,16 +376,11 @@ namespace StreetSkate.Editor
             cue.FindPropertyRelative("text").stringValue = text;
         }
 
-        private static void BindRider(RooftopSkater rider, CampaignTrackCourse course, int index)
+        private static void BindRider(RooftopSkater rider, CampaignTrackCourse course, Vector2 spawn)
         {
-            if (index != 1) rider.transform.position = Spawn;
+            rider.transform.position = spawn - RailSchoolBoardOffset(rider);
             var data = new SerializedObject(rider);
-            data.FindProperty("trackControls").boolValue = true;
-            if (index == 1)
-            {
-                BindRailSchoolGroundHull(rider, data);
-            }
-            SetReferences(data.FindProperty("barriers"), course.Barriers);
+            SetReferences(data.FindProperty("barriers"), course.Barriers.OrderBy(barrier => barrier.transform.position.x).ToArray());
             foreach (RooftopGate gate in course.Gates)
             {
                 var gateData = new SerializedObject(gate);
@@ -393,57 +390,7 @@ namespace StreetSkate.Editor
             SetReferences(data.FindProperty("rails"), course.Rails);
             SetReferences(data.FindProperty("wallTracks"), course.Walls);
             SetReferences(data.FindProperty("loopTracks"), course.Loops);
-            if (course.Loops.Count > 0 || course.Walls.Count > 0)
-            {
-                SerializedProperty hullReference = data.FindProperty("loopHull");
-                if (!(hullReference.objectReferenceValue is CircleCollider2D hull))
-                {
-                    hull = rider.gameObject.AddComponent<CircleCollider2D>();
-                    hullReference.objectReferenceValue = hull;
-                }
-
-                BoxCollider2D footprint = rider.GetComponent<BoxCollider2D>();
-                hull.radius = index == 1 ? 0.64f : footprint.offset.y;
-                hull.offset = index == 1 ? RailSchoolBoardOffset(rider) + Vector2.up * hull.radius : footprint.offset;
-                hull.sharedMaterial = footprint.sharedMaterial;
-                hull.enabled = false;
-                PrefabUtility.RecordPrefabInstancePropertyModifications(hull);
-            }
             data.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void BindRailSchoolGroundHull(RooftopSkater rider, SerializedObject data)
-        {
-            data.FindProperty("railSchoolMotion").boolValue = true;
-            data.FindProperty("trickBoard").objectReferenceValue = rider.transform.Find("Rig/Deck");
-            data.FindProperty("trickFrontFoot").objectReferenceValue = rider.transform.Find("Rig/Front shoe");
-            data.FindProperty("trickBackFoot").objectReferenceValue = rider.transform.Find("Rig/Back shoe");
-            Vector2 boardOffset = RailSchoolBoardOffset(rider);
-            data.FindProperty("trackBoardOffset").vector2Value = boardOffset;
-            data.FindProperty("spinBurst").floatValue = 20f;
-            data.FindProperty("spinTargetOmega").floatValue = 360f;
-            data.FindProperty("spinDriveLimit").floatValue = 1050f;
-            data.FindProperty("spinSettleLimit").floatValue = 950f;
-            BoxCollider2D footprint = rider.GetComponent<BoxCollider2D>();
-            footprint.edgeRadius = 0.065f;
-            float bottom = boardOffset.y + footprint.edgeRadius;
-            float top = footprint.offset.y + footprint.size.y * 0.5f;
-            footprint.size = new Vector2(footprint.size.x, top - bottom);
-            footprint.offset = new Vector2(footprint.offset.x, (bottom + top) * 0.5f);
-            PrefabUtility.RecordPrefabInstancePropertyModifications(footprint);
-
-            SerializedProperty hullReference = data.FindProperty("railSchoolGroundHull");
-            if (!(hullReference.objectReferenceValue is CircleCollider2D hull))
-            {
-                hull = rider.gameObject.AddComponent<CircleCollider2D>();
-                hullReference.objectReferenceValue = hull;
-            }
-
-            hull.radius = footprint.size.x * 0.5f + footprint.edgeRadius;
-            hull.offset = boardOffset + Vector2.up * hull.radius;
-            hull.sharedMaterial = footprint.sharedMaterial;
-            hull.enabled = false;
-            PrefabUtility.RecordPrefabInstancePropertyModifications(hull);
         }
 
         private static Vector2 RailSchoolBoardOffset(RooftopSkater rider)

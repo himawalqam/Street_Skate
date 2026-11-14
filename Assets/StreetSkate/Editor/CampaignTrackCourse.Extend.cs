@@ -36,9 +36,10 @@ namespace StreetSkate.Editor
 
             for (int i = 0; i < units; i++)
             {
-                int shape = (stageIndex + i) % familyCount;
+                int shape = i == 0 && (stage == 4 || stage == 9 || stage == 13 || stage == 17) ? 8
+                    : i == 1 && stage >= 5 ? 9 : (stageIndex + i) % familyCount;
                 string cue = ExtensionCue(shape);
-                bool tall = shape == 2 || shape == 4 || shape == 6;
+                bool tall = shape == 2 || shape == 4 || shape == 6 || shape >= 8;
                 float branch = stage >= 9 && (shape == 2 || shape == 4) ? 6f : -1f;
                 Segment(cue, tall, new Vector2(6f, 1.3f), branch, true);
                 BuildExtensionUnit(unitWidth, i, shape, difficulty, stage);
@@ -49,22 +50,24 @@ namespace StreetSkate.Editor
         {
             switch (shape)
             {
-                case 0: return "READ THE ROLLERS AND CLEAR THE GAP";
-                case 1: return "PUMP THE SLOPES, THEN JUMP";
-                case 2: return "CARRY SPEED THROUGH THE BOWL";
-                case 3: return "OLLIE OVER THE HURDLE";
-                case 4: return "GRIND THE RAIL AND EXIT CLEAN";
-                case 5: return "BRAKE FOR THE SIGNAL, THEN PUSH THROUGH";
-                case 6: return "TIME THE PLATFORM AND JUMP";
-                default: return "LINK THE RAIL, HURDLE AND GAP";
+                case 0: return "滑过连续坡丘，再越过断口";
+                case 1: return "沿坡加速后起跳";
+                case 2: return "保持速度通过碗池";
+                case 3: return "跳过路障";
+                case 4: return "沿滑杆滑行，稳稳落地";
+                case 5: return "红灯刹车，绿灯加速通过";
+                case 6: return "看准平台时机起跳";
+                case 7: return "连接滑杆、路障与断口";
+                case 8: return "沿加速带滑过圆环，再跳过断口";
+                default: return "沿圆弧上坡，在坡顶起跳";
             }
         }
 
         private void BuildExtensionUnit(float width, int index, int shape, float difficulty, int stage)
         {
             float startX = cursor.x;
-            float gapWidth = Mathf.Lerp(2.8f, 4.1f, difficulty);
-            float landingWidth = Mathf.Lerp(8.5f, 6.5f, difficulty);
+            float gapWidth = Mathf.Lerp(2.8f, 6.2f, difficulty);
+            float landingWidth = Mathf.Lerp(9f, 8f, difficulty);
 
             QuietFlat(Mathf.Min(10f, width * 0.14f));
             Support(cursor + Vector2.left * 1.2f, cursor.y - 2.4f);
@@ -138,7 +141,7 @@ namespace StreetSkate.Editor
                     QuietFlat(Mathf.Max(3f, width * 0.1f));
                     break;
                 }
-                default:
+                case 7:
                 {
                     float railLength = Mathf.Max(5f, width * 0.28f);
                     Vector2 railStart = cursor + new Vector2(3f, 0.9f);
@@ -151,11 +154,19 @@ namespace StreetSkate.Editor
                     QuietFlat(Mathf.Max(3f, width * 0.1f));
                     break;
                 }
+                case 8:
+                    BoostLoop(Mathf.Lerp(2.45f, 3.05f, difficulty), false);
+                    QuietFlat(5f);
+                    break;
+                case 9:
+                    CircularRamp(Mathf.Lerp(8f, 9.4f, difficulty), Mathf.Lerp(28f, 38f, difficulty));
+                    break;
             }
 
             Crossing unitGap = Gap(gapWidth, 0.05f, landingWidth);
+            RailSchoolTakeoff(unitGap.Lip - Vector2.right * (shape == 9 ? 0.35f : 0.65f));
             Exams.Add(new RooftopRouteChallenge.Exam(new[] { OllieAt(unitGap.Lip), Land(unitGap) },
-                "OLLIE AT THE LIP", "LAND AFTER THE GAP", "SECTION PASSED"));
+                "在赛道边缘起跳", "落到断口另一侧", "本段考核通过"));
 
             float remaining = width - (cursor.x - startX);
             if (remaining > 0f) QuietFlat(remaining);

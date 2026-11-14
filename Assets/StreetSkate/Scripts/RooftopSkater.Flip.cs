@@ -77,6 +77,7 @@ namespace StreetSkate
         private float flipLandingTurn;
         private bool flipReleasing;
         private bool railSchoolOllie;
+        private bool forwardFlip;
 
         public bool FlipBailed => flipBailed;
         public int CompletedFlips => completedFlips;
@@ -96,6 +97,7 @@ namespace StreetSkate
             flipLandingTurn = 0f;
             flipReleasing = false;
             railSchoolOllie = false;
+            forwardFlip = false;
             if (body == null) return;
             body.angularVelocity = 0f;
             if (trackControls) body.rotation = 0f;
@@ -125,9 +127,25 @@ namespace StreetSkate
             }
 
             landingSlope = LandingSlope();
-            // 腾空即可起转，不再要求「必须先 Ollie」；杆上 / 圆环引导中禁用。
-            // Rail School uses Left for braking across deck seams; start a flip after an Ollie.
-            bool wantSpin = canLift && rail == null && !IsGuided && (!railSchoolMotion || railSchoolOllie) && ReadNoseLift();
+            bool canSpin = canLift && rail == null && !IsGuided;
+            if (!flipActive && canSpin && ollieDuration > 0f && forwardFlipHeld)
+            {
+                flipActive = true;
+                forwardFlip = true;
+                flipStartAngle = previousSpinAngle = angle;
+                body.angularVelocity = -500f * FacingDirection;
+                return;
+            }
+
+            if (forwardFlip && flipActive)
+            {
+                float remaining = -360f * FacingDirection + Mathf.DeltaAngle(flipStartAngle, landingSlope) - spinDegrees;
+                float targetOmega = Mathf.Clamp(remaining * 13f, -820f, 820f);
+                ApplyAngularAcceleration((targetOmega - angularSpeed) * 24f, 7500f);
+                return;
+            }
+
+            bool wantSpin = canSpin && (!railSchoolMotion || railSchoolOllie) && ReadNoseLift();
 
             if (wantSpin)
             {
@@ -203,6 +221,7 @@ namespace StreetSkate
                 spinDegrees = 0f;
                 flipActive = false;
                 flipReleasing = false;
+                forwardFlip = false;
                 return;
             }
 
@@ -244,12 +263,17 @@ namespace StreetSkate
 
         private void RecordFlip(int flips, float error, string grade)
         {
-            if (grade == "BAILED") flipBailed = true;
+            if (grade == "BAILED")
+            {
+                flipBailed = true;
+                ReportImpact(0.92f);
+            }
             else completedFlips += flips;
 
             spinDegrees = 0f;
             flipActive = false;
             flipReleasing = false;
+            forwardFlip = false;
             if (flips > 0 || error > spinCleanAngle || grade != "CLEAN") FlipResolved?.Invoke(flips, grade);
         }
     }

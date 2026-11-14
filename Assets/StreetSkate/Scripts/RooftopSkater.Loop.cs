@@ -69,6 +69,7 @@ namespace StreetSkate
                     if (contacts[i].normal.y <= 0.4f) continue;
 
                     LoopFallImpact = true;
+                    ReportImpact(0.92f);
                     break;
                 }
                 return true;

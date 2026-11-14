@@ -111,7 +111,7 @@ namespace StreetSkate.Editor
                     Vector2 point = Checkpoints[signatureExams + i];
                     Exams.Add(new RooftopRouteChallenge.Exam(
                         new[] { new Step(RouteAction.Traverse, point, new Vector2(1.2f, 0.8f)) },
-                        "RIDE THROUGH THE CHECKPOINT", "CHECKPOINT PASSED"));
+                        "滑过检查点", "已通过检查点"));
                 }
             }
             ExtendCourse();
@@ -121,7 +121,7 @@ namespace StreetSkate.Editor
             {
                 Exams.Add(new RooftopRouteChallenge.Exam(
                     new[] { new Step(RouteAction.Traverse, Finish, new Vector2(1.2f, 0.8f)) },
-                    "RIDE THROUGH THE FINISH", "FINISH PASSED"));
+                    "滑过终点", "已通过终点"));
             }
             Marker(Finish, true);
             Flat(10f);
@@ -189,6 +189,22 @@ namespace StreetSkate.Editor
             Vector2 crest = start + new Vector2(width * 0.5f, height);
             Support(crest, start.y - 2.4f);
             Tags.Add(crest + Vector2.up * 0.68f);
+        }
+
+        private void CircularRamp(float radius, float degrees)
+        {
+            Vector2 start = cursor;
+            Vector2 center = start + Vector2.up * radius;
+            float radians = degrees * Mathf.Deg2Rad;
+            int samples = Mathf.CeilToInt(radius * radians / 0.15f);
+            for (int i = 1; i <= samples; i++)
+            {
+                float angle = radians * i / samples;
+                Add(center + radius * new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)));
+            }
+
+            Support(Vector2.Lerp(start, cursor, 0.65f), start.y - 2.4f);
+            Plate(start);
         }
 
         private void Bowl(float depth, float descent, float floor, float rise, float exitRaise = 0f)

@@ -15,7 +15,6 @@ namespace StreetSkate
         private const float LandingLookAheadDistance = 1.35f;
         private float noseAngle;
         private float railSchoolBrake;
-        private Vector2 railSchoolApproachVelocity;
 
         private Collider2D SupportHull
         {
@@ -99,7 +98,7 @@ namespace StreetSkate
         /// <summary>
         /// v7 全关统一地面速度模型（原 02 关专用 RailSchoolGroundSpeed）。
         /// 刹车有起刹延迟、滑行阻力随速度平方增长、推蹬是「起步猛 / 巡航收力」的 S 曲线，
-        /// 上坡补偿按平滑后的坡度给，避免坡折处推力突变。TopSpeed 保持不变。
+        /// 上坡补偿按平滑后的坡度给，避免坡折处推力突变。
         /// </summary>
         private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed, float uphillLoss)
         {
