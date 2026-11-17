@@ -76,7 +76,6 @@ namespace StreetSkate
                 rider.BoardLanded += audioFeedback.PlayLanding;
             }
             hud.Bind(this, rider, campaign, stageIndex);
-            rider.FlipResolved += OnFlipResolved;
             rider.BoardTrickLanded += OnBoardTrickLanded;
             rider.Impact += ShakeCamera;
             rider.RouteSampled += SampleRoute;
@@ -87,7 +86,6 @@ namespace StreetSkate
         {
             if (rider == null) return;
 
-            rider.FlipResolved -= OnFlipResolved;
             rider.BoardTrickLanded -= OnBoardTrickLanded;
             if (audioFeedback != null)
             {
@@ -96,16 +94,6 @@ namespace StreetSkate
             }
             rider.Impact -= ShakeCamera;
             rider.RouteSampled -= SampleRoute;
-        }
-
-        private void OnFlipResolved(int flips, string grade)
-        {
-            int bonus = grade == "CLEAN" ? flips * 300 : 0;
-            if (bonus > 0) trickScore += bonus;
-            string landing = grade == "CLEAN" ? "稳稳落地" : grade == "SLIPPERY" ? "落地打滑" : "落地失败";
-            trickText = bonus > 0 ? $"翻滚 {flips} 圈   /   {landing}   +{bonus}" : landing;
-            trickTimer = 1.4f;
-            hud.TrickSummary = $"翻滚 {flips} 圈   /   {landing}";
         }
 
         private void OnBoardTrickLanded(string trick, int points)
@@ -357,7 +345,7 @@ namespace StreetSkate
                 if (x >= cues[i].x) return cues[i].text;
             }
 
-            return "按住再松开跳跃键起跳，腾空后再次按住跳跃键可前空翻";
+            return "按住再松开跳跃键起跳，腾空后再按可做花式";
         }
 
         private void ResetRun()
