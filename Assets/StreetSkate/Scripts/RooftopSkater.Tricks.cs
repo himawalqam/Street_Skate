@@ -42,13 +42,7 @@ namespace StreetSkate
             float turn = Mathf.SmoothStep(0f, 1f, phase);
             float tuck = Mathf.Sin(phase * Mathf.PI);
             float travelDirection = Mathf.Abs(body.velocity.x) > 0.5f ? Mathf.Sign(body.velocity.x) : FacingDirection;
-            float yaw = trick switch
-            {
-                AirTrick.Fs180 => 180f * turn * StanceDirection,
-                AirTrick.Bs180 => -180f * turn * StanceDirection,
-                AirTrick.Ollie360 => 360f * turn * StanceDirection,
-                _ => 0f
-            };
+            float yaw = trick == AirTrick.Ollie360 ? 360f * turn * FacingDirection : 0f;
             float pitch = trick switch
             {
                 AirTrick.Frontflip => -360f * turn * travelDirection,
@@ -59,25 +53,19 @@ namespace StreetSkate
             float pop = jump.IsAirborne && jump.OllieDuration > 0f
                 ? Mathf.Sin(popPhase * Mathf.PI)
                 : 0f;
-            float stancePop = jump.Style switch
-            {
-                SkateJumpStateMachine.TakeoffStyle.Nollie => -16f * pop,
-                SkateJumpStateMachine.TakeoffStyle.FakieOllie => 9f * pop,
-                _ => 0f
-            };
+            float stancePop = jump.Style == SkateJumpStateMachine.TakeoffStyle.Nollie ? -16f * pop : 0f;
             float ollieTweak = trick == AirTrick.None ? jump.OllieTweak * 22f * pop : 0f;
             float airTuck = trick == AirTrick.None ? pop : tuck;
             float yawRadians = yaw * Mathf.Deg2Rad;
             // 侧视精灵用缩短轮廓和错开脚位表现水平转体。
-            float profile = Mathf.Cos(yawRadians);
-            float projectedWidth = Mathf.Sign(profile) * Mathf.Max(0.27f, Mathf.Abs(profile));
+            float projectedWidth = Mathf.Max(0.27f, Mathf.Abs(Mathf.Cos(yawRadians)));
             float turnOffset = Mathf.Sin(yawRadians);
 
             float squash = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(landingSquash / 0.12f));
-            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * StanceDirection * projectedWidth * (1f + 0.22f * squash),
+            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * FacingDirection * projectedWidth * (1f + 0.22f * squash),
                 visualScale.y * (1f - 0.30f * squash - 0.06f * airTuck), visualScale.z);
-            float roll = pitch + loopDropRoll + 8f * turnOffset + ollieTweak * StanceDirection +
-                (trickBoard == null ? stancePop * StanceDirection : 0f);
+            float roll = pitch + loopDropRoll + 8f * turnOffset + ollieTweak * FacingDirection +
+                (trickBoard == null ? stancePop * FacingDirection : 0f);
             Quaternion rotation = visualRotation * Quaternion.AngleAxis(roll, Vector3.forward);
             Vector3 pivot = Vector3.Scale(trickVisualPivot, visual.localScale);
             visual.localPosition = visualPosition + visualRotation * pivot - rotation * pivot;
@@ -143,15 +131,13 @@ namespace StreetSkate
 
             visual.localPosition = visualPosition;
             visual.localRotation = visualRotation;
-            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * StanceDirection, visualScale.y, visualScale.z);
+            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * FacingDirection, visualScale.y, visualScale.z);
         }
 
         private void ScoreAirTrick(AirTrick trick)
         {
             (string name, int points) = trick switch
             {
-                AirTrick.Fs180 => ("FS 180", 160),
-                AirTrick.Bs180 => ("BS 180", 160),
                 AirTrick.Ollie360 => ("360 Ollie", 280),
                 AirTrick.Frontflip => ("前空翻", 300),
                 AirTrick.Backflip => ("后空翻", 300),

@@ -7,13 +7,10 @@ namespace StreetSkate
     {
         [Header("Jump tricks")]
         [SerializeField, Min(0f)] private float nollieMinimumSpeed = 1.5f;
-        [SerializeField, Min(0f)] private float fakieMinimumSpeed = 0.8f;
         [SerializeField, Min(0f)] private float advancedTrickWeightBoost = 2f;
         [SerializeField, Min(0f)] private float trickLandingMargin = 0.055f;
         [SerializeField] private AirTrickDefinition[] airTricks =
         {
-            new AirTrickDefinition(AirTrick.Fs180, 0.32f, 2.8f, 4.5f, 8f, 3f),
-            new AirTrickDefinition(AirTrick.Bs180, 0.32f, 2.8f, 4.5f, 8f, 3f),
             new AirTrickDefinition(AirTrick.Ollie360, 0.51f, 7f, 8.4f, 5f, 0.85f),
             new AirTrickDefinition(AirTrick.Frontflip, 0.36f, 2.2f, 6.7f, 6f, 2.6f),
             new AirTrickDefinition(AirTrick.Kickflip, 0.32f, 6f, 5.5f, 8f, 0.65f),
@@ -36,7 +33,6 @@ namespace StreetSkate
         public bool IsCharging => jump.IsCharging;
         public float JumpCharge => jump.GetCharge(Time.unscaledTime, chargeDuration);
 
-        private float StanceDirection => jump.StanceReversed ? -FacingDirection : FacingDirection;
         private Vector2 JumpBoardPosition => trackControls ? TrackPosition :
             new Vector2(body.position.x, footprint.bounds.min.y);
 
@@ -57,12 +53,9 @@ namespace StreetSkate
             if (trickBoard != null)
                 velocity.y *= Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, speed));
 
-            float stanceSpeed = velocity.x * StanceDirection;
-            SkateJumpStateMachine.TakeoffStyle style = SkateJumpStateMachine.TakeoffStyle.Ollie;
-            if (stanceSpeed < -fakieMinimumSpeed)
-                style = SkateJumpStateMachine.TakeoffStyle.FakieOllie;
-            else if (noseLift && stanceSpeed >= nollieMinimumSpeed)
-                style = SkateJumpStateMachine.TakeoffStyle.Nollie;
+            SkateJumpStateMachine.TakeoffStyle style = noseLift && velocity.x * FacingDirection >= nollieMinimumSpeed
+                ? SkateJumpStateMachine.TakeoffStyle.Nollie
+                : SkateJumpStateMachine.TakeoffStyle.Ollie;
 
             suppressOllieShake = speed < QuietOllieSpeed;
             float duration = Mathf.Max(0.2f, velocity.y * 2f / Mathf.Max(0.01f, GravityMagnitude));
@@ -94,7 +87,7 @@ namespace StreetSkate
                     return;
                 }
             }
-            if (takingOff || requested)
+            if (takingOff)
             {
                 AirTrickDefinition? selected = AirTrickSelector.Select(airTricks, speed, velocity.y, jump.TakeoffSpeed,
                     timeAvailable, trickBoard != null, advancedTrickWeightBoost, Random.value);
@@ -102,7 +95,7 @@ namespace StreetSkate
                 return;
             }
 
-            if (brakeAirTrick.Kind != AirTrick.Backflip || brakeAirTrick.Weight <= 0f ||
+            if (!requestedBackflip || brakeAirTrick.Kind != AirTrick.Backflip || brakeAirTrick.Weight <= 0f ||
                 !brakeAirTrick.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null)) return;
 
             jump.StartTrick(brakeAirTrick);
