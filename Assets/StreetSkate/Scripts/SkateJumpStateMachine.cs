@@ -7,7 +7,7 @@ namespace StreetSkate
     internal sealed class SkateJumpStateMachine
     {
         internal enum Phase { Grounded, Takeoff, Rising, Falling, Trick, Landing }
-        internal enum TakeoffStyle { Ollie, Nollie, FakieOllie }
+        internal enum TakeoffStyle { Ollie, Nollie }
 
         private const float GroundGraceDuration = 0.16f;
         private const float JumpBufferDuration = 0.18f;
@@ -30,7 +30,6 @@ namespace StreetSkate
         internal float TakeoffSpeed { get; private set; }
         internal float OllieDuration { get; private set; }
         internal float OllieTweak { get; private set; }
-        internal bool StanceReversed { get; private set; }
         internal bool IsAirborne => State == Phase.Takeoff || State == Phase.Rising ||
             State == Phase.Falling || State == Phase.Trick;
         internal bool IsCharging => chargeStart.HasValue;
@@ -123,8 +122,6 @@ namespace StreetSkate
                 if (trickTime < activeTrick.Duration) return;
 
                 completedTricks.Add(activeTrick.Kind);
-                if (activeTrick.Kind == AirTrick.Fs180 || activeTrick.Kind == AirTrick.Bs180)
-                    StanceReversed = !StanceReversed;
             }
             State = verticalSpeed > 0f ? Phase.Rising : Phase.Falling;
         }
@@ -187,7 +184,6 @@ namespace StreetSkate
         {
             YieldToTrack();
             ClearInput();
-            StanceReversed = false;
         }
 
         private void EndFlight()

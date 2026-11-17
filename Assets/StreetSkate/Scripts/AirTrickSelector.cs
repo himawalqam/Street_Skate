@@ -6,9 +6,8 @@ namespace StreetSkate
     internal enum AirTrick
     {
         None,
-        Fs180,
-        Bs180,
-        Ollie360,
+        // 保留现有 Inspector 数据中其余动作的枚举值。
+        Ollie360 = 3,
         Frontflip,
         Backflip,
         Kickflip,
@@ -35,7 +34,7 @@ namespace StreetSkate
         internal AirTrick Kind => kind;
         internal float Duration => duration;
         internal float Weight => weight;
-        internal bool BoardOnly => kind >= AirTrick.Kickflip;
+        internal bool BoardOnly => kind >= AirTrick.Kickflip && kind <= AirTrick.TreFlip;
 
         internal AirTrickDefinition(AirTrick kind, float duration, float minimumHorizontalSpeed,
             float minimumTakeoffSpeed, float maximumFallSpeed, float weight)
@@ -57,7 +56,7 @@ namespace StreetSkate
 
         internal float GetWeight(float speed, float timeAvailable, float difficultyBias)
         {
-            if (kind != AirTrick.Ollie360 && kind != AirTrick.Frontflip) return weight;
+            if (kind != AirTrick.Ollie360) return weight;
 
             float speedBonus = Mathf.Clamp01((speed - minimumHorizontalSpeed) / 5f);
             float timeBonus = Mathf.Clamp01((timeAvailable - duration) / 0.25f);
@@ -105,7 +104,7 @@ namespace StreetSkate
         private static float EligibleWeight(AirTrickDefinition definition, float speed, float verticalSpeed,
             float takeoffSpeed, float timeAvailable, bool hasBoardRig, float difficultyBias)
         {
-            if (definition.Kind == AirTrick.Backflip || definition.Weight <= 0f ||
+            if ((definition.Kind != AirTrick.Ollie360 && !definition.BoardOnly) || definition.Weight <= 0f ||
                 !definition.Fits(speed, verticalSpeed, takeoffSpeed, timeAvailable, hasBoardRig)) return 0f;
 
             return definition.GetWeight(speed, timeAvailable, difficultyBias);
