@@ -13,6 +13,8 @@ namespace StreetSkate
 
         private const float LandingLookAheadTime = 0.1f;
         private const float LandingLookAheadDistance = 1.35f;
+        private const float DeckProbeDistance = 0.095f;
+        private const float RailSchoolDeckProbeDistance = 0.055f;
         private float railSchoolBrake;
 
         private Collider2D SupportHull
@@ -66,9 +68,8 @@ namespace StreetSkate
 
             if (foundContact) return true;
 
-            const float probeDistance = 0.055f;
-            int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, probeDistance);
-            float closest = probeDistance;
+            int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, RailSchoolDeckProbeDistance);
+            float closest = RailSchoolDeckProbeDistance;
             bool wasRolling = wasGrounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled;
             for (int index = 0; index < count; index++)
             {
@@ -82,7 +83,7 @@ namespace StreetSkate
                 normal = hit.normal;
             }
 
-            return closest < probeDistance;
+            return closest < RailSchoolDeckProbeDistance;
         }
 
         /// <summary>
@@ -96,6 +97,7 @@ namespace StreetSkate
             if (railSchoolBrake > 0f)
             {
                 float deceleration = Mathf.Lerp(brakeLow, brakeHigh, Mathf.InverseLerp(0f, 4f, Mathf.Abs(speed)));
+                if (CurrentSurface == RooftopSurface.Ice) deceleration *= 0.52f;
                 return Mathf.MoveTowards(speed, 0f, deceleration * railSchoolBrake * step);
             }
 
@@ -109,8 +111,13 @@ namespace StreetSkate
             {
                 float drag = coastDragBase + speed * speed * (coastDragQuad + rollingAirDrag);
                 drag *= crouching ? coastDragCrouchMult : 1f;
+                if (CurrentSurface == RooftopSurface.Water) drag += 2.2f;
+                if (CurrentSurface == RooftopSurface.Ice) drag *= 0.8f;
                 return Mathf.MoveTowards(speed, 0f, drag * step);
             }
+
+            if (CurrentSurface == RooftopSurface.Water && speed > TopSpeed * 0.89f)
+                return Mathf.MoveTowards(speed, TopSpeed * 0.89f, 3.2f * step);
 
             // 超速：下蹲俯冲保住更多动量，站立则平稳回落到巡航速度；
             // 圆环助跑带需要额外速度，此时不抹平动量。
@@ -126,7 +133,8 @@ namespace StreetSkate
             float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t);
             // 上坡补偿：推蹬时对抗 uphillLoss 的大部分
             push += uphillLoss * uphillAssist;
-            return Mathf.MoveTowards(speed, TopSpeed, push * step);
+            float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
+            return Mathf.MoveTowards(speed, cap, push * step);
         }
 
         private float LandingSlope()

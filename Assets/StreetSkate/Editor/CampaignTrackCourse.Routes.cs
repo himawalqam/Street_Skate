@@ -50,10 +50,7 @@ namespace StreetSkate.Editor
             Flat(10f);
             RailSchoolGate(cursor);
             Flat(5f);
-            Vector2 bowl = cursor;
             Bowl(2.1f, 8f, 3f, 8f);
-            RailSchoolIndustrialProp("Up arrow", bowl + new Vector2(15.1f, -0.95f), 0.72f);
-            RailSchoolIndustrialProp("Steel grate", bowl + new Vector2(9.45f, -2.28f), 1.22f);
             BoostLoop(2.65f, false);
             Flat(9f);
 
@@ -75,12 +72,9 @@ namespace StreetSkate.Editor
         private void RailSchoolWorkshop()
         {
             Segment("越过车间的两道路障，再跳上高处的检修屋顶。", true, new Vector2(37f, 0.6f));
-            Vector2 workshop = cursor;
             Slope(10f, 0.95f);
             Stairs(7, 0.14f, 1.3f, bevel: 0.48f, treadDropShare: 0.24f);
             Slope(4.9f, 0.03f);
-            RailSchoolIndustrialProp("Ladder", workshop + new Vector2(10f, -0.6f), 1.65f);
-            RailSchoolIndustrialProp("Control panel", workshop + new Vector2(19.8f, 0.22f), 0.78f);
             Flat(8f);
             RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.57f);
             RailSchoolTakeoff(cursor - Vector2.right * 0.85f);
@@ -106,7 +100,6 @@ namespace StreetSkate.Editor
             UpperDeck("Rail bridge landing", bridge.Landing + new Vector2(-0.2f, 1.12f),
                 bridge.Landing + new Vector2(8.8f, 1.12f), new Color32(249, 226, 167, 255));
             RailSchoolTakeoff(rail.End, 3f);
-            RailSchoolIndustrialProp("Caution stripe", rail.End + new Vector2(-0.75f, -0.12f), 1.1f);
             Flat(10f);
         }
 

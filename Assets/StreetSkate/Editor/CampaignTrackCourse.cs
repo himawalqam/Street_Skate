@@ -40,6 +40,7 @@ namespace StreetSkate.Editor
         public IReadOnlyList<Vector2> HazardEdges => hazardEdges;
         public IReadOnlyList<Vector2> Landings => landings;
         public IReadOnlyList<Vector2> MainJumpEdges => mainJumpEdges;
+        internal IReadOnlyList<Vector2[]> MainDecks => mainDecks;
         public Vector2 Finish { get; private set; }
 
         private readonly List<string> cues = new List<string>();
@@ -65,7 +66,7 @@ namespace StreetSkate.Editor
             gateLamp = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Gate Lamp.png");
         }
 
-        public Mesh Build()
+        public Mesh Build(float minimumFinishX = 0f)
         {
             deck.Add(cursor);
             Flat(13f);
@@ -95,6 +96,7 @@ namespace StreetSkate.Editor
             };
             buildRoute();
             ExtendCourse();
+            QuietFlat(minimumFinishX - 3.5f - cursor.x);
 
             Finish = cursor + Vector2.right * 3.5f;
             Marker(Finish, true);
@@ -143,9 +145,7 @@ namespace StreetSkate.Editor
 
         private void Slope(float width, float change)
         {
-            Vector2 start = cursor;
             Profile(width, t => change * Ease(t));
-            Support(Vector2.Lerp(start, cursor, 0.5f), Mathf.Min(start.y, cursor.y) - 2.2f);
         }
 
         private void Roller(float width, float height)
@@ -153,7 +153,6 @@ namespace StreetSkate.Editor
             Vector2 start = cursor;
             Profile(width, t => height * Mathf.Pow(Mathf.Sin(t * Mathf.PI), 2f));
             Vector2 crest = start + new Vector2(width * 0.5f, height);
-            Support(crest, start.y - 2.4f);
             Tags.Add(crest + Vector2.up * 0.68f);
         }
 
@@ -169,7 +168,6 @@ namespace StreetSkate.Editor
                 Add(center + radius * new Vector2(Mathf.Sin(angle), -Mathf.Cos(angle)));
             }
 
-            Support(Vector2.Lerp(start, cursor, 0.65f), start.y - 2.4f);
             Plate(start);
         }
 
@@ -191,8 +189,6 @@ namespace StreetSkate.Editor
                 Add(cursor + new Vector2(bevel, -(rise - treadDrop)));
             }
 
-            Support(crest, cursor.y - 1.9f);
-            Support(cursor, cursor.y - 1.9f);
             Tags.Add(crest + new Vector2(1.4f, 0.55f));
         }
 
@@ -278,6 +274,8 @@ namespace StreetSkate.Editor
 
         private Crossing Gap(float distance, float drop, float landingWidth, float exitRise = 0f)
         {
+            float wider = distance + Mathf.Lerp(0.35f, 1.1f, stageIndex / 19f);
+            distance = Mathf.Max(distance, Mathf.Min(wider, drop < 0f ? 6.25f : 7.2f));
             Vector2 lip = cursor;
             Vector2 landing = lip + new Vector2(distance, -drop);
             FlushDeck();
@@ -297,7 +295,6 @@ namespace StreetSkate.Editor
         private void RecordLanding(Vector2 landing)
         {
             landings.Add(landing);
-            Support(landing + Vector2.right * 0.58f, landing.y - 2.6f);
         }
 
         private void ResumeDeck(Vector2 landing, float width, float exitRise)
@@ -515,14 +512,9 @@ namespace StreetSkate.Editor
         private Vector2 GravityRunIn(float height, float climb, float runOut)
         {
             const float descent = 25f;
-            Vector2 start = cursor;
             Profile(climb, t => height * Ease(t));
             Vector2 crest = cursor;
             Profile(descent, t => -height * Ease(t));
-            float footing = start.y - 2.3f;
-            Support(start + new Vector2(climb * 0.55f, height * Ease(0.55f)), footing);
-            Support(crest, footing);
-            Support(crest + new Vector2(descent * 0.55f, -height * Ease(0.55f)), footing);
             Flat(runOut);
             return crest;
         }
@@ -665,24 +657,6 @@ namespace StreetSkate.Editor
             }
         }
 
-        private void RailSchoolIndustrialProp(string name, Vector2 point, float width)
-        {
-            const string folder = "Assets/StreetSkate/Art/Rail School Industrial/";
-            string path = folder + name + ".png";
-            var importer = (TextureImporter)AssetImporter.GetAtPath(path);
-            if (importer.textureType != TextureImporterType.Sprite)
-            {
-                importer.textureType = TextureImporterType.Sprite;
-                importer.spriteImportMode = SpriteImportMode.Single;
-                importer.mipmapEnabled = false;
-                importer.SaveAndReimport();
-            }
-
-            var sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            float scale = width / sprite.bounds.size.x;
-            Decal(name, sprite, point, Vector2.one * scale, 0f);
-        }
-
         private static SpriteRenderer RailSchoolSprite(GameObject target, string spriteName, Vector2 size)
         {
             const string atlas = "Assets/StreetSkate/Art/RailSchoolHazards.png";
@@ -736,13 +710,6 @@ namespace StreetSkate.Editor
             {
                 if (start.x + x >= 3f) Tags.Add(start + new Vector2(x, 0.64f));
             }
-            if (width > 9f)
-            {
-                for (float x = 3f; x < width - 2f; x += 7f)
-                {
-                    Support(start + Vector2.right * x, start.y - 2.3f);
-                }
-            }
         }
 
         private void Profile(float width, Func<float, float> height, float sampleSpacing = 0.28f)
@@ -770,7 +737,7 @@ namespace StreetSkate.Editor
                 Vector2[] points = deck.ToArray();
                 mainDecks.Add(points);
                 edge = Edge(name, points, 0.018f);
-                surfaces.Ribbon(deck, 0.78f, 1.25f, Color.white, edge.edgeRadius, vertical: true);
+                surfaces.Ribbon(deck, 0.78f, 2.05f, Color.white, edge.edgeRadius, vertical: true);
             }
             deck.Clear();
             return edge;

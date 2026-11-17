@@ -71,9 +71,10 @@ namespace StreetSkate.Editor
             BeginBakeSession();
             try
             {
+                var cityArt = new CampaignCityArt();
                 for (int stage = first; stage <= last; stage++)
                 {
-                    BakeStage(campaign.GetLevel(stage - 1).SceneName, stage - 1, material, contact, tag, hazard, boostArrow);
+                    BakeStage(campaign.GetLevel(stage - 1).SceneName, stage - 1, material, contact, tag, hazard, boostArrow, cityArt);
                 }
 
                 AssetDatabase.SaveAssetIfDirty(material);
@@ -86,18 +87,19 @@ namespace StreetSkate.Editor
         }
 
         private static void BakeStage(string name, int index, Material material, PhysicsMaterial2D contact,
-            Sprite tag, Sprite hazard, Sprite boostArrow)
+            Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt)
         {
             string path = Campaign + "/Stages/" + name + ".unity";
             BackUp(path);
             BackUp(MeshFolder + "/" + name + ".asset");
+            BackUp(MeshFolder + "/" + name + " Masonry.asset");
 
             Scene scene = SceneManager.GetSceneByPath(path);
             bool alreadyOpen = scene.isLoaded;
             if (!alreadyOpen) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
             try
             {
-                Mesh mesh = BakeScene(scene, index, material, contact, tag, hazard, boostArrow);
+                Mesh mesh = BakeScene(scene, index, material, contact, tag, hazard, boostArrow, cityArt);
                 if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
 
                 AssetDatabase.SaveAssetIfDirty(mesh);
@@ -195,24 +197,27 @@ namespace StreetSkate.Editor
         }
 
         private static Mesh BakeScene(Scene scene, int index, Material material, PhysicsMaterial2D contact,
-            Sprite tag, Sprite hazard, Sprite boostArrow)
+            Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt)
         {
             GameObject[] roots = scene.GetRootGameObjects();
             RooftopRun run = roots.Select(root => root.GetComponent<RooftopRun>()).Single(component => component != null);
             RooftopSkater rider = roots.Select(root => root.GetComponent<RooftopSkater>()).Single(component => component != null);
             RooftopCamera camera = roots.Select(root => root.GetComponent<RooftopCamera>()).SingleOrDefault(component => component != null);
+            var runSettings = new SerializedObject(run);
+            var previousFinish = (Transform)runSettings.FindProperty("finish").objectReferenceValue;
 
             var root = new GameObject(RouteName);
             SceneManager.MoveGameObjectToScene(root, scene);
             var course = new CampaignTrackCourse(root.transform, contact, index, hazard, boostArrow);
             Mesh mesh;
+            RooftopDistrictArt art;
             try
             {
-                Mesh generated = course.Build();
+                Mesh generated = course.Build(previousFinish != null ? previousFinish.position.x : 0f);
                 ValidateCourse(course, scene.name);
-                CampaignRouteArt.Decorate(root.transform, index, course.Landmarks, course.Branches,
-                    course.HazardEdges, course.Landings, course.DeckHeightAt);
+                CampaignRouteArt.Decorate(root.transform, course.Branches, course.HazardEdges, course.Landings, course.DeckHeightAt);
                 mesh = SaveMesh(scene.name, generated);
+                art = cityArt.Build(root.transform, run, course, index, Spawn.x);
             }
             catch
             {
@@ -238,6 +243,9 @@ namespace StreetSkate.Editor
             Transform[] checkpoints = course.Checkpoints.Select((point, i) => Marker(root.transform, "Checkpoint " + (i + 1), point)).ToArray();
             Transform[] tags = CreateTags(root.transform, course.Tags, tag, course.Finish.x);
             BindRun(run, start, finish, checkpoints, tags, course);
+            runSettings.Update();
+            runSettings.FindProperty("districtArt").objectReferenceValue = art;
+            runSettings.ApplyModifiedPropertiesWithoutUndo();
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course);
 

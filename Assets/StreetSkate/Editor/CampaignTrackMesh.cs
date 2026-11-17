@@ -45,6 +45,18 @@ namespace StreetSkate.Editor
             Quad(first);
         }
 
+        public void FillBelow(IReadOnlyList<Vector2> profile, float bottom, Color32 color)
+        {
+            int first = vertices.Count;
+            for (int i = 0; i < profile.Count; i++)
+            {
+                Vector2 point = profile[i];
+                Vertex(point, new Vector2(point.x / 2.55f, point.y / 1.85f), color);
+                Vertex(new Vector2(point.x, bottom), new Vector2(point.x / 2.55f, bottom / 1.85f), color);
+                if (i > 0) Quad(first + (i - 1) * 2);
+            }
+        }
+
         public Mesh Build(params CampaignTrackMesh[] layers)
         {
             foreach (CampaignTrackMesh layer in layers)

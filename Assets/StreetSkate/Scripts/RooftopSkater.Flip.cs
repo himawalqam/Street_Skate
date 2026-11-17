@@ -13,6 +13,7 @@ namespace StreetSkate
         [SerializeField] private float groundAlignStiffness = 130f;
         [SerializeField] private float groundAlignDamping = 19f;
         [SerializeField] private float groundAlignLimit = 3400f;
+        [SerializeField, Range(0f, 90f)] private float flipLandingTolerance = 55f;
 
         [Header("Backflip boost")]
         [SerializeField, Min(0f)] private float flipLaunchForward = 2.2f;
@@ -20,6 +21,26 @@ namespace StreetSkate
         [SerializeField, Range(0f, 1f)] private float flipLaunchSpeedFalloff = 0.4f;
 
         public bool FlipBailed { get; private set; }
+
+        private bool IsSomersaultPose
+        {
+            get
+            {
+                AirTrick trick = jump.ActiveTrick != AirTrick.None ? jump.ActiveTrick : jump.LastCompletedTrick;
+                return trick == AirTrick.Frontflip || trick == AirTrick.Backflip;
+            }
+        }
+
+        private bool IsLandingMisaligned(Vector2 normal)
+        {
+            Vector2 boardUp = Vector2.up;
+            if (IsSomersaultPose && trickBoard != null)
+            {
+                // 动画转动的是板面；把视觉姿势与当前物理步的刚体角度合起来判定。
+                boardUp = transform.InverseTransformVector(trickBoard.TransformVector(Vector3.up));
+            }
+            return Vector2.Angle(body.GetRelativeVector(boardUp), normal) > flipLandingTolerance;
+        }
 
         private void ApplyBoardAlignment(bool grounded, Vector2 normal)
         {
@@ -36,7 +57,7 @@ namespace StreetSkate
             float speed = Mathf.Abs(body.velocity.x);
             float direction = speed < 0.5f ? FacingDirection : Mathf.Sign(body.velocity.x);
             float falloff = Mathf.Lerp(1f, 1f - flipLaunchSpeedFalloff, Mathf.Clamp01(speed / TopSpeed));
-            float launchScale = jump.OllieDuration > 0f ? 1f : 0.75f;
+            float launchScale = jump.LaunchedOllie ? 1f : 0.75f;
             Vector2 boost = new Vector2(direction * flipLaunchForward, flipLaunchUpward) * falloff * launchScale;
             body.AddForce(boost * body.mass, ForceMode2D.Impulse);
         }
@@ -68,7 +89,7 @@ namespace StreetSkate
         {
             FlipBailed = true;
             jump.YieldToTrack();
-            ResetTrickVisuals();
+            ApplyVisualFacing();
             ReportImpact(0.92f);
         }
     }
