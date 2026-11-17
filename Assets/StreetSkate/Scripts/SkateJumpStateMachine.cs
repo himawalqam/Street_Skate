@@ -7,7 +7,6 @@ namespace StreetSkate
     internal sealed class SkateJumpStateMachine
     {
         internal enum Phase { Grounded, Takeoff, Rising, Falling, Trick, Landing }
-        internal enum TakeoffStyle { Ollie, Nollie }
 
         private const float GroundGraceDuration = 0.16f;
         private const float JumpBufferDuration = 0.18f;
@@ -19,24 +18,25 @@ namespace StreetSkate
         private float jumpBuffer;
         private float bufferedCharge;
         private float groundGrace;
-        private float landingTime;
-        private AirTrickDefinition activeTrick;
-        private float trickTime;
+        private bool showLanding;
+        private AirTrick activeTrick;
 
         internal Phase State { get; private set; }
-        internal TakeoffStyle Style { get; private set; }
         internal float AirTime { get; private set; }
         internal float TakeoffHeight { get; private set; }
         internal float TakeoffSpeed { get; private set; }
-        internal float OllieDuration { get; private set; }
-        internal float OllieTweak { get; private set; }
+        internal bool LaunchedOllie { get; private set; }
         internal bool IsAirborne => State == Phase.Takeoff || State == Phase.Rising ||
             State == Phase.Falling || State == Phase.Trick;
         internal bool IsCharging => chargeStart.HasValue;
         internal bool HasBufferedJump => jumpBuffer > 0f;
-        internal bool ShowingLanding => State == Phase.Landing && landingTime > 0f;
-        internal AirTrick ActiveTrick => State == Phase.Trick ? activeTrick.Kind : AirTrick.None;
-        internal float TrickProgress => State == Phase.Trick ? Mathf.Clamp01(trickTime / activeTrick.Duration) : 0f;
+        internal bool ShowingLanding => State == Phase.Landing && showLanding;
+        internal AirTrick ActiveTrick => State == Phase.Trick ? activeTrick : AirTrick.None;
+        private bool CanRequestFrontflip => ActiveTrick == AirTrick.None ||
+            ActiveTrick == AirTrick.Kickflip || ActiveTrick == AirTrick.Ollie360;
+        internal AirTrick LastCompletedTrick => completedTricks.Count > 0
+            ? completedTricks[completedTricks.Count - 1]
+            : AirTrick.None;
 
         internal float GetCharge(float now, float duration)
         {
@@ -53,7 +53,7 @@ namespace StreetSkate
                 if (guided) return;
                 if (IsAirborne || (HasBufferedJump && groundGrace > 0f))
                 {
-                    if (State != Phase.Trick) trickRequested = true;
+                    if (CanRequestFrontflip) trickRequested = true;
                 }
                 else
                 {
@@ -73,7 +73,7 @@ namespace StreetSkate
         {
             bool requested = trickRequested;
             trickRequested = false;
-            return requested && IsAirborne && State != Phase.Trick;
+            return requested && IsAirborne && CanRequestFrontflip;
         }
 
         internal bool TryConsumeJump(out float charge)
@@ -87,7 +87,7 @@ namespace StreetSkate
         }
 
         internal void UpdateSupport(bool grounded, bool allowJump, float height, float verticalSpeed,
-            float landingRecovery, float step)
+            bool playLanding, float step)
         {
             groundGrace = !allowJump ? 0f : grounded ? GroundGraceDuration : Mathf.Max(0f, groundGrace - step);
             if (!allowJump) jumpBuffer = 0f;
@@ -97,13 +97,12 @@ namespace StreetSkate
                 if (IsAirborne)
                 {
                     EndFlight();
-                    landingTime = landingRecovery;
+                    showLanding = playLanding;
                     State = Phase.Landing;
                 }
-                else if (State == Phase.Landing)
+                else if (State == Phase.Landing && !showLanding)
                 {
-                    landingTime = Mathf.Max(0f, landingTime - step);
-                    if (landingTime <= 0f) State = Phase.Grounded;
+                    CompleteLanding();
                 }
                 return;
             }
@@ -112,18 +111,10 @@ namespace StreetSkate
             {
                 TakeoffHeight = height;
                 TakeoffSpeed = Mathf.Max(0f, verticalSpeed);
-                Style = TakeoffStyle.Ollie;
             }
             AirTime += step;
 
-            if (State == Phase.Trick)
-            {
-                trickTime += step;
-                if (trickTime < activeTrick.Duration) return;
-
-                completedTricks.Add(activeTrick.Kind);
-            }
-            State = verticalSpeed > 0f ? Phase.Rising : Phase.Falling;
+            if (State != Phase.Trick) State = verticalSpeed > 0f ? Phase.Rising : Phase.Falling;
         }
 
         internal void AgeJumpBuffer(float step)
@@ -131,24 +122,37 @@ namespace StreetSkate
             jumpBuffer = Mathf.Max(0f, jumpBuffer - step);
         }
 
-        internal void Launch(float height, float verticalSpeed, float ollieDuration, TakeoffStyle style, float ollieTweak)
+        internal void Launch(float height, float verticalSpeed)
         {
             TakeoffHeight = height;
             TakeoffSpeed = verticalSpeed;
-            OllieDuration = ollieDuration;
-            OllieTweak = ollieTweak;
+            LaunchedOllie = true;
             AirTime = 0f;
-            Style = style;
             State = Phase.Takeoff;
         }
 
-        internal void StartTrick(AirTrickDefinition definition)
+        internal void StartTrick(AirTrick trick)
         {
-            if (!IsAirborne || State == Phase.Trick || definition.Duration <= 0f) return;
+            if (!IsAirborne || trick == AirTrick.None) return;
 
-            activeTrick = definition;
-            trickTime = 0f;
+            activeTrick = trick;
             State = Phase.Trick;
+        }
+
+        internal void CompleteTrick(float verticalSpeed)
+        {
+            if (State != Phase.Trick) return;
+
+            completedTricks.Add(activeTrick);
+            State = verticalSpeed > 0f ? Phase.Rising : Phase.Falling;
+        }
+
+        internal void CompleteLanding()
+        {
+            if (State != Phase.Landing) return;
+
+            showLanding = false;
+            State = Phase.Grounded;
         }
 
         internal void ResolveLanding(Action<AirTrick> landed)
@@ -177,6 +181,7 @@ namespace StreetSkate
             chargeStart = null;
             jumpBuffer = 0f;
             groundGrace = 0f;
+            showLanding = false;
             State = Phase.Grounded;
         }
 
@@ -190,7 +195,7 @@ namespace StreetSkate
         {
             trickRequested = false;
             AirTime = 0f;
-            OllieDuration = 0f;
+            LaunchedOllie = false;
             TakeoffSpeed = 0f;
         }
     }

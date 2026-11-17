@@ -6,28 +6,39 @@ namespace StreetSkate
     public sealed partial class RooftopSkater
     {
         [Header("Jump tricks")]
-        [SerializeField, Min(0f)] private float nollieMinimumSpeed = 1.5f;
-        [SerializeField, Min(0f)] private float advancedTrickWeightBoost = 2f;
         [SerializeField, Min(0f)] private float trickLandingMargin = 0.055f;
         [SerializeField] private AirTrickDefinition[] airTricks =
         {
-            new AirTrickDefinition(AirTrick.Ollie360, 0.51f, 7f, 8.4f, 5f, 0.85f),
-            new AirTrickDefinition(AirTrick.Frontflip, 0.36f, 2.2f, 6.7f, 6f, 2.6f),
-            new AirTrickDefinition(AirTrick.Kickflip, 0.32f, 6f, 5.5f, 8f, 0.65f),
-            new AirTrickDefinition(AirTrick.Heelflip, 0.34f, 6f, 5.5f, 8f, 0.65f),
-            new AirTrickDefinition(AirTrick.PopShoveIt, 0.31f, 5.5f, 5f, 8f, 0.65f),
-            new AirTrickDefinition(AirTrick.VarialKickflip, 0.41f, 7f, 7f, 6f, 0.45f),
-            new AirTrickDefinition(AirTrick.TreFlip, 0.47f, 7.4f, 7.6f, 6f, 0.35f)
+            new AirTrickDefinition(AirTrick.Frontflip, 0.38f, 2.2f, 6.7f, 6f, 2.6f)
         };
         [SerializeField] private AirTrickDefinition brakeAirTrick =
-            new AirTrickDefinition(AirTrick.Backflip, 0.38f, 2.8f, 6.8f, 6f, 1f);
+            new AirTrickDefinition(AirTrick.Backflip, 0.40f, 2.8f, 6.8f, 6f, 1f);
 
         private const float PredictionHorizon = 1f;
         private const int PredictionSegments = 8;
         private const float QuietOllieSpeed = 3f;
+        private const float AutomaticPredictionHorizon = 1.5f;
+
+        private static readonly int AutomaticJumpSpeed = Animator.StringToHash("AutomaticJumpSpeed");
+        private static readonly int OllieState = Animator.StringToHash("Base Layer.Ollie");
+        private static readonly int Ollie360State = Animator.StringToHash("Base Layer.Ollie360");
+        private static readonly int FrontflipState = Animator.StringToHash("Base Layer.Frontflip");
+        private static readonly int BackflipState = Animator.StringToHash("Base Layer.Backflip");
+        private static readonly int KickflipState = Animator.StringToHash("Base Layer.Kickflip");
+        private static readonly int LandState = Animator.StringToHash("Base Layer.Land");
+        private static readonly (AirTrick trick, string clipName)[] AutomaticMotions =
+        {
+            (AirTrick.None, "Ollie"),
+            (AirTrick.Kickflip, "Kickflip"),
+            (AirTrick.Ollie360, "Ollie 360")
+        };
 
         private readonly SkateJumpStateMachine jump = new SkateJumpStateMachine();
-        private bool previousNoseLift;
+        private readonly float[] automaticClipLengths = new float[AutomaticMotions.Length];
+        private bool previousBrakeHeld;
+        private bool hasAirTrickStates;
+        private bool hasAutomaticJumpSpeed;
+        private bool restartingAirMotion;
         private bool suppressOllieShake;
 
         public bool IsCharging => jump.IsCharging;
@@ -36,7 +47,27 @@ namespace StreetSkate
         private Vector2 JumpBoardPosition => trackControls ? TrackPosition :
             new Vector2(body.position.x, footprint.bounds.min.y);
 
-        private bool TryLaunchJump(ref Vector2 velocity, Vector2 normal, bool grounded, float liftSpeed, bool noseLift)
+        private void InitializeJumpAnimator()
+        {
+            if (animator == null || animator.runtimeAnimatorController == null) return;
+
+            hasAirTrickStates = animator.HasState(0, BackflipState);
+            foreach (AnimatorControllerParameter parameter in animator.parameters)
+            {
+                if (parameter.nameHash == AutomaticJumpSpeed) hasAutomaticJumpSpeed = true;
+            }
+            if (!hasAutomaticJumpSpeed) return;
+
+            foreach (AnimationClip clip in animator.runtimeAnimatorController.animationClips)
+            {
+                for (int index = 0; index < AutomaticMotions.Length; index++)
+                {
+                    if (clip.name == AutomaticMotions[index].clipName) automaticClipLengths[index] = clip.length;
+                }
+            }
+        }
+
+        private bool TryLaunchJump(ref Vector2 velocity, Vector2 normal, bool grounded, float liftSpeed)
         {
             if (!jump.TryConsumeJump(out float charge)) return false;
 
@@ -53,53 +84,102 @@ namespace StreetSkate
             if (trickBoard != null)
                 velocity.y *= Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, speed));
 
-            SkateJumpStateMachine.TakeoffStyle style = noseLift && velocity.x * FacingDirection >= nollieMinimumSpeed
-                ? SkateJumpStateMachine.TakeoffStyle.Nollie
-                : SkateJumpStateMachine.TakeoffStyle.Ollie;
-
             suppressOllieShake = speed < QuietOllieSpeed;
-            float duration = Mathf.Max(0.2f, velocity.y * 2f / Mathf.Max(0.01f, GravityMagnitude));
-            jump.Launch(JumpBoardPosition.y, velocity.y, duration, style, Random.Range(-1f, 1f));
+            jump.Launch(JumpBoardPosition.y, velocity.y);
             OllieLaunched?.Invoke();
             return true;
         }
 
-        private void UpdateAirTrick(bool canTrick, bool noseLift, Vector2 velocity)
+        private void UpdateAirTrick(bool canTrick, bool brakeHeld, bool startedAirborne, Vector2 velocity)
         {
             bool requested = jump.ConsumeTrickRequest();
             bool takingOff = jump.State == SkateJumpStateMachine.Phase.Takeoff;
-            bool brakePressed = noseLift && !previousNoseLift;
-            previousNoseLift = noseLift;
-            bool requestedBackflip = brakePressed && !takingOff &&
-                (!railSchoolMotion || jump.OllieDuration > 0f);
-            if (!canTrick || jump.ActiveTrick != AirTrick.None || (!takingOff && !requested && !requestedBackflip)) return;
+            bool requestedBackflip = brakeHeld && (!previousBrakeHeld || startedAirborne);
+            previousBrakeHeld = brakeHeld;
+            if (!canTrick || !hasAirTrickStates) return;
+
+            if (hasAutomaticJumpSpeed && startedAirborne && !takingOff) animator.SetFloat(AutomaticJumpSpeed, 1f);
 
             float speed = Mathf.Abs(velocity.x);
-            float timeAvailable = PredictTrickTime(velocity);
+            if (requestedBackflip && jump.ActiveTrick != AirTrick.Backflip && brakeAirTrick.Weight > 0f)
+            {
+                float recoveryPhase = loopFalling ? LoopBackflipStartPhase() : 0f;
+                StartAirTrick(AirTrick.Backflip, recoveryPhase);
+                if (!loopFalling &&
+                    brakeAirTrick.Fits(speed, velocity.y, jump.TakeoffSpeed, PredictTrickTime(velocity), trickBoard != null))
+                    ApplyBackflipBoost();
+                return;
+            }
             if (requested)
             {
+                float timeAvailable = PredictTrickTime(velocity);
                 foreach (AirTrickDefinition definition in airTricks)
                 {
                     if (definition.Kind != AirTrick.Frontflip || definition.Weight <= 0f ||
                         !definition.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null)) continue;
 
-                    jump.StartTrick(definition);
+                    StartAirTrick(definition.Kind);
                     return;
                 }
             }
-            if (takingOff)
+            if (takingOff && hasAutomaticJumpSpeed) PlayAutomaticJump(velocity.y);
+        }
+
+        private void PlayAutomaticJump(float verticalSpeed)
+        {
+            int index = Random.Range(0, AutomaticMotions.Length);
+            float airtime = EstimateAutomaticAirtime(verticalSpeed);
+            animator.SetFloat(AutomaticJumpSpeed, automaticClipLengths[index] > 0f ? automaticClipLengths[index] / airtime : 1f);
+
+            AirTrick selected = AutomaticMotions[index].trick;
+            if (selected != AirTrick.None)
             {
-                AirTrickDefinition? selected = AirTrickSelector.Select(airTricks, speed, velocity.y, jump.TakeoffSpeed,
-                    timeAvailable, trickBoard != null, advancedTrickWeightBoost, Random.value);
-                if (selected.HasValue) jump.StartTrick(selected.Value);
-                return;
+                StartAirTrick(selected);
             }
+            else if (currentPose == Pose.Ollie && animator.isInitialized)
+            {
+                animator.Play(OllieState, 0, 0f);
+            }
+        }
 
-            if (!requestedBackflip || brakeAirTrick.Kind != AirTrick.Backflip || brakeAirTrick.Weight <= 0f ||
-                !brakeAirTrick.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null)) return;
+        private float EstimateAutomaticAirtime(float verticalSpeed)
+        {
+            // 用相同的空中重力步进，估算下降到接地探测范围的时间。
+            float step = Time.fixedDeltaTime;
+            float gravityStep = GravityMagnitude * step;
+            float landingHeight = railSchoolMotion ? RailSchoolDeckProbeDistance : DeckProbeDistance;
+            float height = 0f;
+            for (float time = step; time <= AutomaticPredictionHorizon; time += step)
+            {
+                verticalSpeed -= gravityStep;
+                float nextHeight = height + verticalSpeed * step;
+                if (verticalSpeed <= 0f && nextHeight <= landingHeight)
+                {
+                    float fraction = height > landingHeight ? (height - landingHeight) / (height - nextHeight) : 0f;
+                    return Mathf.Max(2f * step, time - step + step * fraction);
+                }
 
-            jump.StartTrick(brakeAirTrick);
-            ApplyBackflipBoost();
+                height = nextHeight;
+                verticalSpeed += AirGravityBias(verticalSpeed) * step;
+            }
+            return AutomaticPredictionHorizon;
+        }
+
+        private void StartAirTrick(AirTrick trick, float startPhase = 0f)
+        {
+            jump.StartTrick(trick);
+            var motion = GetAirMotion(trick);
+            restartingAirMotion = currentPose == motion.pose && animator.isInitialized;
+            if (startPhase > 0f && animator.isInitialized)
+            {
+                const float blendSeconds = 0.065f;
+                float sourceDuration = animator.GetCurrentAnimatorStateInfo(0).length;
+                animator.CrossFade(motion.state, blendSeconds / Mathf.Max(blendSeconds, sourceDuration), 0, startPhase);
+            }
+            else if (restartingAirMotion)
+            {
+                animator.Play(motion.state, 0, 0f);
+            }
         }
 
         private float PredictTrickTime(Vector2 velocity)
@@ -144,12 +224,65 @@ namespace StreetSkate
             return Mathf.Max(0f, budget - trickLandingMargin);
         }
 
-        private void AnimateJump()
+        private void ResolveJumpAnimation()
         {
-            if (!hasOllieTimeParameter || !animator.isInitialized || !jump.IsAirborne) return;
+            AirTrick trick = jump.ActiveTrick;
+            bool landing = jump.ShowingLanding;
+            if (trick == AirTrick.None && !landing) return;
+            if (animator == null || !animator.isInitialized || !animator.isActiveAndEnabled)
+            {
+                if (landing) jump.CompleteLanding();
+                return;
+            }
 
-            float phase = jump.OllieDuration > 0f ? jump.AirTime / jump.OllieDuration : 0.65f + jump.AirTime * 1.2f;
-            animator.SetFloat(OllieTimeParameter, Mathf.Clamp01(phase));
+            int expected = landing ? LandState : GetAirMotion(trick).state;
+            if (!TryGetMotion(expected, out AnimatorStateInfo state)) return;
+            if (landing)
+            {
+                if (state.normalizedTime >= 1f) jump.CompleteLanding();
+                return;
+            }
+
+            if (state.normalizedTime < 1f) restartingAirMotion = false;
+            else if (!restartingAirMotion) jump.CompleteTrick(body.velocity.y);
+        }
+
+        private AirTrick CatchAutomaticTrick()
+        {
+            AirTrick trick = jump.ActiveTrick;
+            if ((trick != AirTrick.Kickflip && trick != AirTrick.Ollie360) || restartingAirMotion || !animator.isInitialized)
+                return AirTrick.None;
+
+            // 接板后只剩恢复姿势，允许它接上连招，原星级计分仍使用完整动作。
+            return TryGetMotion(GetAirMotion(trick).state, out AnimatorStateInfo state) && state.normalizedTime >= 0.9f
+                ? trick
+                : AirTrick.None;
+        }
+
+        private bool TryGetMotion(int expected, out AnimatorStateInfo state)
+        {
+            state = animator.GetCurrentAnimatorStateInfo(0);
+            if (state.fullPathHash != expected && animator.IsInTransition(0))
+                state = animator.GetNextAnimatorStateInfo(0);
+            return state.fullPathHash == expected;
+        }
+
+        private Pose SelectAirPose()
+        {
+            AirTrick trick = jump.ActiveTrick != AirTrick.None ? jump.ActiveTrick : jump.LastCompletedTrick;
+            return GetAirMotion(trick).pose;
+        }
+
+        private static (Pose pose, int state) GetAirMotion(AirTrick trick)
+        {
+            return trick switch
+            {
+                AirTrick.Ollie360 => (Pose.Ollie360, Ollie360State),
+                AirTrick.Frontflip => (Pose.Frontflip, FrontflipState),
+                AirTrick.Backflip => (Pose.Backflip, BackflipState),
+                AirTrick.Kickflip => (Pose.Kickflip, KickflipState),
+                _ => (Pose.Ollie, OllieState)
+            };
         }
     }
 }

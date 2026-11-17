@@ -18,7 +18,7 @@ namespace StreetSkate
 
         public enum Control { Left, Right, Jump }
 
-        private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind }
+        private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind, Ollie360, Frontflip, Backflip, Kickflip }
 
         public const float TopSpeed = 11.28f;
         [Header("Jump")]
@@ -79,7 +79,6 @@ namespace StreetSkate
         private const float TuckEnterSpeed = 8.25f;
         private const float TuckExitSpeed = 7.4f;
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
-        private static readonly int OllieTimeParameter = Animator.StringToHash("OllieTime");
         private static readonly int CoastState = Animator.StringToHash("Base Layer.Coast");
 
         private readonly RaycastHit2D[] groundHits = new RaycastHit2D[8];
@@ -91,7 +90,6 @@ namespace StreetSkate
         private float smoothedUphillLoss;
         private Vector2 smoothedNormal = Vector2.up;
         private bool slopeSettled;
-        private bool hasOllieTimeParameter;
         private Vector2 approachVelocity;
         private int hurdleIndex;
         private int driveDirection;
@@ -123,6 +121,9 @@ namespace StreetSkate
         public Collider2D GrindingRail { get; private set; }
         public bool IsGrinding => GrindingRail != null;
         public bool IsOnDeck { get; private set; }
+        internal RooftopDistrictArt DistrictArt { get; set; }
+        internal RooftopSurface CurrentSurface { get; private set; }
+        internal float HorizontalSpeed => body.velocity.x;
         public bool IsRiding { get; private set; }
         public bool HitBarrier { get; private set; }
         public bool WantsToRide => ReadDirection() != 0 || trackControls && ReadNoseLift() ||
@@ -141,11 +142,7 @@ namespace StreetSkate
             }
 
             InitializeTrickVisuals();
-            if (animator != null)
-            {
-                foreach (AnimatorControllerParameter parameter in animator.parameters)
-                    if (parameter.nameHash == OllieTimeParameter) hasOllieTimeParameter = true;
-            }
+            InitializeJumpAnimator();
         }
 
         /// <summary>
@@ -196,6 +193,7 @@ namespace StreetSkate
             body.angularVelocity = 0f;
             GrindingRail = null;
             IsOnDeck = false;
+            CurrentSurface = RooftopSurface.Dry;
             approachSpeed = 0f;
             smoothedUphillLoss = 0f;
             railSchoolBrake = 0f;
@@ -205,7 +203,7 @@ namespace StreetSkate
             CancelControls();
             acceptingInput = true;
             FacingDirection = 1f;
-            ResetTrickVisuals();
+            ApplyVisualFacing();
             SetPose(Pose.Coast);
             if (animator != null && animator.isInitialized) animator.Play(CoastState, 0, 0f);
         }
@@ -220,8 +218,7 @@ namespace StreetSkate
         {
             jump.YieldToTrack();
             loopFalling = false;
-            loopDropRoll = 0f;
-            ResetTrickVisuals();
+            ApplyVisualFacing();
             IsRiding = false;
             acceptingInput = false;
             CancelControls();
@@ -231,6 +228,7 @@ namespace StreetSkate
             SetLoopHull(false);
             GrindingRail = null;
             IsOnDeck = false;
+            CurrentSurface = RooftopSurface.Dry;
             SetPose(fell ? Pose.Fall : Pose.Coast);
         }
 
@@ -269,15 +267,13 @@ namespace StreetSkate
 
         private void Update()
         {
-            RestoreBoardPose();
             if (!acceptingInput || paused || HitBarrier) return;
 
             driveDirection = ReadDirection();
-            braking = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift) || ReadNoseLift();
+            braking = ReadBrake();
             crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             keyboardJump = Input.GetKey(KeyCode.Space);
             jump.SetJumpHeld(touchJump || keyboardJump, Time.unscaledTime, chargeDuration, IsGuided);
-            landingSquash = Mathf.Max(0f, landingSquash - Time.deltaTime);
         }
 
         private int ReadDirection()
@@ -286,6 +282,11 @@ namespace StreetSkate
             // v4 A 案：LEFT / LIFT 不再用于反向滑行，统一映射为 BRAKE。
             // @trace MECH-004
             return right ? 1 : 0;
+        }
+
+        private bool ReadBrake()
+        {
+            return ReadNoseLift() || Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
         }
 
         private void OnApplicationFocus(bool focused)
@@ -304,7 +305,7 @@ namespace StreetSkate
 
             jump.YieldToTrack();
             CancelControls();
-            ResetTrickVisuals();
+            ApplyVisualFacing();
         }
 
         private void CancelControls()
@@ -314,7 +315,7 @@ namespace StreetSkate
             touchRight = false;
             touchJump = false;
             keyboardJump = false;
-            previousNoseLift = false;
+            previousBrakeHeld = false;
             braking = false;
             crouching = false;
             speedTuck = false;
@@ -323,16 +324,30 @@ namespace StreetSkate
 
         private void FixedUpdate()
         {
-            if (!IsRiding || paused || HitBarrier || FlipBailed) return;
+            if (!IsRiding || paused || HitBarrier || FlipBailed || LoopFallImpact) return;
 
+            ResolveJumpAnimation();
+            float step = Time.fixedDeltaTime;
+            bool brakeHeld = ReadBrake();
+            bool wasLoopFalling = loopFalling;
             RooftopLoopTrack loopApproach = trackControls ? FindLoopApproach() : null;
             RooftopWallTrack wall = trackControls ? FindWallTrack() : null;
             if (trackControls) UseApproachHull(loopApproach, wall);
             int contactCount = body.GetContacts(contacts);
-            if (trackControls && RideLoop(loopApproach, contactCount))
+            if (trackControls && RideLoop(loopApproach, contactCount, brakeHeld))
             {
-                jump.YieldToTrack();
-                previousNoseLift = ReadNoseLift();
+                CurrentSurface = RooftopSurface.Dry;
+                if (loopFalling)
+                {
+                    jump.UpdateSupport(false, false, JumpBoardPosition.y, body.velocity.y, false, step);
+                    UpdateAirTrick(!LoopFallImpact, brakeHeld, !wasLoopFalling, body.velocity);
+                    SetPose(SelectAirPose());
+                }
+                else
+                {
+                    jump.YieldToTrack();
+                    previousBrakeHeld = brakeHeld;
+                }
                 RouteSampled?.Invoke(TrackPosition);
                 return;
             }
@@ -341,12 +356,11 @@ namespace StreetSkate
             {
                 HitBarrier = true;
                 jump.YieldToTrack();
-                ResetTrickVisuals();
+                ApplyVisualFacing();
                 ReportImpact(0.85f);
                 return;
             }
 
-            float step = Time.fixedDeltaTime;
             Vector2 velocity = body.velocity;
             Collider2D rail = FindRail(contactCount, out Vector2 rawNormal);
             RooftopLift lift = null;
@@ -380,20 +394,25 @@ namespace StreetSkate
                 + Mathf.Abs(normal.x) * Mathf.Abs(velocity.x) * 0.85f;
             // 离地宽限用于缓冲起跳，失去支撑时进入空中状态。
             // 起跳后探针短暂仍能扫到原地面，沿法线远离地面时继续起跳。
-            bool leavingDeck = jump.OllieDuration > 0f && jump.AirTime < 0.1f && supportSpeed > liftSpeed + 0.05f;
+            bool leavingDeck = jump.LaunchedOllie && jump.AirTime < 0.1f && supportSpeed > liftSpeed + 0.05f;
             bool grounded = rail != null || supported && !leavingDeck &&
                 (wasGrounded || supportSpeed <= liftSpeed + supportTolerance);
 
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
-            bool landed = grounded && jump.IsAirborne;
+            bool wasAirborne = jump.IsAirborne;
+            bool landed = grounded && wasAirborne;
             bool freshLanding = grounded && !wasGrounded && jump.AirTime >= slopeLandingGrace;
             float impactSpeed = freshLanding ? Mathf.Max(0f, -Vector2.Dot(approachVelocity, normal)) : 0f;
             if (freshLanding)
             {
-                landingSquash = 0.12f;
                 if (impactSpeed > 2.5f) ReportImpact(Mathf.Lerp(0.20f, 0.80f, Mathf.InverseLerp(2.5f, 15f, impactSpeed)));
             }
             if (railSchoolMotion && CheckBodyFirstImpact(contactCount)) return;
+            if (landed && !wasLoopFalling && IsSomersaultPose && IsLandingMisaligned(rawNormal))
+            {
+                ReportBadLanding();
+                return;
+            }
             if (trackControls && freshLanding)
             {
                 float landingAngle = Mathf.Atan2(-rawNormal.x, rawNormal.y) * Mathf.Rad2Deg;
@@ -404,14 +423,19 @@ namespace StreetSkate
                 }
             }
             if (freshLanding && impactSpeed > 1f) BoardLanded?.Invoke(impactSpeed);
+            AirTrick caughtTrick = landed ? CatchAutomaticTrick() : AirTrick.None;
 
             Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
             float speedAlongSurface = Vector2.Dot(velocity, tangent);
             GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
+            CurrentSurface = IsOnDeck && wall == null && DistrictArt != null
+                ? DistrictArt.SurfaceAt(TrackPosition)
+                : RooftopSurface.Dry;
             CheckHurdleClearance(grounded);
-            float recovery = impactSpeed > 2.5f ? 0.2f : jump.OllieDuration > 0f ? 0.1f : 0f;
-            jump.UpdateSupport(grounded, wall == null, JumpBoardPosition.y, velocity.y, recovery, step);
+            bool playLanding = landed && (impactSpeed > 2.5f || jump.LaunchedOllie || wasLoopFalling) &&
+                animator != null && animator.HasState(0, LandState);
+            jump.UpdateSupport(grounded, wall == null, JumpBoardPosition.y, velocity.y, playLanding, step);
             if (grounded) suppressOllieShake = false;
             wasGrounded = grounded;
 
@@ -472,13 +496,18 @@ namespace StreetSkate
                 velocity.x = Mathf.MoveTowards(velocity.x, driveDirection * 3.8f, 8f * step);
             }
 
-            if (landed && !HitBarrier) jump.ResolveLanding(ScoreAirTrick);
+            if (landed && !HitBarrier)
+            {
+                jump.ResolveLanding(ScoreAirTrick);
+                ReportAirTrick(caughtTrick, BoardTrickCaught);
+            }
 
-            bool noseLift = ReadNoseLift();
-            if (!HitBarrier && TryLaunchJump(ref velocity, normal, grounded, liftSpeed, noseLift))
+            bool launchedThisStep = !HitBarrier && TryLaunchJump(ref velocity, normal, grounded, liftSpeed);
+            if (launchedThisStep)
             {
                 GrindingRail = null;
                 IsOnDeck = false;
+                CurrentSurface = RooftopSurface.Dry;
                 grounded = false;
                 wasGrounded = false;
             }
@@ -490,16 +519,15 @@ namespace StreetSkate
             body.velocity = velocity;
             approachVelocity = velocity;
             if (grounded && loopApproach != null) BoostLoopApproach(loopApproach, step);
-            bool freeAir = !grounded && rail == null && !IsGuided &&
+            bool freeAir = !grounded && (rail == null || launchedThisStep) && !IsGuided &&
                 (wall == null || body.position.x >= wall.LaunchLip.x);
-            UpdateAirTrick(freeAir, noseLift, velocity);
+            UpdateAirTrick(freeAir, brakeHeld, !wasAirborne, velocity);
             ApplyBoardAlignment(grounded, normal);
             approachSpeed = velocity.x;
             if (!trackControls && Mathf.Abs(velocity.x) > 0.18f) FacingDirection = Mathf.Sign(velocity.x);
             float speed = Mathf.Abs(velocity.x);
             speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
             SetPose(SelectPose(speed, turning));
-            AnimateJump();
             RouteSampled?.Invoke(TrackPosition);
         }
 
@@ -557,7 +585,7 @@ namespace StreetSkate
         private bool FindDeck(out Vector2 normal, out RooftopLift lift, Collider2D wallSurface = null)
         {
             lift = null;
-            int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, 0.095f);
+            int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, DeckProbeDistance);
             for (int index = 0; index < count; index++)
             {
                 RaycastHit2D hit = groundHits[index];
@@ -613,7 +641,7 @@ namespace StreetSkate
         private Pose SelectPose(float speed, bool turning)
         {
             if (IsGrinding) return Pose.Grind;
-            if (jump.IsAirborne) return Pose.Ollie;
+            if (jump.IsAirborne) return SelectAirPose();
             if (jump.ShowingLanding) return Pose.Land;
             if ((braking || turning) && speed > 0.2f) return Pose.Brake;
             if (IsCharging || crouching || speedTuck) return Pose.Crouch;

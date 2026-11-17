@@ -26,6 +26,7 @@ namespace StreetSkate
         [SerializeField] private RooftopLift[] lifts = Array.Empty<RooftopLift>();
         [SerializeField] private SpriteRenderer skyline;
         [SerializeField] private SpriteRenderer distanceLayer;
+        [SerializeField] private RooftopDistrictArt districtArt;
         [SerializeField] private RooftopHud hud;
         [SerializeField] private RooftopCampaign campaign;
         [SerializeField] private int stageIndex;
@@ -39,10 +40,14 @@ namespace StreetSkate
         private readonly HashSet<Collider2D> scoredRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> chainRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> savedRails = new HashSet<Collider2D>();
+        private readonly RooftopCombo combo = new RooftopCombo();
         private RunState state;
         private int collected;
         private int trickScore;
         private int savedTrickScore;
+        private int comboScore;
+        private int savedComboScore;
+        private RooftopSurfaceFeedback surfaceFeedback;
         private int checkpointIndex = -1;
         private bool[] savedPickups;
         private bool loading;
@@ -59,11 +64,18 @@ namespace StreetSkate
         private float shakeStrength;
         private Vector3 cameraShakeOffset;
 
-        private int Score => collected * TagPoints + trickScore;
+        private int RatingScore => collected * TagPoints + trickScore;
+        private int Score => RatingScore + comboScore;
         private int ChainPoints => chainRails.Count * (100 + 25 * (chainRails.Count - 1));
 
         private void Start()
         {
+            if (districtArt != null && rider.UsesTrackControls)
+            {
+                rider.DistrictArt = districtArt;
+                surfaceFeedback = districtArt.gameObject.AddComponent<RooftopSurfaceFeedback>();
+                surfaceFeedback.Initialize();
+            }
             savedPickups = new bool[pickups.Length];
             cameraStart = spawn.position.x + 3.5f;
             cameraEnd = finish.position.x - 2f;
@@ -77,6 +89,7 @@ namespace StreetSkate
             }
             hud.Bind(this, rider, campaign, stageIndex);
             rider.BoardTrickLanded += OnBoardTrickLanded;
+            rider.BoardTrickCaught += OnBoardTrickCaught;
             rider.Impact += ShakeCamera;
             rider.RouteSampled += SampleRoute;
             Restart();
@@ -87,6 +100,7 @@ namespace StreetSkate
             if (rider == null) return;
 
             rider.BoardTrickLanded -= OnBoardTrickLanded;
+            rider.BoardTrickCaught -= OnBoardTrickCaught;
             if (audioFeedback != null)
             {
                 rider.OllieLaunched -= audioFeedback.PlayOllie;
@@ -99,7 +113,22 @@ namespace StreetSkate
         private void OnBoardTrickLanded(string trick, int points)
         {
             trickScore += points;
-            trickText = $"{trick}   +{points}";
+            ShowCombo(trick, points, rail: false);
+        }
+
+        private void OnBoardTrickCaught(string trick, int points)
+        {
+            ShowCombo(trick, points, rail: false, includeBasePoints: false);
+        }
+
+        private void ShowCombo(string label, int points, bool rail, bool includeBasePoints = true)
+        {
+            int bonus = combo.Register(points, rider.TrackPosition.x, elapsed, rail);
+            comboScore += bonus;
+            string action = includeBasePoints ? $"{label}   +{points}" : label;
+            trickText = bonus > 0
+                ? $"{action}   连招 ×{combo.Count(elapsed)} +{bonus}"
+                : action;
             trickTimer = 1.4f;
             hud.TrickSummary = trickText;
         }
@@ -158,8 +187,18 @@ namespace StreetSkate
                 progress = trackProgress;
             }
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
-                RouteHint(position.x), trickTimer > 0f ? trickText : null);
+                RouteHint(position.x), trickTimer > 0f ? trickText : SurfaceHint(rider.CurrentSurface));
             hud.SetScore(Score, ChainPoints);
+        }
+
+        private static string SurfaceHint(RooftopSurface surface)
+        {
+            return surface switch
+            {
+                RooftopSurface.Ice => "冰面 · 刹车距离更长",
+                RooftopSurface.Water => "浅水 · 滑行减速",
+                _ => null
+            };
         }
 
         private void SampleRoute(Vector2 position)
@@ -169,6 +208,7 @@ namespace StreetSkate
             elapsed += Time.fixedDeltaTime;
             if (rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || position.y < fallHeight) return;
 
+            surfaceFeedback?.Tick(rider.CurrentSurface, position, rider.HorizontalSpeed, Time.fixedDeltaTime);
             CollectRailChain();
             CollectNearby(rider.PickupCenter);
             if (rider.IsGuided) return;
@@ -182,6 +222,8 @@ namespace StreetSkate
             state = RunState.Fell;
             audioFeedback?.PlayCrash();
             rider.StopRide(true);
+            surfaceFeedback?.Clear();
+            combo.Reset();
             PauseMechanisms(true);
             chainRails.Clear();
             hud.SetScore(Score, 0);
@@ -205,7 +247,9 @@ namespace StreetSkate
         {
             if (chainRails.Count == 0) return;
 
-            trickScore += ChainPoints + 40;
+            int points = ChainPoints + 40;
+            trickScore += points;
+            ShowCombo("磨杆", points, rail: true);
             scoredRails.UnionWith(chainRails);
             chainRails.Clear();
         }
@@ -218,6 +262,7 @@ namespace StreetSkate
             if (checkpointIndex == previous) return;
 
             savedTrickScore = trickScore;
+            savedComboScore = comboScore;
             savedRails.Clear();
             savedRails.UnionWith(scoredRails);
             for (int i = 0; i < pickups.Length; i++)
@@ -230,11 +275,12 @@ namespace StreetSkate
             audioFeedback?.PlayClear();
             PauseMechanisms(true);
             BankChain();
-            int stars = campaign == null ? 1 : campaign.EarnedStars(stageIndex, Score);
+            int stars = campaign == null ? 1 : campaign.EarnedStars(stageIndex, RatingScore);
             float previousBest = campaign != null ? campaign.GetBestTime(stageIndex) : float.PositiveInfinity;
             bool newRecord = elapsed < previousBest;
             campaign?.RecordClear(stageIndex, stars, elapsed, Score);
             rider.StopRide(false);
+            surfaceFeedback?.Clear();
             hud.SetScore(Score, 0);
             int bestScore = campaign != null ? campaign.GetBestScore(stageIndex) : -1;
             float bestTime = campaign != null ? campaign.GetBestTime(stageIndex) : -1f;
@@ -354,6 +400,9 @@ namespace StreetSkate
             Vector3 restart = checkpointIndex >= 0 ? checkpoints[checkpointIndex].position : spawn.position;
             collected = 0;
             trickScore = checkpointIndex >= 0 ? savedTrickScore : 0;
+            comboScore = checkpointIndex >= 0 ? savedComboScore : 0;
+            combo.Reset();
+            surfaceFeedback?.Clear();
             scoredRails.Clear();
             if (checkpointIndex >= 0) scoredRails.UnionWith(savedRails);
             chainRails.Clear();
@@ -391,7 +440,10 @@ namespace StreetSkate
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
             }
-            hud.ShowReady(pickups.Length, RouteHint(restart.x));
+            string readyHint = campaign != null && stageIndex == 0 && checkpointIndex < 0
+                ? "黄昏出发，沿屋顶穿过全城"
+                : RouteHint(restart.x);
+            hud.ShowReady(pickups.Length, readyHint);
             hud.TrickSummary = "未完成花式";
             hud.SetCollection(collected, pickups.Length);
             hud.SetScore(Score, 0);
@@ -437,6 +489,8 @@ namespace StreetSkate
 
         private void FrameParallax(float x, float y)
         {
+            if (districtArt != null) return;
+
             float halfWidth = routeCamera.orthographicSize * routeCamera.aspect;
             float scroll = Mathf.InverseLerp(cameraStart, cameraEnd, x);
             FrameBackground(skyline, x, y, halfWidth, scroll);

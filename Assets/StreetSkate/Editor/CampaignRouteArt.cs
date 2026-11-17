@@ -14,7 +14,6 @@ namespace StreetSkate.Editor
         private const string Hazard = "Gap edge hatching";
         private const string Landing = "Landing bracket";
         private const int AtlasSize = 1024;
-        private const int LandmarkOrder = -6;
         private const int SignOrder = 0;
         private const int PaintOrder = 4;
 
@@ -33,29 +32,12 @@ namespace StreetSkate.Editor
             "Dayline vent and planter", "Worksite tool rack", "Harbor cable bollards", "Amber intake duct", "Night service panel"
         };
 
-        public static void Decorate(Transform root, int stageIndex, IReadOnlyList<Vector2> landmarks,
-            IReadOnlyList<Vector2> branches, IReadOnlyList<Vector2> hazardEdges, IReadOnlyList<Vector2> landings,
+        public static void Decorate(Transform root, IReadOnlyList<Vector2> branches,
+            IReadOnlyList<Vector2> hazardEdges, IReadOnlyList<Vector2> landings,
             Func<float, float, float> deckHeightAt)
         {
             Dictionary<string, Sprite> sprites = LoadSprites();
             Transform art = CreateChild(root, "Route art", Vector2.zero);
-            Sprite landmark = sprites[Landmarks[stageIndex]];
-            Sprite prop = sprites[DistrictProps[stageIndex / 4]];
-            for (int i = 0; i < landmarks.Count; i++)
-            {
-                // The larger silhouette identifies the stage. Later sections share the district's fixtures.
-                if (i == 0)
-                {
-                    Vector2 point = DeckAnchor(landmarks[i], 2.35f, -0.78f, deckHeightAt);
-                    Place(art, landmark, point, 1.55f, LandmarkOrder);
-                }
-                else
-                {
-                    Vector2 point = DeckAnchor(landmarks[i], 1.6f, -0.48f, deckHeightAt);
-                    Place(art, prop, point, 1.15f, LandmarkOrder);
-                }
-            }
-
             foreach (Vector2 branch in branches)
             {
                 Vector2 point = DeckAnchor(branch, -3f, -0.08f, deckHeightAt);

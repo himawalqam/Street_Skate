@@ -70,23 +70,23 @@ namespace StreetSkate.Editor
             float landingWidth = Mathf.Lerp(9f, 8f, difficulty);
 
             QuietFlat(Mathf.Min(10f, width * 0.14f));
-            Support(cursor + Vector2.left * 1.2f, cursor.y - 2.4f);
 
             switch (shape)
             {
                 case 0:
                 {
                     float rollerWidth = Mathf.Max(9f, width * 0.32f);
-                    Roller(rollerWidth, Mathf.Lerp(0.55f, 1.2f, difficulty));
+                    Roller(rollerWidth, Mathf.Lerp(1.05f, 2.1f, difficulty));
                     QuietFlat(3f);
                     break;
                 }
                 case 1:
                 {
                     float slopeWidth = Mathf.Max(8f, width * 0.28f);
-                    Slope(slopeWidth, -Mathf.Lerp(0.7f, 1.4f, difficulty));
+                    float height = Mathf.Lerp(1.35f, 2.45f, difficulty);
+                    Slope(slopeWidth, -height);
                     QuietFlat(3f);
-                    Slope(slopeWidth, Mathf.Lerp(0.7f, 1.4f, difficulty));
+                    Slope(slopeWidth, height);
                     break;
                 }
                 case 2:
@@ -163,22 +163,22 @@ namespace StreetSkate.Editor
                     break;
             }
 
-            Crossing unitGap = Gap(gapWidth, 0.05f, landingWidth);
+            float drop = 0.22f;
+            if (shape == 9 || index % 4 == 3) drop = Mathf.Lerp(0.55f, 1.15f, difficulty);
+            else if (index % 4 == 1) drop = -Mathf.Lerp(0.3f, 0.65f, difficulty);
+            Crossing unitGap = Gap(gapWidth, drop, landingWidth, drop - 0.05f);
             RailSchoolTakeoff(unitGap.Lip - Vector2.right * (shape == 9 ? 0.35f : 0.65f));
 
             float remaining = width - (cursor.x - startX);
             if (remaining > 0f) QuietFlat(remaining);
-            Support(cursor + Vector2.left * 2f, cursor.y - 2.4f);
             Tags.Add(cursor + new Vector2(-2.5f, 0.64f));
         }
 
-        /// <summary>只推进地形折线，不生成金标 GameObject；支撑仍写入程序化 Mesh。</summary>
+        /// <summary>推进地形折线，不添加金标。</summary>
         private void QuietFlat(float width)
         {
             if (width <= 0f) return;
-            Vector2 start = cursor;
             Add(cursor + Vector2.right * width);
-            if (width > 16f) Support(start + Vector2.right * (width * 0.5f), start.y - 2.4f);
         }
     }
 }
