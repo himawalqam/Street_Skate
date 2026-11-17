@@ -219,6 +219,8 @@ namespace StreetSkate
         public void StopRide(bool fell)
         {
             jump.YieldToTrack();
+            loopFalling = false;
+            loopDropRoll = 0f;
             ResetTrickVisuals();
             IsRiding = false;
             acceptingInput = false;
@@ -377,7 +379,9 @@ namespace StreetSkate
             float supportTolerance = groundSupportTolerance
                 + Mathf.Abs(normal.x) * Mathf.Abs(velocity.x) * 0.85f;
             // 离地宽限用于缓冲起跳，失去支撑时进入空中状态。
-            bool grounded = rail != null || supported &&
+            // 起跳后探针短暂仍能扫到原地面，沿法线远离地面时继续起跳。
+            bool leavingDeck = jump.OllieDuration > 0f && jump.AirTime < 0.1f && supportSpeed > liftSpeed + 0.05f;
+            bool grounded = rail != null || supported && !leavingDeck &&
                 (wasGrounded || supportSpeed <= liftSpeed + supportTolerance);
 
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。

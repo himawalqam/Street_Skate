@@ -29,6 +29,7 @@ namespace StreetSkate
         internal float TakeoffHeight { get; private set; }
         internal float TakeoffSpeed { get; private set; }
         internal float OllieDuration { get; private set; }
+        internal float OllieTweak { get; private set; }
         internal bool StanceReversed { get; private set; }
         internal bool IsAirborne => State == Phase.Takeoff || State == Phase.Rising ||
             State == Phase.Falling || State == Phase.Trick;
@@ -133,11 +134,12 @@ namespace StreetSkate
             jumpBuffer = Mathf.Max(0f, jumpBuffer - step);
         }
 
-        internal void Launch(float height, float verticalSpeed, float ollieDuration, TakeoffStyle style)
+        internal void Launch(float height, float verticalSpeed, float ollieDuration, TakeoffStyle style, float ollieTweak)
         {
             TakeoffHeight = height;
             TakeoffSpeed = verticalSpeed;
             OllieDuration = ollieDuration;
+            OllieTweak = ollieTweak;
             AirTime = 0f;
             Style = style;
             State = Phase.Takeoff;

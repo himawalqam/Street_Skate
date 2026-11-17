@@ -345,7 +345,7 @@ namespace StreetSkate
                 if (x >= cues[i].x) return cues[i].text;
             }
 
-            return "按住再松开跳跃键起跳，腾空后再按可做花式";
+            return "按住再松开跳跃键起跳，起跳时自动选择花式";
         }
 
         private void ResetRun()

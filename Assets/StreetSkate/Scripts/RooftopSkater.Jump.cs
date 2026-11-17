@@ -15,7 +15,7 @@ namespace StreetSkate
             new AirTrickDefinition(AirTrick.Fs180, 0.32f, 2.8f, 4.5f, 8f, 3f),
             new AirTrickDefinition(AirTrick.Bs180, 0.32f, 2.8f, 4.5f, 8f, 3f),
             new AirTrickDefinition(AirTrick.Ollie360, 0.51f, 7f, 8.4f, 5f, 0.85f),
-            new AirTrickDefinition(AirTrick.Frontflip, 0.46f, 3.6f, 7.6f, 6f, 1.25f),
+            new AirTrickDefinition(AirTrick.Frontflip, 0.36f, 2.2f, 6.7f, 6f, 2.6f),
             new AirTrickDefinition(AirTrick.Kickflip, 0.32f, 6f, 5.5f, 8f, 0.65f),
             new AirTrickDefinition(AirTrick.Heelflip, 0.34f, 6f, 5.5f, 8f, 0.65f),
             new AirTrickDefinition(AirTrick.PopShoveIt, 0.31f, 5.5f, 5f, 8f, 0.65f),
@@ -23,7 +23,7 @@ namespace StreetSkate
             new AirTrickDefinition(AirTrick.TreFlip, 0.47f, 7.4f, 7.6f, 6f, 0.35f)
         };
         [SerializeField] private AirTrickDefinition brakeAirTrick =
-            new AirTrickDefinition(AirTrick.Backflip, 0.49f, 2.8f, 6.8f, 6f, 1f);
+            new AirTrickDefinition(AirTrick.Backflip, 0.38f, 2.8f, 6.8f, 6f, 1f);
 
         private const float PredictionHorizon = 1f;
         private const int PredictionSegments = 8;
@@ -66,7 +66,7 @@ namespace StreetSkate
 
             suppressOllieShake = speed < QuietOllieSpeed;
             float duration = Mathf.Max(0.2f, velocity.y * 2f / Mathf.Max(0.01f, GravityMagnitude));
-            jump.Launch(JumpBoardPosition.y, velocity.y, duration, style);
+            jump.Launch(JumpBoardPosition.y, velocity.y, duration, style, Random.Range(-1f, 1f));
             OllieLaunched?.Invoke();
             return true;
         }
@@ -74,15 +74,27 @@ namespace StreetSkate
         private void UpdateAirTrick(bool canTrick, bool noseLift, Vector2 velocity)
         {
             bool requested = jump.ConsumeTrickRequest();
+            bool takingOff = jump.State == SkateJumpStateMachine.Phase.Takeoff;
             bool brakePressed = noseLift && !previousNoseLift;
             previousNoseLift = noseLift;
-            bool requestedBackflip = brakePressed && jump.State != SkateJumpStateMachine.Phase.Takeoff &&
+            bool requestedBackflip = brakePressed && !takingOff &&
                 (!railSchoolMotion || jump.OllieDuration > 0f);
-            if (!canTrick || jump.ActiveTrick != AirTrick.None || (!requested && !requestedBackflip)) return;
+            if (!canTrick || jump.ActiveTrick != AirTrick.None || (!takingOff && !requested && !requestedBackflip)) return;
 
             float speed = Mathf.Abs(velocity.x);
             float timeAvailable = PredictTrickTime(velocity);
             if (requested)
+            {
+                foreach (AirTrickDefinition definition in airTricks)
+                {
+                    if (definition.Kind != AirTrick.Frontflip || definition.Weight <= 0f ||
+                        !definition.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null)) continue;
+
+                    jump.StartTrick(definition);
+                    return;
+                }
+            }
+            if (takingOff || requested)
             {
                 AirTrickDefinition? selected = AirTrickSelector.Select(airTricks, speed, velocity.y, jump.TakeoffSpeed,
                     timeAvailable, trickBoard != null, advancedTrickWeightBoost, Random.value);

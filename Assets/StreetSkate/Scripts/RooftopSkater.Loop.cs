@@ -7,10 +7,15 @@ namespace StreetSkate
     {
         [SerializeField] private RooftopLoopTrack[] loopTracks = Array.Empty<RooftopLoopTrack>();
         [SerializeField] private CircleCollider2D loopHull;
+        [SerializeField, Min(0f)] private float loopRollbackSpeed = 11f;
+        [SerializeField, Min(0f)] private float loopRollbackAcceleration = 32f;
+        [SerializeField, Min(0f)] private float loopDropSpinSpeed = 650f;
 
         private RooftopLoopTrack activeLoop;
         private float loopAngle;
+        private float loopDropRoll;
         private bool loopFalling;
+        private bool loopRollingBack;
         private bool returningFromLoop;
 
         public bool LoopFallImpact { get; private set; }
@@ -28,6 +33,7 @@ namespace StreetSkate
             ReleaseLoop();
             SetLoopHull(false);
             loopFalling = false;
+            loopDropRoll = 0f;
             LoopFallImpact = false;
         }
 
@@ -62,18 +68,7 @@ namespace StreetSkate
 
         private bool RideLoop(RooftopLoopTrack approach, int contactCount)
         {
-            if (loopFalling)
-            {
-                for (int i = 0; i < contactCount; i++)
-                {
-                    if (contacts[i].normal.y <= 0.4f) continue;
-
-                    LoopFallImpact = true;
-                    ReportImpact(0.92f);
-                    break;
-                }
-                return true;
-            }
+            if (loopFalling) return RecoverLoopDrop(contactCount);
 
             if (activeLoop == null && !TryEnterLoop(approach)) return false;
 
@@ -92,25 +87,48 @@ namespace StreetSkate
             bool rolledBack = loopAngle > 15f && speed <= 0f;
             bool separated = loopAngle > 65f && toCenter.magnitude < orbitRadius - 0.17f;
             bool lostSupport = separated || (loopAngle > 90f && requiredSupport < -0.25f);
-            if (loopAngle < 325f && (rolledBack || lostSupport))
+            if (loopAngle < 325f && lostSupport)
             {
                 ReleaseLoop();
                 loopFalling = true;
-                IsOnDeck = false;
-                SetPose(Pose.Fall);
-                return true;
+                approachSpeed = body.velocity.x;
+                return RecoverLoopDrop(contactCount);
             }
 
-            if (!returningFromLoop && loopAngle > 110f)
+            bool brakeHeld = ReadNoseLift();
+            if (!loopRollingBack && loopAngle < 325f &&
+                (rolledBack || (brakeHeld && loopAngle > 15f && loopAngle < 180f)))
             {
-                activeLoop.SetArcs(true, true);
-                returningFromLoop = true;
+                loopRollingBack = true;
+                if (returningFromLoop) activeLoop.SetArcs(true, true);
             }
-            if (loopAngle > 250f)
-            {
-                activeLoop.SetArcs(false, true);
-            }
+
             Vector2 hullCenter = activeLoop.Center - toCenter;
+            if (loopRollingBack)
+            {
+                if (loopAngle <= 6f && speed < 0f)
+                {
+                    RecoverLoopLanding(hullCenter);
+                    return false;
+                }
+
+                if (brakeHeld && speed > -loopRollbackSpeed)
+                {
+                    float backwardSpeed = BrakeTowardRollback(speed);
+                    body.velocity += tangent * (backwardSpeed - speed);
+                    speed = backwardSpeed;
+                }
+            }
+            else
+            {
+                if (!returningFromLoop && loopAngle > 110f)
+                {
+                    activeLoop.SetArcs(true, true);
+                    returningFromLoop = true;
+                }
+                if (loopAngle > 250f) activeLoop.SetArcs(false, true);
+            }
+
             float exitX = railSchoolMotion ? hullCenter.x : body.position.x;
             if (loopAngle >= 357f && exitX >= activeLoop.Entry.x - 0.08f)
             {
@@ -147,6 +165,63 @@ namespace StreetSkate
             return true;
         }
 
+        private bool RecoverLoopDrop(int contactCount)
+        {
+            if (HasBarrierImpact(contactCount))
+            {
+                LoopFallImpact = true;
+                ReportImpact(0.92f);
+                return true;
+            }
+
+            Vector2 velocity = body.velocity;
+            for (int index = 0; index < contactCount; index++)
+            {
+                Vector2 normal = contacts[index].normal;
+                if (normal.y <= 0.55f || Vector2.Dot(velocity, normal) > 1f) continue;
+
+                RecoverLoopLanding(body.GetRelativePoint(loopHull.offset));
+                return false;
+            }
+
+            float turnStep = loopDropSpinSpeed * Time.fixedDeltaTime;
+            if (ReadNoseLift())
+            {
+                velocity.x = BrakeTowardRollback(velocity.x);
+                loopDropRoll = Mathf.Repeat(loopDropRoll + turnStep, 360f);
+                body.velocity = velocity;
+            }
+            else
+            {
+                loopDropRoll = Mathf.MoveTowardsAngle(loopDropRoll, 0f, turnStep);
+            }
+
+            approachSpeed = velocity.x;
+            AlignBoard(0f);
+            SetPose(Pose.Crouch);
+            return true;
+        }
+
+        private float BrakeTowardRollback(float speed)
+        {
+            return speed > -loopRollbackSpeed
+                ? Mathf.MoveTowards(speed, -loopRollbackSpeed, loopRollbackAcceleration * Time.fixedDeltaTime)
+                : speed;
+        }
+
+        private void RecoverLoopLanding(Vector2 hullCenter)
+        {
+            Vector2 boardContact = hullCenter - Vector2.up * loopHull.radius;
+            body.rotation = 0f;
+            body.angularVelocity = 0f;
+            body.position = boardContact - trackBoardOffset;
+            ReleaseLoop();
+            loopFalling = false;
+            loopDropRoll = 0f;
+            SetLoopHull(false);
+            if (railSchoolMotion) SetRailSchoolGroundHull(true);
+        }
+
         private bool TryEnterLoop(RooftopLoopTrack track)
         {
             if (track == null) return false;
@@ -166,6 +241,7 @@ namespace StreetSkate
             activeLoop.SetArcs(true, false);
             SetLoopHull(true);
             returningFromLoop = false;
+            loopRollingBack = false;
             loopAngle = 0f;
             wasGrounded = false;
             GrindingRail = null;
@@ -196,6 +272,7 @@ namespace StreetSkate
 
             activeLoop.SetArcs(false, false);
             activeLoop = null;
+            loopRollingBack = false;
             IsOnDeck = false;
         }
     }
