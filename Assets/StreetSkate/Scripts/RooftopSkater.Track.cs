@@ -13,7 +13,6 @@ namespace StreetSkate
 
         private const float LandingLookAheadTime = 0.1f;
         private const float LandingLookAheadDistance = 1.35f;
-        private float noseAngle;
         private float railSchoolBrake;
 
         private Collider2D SupportHull
@@ -39,7 +38,6 @@ namespace StreetSkate
             body.freezeRotation = false;
             body.rotation = 0f;
             body.angularVelocity = 0f;
-            noseAngle = 0f;
         }
 
         private void SetRailSchoolGroundHull(bool active)
@@ -49,14 +47,6 @@ namespace StreetSkate
             railSchoolGroundHull.enabled = active;
             footprint.enabled = !active && (loopHull == null || !loopHull.enabled);
             ConfigureBody();
-        }
-
-        private void ApplyNoseLift(bool grounded, Collider2D rail, Vector2 normal, float step, bool canLift)
-        {
-            // v7：旋转物理全关统一，不再按 railSchoolMotion 分流。
-            // railSchoolMotion 现在只保留给 02 关的接触检测 / 边缘半径特例。
-            // @trace MECH-001, MECH-004
-            ApplySpinPhysics(grounded, rail, normal, step, canLift);
         }
 
         private bool FindRailSchoolDeck(int contactCount, out Vector2 normal)
@@ -164,11 +154,6 @@ namespace StreetSkate
 
         private void AlignBoard(float angle, float angularSpeed = 0f, bool grounded = false)
         {
-            // v5 角速度驱动：空翻（flipActive）期间不叠加对齐扭矩，让角速度自然积分角度；
-            // 只有落地后的接地帧才用受限扭矩辅助回正，避免"瞬回正"与旋转驱动打架。
-            // @trace MECH-001, MECH-004
-            if (flipActive) return;
-
             float error = Mathf.DeltaAngle(body.rotation, angle);
             // A hard landing can put the rider on the side of the box, where gravity opposes recovery.
             float limit = grounded ? 9800f : 2600f;

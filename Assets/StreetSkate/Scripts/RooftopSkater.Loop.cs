@@ -143,7 +143,6 @@ namespace StreetSkate
             {
                 AlignBoard(angle, angularSpeed, grounded: true);
             }
-            jumpBuffer = 0f;
             SetPose(Pose.Crouch);
             return true;
         }
@@ -168,8 +167,6 @@ namespace StreetSkate
             SetLoopHull(true);
             returningFromLoop = false;
             loopAngle = 0f;
-            groundGrace = 0f;
-            noseAngle = 0f;
             wasGrounded = false;
             GrindingRail = null;
             IsOnDeck = true;
