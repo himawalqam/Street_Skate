@@ -56,7 +56,7 @@ namespace StreetSkate
                 _ => 0f
             };
             float popPhase = Mathf.Clamp01(jump.AirTime / 0.2f);
-            float pop = jump.IsAirborne && jump.OllieDuration > 0f && trick == AirTrick.None
+            float pop = jump.IsAirborne && jump.OllieDuration > 0f
                 ? Mathf.Sin(popPhase * Mathf.PI)
                 : 0f;
             float stancePop = jump.Style switch
@@ -65,21 +65,29 @@ namespace StreetSkate
                 SkateJumpStateMachine.TakeoffStyle.FakieOllie => 9f * pop,
                 _ => 0f
             };
+            float ollieTweak = trick == AirTrick.None ? jump.OllieTweak * 22f * pop : 0f;
+            float airTuck = trick == AirTrick.None ? pop : tuck;
+            float yawRadians = yaw * Mathf.Deg2Rad;
+            // 侧视精灵用缩短轮廓和错开脚位表现水平转体。
+            float profile = Mathf.Cos(yawRadians);
+            float projectedWidth = Mathf.Sign(profile) * Mathf.Max(0.27f, Mathf.Abs(profile));
+            float turnOffset = Mathf.Sin(yawRadians);
 
             float squash = Mathf.SmoothStep(0f, 1f, Mathf.Clamp01(landingSquash / 0.12f));
-            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * StanceDirection * (1f + 0.22f * squash),
-                visualScale.y * (1f - 0.30f * squash), visualScale.z);
-            Quaternion rotation = visualRotation * Quaternion.Euler(7f * tuck, yaw, pitch +
-                (trickBoard == null ? stancePop * StanceDirection : 0f));
+            visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * StanceDirection * projectedWidth * (1f + 0.22f * squash),
+                visualScale.y * (1f - 0.30f * squash - 0.06f * airTuck), visualScale.z);
+            float roll = pitch + loopDropRoll + 8f * turnOffset + ollieTweak * StanceDirection +
+                (trickBoard == null ? stancePop * StanceDirection : 0f);
+            Quaternion rotation = visualRotation * Quaternion.AngleAxis(roll, Vector3.forward);
             Vector3 pivot = Vector3.Scale(trickVisualPivot, visual.localScale);
             visual.localPosition = visualPosition + visualRotation * pivot - rotation * pivot;
             visual.localRotation = rotation;
 
-            if (trickBoard != null && (trick != AirTrick.None || Mathf.Abs(stancePop) > 0.01f))
-                ApplyBoardPose(trick, turn, tuck, stancePop);
+            if (trickBoard != null && (trick != AirTrick.None || pop > 0f))
+                ApplyBoardPose(trick, turn, airTuck, stancePop + 0.4f * ollieTweak, turnOffset);
         }
 
-        private void ApplyBoardPose(AirTrick trick, float turn, float tuck, float stancePop)
+        private void ApplyBoardPose(AirTrick trick, float turn, float tuck, float stancePop, float turnOffset)
         {
             deckPosition = trickBoard.localPosition;
             deckRotation = trickBoard.localRotation;
@@ -106,9 +114,11 @@ namespace StreetSkate
             float frontLift = Mathf.Max(0f, stancePop) * 0.006f;
             float backLift = Mathf.Max(0f, -stancePop) * 0.006f;
             if (trickFrontFoot != null)
-                trickFrontFoot.localPosition = frontFootPosition + new Vector3(flick, 0.1f * tuck + frontLift, 0f);
+                trickFrontFoot.localPosition = frontFootPosition +
+                    new Vector3(flick + 0.09f * turnOffset, 0.1f * tuck + frontLift, 0f);
             if (trickBackFoot != null)
-                trickBackFoot.localPosition = backFootPosition + new Vector3(-0.06f * tuck, 0.14f * tuck + backLift, 0f);
+                trickBackFoot.localPosition = backFootPosition +
+                    new Vector3(-0.06f * tuck - 0.09f * turnOffset, 0.14f * tuck + backLift, 0f);
         }
 
         private void RestoreBoardPose()
