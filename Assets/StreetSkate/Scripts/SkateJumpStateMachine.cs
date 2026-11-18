@@ -51,14 +51,13 @@ namespace StreetSkate
             if (held)
             {
                 if (guided) return;
+                trickRequested = CanRequestFrontflip;
                 if (IsAirborne || (HasBufferedJump && groundGrace > 0f))
                 {
-                    if (CanRequestFrontflip) trickRequested = true;
+                    return;
                 }
-                else
-                {
-                    chargeStart = now;
-                }
+
+                chargeStart = now;
                 return;
             }
 
@@ -69,11 +68,17 @@ namespace StreetSkate
             jumpBuffer = JumpBufferDuration;
         }
 
-        internal bool ConsumeTrickRequest()
+        internal bool ConsumeTrickRequest(bool freeAir)
         {
-            bool requested = trickRequested;
+            bool requested = trickRequested && freeAir && CanRequestFrontflip;
             trickRequested = false;
-            return requested && IsAirborne && CanRequestFrontflip;
+            if (requested)
+            {
+                chargeStart = null;
+                jumpBuffer = 0f;
+            }
+
+            return requested;
         }
 
         internal bool TryConsumeJump(out float charge)

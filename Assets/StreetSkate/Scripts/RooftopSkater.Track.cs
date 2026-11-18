@@ -16,6 +16,7 @@ namespace StreetSkate
         private const float DeckProbeDistance = 0.095f;
         private const float RailSchoolDeckProbeDistance = 0.055f;
         private float railSchoolBrake;
+        private bool fallingFromRail;
 
         private Collider2D SupportHull
         {
@@ -34,6 +35,7 @@ namespace StreetSkate
 
         private void ResetTrackMotion()
         {
+            fallingFromRail = false;
             if (!trackControls) return;
 
             ResetLoop();
@@ -51,7 +53,7 @@ namespace StreetSkate
             ConfigureBody();
         }
 
-        private bool FindRailSchoolDeck(int contactCount, out Vector2 normal)
+        private bool FindRailSchoolDeck(int contactCount, float step, out Vector2 normal)
         {
             normal = Vector2.up;
             float bestUp = 0.6f;
@@ -68,8 +70,19 @@ namespace StreetSkate
 
             if (foundContact) return true;
 
-            int count = SupportHull.Cast(Vector2.down, groundFilter, groundHits, RailSchoolDeckProbeDistance);
-            float closest = RailSchoolDeckProbeDistance;
+            Vector2 probeDirection = Vector2.down;
+            float probeDistance = RailSchoolDeckProbeDistance;
+            if (footprint.enabled && !wasGrounded && (jump.LaunchedOllie || fallingFromRail) &&
+                !IsSomersaultPose && body.velocity.y < -4f)
+            {
+                // Detect roof contact this step before switching from the air hull to the rolling hull.
+                Vector2 travel = (body.velocity + Physics2D.gravity * body.gravityScale * step) * step;
+                probeDirection = travel.normalized;
+                probeDistance = travel.magnitude;
+            }
+
+            int count = SupportHull.Cast(probeDirection, groundFilter, groundHits, probeDistance);
+            float closest = probeDistance;
             bool wasRolling = wasGrounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled;
             for (int index = 0; index < count; index++)
             {
@@ -83,7 +96,7 @@ namespace StreetSkate
                 normal = hit.normal;
             }
 
-            return closest < RailSchoolDeckProbeDistance;
+            return closest < probeDistance;
         }
 
         /// <summary>

@@ -1,120 +1,122 @@
 using System;
-using UnityEngine;
-using UnityEditor;
 
 namespace StreetSkate.Editor
 {
-    /// <summary>
-    /// 20 关难度、时长和检查点的统一目标表。
-    /// 公式与逐关数值见 Docs/Street-Skate-Systemic-Redesign-Plan.md 第 13、14 节。
-    /// v5：前 5 关时长保持现状；第 6 关起按 LengthScale 逐关加长，后期更长。
-    /// @trace NUM-001, NUM-002, NUM-005, LEV-002, LEV-003, LEV-006
-    /// </summary>
     internal static class CampaignStageTuning
     {
-        public const int StageCount = 20;
-        public const float CheckpointSpacing = 55f;
+        private const float LengthMultiplier = 2.3f;
 
-        public struct Tuning
+        internal enum Beat
         {
-            public int Stage;               // 1..20
-            public int TargetDI;            // 诊断用相对指数 [0,100]
-            public int TargetPlaySeconds;   // 首次通关总时长（含重试、观察）
-            public int TargetRunSeconds;    // 一趟无失误熟练滑行
-            public float RetryFactor;       // R(n)，由难度驱动
-            public int TargetSpan;          // 目标赛道跨度（世界单位）
-            public int Checkpoints;         // 按 55 单位一个检查点
+            Rollers, Bowl, Stairs, Hurdle, Rail, ShortGap, HighGap, Loop, CurveJump,
+            SplitRoof, Gate, Lift, TwoGaps, RailRelay, BowlExit, DeckTransfer, DoubleHurdle, RailCut, GateExit, StepDown,
+            RailBridge
+        }
 
-            public override string ToString()
+        internal readonly struct Plan
+        {
+            public readonly float TargetSpan;
+            public readonly float Demand;
+            public readonly Beat[] Extension;
+            public readonly Beat[] Finale;
+
+            public Plan(float priorSpan, float demand, Beat[] extension, params Beat[] finale)
             {
-                return string.Format(
-                    "{0:00}  DI={1:00}  play={2:000}s  run={3:000}s  R={4:0.00}  span={5:0000}  cp={6:00}",
-                    Stage, TargetDI, TargetPlaySeconds, TargetRunSeconds, RetryFactor, TargetSpan, Checkpoints);
+                TargetSpan = priorSpan * LengthMultiplier;
+                Demand = demand;
+                Extension = extension;
+                Finale = finale;
             }
         }
 
-        /// <summary>目标 DI：28 + 3.1(n-1) + 三关周期 [0,5,10]；回落关为 04/07/10/13/16/19。</summary>
-        public static int TargetDI(int stage)
+        // Spans come from the previous campaign's spawn and finish markers, so rebaking is idempotent.
+        private static readonly Plan[] Stages =
         {
-            Check(stage);
-            int n = stage - 1;
-            return Mathf.RoundToInt(28f + 3.1f * n + new[] { 0f, 5f, 10f }[n % 3]);
-        }
+            new Plan(169.3000f, 0.00f,
+                new[] { Beat.Stairs, Beat.HighGap, Beat.DoubleHurdle },
+                Beat.Hurdle, Beat.ShortGap),
+            new Plan(358.0984f, 0.12f,
+                new[] { Beat.Rail, Beat.Stairs, Beat.TwoGaps, Beat.Loop, Beat.Bowl,
+                    Beat.DoubleHurdle, Beat.HighGap, Beat.SplitRoof },
+                Beat.Bowl, Beat.HighGap, Beat.Rollers),
+            new Plan(262.1390f, 0.23f,
+                new[] { Beat.Stairs, Beat.HighGap, Beat.Bowl, Beat.DoubleHurdle, Beat.TwoGaps,
+                    Beat.StepDown },
+                Beat.Stairs, Beat.ShortGap, Beat.SplitRoof),
+            new Plan(224.2684f, 0.27f,
+                new[] { Beat.CurveJump, Beat.ShortGap, Beat.Rollers, Beat.TwoGaps },
+                Beat.Rollers, Beat.BowlExit),
+            new Plan(291.8859f, 0.30f,
+                new[] { Beat.DoubleHurdle, Beat.DeckTransfer, Beat.GateExit, Beat.HighGap, Beat.SplitRoof,
+                    Beat.Stairs, Beat.DeckTransfer },
+                Beat.Hurdle, Beat.CurveJump, Beat.SplitRoof),
+            new Plan(247.6809f, 0.36f,
+                new[] { Beat.Loop, Beat.DeckTransfer, Beat.HighGap, Beat.Rail, Beat.TwoGaps,
+                    Beat.RailCut },
+                Beat.Loop, Beat.Rail, Beat.ShortGap),
+            new Plan(231.5697f, 0.43f,
+                new[] { Beat.Rail, Beat.Stairs, Beat.TwoGaps, Beat.Lift,
+                    Beat.RailCut },
+                Beat.Stairs, Beat.Lift, Beat.HighGap),
+            new Plan(298.0776f, 0.46f,
+                new[] { Beat.Gate, Beat.SplitRoof, Beat.DoubleHurdle, Beat.Rollers, Beat.HighGap,
+                    Beat.TwoGaps, Beat.GateExit },
+                Beat.Gate, Beat.Bowl, Beat.ShortGap),
+            new Plan(284.4600f, 0.48f,
+                new[] { Beat.Bowl, Beat.DeckTransfer, Beat.SplitRoof, Beat.Loop, Beat.TwoGaps,
+                    Beat.CurveJump },
+                Beat.BowlExit, Beat.Rail, Beat.Loop),
+            new Plan(260.6604f, 0.53f,
+                new[] { Beat.Rollers, Beat.TwoGaps, Beat.DeckTransfer, Beat.HighGap, Beat.DoubleHurdle,
+                    Beat.StepDown },
+                Beat.CurveJump, Beat.TwoGaps, Beat.Rollers),
+            new Plan(256.2086f, 0.59f,
+                new[] { Beat.Stairs, Beat.HighGap, Beat.DoubleHurdle, Beat.Rail, Beat.TwoGaps,
+                    Beat.RailCut },
+                Beat.Stairs, Beat.SplitRoof, Beat.RailRelay),
+            new Plan(277.8f, 0.61f,
+                new[] { Beat.Bowl, Beat.Loop, Beat.DoubleHurdle, Beat.Lift, Beat.TwoGaps,
+                    Beat.StepDown },
+                Beat.BowlExit, Beat.Lift, Beat.SplitRoof),
+            new Plan(266.9797f, 0.63f,
+                new[] { Beat.DoubleHurdle, Beat.HighGap, Beat.Rail, Beat.DeckTransfer, Beat.TwoGaps,
+                    Beat.RailBridge },
+                Beat.HighGap, Beat.RailRelay, Beat.BowlExit),
+            new Plan(274.5149f, 0.69f,
+                new[] { Beat.Loop, Beat.DeckTransfer, Beat.TwoGaps, Beat.Gate, Beat.HighGap,
+                    Beat.GateExit },
+                Beat.CurveJump, Beat.Loop, Beat.TwoGaps),
+            new Plan(325.5958f, 0.74f,
+                new[] { Beat.DeckTransfer, Beat.HighGap, Beat.DoubleHurdle, Beat.GateExit, Beat.TwoGaps,
+                    Beat.Stairs, Beat.StepDown },
+                Beat.Hurdle, Beat.SplitRoof, Beat.Stairs, Beat.CurveJump),
+            new Plan(281.5f, 0.77f,
+                new[] { Beat.Bowl, Beat.SplitRoof, Beat.DoubleHurdle, Beat.GateExit, Beat.Loop,
+                    Beat.TwoGaps },
+                Beat.BowlExit, Beat.RailCut, Beat.DeckTransfer),
+            new Plan(303.0f, 0.79f,
+                new[] { Beat.Stairs, Beat.Rail, Beat.TwoGaps, Beat.DeckTransfer, Beat.DoubleHurdle,
+                    Beat.GateExit, Beat.RailBridge },
+                Beat.Stairs, Beat.RailRelay, Beat.Lift, Beat.TwoGaps),
+            new Plan(356.4810f, 0.85f,
+                new[] { Beat.Gate, Beat.DeckTransfer, Beat.DoubleHurdle, Beat.HighGap, Beat.TwoGaps,
+                    Beat.SplitRoof, Beat.Rail, Beat.GateExit },
+                Beat.Gate, Beat.DeckTransfer, Beat.HighGap, Beat.RailRelay),
+            new Plan(400.7062f, 0.92f,
+                new[] { Beat.Loop, Beat.SplitRoof, Beat.DeckTransfer, Beat.TwoGaps, Beat.Stairs,
+                    Beat.GateExit, Beat.HighGap, Beat.Loop, Beat.StepDown },
+                Beat.BowlExit, Beat.SplitRoof, Beat.Loop, Beat.TwoGaps),
+            new Plan(432.3701f, 1.00f,
+                new[] { Beat.StepDown, Beat.DeckTransfer, Beat.GateExit, Beat.Loop, Beat.TwoGaps,
+                    Beat.Gate, Beat.DeckTransfer, Beat.SplitRoof, Beat.HighGap, Beat.RailBridge },
+                Beat.Stairs, Beat.BowlExit, Beat.RailRelay, Beat.Loop, Beat.TwoGaps)
+        };
 
-        /// <summary>目标首通时长：120 + 9(n-1) + 三关周期 [0,15,30]，再乘关卡时长曲线。</summary>
-        public static int TargetPlaySeconds(int stage)
+        public static Plan For(int stage)
         {
-            Check(stage);
-            int n = stage - 1;
-            int baseSeconds = stage == StageCount ? 300 : Mathf.RoundToInt(120f + 9f * n + new[] { 0f, 15f, 30f }[n % 3]);
-            return Mathf.RoundToInt(baseSeconds * LengthScale(stage));
-        }
+            if (stage < 1 || stage > Stages.Length) throw new ArgumentOutOfRangeException(nameof(stage));
 
-        /// <summary>
-        /// 关卡时长曲线：前 5 关保持现状，从第 6 关起逐关加长，第 20 关约 1.24 倍。
-        /// 公式：n<=5 → 1；否则 1 + 0.24*(n-5)/15。
-        /// @trace LEV-006
-        /// </summary>
-        public static float LengthScale(int stage)
-        {
-            Check(stage);
-            return stage <= 5 ? 1f : 1f + 0.24f * (stage - 5) / 15f;
-        }
-
-        /// <summary>重试系数：R(n) = 0.55 + 0.75 * DI/100。难度越高，首通中重试占比越大。</summary>
-        public static float RetryFactor(int stage)
-        {
-            return 0.55f + 0.75f * TargetDI(stage) / 100f;
-        }
-
-        /// <summary>单趟熟练滑行：T_run = T_play / (1 + R)。</summary>
-        public static int TargetRunSeconds(int stage)
-        {
-            return Mathf.RoundToInt(TargetPlaySeconds(stage) / (1f + RetryFactor(stage)));
-        }
-
-        /// <summary>目标跨度（世界单位）：T_run * TopSpeed。</summary>
-        public static int TargetSpan(int stage)
-        {
-            return Mathf.RoundToInt(TargetRunSeconds(stage) * RooftopSkater.TopSpeed);
-        }
-
-        public static Tuning For(int stage)
-        {
-            Check(stage);
-            int span = TargetSpan(stage);
-            return new Tuning
-            {
-                Stage = stage,
-                TargetDI = TargetDI(stage),
-                TargetPlaySeconds = TargetPlaySeconds(stage),
-                TargetRunSeconds = TargetRunSeconds(stage),
-                RetryFactor = RetryFactor(stage),
-                TargetSpan = span,
-                Checkpoints = Mathf.CeilToInt(span / CheckpointSpacing),
-            };
-        }
-
-        private static void Check(int stage)
-        {
-            if (stage < 1 || stage > StageCount) throw new ArgumentOutOfRangeException(nameof(stage));
-        }
-
-        [MenuItem("Street Skate/Print Stage Tuning")]
-        private static void PrintTable()
-        {
-            var lines = new System.Text.StringBuilder();
-            int totalSpan = 0, totalCp = 0;
-            for (int i = 1; i <= StageCount; i++)
-            {
-                Tuning t = For(i);
-                totalSpan += t.TargetSpan;
-                totalCp += t.Checkpoints;
-                lines.AppendLine(t.ToString());
-            }
-
-            lines.AppendLine(string.Format("TOTAL span={0}  checkpoints={1}", totalSpan, totalCp));
-            Debug.Log("[StageTuning] v4 target table\n" + lines);
+            return Stages[stage - 1];
         }
     }
 }

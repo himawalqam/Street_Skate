@@ -90,9 +90,8 @@ namespace StreetSkate
             return true;
         }
 
-        private void UpdateAirTrick(bool canTrick, bool brakeHeld, bool startedAirborne, Vector2 velocity)
+        private void UpdateAirTrick(bool canTrick, bool brakeHeld, bool startedAirborne, Vector2 velocity, bool requested)
         {
-            bool requested = jump.ConsumeTrickRequest();
             bool takingOff = jump.State == SkateJumpStateMachine.Phase.Takeoff;
             bool requestedBackflip = brakeHeld && (!previousBrakeHeld || startedAirborne);
             previousBrakeHeld = brakeHeld;
@@ -112,11 +111,12 @@ namespace StreetSkate
             }
             if (requested)
             {
-                float timeAvailable = PredictTrickTime(velocity);
+                float timeAvailable = jump.LaunchedOllie ? PredictTrickTime(velocity) : 0f;
                 foreach (AirTrickDefinition definition in airTricks)
                 {
                     if (definition.Kind != AirTrick.Frontflip || definition.Weight <= 0f ||
-                        !definition.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null)) continue;
+                        (jump.LaunchedOllie &&
+                         !definition.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null))) continue;
 
                     StartAirTrick(definition.Kind);
                     return;
