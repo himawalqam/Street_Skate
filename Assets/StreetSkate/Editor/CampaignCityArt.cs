@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.Linq;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
 using UnityEngine.SceneManagement;
 using UnityEngine.Tilemaps;
 using Object = UnityEngine.Object;
@@ -14,7 +15,8 @@ namespace StreetSkate.Editor
         private const string Folder = "Assets/StreetSkate/Art/City Rooftops/";
         private const string ReferenceFolder = "Assets/StreetSkate/Resources/Rooftop District/";
         private const float Storey = 1.85f;
-        private const float PuddleWidth = 4.2f;
+        private const float PuddleWidth = 7.2f;
+        private const float IceWidth = 4.2f;
 
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
         private static readonly Color[] StoneTints =
@@ -24,6 +26,25 @@ namespace StreetSkate.Editor
             new Color(0.87f, 0.96f, 1f),
             new Color(1f, 0.89f, 0.91f),
             new Color(0.74f, 0.81f, 0.97f)
+        };
+
+        private static readonly Color32[] SkyTints =
+        {
+            new Color32(255, 247, 239, 255), new Color32(248, 235, 218, 255),
+            new Color32(221, 245, 255, 255), new Color32(255, 229, 222, 255),
+            new Color32(211, 226, 255, 255)
+        };
+        private static readonly Color32[] SkylineTints =
+        {
+            new Color32(221, 223, 234, 234), new Color32(219, 213, 204, 236),
+            new Color32(187, 215, 230, 228), new Color32(232, 193, 213, 224),
+            new Color32(167, 187, 227, 215)
+        };
+        private static readonly Color32[] LightTints =
+        {
+            new Color32(255, 248, 234, 255), new Color32(255, 237, 220, 255),
+            new Color32(230, 248, 255, 255), new Color32(255, 227, 223, 255),
+            new Color32(215, 230, 255, 255)
         };
         private static readonly string[] PlantRooms = { "Tank loft", "Twin AC fan", "Tank walk", "Fan intake", "Tank service ladder" };
 
@@ -45,7 +66,7 @@ namespace StreetSkate.Editor
             end = LoadTile("End bay");
             service = LoadTile("Service bay");
             cornice = LoadTile("Capped bay");
-            water = LoadSprite("Roof puddle");
+            water = LoadSprite("Long roof puddle");
             ice = LoadSprite("Roof ice patch");
             fixtures = ReferenceSprites("Rooftop Props");
             truss = ReferenceSprites("Rooftop Supports")["Girder cross brace"];
@@ -74,7 +95,7 @@ namespace StreetSkate.Editor
                 importer.SaveAndReimport();
             }
             wallMaterial.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(infillPath);
-            wallMaterial.color = new Color(1.15f, 1.15f, 1.15f);
+            wallMaterial.color = new Color(1.06f, 1.06f, 1.06f);
             EditorUtility.SetDirty(wallMaterial);
             AssetDatabase.SaveAssetIfDirty(wallMaterial);
         }
@@ -122,9 +143,10 @@ namespace StreetSkate.Editor
             }
 
             SaveBackingMesh(blocks, masonry.Build(), route.gameObject.scene.name);
-            LayoutBackdrop(run, Districts[district], course.MainDecks[0][0].x, course.Finish.x, minY, maxY);
+            LayoutBackdrop(run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY);
             var districtArt = art.gameObject.AddComponent<RooftopDistrictArt>();
-            districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x));
+            float? firstPuddleX = stage == 1 ? course.Gates[0].transform.position.x - 8f : (float?)null;
+            districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x, firstPuddleX));
             return districtArt;
         }
 
@@ -191,19 +213,23 @@ namespace StreetSkate.Editor
             PutSprite(setback, "Setback parapet", brick.sprite, new Vector2(0f, -0.01f), 6.9f, 0.42f, -8, tint);
         }
 
-        private RooftopDistrictArt.SurfaceZone[] AddPuddles(Transform art, List<Vector3> flats, Bounds[] objects, float start, float finish)
+        private RooftopDistrictArt.SurfaceZone[] AddPuddles(Transform art, List<Vector3> flats, Bounds[] objects,
+            float start, float finish, float? firstPuddleX)
         {
             Transform surfaces = Child(art, "Puddles and ice patches", Vector2.zero);
             var zones = new List<RooftopDistrictArt.SurfaceZone>(4);
             var centers = new List<Vector2>(4);
             for (int i = 0; i < 4; i++)
             {
+                bool isWater = i % 2 == 0;
+                float width = isWater ? PuddleWidth : IceWidth;
                 float target = Mathf.Lerp(start, finish, 0.17f + 0.22f * i);
+                if (i == 0 && firstPuddleX.HasValue) target = firstPuddleX.Value;
                 float best = float.PositiveInfinity;
                 Vector2 center = default;
                 foreach (Vector3 flat in flats)
                 {
-                    float first = Mathf.Max(start + 12f, flat.x + 5.1f);
+                    float first = Mathf.Max(start + 12f, flat.x + width * 0.5f + 3f);
                     float last = Mathf.Min(finish - 12f, flat.y - 10.5f);
                     for (float x = first; x <= last; x += 1f)
                     {
@@ -217,11 +243,10 @@ namespace StreetSkate.Editor
                 }
 
                 if (float.IsPositiveInfinity(best)) continue;
-                bool isWater = i % 2 == 0;
-                zones.Add(new RooftopDistrictArt.SurfaceZone(center, PuddleWidth, isWater ? RooftopSurface.Water : RooftopSurface.Ice));
+                zones.Add(new RooftopDistrictArt.SurfaceZone(center, width, isWater ? RooftopSurface.Water : RooftopSurface.Ice));
                 centers.Add(center);
                 PutSprite(surfaces, isWater ? "Standing water" : "Frozen standing water", isWater ? water : ice,
-                    center - Vector2.up * 0.025f, PuddleWidth * 1.05f, 0.49f, 4, Color.white);
+                    center - Vector2.up * 0.025f, width, isWater ? 0.42f : 0.49f, 4, Color.white);
             }
             return zones.ToArray();
         }
@@ -281,20 +306,7 @@ namespace StreetSkate.Editor
 
         private void SaveBackingMesh(Transform blocks, Mesh mesh, string sceneName)
         {
-            const string meshFolder = "Assets/StreetSkate/Campaign/Track Geometry/";
-            string path = meshFolder + sceneName + " Masonry.asset";
-            Mesh previous = AssetDatabase.LoadAssetAtPath<Mesh>(path);
-            mesh.name = sceneName + " continuous rooftop walls";
-            if (previous == null)
-            {
-                AssetDatabase.CreateAsset(mesh, path);
-            }
-            else
-            {
-                EditorUtility.CopySerialized(mesh, previous);
-                Object.DestroyImmediate(mesh);
-                mesh = previous;
-            }
+            mesh = CampaignTrackBaker.SaveMesh(sceneName + " Masonry", mesh);
 
             GameObject wall = Child(blocks, "Walls fitted to the roof contours", Vector2.zero).gameObject;
             wall.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -306,23 +318,27 @@ namespace StreetSkate.Editor
             AssetDatabase.SaveAssetIfDirty(mesh);
         }
 
-        private static void LayoutBackdrop(RooftopRun run, string district, float start, float finish, float minY, float maxY)
+        private static void LayoutBackdrop(RooftopRun run, int districtIndex, int chapterAct, float start, float finish, float minY, float maxY)
         {
             var serialized = new SerializedObject(run);
             var sky = (SpriteRenderer)serialized.FindProperty("skyline").objectReferenceValue;
             var skyline = (SpriteRenderer)serialized.FindProperty("distanceLayer").objectReferenceValue;
             if (sky == null || skyline == null) throw new InvalidOperationException("Campaign scene is missing its backdrop renderers.");
 
-            float width = finish - start + 64f;
-            float height = Mathf.Max(24f, maxY - minY + 19f);
+            string district = Districts[districtIndex];
+            float width = finish - start + 78f;
+            float height = Mathf.Max(27f, maxY - minY + 23f);
             float x = (start + finish) * 0.5f;
-            float y = (minY + maxY) * 0.5f - 1.7f;
-            ConfigureSprite(sky, LoadSprite(district + " sky"), new Vector2(x, y), width, height, -50, Color.white);
+            float y = (minY + maxY) * 0.5f - 0.8f;
+            Color skyTint = Color.Lerp(SkyTints[districtIndex], LightTints[districtIndex], chapterAct * 0.12f);
+            ConfigureSprite(sky, LoadSprite(district + " sky"), new Vector2(x, y), width, height, -50, skyTint);
 
-            Sprite city = LoadSprite(district + " skyline");
-            ConfigureSprite(skyline, city, new Vector2(x, y + 3.1f), city.bounds.size.x, city.bounds.size.y, -40, Color.white);
+            Sprite city = LoadSprite(district + " skyline", fullRect: true);
+            float horizon = Mathf.Lerp(minY, maxY, 0.28f) + 3.7f;
+            ConfigureSprite(skyline, city, new Vector2(x + chapterAct * 3.7f, horizon), city.bounds.size.x, city.bounds.size.y,
+                -40, SkylineTints[districtIndex]);
             skyline.drawMode = SpriteDrawMode.Tiled;
-            float cityHeight = Mathf.Max(17f, height - 4f);
+            float cityHeight = Mathf.Clamp(height * 0.74f, 20f, 30f);
             float scale = cityHeight / city.bounds.size.y;
             skyline.transform.localScale = new Vector3(scale, scale, 1f);
             skyline.size = new Vector2(width / scale, city.bounds.size.y);
@@ -331,11 +347,20 @@ namespace StreetSkate.Editor
 
             Transform existing = sky.transform.parent.Find("Sun or moon");
             if (existing != null) Object.DestroyImmediate(existing.gameObject);
-            bool night = district == "Night";
-            float diameter = night ? 1.12f : 2.15f;
-            Color discTint = night ? new Color(0.85f, 0.95f, 1f) : Color.white;
+            bool night = districtIndex == Districts.Length - 1;
+            float diameter = night ? 1.22f : Mathf.Lerp(1.66f, 2.2f, districtIndex / 3f);
+            Color discTint = night ? new Color(0.78f, 0.88f, 1f, 0.94f) : LightTints[districtIndex];
             PutSprite(sky.transform.parent, "Sun or moon", LoadSprite("Sun disc"),
-                new Vector2(start + 18.6f, 4.35f), diameter, diameter, -45, discTint);
+                new Vector2(start + 19f + chapterAct * 7.2f, Mathf.Lerp(5.5f, 3.9f, districtIndex / 4f)),
+                diameter, diameter, -45, discTint);
+
+            foreach (GameObject root in run.gameObject.scene.GetRootGameObjects())
+            {
+                if (!root.TryGetComponent(out Light2D light) || light.lightType != Light2D.LightType.Global) continue;
+
+                light.color = LightTints[districtIndex];
+                light.intensity = Mathf.Lerp(1.04f, 0.88f, districtIndex / 4f) - chapterAct * 0.01f;
+            }
         }
 
         private static Tile LoadTile(string name)
@@ -353,24 +378,31 @@ namespace StreetSkate.Editor
             return tile;
         }
 
-        private static Sprite LoadSprite(string name)
+        private static Sprite LoadSprite(string name, bool fullRect = false)
         {
             string path = Folder + name + ".png";
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(path);
-            if (sprite != null) return sprite;
+            if (sprite != null && !fullRect) return sprite;
 
             if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
                 throw new InvalidOperationException("Missing city sprite " + path);
 
-            importer.textureType = TextureImporterType.Sprite;
-            importer.spriteImportMode = SpriteImportMode.Single;
-            importer.spritePixelsPerUnit = 128f;
-            importer.alphaIsTransparency = true;
-            importer.mipmapEnabled = false;
-            importer.filterMode = FilterMode.Bilinear;
-            importer.textureCompression = TextureImporterCompression.Uncompressed;
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
+            if (sprite != null && settings.spriteMeshType == SpriteMeshType.FullRect) return sprite;
+
+            if (sprite == null)
+            {
+                importer.textureType = TextureImporterType.Sprite;
+                importer.spriteImportMode = SpriteImportMode.Single;
+                importer.spritePixelsPerUnit = 128f;
+                importer.alphaIsTransparency = true;
+                importer.mipmapEnabled = false;
+                importer.filterMode = FilterMode.Bilinear;
+                importer.textureCompression = TextureImporterCompression.Uncompressed;
+                importer.ReadTextureSettings(settings);
+            }
+
             settings.spriteMeshType = SpriteMeshType.FullRect;
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();

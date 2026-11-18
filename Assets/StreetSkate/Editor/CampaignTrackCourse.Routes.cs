@@ -6,125 +6,81 @@ namespace StreetSkate.Editor
     {
         private void FirstPush()
         {
-            Segment("按住加速滑行，到黄色平台时按住再松开跳跃键。", false, new Vector2(8f, 1.3f));
+            Segment("按住加速。先在矮台试跳，看到三支箭头就准备越过黄栏。", false, new Vector2(8f, 1.3f));
             UpperDeck("Practice curb", cursor + new Vector2(6f, 0.42f), cursor + new Vector2(9.4f, 0.42f));
-            Flat(13f);
+            Flat(18f);
+            FinaleHurdle(0.45f);
             Roller(15f, 0.85f);
             Flat(8f);
 
-            Segment("跳上低滑杆，在屋顶断口前再次起跳。", false, new Vector2(13f, 1.15f), 6f);
+            Segment("低滑杆是练习支线。到断口前保持速度，按住跳跃键蓄力，在条纹前松手。", false, new Vector2(13f, 1.15f), 6f);
             Rail("Low practice rail", cursor + new Vector2(6f, 0.7f), cursor + new Vector2(20f, 0.72f), cursor.y);
             Flat(21.15f);
-            Gap(3.15f, 0.15f, 14f);
+            Gap(2.1f, 0.32f, 17f);
         }
 
         private void RailSchool()
         {
-            Segment("短跳越过黄色路障。", false, new Vector2(10f, 0.5f), checkpoint: false);
+            Segment("短跳越过黄色路障，沿坡道滑上屋顶。", false, new Vector2(10f, 0.5f), checkpoint: false);
             Flat(10f);
             RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.57f);
-            RailSchoolTakeoff(cursor - Vector2.right * 0.85f);
-            Flat(10f);
-            Slope(12f, 1.3f);
-            Flat(6.55f);
+            RailSchoolTakeoff(cursor - Vector2.right * 2.2f);
+            QuietFlat(3.4f);
+            ArcSlope(24.5f - cursor.x, -0.55f);
+            ArcSlope(38.212f - cursor.x, 2.65f);
+            Slope(44.66f - cursor.x, 1.973f - cursor.y);
 
-            Segment("跳上金色楼梯滑杆，再从杆端跳上雨棚。", true,
-                new Vector2(22f, 1.2f), 6f, checkpoint: false);
-            Flat(7f);
+            Segment("可以滑下等高楼梯，也可以上金色滑杆。过巷道前先蓄力。", true,
+                new Vector2(22f, 1.2f), 6f);
+            Flat(51.166f - cursor.x);
             Vector2 crest = cursor;
             Vector2 railTakeoff = crest + new Vector2(-4.9f, 0f);
             RailSchoolTakeoff(railTakeoff + Vector2.right * 0.9f);
-            Stairs(8, 0.23f, 0.94f, bevel: 0.45f, treadDropShare: 0.39f);
+            const float stairFloor = -0.2803f;
+            const int steps = 3;
+            Stairs(steps, (crest.y - stairFloor) / steps, 1.384f);
             Surface rail = Rail("Gold stair rail", crest + new Vector2(-1.5f, 0.96f),
-                cursor + new Vector2(1.55f, 0.96f), cursor.y);
+                new Vector2(60.62f, stairFloor + 0.96f), stairFloor);
             RailSchoolTakeoff(rail.End, -10f);
-            Flat(1.8f);
-            Crossing alley = Gap(6.1f, 0.2f, 16f);
-            Surface awning = UpperDeck("Gold awning", alley.Landing + new Vector2(-0.65f, 1.9f),
-                alley.Landing + new Vector2(7.1f, 1.9f), new Color32(249, 226, 167, 255));
+            Flat(66.70786f - cursor.x);
+            MarkGapTakeoff(true, true);
+            Crossing alley = GapTo(new Vector2(73.209465f, -0.65f), 18f);
+            Surface awning = UpperDeck("Gold awning", alley.Landing + new Vector2(-0.4f, 1.42f),
+                alley.Landing + new Vector2(7.1f, 1.42f), new Color32(249, 226, 167, 255));
             Rail("Bonus rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
                 awning.End + new Vector2(10.25f, -0.38f), alley.Landing.y);
             Flat(13f);
 
-            Segment("闸门前刹车，沿箭头加速通过钢制圆环。", true, new Vector2(45f, 2.6f));
-            Flat(10f);
+            Segment("黄灯减速。过闸后持续推板过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
+            Flat(107.6f - cursor.x);
             RailSchoolGate(cursor);
-            Flat(5f);
-            Bowl(2.1f, 8f, 3f, 8f);
+            QuietFlat(110.0f - cursor.x);
+            RailSchoolBowl(new Vector2(128.882324f, -9.593859f), 1.2f, 147.72f);
             BoostLoop(2.65f, false);
-            Flat(9f);
 
-            Segment("出环后刹车，短跳到中层平台，再蓄力跳上高屋顶。", true,
-                new Vector2(28f, 0.6f));
-            Plate(cursor + Vector2.right * 1.4f);
-            Slope(10f, -0.62f);
-            Flat(8f);
-            Crossing middle = Gap(4.15f, 0.38f, 8.5f);
-            Crossing final = Gap(6.55f, -0.40f, 14f);
-            RailSchoolTakeoff(middle.Lip);
-            RailSchoolTakeoff(final.Lip);
-
-            RailSchoolWorkshop();
-            RailSchoolRailBridge();
-            RailSchoolFinalRun();
+            Segment("出环后沿缓坡落到低屋顶，蓄力跳上对面。", false, new Vector2(14f, 0.65f));
+            QuietFlat(177.92627f - cursor.x);
+            ArcSlope(182.238037f - cursor.x, -2.02907944f - cursor.y);
+            Slope(188.02739f - cursor.x, -1.94810855f - cursor.y);
+            MarkGapTakeoff(true, true);
+            GapTo(new Vector2(195.37813f, -1.3700001f), 16f);
         }
 
-        private void RailSchoolWorkshop()
+        private void RailSchoolBowl(Vector2 bottom, float floorWidth, float exitX)
         {
-            Segment("越过车间的两道路障，再跳上高处的检修屋顶。", true, new Vector2(37f, 0.6f));
-            Slope(10f, 0.95f);
-            Stairs(7, 0.14f, 1.3f, bevel: 0.48f, treadDropShare: 0.24f);
-            Slope(4.9f, 0.03f);
-            Flat(8f);
-            RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.57f);
-            RailSchoolTakeoff(cursor - Vector2.right * 0.85f);
-            Flat(13f);
-            RailSchoolBarrier("High red hurdle", cursor, 0.92f, 1.08f);
-            RailSchoolTakeoff(cursor - Vector2.right * 1.1f);
-            Flat(12f);
-            Crossing roof = Gap(5.2f, -0.48f, 15f);
-            RailSchoolTakeoff(roof.Lip);
-        }
-
-        private void RailSchoolRailBridge()
-        {
-            Segment("沿上坡滑杆转移到桥面。", true, new Vector2(43f, 1.4f));
-            Roller(14f, 0.52f);
-            Flat(11f);
-            Vector2 takeoff = cursor;
-            RailSchoolTakeoff(takeoff + Vector2.right);
-            Surface rail = Rail("Bridge approach rail", takeoff + new Vector2(4.2f, 1.0f),
-                takeoff + new Vector2(18f, 1.8f), takeoff.y);
-            Flat(18.5f);
-            Crossing bridge = Gap(4.95f, -0.28f, 17f);
-            UpperDeck("Rail bridge landing", bridge.Landing + new Vector2(-0.2f, 1.12f),
-                bridge.Landing + new Vector2(8.8f, 1.12f), new Color32(249, 226, 167, 255));
-            RailSchoolTakeoff(rail.End, 3f);
-            Flat(10f);
-        }
-
-        private void RailSchoolFinalRun()
-        {
-            Segment("连续三跳：长跳过沟、短跳上屋顶，再跳向终点。", true,
-                new Vector2(34f, 1.2f));
-            Slope(18f, -1f);
-            Flat(9f);
-            Crossing trench = Gap(6.7f, 0.15f, 19f);
-            Roller(12f, 0.54f);
-            Flat(4f);
-            Crossing landing = Gap(4.35f, 0.25f, 9.2f);
-            Crossing finish = Gap(6.8f, -0.45f, 16f);
-            RailSchoolTakeoff(trench.Lip);
-            RailSchoolTakeoff(landing.Lip);
-            RailSchoolTakeoff(finish.Lip);
+            float rim = cursor.y;
+            ArcSlope(bottom.x - floorWidth * 0.5f - cursor.x, bottom.y - rim);
+            Flat(floorWidth, track: true);
+            ArcSlope(exitX - cursor.x, rim - bottom.y);
+            Plate(cursor);
         }
 
         private void RooftopSteps()
         {
-            Segment("沿长坡加速，越过浅沟。", true, new Vector2(19f, -1.1f));
+            Segment("沿长坡加速，在箭头前准备蓄力，接近断口时松手。", true, new Vector2(19f, -1.1f));
             Slope(18f, -1.65f);
             Flat(4f);
-            Gap(3.2f, 0.2f, 11f, 0.85f);
+            Gap(2.85f, 0.35f, 16f);
             Flat(5f);
 
             Segment("在坡顶起跳上高屋顶，低处还有一条平台路线。", true, new Vector2(18f, 1.2f), 9f);
@@ -161,12 +117,12 @@ namespace StreetSkate.Editor
                 cursor + new Vector2(12.9f, 0.85f));
             Slope(12.5f, 0.58f);
             Flat(3.6f);
-            Gap(3.4f, 0.35f, 14f, -0.52f);
+            Gap(4.95f, 0.35f, 14f, -0.52f);
         }
 
         private void LoadingDocks()
         {
-            Segment("沿装卸坡道滑行，在标记处短跳。", false, new Vector2(22f, -0.75f));
+            Segment("沿装卸坡道提速，蓄力后在靠近断口的箭头处起跳。", false, new Vector2(22f, -0.75f));
             Slope(16f, -1.45f);
             Flat(6f);
             Gap(3.25f, 0.24f, 11f);
@@ -179,12 +135,12 @@ namespace StreetSkate.Editor
             Segment("从货台沿坡道下滑，在条纹边缘起跳。", false,
                 new Vector2(9f, 0.7f), checkpoint: false);
             Slope(8f, 0.63f);
-            Gap(3.95f, 0.28f, 15f);
+            Gap(4.85f, 0.28f, 15f);
         }
 
         private void CraneYard()
         {
-            Segment("沿起重机路线下滑，留意短缺口后的落点。", true, new Vector2(18f, -0.8f));
+            Segment("沿起重机路线下滑，先蓄力再跳向对面的宽屋顶。", true, new Vector2(18f, -0.8f));
             Slope(18f, -1.3f);
             Gap(3.15f, 0.26f, 12f);
             Roller(15f, 0.7f);
@@ -194,7 +150,7 @@ namespace StreetSkate.Editor
 
             Segment("保持速度滑向龙门架，高处路线以金色标出。", true,
                 new Vector2(8f, 1.3f), checkpoint: false);
-            Crossing bridge = Gap(3.9f, 0.13f, 15f);
+            Crossing bridge = Gap(4.8f, 0.13f, 15f);
             UpperDeck("Upper gantry span", bridge.Landing + new Vector2(-0.35f, 1.31f),
                 bridge.Landing + new Vector2(13f, 0.89f));
             Slope(13f, 0.7f);
@@ -213,13 +169,13 @@ namespace StreetSkate.Editor
                 start + new Vector2(17f, 1.61f), start.y - 0.6f);
             Slope(17f, -0.68f);
             Flat(1.4f);
-            Crossing scaffold = Gap(3.3f, 0.12f, 13f, 0.7f);
+            Crossing scaffold = Gap(3.3f, 0.12f, 17f);
             UpperDeck("Angled scaffold exit", scaffold.Landing + new Vector2(0f, 1.66f),
                 scaffold.Landing + new Vector2(11.1f, 0.92f));
 
             Segment("下脚手架后跳过巷道。", false, new Vector2(9f, 0.65f), checkpoint: false);
             Flat(5.8f);
-            Gap(3.5f, 0.65f, 14f, -0.52f);
+            Gap(4.4f, 0.65f, 14f, -0.52f);
         }
 
         private void ShiftChange()
@@ -231,7 +187,7 @@ namespace StreetSkate.Editor
             Segment("在货台前段落地，保持速度冲向下一面墙。", true,
                 new Vector2(47f, 1f), checkpoint: false);
             Flat(3.5f);
-            WallTransfer(4.15f, 3.85f, 12.2f, 1.57f, 1.05f, -0.3f, 15f);
+            WallTransfer(3.8f, 3.4f, 16f, 1.63f, 0.9f, -0.3f, 18f);
 
             Segment("从最后一座货台跳过装卸沟。", false, new Vector2(6f, 0.8f), checkpoint: false);
             Flat(3.7f);
@@ -254,7 +210,7 @@ namespace StreetSkate.Editor
             Flat(6.7f);
 
             Segment("越过水面，沿斜堤回到岸上。", true, new Vector2(8f, 0.7f), checkpoint: false);
-            Gap(4f, 0.2f, 15f, 1.21f);
+            Gap(4f, 0.2f, 15f, 1.21f, slopedLanding: true);
             Flat(5f);
         }
 
@@ -266,13 +222,12 @@ namespace StreetSkate.Editor
             Gap(3.55f, 0.1f, 12f);
             Slope(9f, 0.62f);
 
-            Segment("在最高点跳上高桥，低处需要连续两次短跳。", true,
+            Segment("在坡丘跳上高桥。走低处时，第一跳落稳后立即准备第二跳。", true,
                 new Vector2(18f, 1.7f), 7f);
             Roller(14f, 1.32f);
-            Vector2 lowLip = cursor;
-            UpperDeck("Broken bridge upper deck", lowLip + new Vector2(-3.4f, 2.17f),
-                lowLip + new Vector2(11.9f, 1.81f));
-            Gap(3.25f, 0.7f, 8.15f);
+            Crossing bridge = Gap(3.25f, 0.7f, 8.15f);
+            UpperDeck("Broken bridge upper deck", bridge.Lip + new Vector2(-3.4f, 2.17f),
+                new Vector2(bridge.Landing.x + 6.9f, bridge.Lip.y + 1.81f));
 
             Segment("从断桥跳到岸边滑杆，也可以走最后一块低平台。", true,
                 new Vector2(10f, 1.15f), checkpoint: false);
@@ -293,8 +248,8 @@ namespace StreetSkate.Editor
                 new Vector2(18f, 0.25f), 7f);
             Flat(7f);
             Vector2 edge = cursor;
-            Surface first = Rail("High container connector", edge + new Vector2(2.3f, -0.38f),
-                edge + new Vector2(10.55f, -0.66f), edge.y - 2.6f);
+            Surface first = Rail("High container connector", edge + new Vector2(2.3f, 0.90f),
+                edge + new Vector2(10.55f, 0.48f), edge.y - 2.6f);
             Slope(9f, -2.45f);
             Flat(4.2f);
             Surface second = Rail("Low container connector", first.End + new Vector2(2.45f, -0.55f),
@@ -313,7 +268,7 @@ namespace StreetSkate.Editor
             Segment("沿港口坡道下滑，跳过第一道检修水道。", true, new Vector2(26f, -1.2f));
             Slope(19f, -1.45f);
             Flat(6f);
-            Gap(3.55f, 0.25f, 14f, 0.65f);
+            Gap(3.55f, 0.25f, 17f);
 
             Segment("高速离开碗池，跳上圆环助跑道。", true, new Vector2(49f, 4.3f), 30f);
             Bowl(3.2f, 13f, 5f, 10.8f);
@@ -342,7 +297,7 @@ namespace StreetSkate.Editor
                 roof + new Vector2(19.2f, -0.26f), cursor.y);
 
             Segment("跳过庭院，落到倾斜的屋顶。", true, new Vector2(7f, 0.1f), checkpoint: false);
-            Crossing court = Gap(4.25f, 0.18f, 18f, 0.8f);
+            Crossing court = Gap(4.25f, 0.18f, 18f, 0.8f, slopedLanding: true);
             UpperDeck("Courtyard sloping roof", court.Landing + new Vector2(-0.26f, 1.65f),
                 court.Landing + new Vector2(11.2f, 1.07f));
             Flat(6f);
@@ -389,7 +344,7 @@ namespace StreetSkate.Editor
         private void LastLight()
         {
             Segment("滑过深碗池，保持速度驶上宽屋顶。", true, new Vector2(22f, -4.5f));
-            Bowl(4.85f, 17f, 7.5f, 15.1f);
+            Bowl(4.55f, 17f, 7.5f, 16.8f);
             Flat(9f);
 
             Segment("坡道通向圆环助跑道，下方是主赛道。", true, new Vector2(28f, 4.75f), 9f);
@@ -422,8 +377,9 @@ namespace StreetSkate.Editor
             Rail("Neon upper rail", first.End + new Vector2(3.35f, 0.63f),
                 first.End + new Vector2(15.9f, 0.41f), lane.Landing.y);
 
-            Segment("从第二根滑杆跳向倾斜的人行桥。", true, new Vector2(9f, 1.45f), checkpoint: false);
-            Crossing street = Gap(3.7f, 0.17f, 15.1f, 0.72f);
+            Segment("沿第二根滑杆前进，落稳后跳向人行桥。", true, new Vector2(9f, 1.45f));
+            Flat(6.5f);
+            Crossing street = Gap(3.7f, 0.17f, 17f);
             UpperDeck("Sloped footbridge", street.Landing + new Vector2(-0.18f, 1.95f),
                 street.Landing + new Vector2(11.8f, 1.05f));
         }
@@ -438,7 +394,7 @@ namespace StreetSkate.Editor
             Segment("上层货台较短，落地后继续冲向第二面墙。", true,
                 new Vector2(16f, 3.5f), checkpoint: false);
             Slope(8f, 0.82f);
-            WallTransfer(4.35f, 5.4f, 14.5f, 1.58f, 0.74f, -0.53f, 13f, 12.5f);
+            WallTransfer(4.35f, 5.4f, 14.5f, 1.58f, 0.74f, -0.53f, 13f, 16.5f);
 
             Segment("上层平台跨过沟渠，走低处坡道时需要起跳。", true,
                 new Vector2(10f, 0.35f), checkpoint: false);
@@ -465,13 +421,11 @@ namespace StreetSkate.Editor
 
         private void MidnightRun()
         {
-            Segment("滑入碗池，留意下层助跑道和前方的高架圆环。", true, new Vector2(19f, -3.3f));
-            Slope(17f, -3.9f);
-            Flat(7f);
+            Segment("持续推板滑入深碗池，保持出池速度。", true, new Vector2(19f, -5.9f));
+            Bowl(5.25f, 17f, 7f, 15.8f);
 
             Segment("出碗池后跳上圆环，或滑向墙面助跑道。", true,
-                new Vector2(34f, 5f), 16f);
-            Slope(13.8f, 3.9f);
+                new Vector2(21f, 4.7f), 6f);
             BoostLoop(3.23f, true);
             Flat(5f);
 
@@ -482,7 +436,7 @@ namespace StreetSkate.Editor
             Vector2 highEnd = cursor + new Vector2(10.7f, 0.78f);
             UpperDeck("Final high roof", highStart, highEnd);
             landings.Add(highStart);
-            Gap(3.65f, 0.05f, 16.2f, 0.4f);
+            Gap(3.65f, 0.05f, 16.2f, 0.4f, slopedLanding: true);
         }
     }
 }

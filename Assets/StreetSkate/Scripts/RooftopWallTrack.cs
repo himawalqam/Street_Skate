@@ -6,9 +6,11 @@ namespace StreetSkate
     {
         [SerializeField] private EdgeCollider2D surface;
         [SerializeField] private Vector2 launchLip;
+        [SerializeField, Min(0f)] private float boostSpeed;
 
         public EdgeCollider2D Surface => surface;
         public Vector2 LaunchLip => transform.TransformPoint(launchLip);
+        internal float BoostSpeed => boostSpeed;
 
         public bool Contains(float x)
         {

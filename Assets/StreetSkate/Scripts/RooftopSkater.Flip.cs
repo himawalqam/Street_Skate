@@ -20,6 +20,8 @@ namespace StreetSkate
         [SerializeField, Min(0f)] private float flipLaunchUpward = 2.2f;
         [SerializeField, Range(0f, 1f)] private float flipLaunchSpeedFalloff = 0.4f;
 
+        private const float RollingPitchResponse = 30f;
+
         public bool FlipBailed { get; private set; }
 
         private bool IsSomersaultPose
@@ -42,8 +44,17 @@ namespace StreetSkate
             return Vector2.Angle(body.GetRelativeVector(boardUp), normal) > flipLandingTolerance;
         }
 
-        private void ApplyBoardAlignment(bool grounded, Vector2 normal)
+        private void ApplyBoardAlignment(bool grounded, Vector2 normal, Vector2 surfaceNormal, float step)
         {
+            if (grounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled)
+            {
+                // 用当前接触面调整板头，只滤掉折线接缝处的小幅跳变。
+                float pitch = Mathf.Atan2(-surfaceNormal.x, surfaceNormal.y) * Mathf.Rad2Deg;
+                float blend = 1f - Mathf.Exp(-RollingPitchResponse * step);
+                body.MoveRotation(Mathf.LerpAngle(body.rotation, pitch, blend));
+                return;
+            }
+
             float targetAngle = grounded ? Mathf.Atan2(-normal.x, normal.y) * Mathf.Rad2Deg : LandingSlope();
             float stiffness = grounded ? groundAlignStiffness : airAlignStiffness;
             float damping = grounded ? groundAlignDamping : airAlignDamping;

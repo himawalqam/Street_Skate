@@ -8,6 +8,7 @@ namespace StreetSkate
         [SerializeField] private Animator animator;
         [SerializeField] private Transform visual;
         [SerializeField] private Collider2D[] rails = System.Array.Empty<Collider2D>();
+        [SerializeField] private Collider2D[] transferRails = System.Array.Empty<Collider2D>();
         [SerializeField] private Collider2D[] barriers = System.Array.Empty<Collider2D>();
         [SerializeField, Min(0.1f)] private float chargeDuration = 0.7f;
         [SerializeField, Min(0.1f)] private float shortJump = 6.6f;
@@ -340,7 +341,8 @@ namespace StreetSkate
                 if (loopFalling)
                 {
                     jump.UpdateSupport(false, false, JumpBoardPosition.y, body.velocity.y, false, step);
-                    UpdateAirTrick(!LoopFallImpact, brakeHeld, !wasLoopFalling, body.velocity);
+                    bool requestedFlip = jump.ConsumeTrickRequest(!LoopFallImpact);
+                    UpdateAirTrick(!LoopFallImpact, brakeHeld, !wasLoopFalling, body.velocity, requestedFlip);
                     SetPose(SelectAirPose());
                 }
                 else
@@ -363,9 +365,11 @@ namespace StreetSkate
 
             Vector2 velocity = body.velocity;
             Collider2D rail = FindRail(contactCount, out Vector2 rawNormal);
+            if (GrindingRail != null && rail == null) fallingFromRail = true;
+
             RooftopLift lift = null;
             bool supported = rail == null && (railSchoolMotion
-                ? FindRailSchoolDeck(contactCount, out rawNormal)
+                ? FindRailSchoolDeck(contactCount, step, out rawNormal)
                 : FindDeck(out rawNormal, out lift, wall?.Surface));
 
             // ── 坡面法线时间平滑 ──
@@ -397,6 +401,7 @@ namespace StreetSkate
             bool leavingDeck = jump.LaunchedOllie && jump.AirTime < 0.1f && supportSpeed > liftSpeed + 0.05f;
             bool grounded = rail != null || supported && !leavingDeck &&
                 (wasGrounded || supportSpeed <= liftSpeed + supportTolerance);
+            if (grounded) fallingFromRail = false;
 
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
             bool wasAirborne = jump.IsAirborne;
@@ -489,6 +494,14 @@ namespace StreetSkate
                     }
                 }
 
+                if (wall != null && wall.BoostSpeed > 0f && driveDirection > 0 && !braking)
+                {
+                    Vector2 boostTangent = new Vector2(rawNormal.y, -rawNormal.x);
+                    float speedOnRamp = Vector2.Dot(velocity, boostTangent);
+                    float boosted = Mathf.MoveTowards(speedOnRamp, wall.BoostSpeed, 32f * step);
+                    velocity += boostTangent * (boosted - speedOnRamp);
+                }
+
                 if (lift != null) velocity.y = liftSpeed;
             }
             else if (wall == null && !braking && driveDirection != 0 && velocity.x * driveDirection < 3.8f)
@@ -502,6 +515,7 @@ namespace StreetSkate
                 ReportAirTrick(caughtTrick, BoardTrickCaught);
             }
 
+            bool requestedAirFlip = jump.ConsumeTrickRequest(!grounded && !IsGuided);
             bool launchedThisStep = !HitBarrier && TryLaunchJump(ref velocity, normal, grounded, liftSpeed);
             if (launchedThisStep)
             {
@@ -519,10 +533,9 @@ namespace StreetSkate
             body.velocity = velocity;
             approachVelocity = velocity;
             if (grounded && loopApproach != null) BoostLoopApproach(loopApproach, step);
-            bool freeAir = !grounded && (rail == null || launchedThisStep) && !IsGuided &&
-                (wall == null || body.position.x >= wall.LaunchLip.x);
-            UpdateAirTrick(freeAir, brakeHeld, !wasAirborne, velocity);
-            ApplyBoardAlignment(grounded, normal);
+            bool freeAir = !grounded && !IsGuided;
+            UpdateAirTrick(freeAir, brakeHeld, !wasAirborne, velocity, requestedAirFlip);
+            ApplyBoardAlignment(grounded, normal, rawNormal, step);
             approachSpeed = velocity.x;
             if (!trackControls && Mathf.Abs(velocity.x) > 0.18f) FacingDirection = Mathf.Sign(velocity.x);
             float speed = Mathf.Abs(velocity.x);
@@ -607,15 +620,31 @@ namespace StreetSkate
 
         private Collider2D FindRail(int contactCount, out Vector2 normal)
         {
+            Vector2 board = TrackPosition;
             for (int index = 0; index < contactCount; index++)
             {
                 ContactPoint2D contact = contacts[index];
                 // Contacts from the effector can include the rider's sides while passing underneath.
-                bool deckAboveContact = TrackPosition.y >= contact.point.y - 0.09f;
+                bool deckAboveContact = board.y >= contact.point.y - 0.09f;
                 if (deckAboveContact && contact.normal.y >= 0.65f && System.Array.IndexOf(rails, contact.collider) >= 0)
                 {
                     normal = contact.normal;
                     return contact.collider;
+                }
+            }
+
+            // Keep an established transfer grind stable through a brief contact gap.
+            if (GrindingRail != null && body.velocity.y < 1f && System.Array.IndexOf(transferRails, GrindingRail) >= 0)
+            {
+                PhysicsScene2D physics = gameObject.scene.GetPhysicsScene2D();
+                int hitCount = physics.Raycast(board + Vector2.up * 0.05f, Vector2.down, 0.16f, groundFilter, groundHits);
+                for (int index = 0; index < hitCount; index++)
+                {
+                    RaycastHit2D hit = groundHits[index];
+                    if (hit.collider != GrindingRail || hit.distance <= 0f || hit.normal.y < 0.65f) continue;
+
+                    normal = hit.normal;
+                    return GrindingRail;
                 }
             }
 
