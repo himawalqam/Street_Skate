@@ -133,7 +133,7 @@ namespace StreetSkate.Editor
             Flat(507.0f - cursor.x);
             RooftopStepsGap("Rideable deck10", new Vector2(515.208f, -2.333f), 521.5f, charged: true);
 
-            Segment("跨上短屋顶后尽快准备下一跳，最后一跳落到终点屋顶。", true,
+            Segment("跨上短屋顶后尽快准备下一跳，落到低屋顶后继续向前。", true,
                 new Vector2(32f, 1f), checkpoint: false);
             ArcSlope(540.905f - cursor.x, -2.183f - cursor.y);
             Flat(550.839f - cursor.x);
@@ -142,6 +142,69 @@ namespace StreetSkate.Editor
             Flat(567.55f - cursor.x);
             RooftopStepsGap("Rideable deck13", new Vector2(577.029f, -2.289f), 590.373f, charged: true);
             Flat(595.820f - cursor.x);
+        }
+
+        private void ExtendRooftopSteps(float runoutStart, float demand)
+        {
+            Segment("红灯先刹车，闸门抬起后再全速通过。出闸准备跳上高屋顶。", true,
+                new Vector2(16f, 2.5f));
+            QuietFlat(601.820f - cursor.x);
+            Flat(611.820f - cursor.x);
+            TimingGate(cursor, 17.5f, 0.25f, covered: true);
+            Flat(625f - cursor.x);
+            RooftopStepsGap("Rideable deck14", new Vector2(633.2f, -1.739f), 635.8f, charged: true);
+            Segment("先落稳，再沿上坡推板进入下一跳。过断口后缩短蓄力，落到金杆上。", true,
+                new Vector2(14f, 1.1f), checkpoint: false);
+            ArcSlope(642.8f - cursor.x, 0.65f);
+            QuietFlat(645f - cursor.x);
+            RooftopStepsGap("Rideable deck - Precision roof", new Vector2(653.9f, -2.139f), 665f, charged: true);
+
+            Segment("蓄到约三分之一，贴近最后一支箭头时跳上金杆。落杆后立即蓄力，从杆尾跳上右侧屋顶。", true,
+                new Vector2(24f, 1.4f), checkpoint: false);
+            Flat(675f - cursor.x);
+            BuildRailBridge(demand, releaseOffset: 0.8f);
+            Segment("先跳上窄屋顶。落地后立即蓄力，贴近边缘时再跳。", true, new Vector2(18f, 1.1f));
+            Flat(715f - cursor.x);
+            RooftopStepsGap("Rideable deck - Rail bridge exit", new Vector2(722.7f, 0.053f), 732.5f, charged: true);
+            RooftopStepsGap("Rideable deck - Narrow rooftop", new Vector2(741.6f, -0.847f), 752f, charged: true);
+
+            Segment("中等蓄力上第一根滑杆。到杆尾跳向第二根，再从第二根杆尾跳上屋顶。", true,
+                new Vector2(27f, 2f));
+            Flat(761f - cursor.x);
+            BuildRooftopStepsRailRelay();
+            Segment("先用短跳越过黄栏。落地马上蓄力，贴边长跳上高台。", true,
+                new Vector2(14f, 1.4f), checkpoint: false);
+            Flat(811.8f - cursor.x);
+            FinaleHurdle(0.76f);
+            Flat(824f - cursor.x);
+
+            Segment("最后三跳。坡口的落点有高有低，落稳后再准备下一跳。", true, new Vector2(20f, 1.2f),
+                checkpoint: false);
+            RooftopStepsGap("Rideable deck - Rail relay exit", new Vector2(833.15f, 1.603f), 841.3f, charged: true);
+            ArcSlope(848.6f - cursor.x, -0.60f);
+            QuietFlat(851f - cursor.x);
+            RooftopStepsGap("Rideable deck - High parapet", new Vector2(859.45f, 0.903f), 866.5f, charged: true);
+            ArcSlope(877.4f - cursor.x, 0.48f);
+            QuietFlat(880f - cursor.x);
+            RooftopStepsGap("Rideable deck - Final crossing", new Vector2(889.45f, 1.053f), runoutStart, charged: true);
+        }
+
+        private void BuildRooftopStepsRailRelay()
+        {
+            Vector2 lip = cursor;
+            Surface first = Rail("Rooftop relay - first rail", lip + new Vector2(2.7f, 0.96f),
+                lip + new Vector2(13.4f, 0.38f), lip.y - 4.5f);
+            Surface second = Rail("Rooftop relay - second rail", lip + new Vector2(20.3f, 1.64f),
+                lip + new Vector2(28.9f, 1.43f), lip.y - 4.5f);
+            TransferRails.Add(first.Collider);
+            TransferRails.Add(second.Collider);
+            GapArrow(4.35f);
+            GapArrow(0.8f);
+            Arrow(first.End - new Vector2(0.85f, 0.14f), -3f);
+            Arrow(second.End - new Vector2(0.78f, 0.14f), -1.5f);
+            Vector2 landing = lip + new Vector2(36.3f, 1.85f);
+            FrameTerrain(lip.x - 12f, landing.x + 4f, lip.y - 1f, landing.y + 2.7f, 8.6f, 0.28f);
+            GapTo(landing, 13.2f, tagHeight: 0.6f, deckName: "Rideable deck - Rail relay approach");
         }
 
         private void RooftopStepsGap(string deckName, Vector2 landing, float runwayEnd, bool charged = false)
@@ -161,26 +224,125 @@ namespace StreetSkate.Editor
             FrameTerrain(entry.x - 5f, exit.x + 2f, bottom.y, Mathf.Max(entry.y, exit.y) + 1.4f, 7.55f, 0.23f);
         }
 
-        private void MorningCircuit()
+        private void MorningCircuit(float runoutStart)
         {
-            Segment("保持速度穿过 U 形碗池，滑向宽屋顶。", true, new Vector2(18f, -2f));
-            Bowl(2.8f, 14f, 7f, 13f);
-            Flat(11f);
+            Segment("持续推蹬通过深碗。出碗后开始蓄力，在钢制跳台边缘松手。", true, new Vector2(47f, -9f));
+            QuietFlat(20f - cursor.x);
+            RooftopStepsBowl(new Vector2(53f, -13.5f), new Vector2(86.6f, 0.25f));
+            QuietFlat(91f - cursor.x);
+            MorningLaunch(8.4f, 1.45f, 12.1f, 2.10f, 124f, 8.7f);
 
-            Segment("冲向碗池出口上方的金色滑杆，或沿下层弯道通过。", true, new Vector2(27f, 0.55f), 22f);
-            Bowl(2.6f, 11f, 5f, 9.6f);
+            Segment("加速过第一环，看到闸门红灯就提前刹车。闸门打开后再加速。", true, new Vector2(21f, 4f));
+            QuietFlat(129.5f - cursor.x);
+            BoostLoop(2.8f, false);
+            QuietFlat(174f - cursor.x);
+            TimingGate(cursor, 22f, 0.25f, covered: true);
+            QuietFlat(180f - cursor.x);
+            Segment("先轻点跳过小缝，落到窄台就开始蓄力，贴边跳过下一道宽断口。", true,
+                new Vector2(14f, 1.5f), checkpoint: false);
+            // Preserve the hand-edited target's start and horizontal span with a clean collider.
+            Flat(188.6f - cursor.x);
+            MorningNarrowTransfer(2.25f, 0.55f, 6.794f, 11.9f, 2.20f, 220f, "Rideable deck1", "Rideable deck2");
+
+            Segment("第二环靠下坡速度。全程推蹬，出环后保持速度冲上跳台。", true, new Vector2(54f, 4f));
+            QuietFlat(229f - cursor.x);
+            GravityLoop(3.1f, false);
+            QuietFlat(300.5f - cursor.x);
+            MorningLaunch(11.5f, 2f, 13.8f, 1.4f, 331f, 9.6f);
+
+            Segment("进窄台前点刹。小缝用轻跳，落稳后立刻蓄力跨过第二道。", true, new Vector2(25f, 1.3f));
+            Flat(354f - cursor.x);
+            MorningNarrowTransfer(2.5f, 0.65f, 6.35f, 12.3f, 2.6f, 382f);
+
+            ExtendMorningCircuit();
+
+            Segment("最后两环连在深碗底。出环后借背坡提速，到终段跳台边缘松手。", true, new Vector2(51f, -9f));
+            QuietFlat(runoutStart - 123.717f - cursor.x);
+            Vector2 rim = cursor;
+            ArcSlope(32f, -14.25f);
+            Flat(1.5f, track: true);
+            float radius = LoopRadius(3.2f);
+            SteelLoop(cursor, rim.x + 5f, radius, 0f);
+            Flat(radius + 4.7f, track: true);
+            QuietFlat(1.4f);
+            BoostLoop(3.35f, false);
+            ArcSlope(rim.x + 84.2f - cursor.x, 8.4f);
+            ArcSlope(13.5f, -3.8f);
+            FrameTerrain(rim.x - 6f, rim.x + 104f, rim.y - 14.25f, rim.y + 1.8f, 9.2f, 0.22f);
+            MorningLaunch(8.5f, 1.8f, 14.8f, 2.35f, runoutStart, 10.7f);
+        }
+
+        private void ExtendMorningCircuit()
+        {
+            Segment("短跳过两道黄栏。第二道落地后沿背坡加速，在跳台末端蓄力跨过去。", true, new Vector2(30f, 2f));
+            Flat(396f - cursor.x);
+            FinaleHurdle(0.68f);
+            Flat(411f - cursor.x);
+            FinaleHurdle(0.84f);
+            ArcSlope(13f, -3.5f);
+            MorningLaunch(9f, 1.6f, 13.3f, 0.85f, 468f, 8.7f);
+
+            BuildMorningRailTransfer();
+            Segment("落回屋顶后再蓄力，跨过高台断口。", true, new Vector2(19f, 2f), checkpoint: false);
+            RooftopStepsGap("Rideable deck - Raised roof", cursor + new Vector2(9.6f, 0.65f), 560f, charged: true);
+
+            Segment("压住下坡的速度，出碗再点刹。下一座窄台更短，落地就蓄力。", true, new Vector2(44f, -10f));
+            QuietFlat(570f - cursor.x);
+            RooftopStepsBowl(new Vector2(600f, cursor.y - 15.8f), new Vector2(632f, cursor.y + 1.5f));
+            QuietFlat(651f - cursor.x);
+            MorningNarrowTransfer(2.1f, 0.52f, 5.95f, 12.1f, 2.8f, 683f);
+
+            Segment("红灯先刹车。出闸后提速，蓄到约一半跳上金杆，再从杆尾跳进高屋顶。", true, new Vector2(31f, 2f));
+            QuietFlat(701f - cursor.x);
+            TimingGate(cursor, 20f, 0.25f, covered: true);
+            Flat(721f - cursor.x);
+            BuildRailBridge(0.92f, releaseOffset: 0.8f);
+            RooftopStepsGap("Rideable deck - Final bowl approach", cursor + new Vector2(10.9f, -0.85f), 770f, charged: true);
+        }
+
+        private void BuildMorningRailTransfer()
+        {
+            Segment("在屋顶边缘蓄力跳上长滑杆，落杆后再蓄力，从杆尾跳回右侧屋顶。", true, new Vector2(34f, 2.5f));
+            Flat(489.68982f - cursor.x);
             Vector2 lip = cursor;
-            Rail("Bowl exit coping rail", lip + new Vector2(2.65f, 1.15f),
-                lip + new Vector2(13.7f, 1.03f), lip.y - 1.1f);
-            Slope(9f, -1.15f);
-            Flat(4f);
+            Vector2 railStart = new Vector2(499.8187f, -2.8382f);
+            Vector2 railEnd = new Vector2(513.9f, -3.1835f);
+            Surface rail = Rail("Rooftop relay - second rail4", railStart, railEnd, lip.y - 4.5f, applyStageLift: false);
+            TransferRails.Add(rail.Collider);
+            GapArrow(5.5f);
+            GapArrow(0.8f);
+            Arrow(rail.End - new Vector2(0.78f, 0.14f), -1.5f);
+            Vector2 landing = new Vector2(521.3f, -3f);
+            FrameTerrain(lip.x - 13f, landing.x + 4f, lip.y - 1f, landing.y + 2.7f, 8.6f, 0.28f);
+            GapTo(landing, 13.2f, tagHeight: 0.6f, deckName: "Rideable deck - Rail relay approach");
+        }
 
-            Segment("从滑杆跳到背坡，也可以沿下层绕过弯道。", true, new Vector2(7f, 0.6f), checkpoint: false);
-            UpperDeck("Reverse slope landing", cursor + new Vector2(3.1f, 2.37f),
-                cursor + new Vector2(12.9f, 0.85f));
-            Slope(12.5f, 0.58f);
-            Flat(3.6f);
-            Gap(4.95f, 0.35f, 14f, -0.52f);
+        private void MorningNarrowTransfer(float shortGap, float stepUp, float platform, float longGap, float drop, float exitX,
+            string approachDeck = "Rideable deck", string platformDeck = "Rideable deck - Precision landing")
+        {
+            GapArrow(2.7f);
+            GapArrow(1.5f);
+            const float lipWidth = 3.3f;
+            GapTo(cursor + new Vector2(shortGap, stepUp), platform - lipWidth, tagHeight: 0.45f, deckName: approachDeck);
+            MorningLaunch(lipWidth, 0.65f, longGap, drop, exitX, platform - 0.6f, platformDeck);
+        }
+
+        private void MorningLaunch(float width, float rise, float gap, float drop, float exitX, float chargeLead,
+            string deckName = "Rideable deck")
+        {
+            Vector2 start = cursor;
+            float radius = (width * width + rise * rise) / (2f * rise);
+            Profile(width, t =>
+            {
+                float x = width * t;
+                return radius - Mathf.Sqrt(radius * radius - x * x);
+            }, 0.15f);
+            GapArrow(chargeLead);
+            GapArrow(chargeLead - 0.55f);
+            GapArrow(0.8f);
+            Vector2 landing = cursor + new Vector2(gap, -drop);
+            FrameTerrain(start.x - 5f, landing.x + 4f, landing.y - 0.7f, cursor.y + 4.9f, 8.35f, 0.26f);
+            GapTo(landing, exitX - landing.x, tagHeight: 2.2f, deckName: deckName);
         }
 
         private void LoadingDocks()

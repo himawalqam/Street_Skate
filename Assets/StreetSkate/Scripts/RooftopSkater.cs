@@ -170,6 +170,9 @@ namespace StreetSkate
         public void ResetRider(Vector2 spawn)
         {
             jump.Reset();
+            lastSupportedJumpPosition = spawn;
+            flightStart = spawn;
+            flightCharge = -1f;
             IsRiding = false;
             paused = false;
             body.simulated = false;
@@ -409,6 +412,18 @@ namespace StreetSkate
             // 只有真正离地一段时间才算落地：坡折处 1–2 帧的接触抖动不再扣速度、不切落地动画。
             bool wasAirborne = jump.IsAirborne;
             bool landed = grounded && wasAirborne;
+            bool launchedOllie = jump.LaunchedOllie;
+            float flightTime = jump.AirTime;
+            Vector2 jumpPosition = JumpBoardPosition;
+            if (grounded)
+            {
+                lastSupportedJumpPosition = jumpPosition;
+            }
+            else if (!wasAirborne && !landingRebound)
+            {
+                flightStart = lastSupportedJumpPosition;
+                flightCharge = -1f;
+            }
             bool freshLanding = grounded && !wasGrounded && !landingRebound && jump.AirTime >= slopeLandingGrace;
             float impactSpeed = freshLanding ? Mathf.Max(0f, -Vector2.Dot(approachVelocity, normal)) : 0f;
             float deckHeight = JumpBoardPosition.y;
@@ -524,6 +539,11 @@ namespace StreetSkate
             {
                 jump.ResolveLanding(ScoreAirTrick);
                 ReportAirTrick(caughtTrick, BoardTrickCaught);
+                float alignment = Mathf.Atan2(-rawNormal.x, rawNormal.y) * Mathf.Rad2Deg;
+                float alignmentError = Mathf.Abs(Mathf.DeltaAngle(body.rotation, alignment));
+                bool onRoof = rail == null && wall == null && !wasLoopFalling && flightTime >= 0.25f;
+                FlightLanded?.Invoke(new FlightLanding(flightStart, jumpPosition, launchedOllie ? flightCharge : -1f,
+                    alignmentError, Mathf.Abs(velocity.x), onRoof));
             }
 
             bool requestedAirFlip = jump.ConsumeTrickRequest(!grounded && !landingRebound && !IsGuided);
@@ -545,7 +565,10 @@ namespace StreetSkate
             }
 
             if (grounded && alreadyGrounded && wall == null && lift == null && rail == null && !IsGuided)
+            {
                 AssistUphill(ref velocity, rawNormal, contactCount);
+                if (railSchoolMotion) FollowUphillCurve(ref velocity, rawNormal, contactCount, step);
+            }
 
             if (!grounded && wall == null && !IsGuided) velocity.y += AirGravityBias(velocity.y) * step;
 

@@ -150,7 +150,18 @@ namespace StreetSkate.Editor
             EditorApplication.QueuePlayerLoopUpdate();
         }
 
-        private static string StagePath(string name) => Campaign + "/Stages/" + name + ".unity";
+        private static string StagePath(string name)
+        {
+            foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
+            {
+                if (Path.GetFileNameWithoutExtension(scene.path) != name) continue;
+
+                string path = AssetDatabase.GUIDToAssetPath(scene.guid.ToString());
+                if (!string.IsNullOrEmpty(path)) return path;
+            }
+
+            throw new InvalidOperationException($"Campaign scene {name} could not be resolved from Build Settings.");
+        }
 
         private static int BakeStage(string name, int index, Material material, Material roof, PhysicsMaterial2D contact,
             Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt)

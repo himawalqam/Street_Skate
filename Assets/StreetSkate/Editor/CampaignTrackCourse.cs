@@ -79,12 +79,16 @@ namespace StreetSkate.Editor
         {
             Add(cursor);
             Flat(13f);
+            const float finishOffset = 3.5f;
+            const float finishRunout = 6f;
+            CampaignStageTuning.Plan plan = CampaignStageTuning.For(stageIndex + 1);
+            float finalRunoutStart = spawnX + plan.TargetSpan - finishOffset - finishRunout;
             Action buildRoute = stageIndex switch
             {
                 0 => FirstPush,
                 1 => RailSchool,
                 2 => RooftopSteps,
-                3 => MorningCircuit,
+                3 => () => MorningCircuit(finalRunoutStart),
                 4 => LoadingDocks,
                 5 => CraneYard,
                 6 => ScaffoldLine,
@@ -104,13 +108,14 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
-            const float finishOffset = 3.5f;
-            const float finishRunout = 6f;
-            if (stageIndex != 2)
+            if (stageIndex == 2)
             {
-                CampaignStageTuning.Plan plan = CampaignStageTuning.For(stageIndex + 1);
+                ExtendRooftopSteps(finalRunoutStart, plan.Demand);
+            }
+            else if (stageIndex != 3)
+            {
                 BuildFinale(plan);
-                BuildExtension(plan, spawnX + plan.TargetSpan - finishOffset - finishRunout);
+                BuildExtension(plan, finalRunoutStart);
             }
             QuietFlat(finishRunout);
 
@@ -118,7 +123,7 @@ namespace StreetSkate.Editor
             PlaceCheckpoints(spawnX);
             Marker(Finish, true);
             Flat(10f);
-            FlushDeck(stageIndex == 2 ? "Rideable deck14" : "Rideable deck");
+            FlushDeck();
             return structure.Build(roofs, surfaces, markings);
         }
 
@@ -161,6 +166,12 @@ namespace StreetSkate.Editor
 
         private void PlaceCheckpoints(float spawnX)
         {
+            if (stageIndex == 3)
+            {
+                foreach (Vector2 point in checkpointCandidates) AddCheckpoint(point);
+                return;
+            }
+
             float span = Finish.x - spawnX;
             int legs = Mathf.Max(2, Mathf.RoundToInt(span / 190f));
             int next = 0;
@@ -173,10 +184,14 @@ namespace StreetSkate.Editor
                     next++;
                 }
 
-                Vector2 point = checkpointCandidates[next++];
-                Checkpoints.Add(point + Vector2.up * 0.05f);
-                Marker(point, false);
+                AddCheckpoint(checkpointCandidates[next++]);
             }
+        }
+
+        private void AddCheckpoint(Vector2 point)
+        {
+            Checkpoints.Add(point + Vector2.up * 0.05f);
+            Marker(point, false);
         }
 
         private void Slope(float width, float change)
@@ -305,9 +320,9 @@ namespace StreetSkate.Editor
             return new Surface(start, end, edge);
         }
 
-        private Surface Rail(string name, Vector2 start, Vector2 end, float floor)
+        private Surface Rail(string name, Vector2 start, Vector2 end, float floor, bool applyStageLift = true)
         {
-            if (stageIndex >= 2)
+            if (applyStageLift && stageIndex >= 2)
             {
                 Vector2 lift = Vector2.up * Mathf.Lerp(0.22f, 0.5f, (stageIndex - 2) / 17f);
                 start += lift;

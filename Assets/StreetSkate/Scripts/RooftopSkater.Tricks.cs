@@ -10,6 +10,7 @@ namespace StreetSkate
 
         internal event Action<string, int> BoardTrickLanded;
         internal event Action<string, int> BoardTrickCaught;
+        internal event Action SomersaultLanded;
 
         private void InitializeTrickVisuals()
         {
@@ -34,6 +35,7 @@ namespace StreetSkate
         private void ScoreAirTrick(AirTrick trick)
         {
             ReportAirTrick(trick, BoardTrickLanded);
+            if (trick == AirTrick.Frontflip || trick == AirTrick.Backflip) SomersaultLanded?.Invoke();
         }
 
         private static void ReportAirTrick(AirTrick trick, Action<string, int> report)
