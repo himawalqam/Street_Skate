@@ -36,8 +36,8 @@ MonoBehaviour:
   - sceneName: 05_LOADINGDOCKS
     title: "\u88C5\u5378\u7801\u5934"
     district: "\u5DE5\u4E1A\u533A"
-    twoStars: 2600
-    threeStars: 4500
+    twoStars: 5300
+    threeStars: 9100
   - sceneName: 06_CRANEYARD
     title: "\u8D77\u91CD\u673A\u5DE5\u5730"
     district: "\u5DE5\u4E1A\u533A"
