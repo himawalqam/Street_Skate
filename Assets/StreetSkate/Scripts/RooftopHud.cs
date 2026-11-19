@@ -30,10 +30,13 @@ namespace StreetSkate
         [SerializeField] private Button mapButton;
         [SerializeField] private Button resultMapButton;
         [SerializeField] private Button closeMapButton;
+        [SerializeField] private Button homeButton;
         [SerializeField] private GameObject mapPanel;
         [SerializeField] private Button[] levelButtons = Array.Empty<Button>();
         [SerializeField] private Text[] levelLabels = Array.Empty<Text>();
         [SerializeField] private GameObject chargePanel;
+        [SerializeField] private RectTransform mapCard;
+        [SerializeField] private RectTransform resultCard;
         [Header("Highlight lettering")]
         [SerializeField, Min(32f)] private float highlightWidth = 250f;
         [SerializeField, Min(0.5f)] private float highlightDuration = 1.35f;
@@ -44,6 +47,11 @@ namespace StreetSkate
         private CanvasGroup highlightGroup;
         private Text highlightCount;
         private Sequence highlightTween;
+        private Sequence mapMotion;
+        private Sequence resultMotion;
+        private Tween scoreMotion;
+        private Tween chargeMotion;
+        private bool chargeWasSweet;
         private int displayedSpeed = -1;
         private int displayedScore = -1;
         private int displayedChain = -1;
@@ -99,6 +107,7 @@ namespace StreetSkate
             mapButton.onClick.AddListener(run.OpenMap);
             resultMapButton.onClick.AddListener(run.OpenMap);
             closeMapButton.onClick.AddListener(run.CloseMap);
+            if (homeButton != null) homeButton.onClick.AddListener(run.ReturnHome);
             for (int i = 0; i < levelButtons.Length; i++)
             {
                 int level = i;
@@ -213,10 +222,21 @@ namespace StreetSkate
             if (highlightImage != null) highlightImage.gameObject.SetActive(false);
         }
 
-        private void OnDisable() => HideHighlight();
+        private void OnDisable()
+        {
+            HideHighlight();
+            mapMotion?.Kill();
+            resultMotion?.Kill();
+            scoreMotion?.Kill();
+            chargeMotion?.Kill();
+            if (scoreLabel != null) scoreLabel.rectTransform.localScale = Vector3.one;
+            if (pushLabel != null) pushLabel.rectTransform.localScale = Vector3.one;
+            chargeWasSweet = false;
+        }
 
         public void ShowReady(int total, string hint)
         {
+            resultMotion?.Kill();
             resultPanel.SetActive(false);
             if (touchControls != null) touchControls.SetActive(true);
             SetCollection(0, total);
@@ -232,9 +252,16 @@ namespace StreetSkate
         {
             if (scoreLabel == null || (displayedScore == score && displayedChain == chain)) return;
 
+            bool increased = displayedScore >= 0 && score > displayedScore;
             displayedScore = score;
             displayedChain = chain;
             scoreLabel.text = chain > 0 ? $"{score:0000}   +{chain}" : $"{score:0000}";
+            if (increased && Application.isPlaying)
+            {
+                scoreMotion?.Kill();
+                scoreLabel.rectTransform.localScale = Vector3.one * 1.13f;
+                scoreMotion = scoreLabel.rectTransform.DOScale(1f, 0.22f).SetEase(Ease.OutCubic).SetUpdate(true);
+            }
         }
 
         public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint,
@@ -277,6 +304,8 @@ namespace StreetSkate
             }
 
             mapPanel.SetActive(open);
+            mapMotion?.Kill();
+            if (open) mapMotion = RooftopUiMotion.Reveal(mapPanel, mapCard);
             if (touchControls != null) touchControls.SetActive(!open && !resultPanel.activeSelf);
         }
 
@@ -290,6 +319,13 @@ namespace StreetSkate
             if (pushLabel.text != label) pushLabel.text = label;
             pushFill.color = sweet ? SweetSpot : charge > peakEnd ? OverchargeOrange : ChargeGold;
             pushFill.rectTransform.anchorMax = new Vector2(charge, 1f);
+            if (charging && sweet && !chargeWasSweet && Application.isPlaying)
+            {
+                chargeMotion?.Kill();
+                pushLabel.rectTransform.localScale = Vector3.one * 1.15f;
+                chargeMotion = pushLabel.rectTransform.DOScale(1f, 0.18f).SetEase(Ease.OutCubic).SetUpdate(true);
+            }
+            chargeWasSweet = charging && sweet;
         }
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
@@ -324,6 +360,8 @@ namespace StreetSkate
             if (touchControls != null) touchControls.SetActive(false);
             UpdateCharge(false, 0f);
             resultPanel.SetActive(true);
+            resultMotion?.Kill();
+            resultMotion = RooftopUiMotion.Reveal(resultPanel, resultCard);
         }
 
     }

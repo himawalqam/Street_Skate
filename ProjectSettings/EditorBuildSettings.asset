@@ -6,6 +6,9 @@ EditorBuildSettings:
   serializedVersion: 2
   m_Scenes:
   - enabled: 1
+    path: Assets/Scenes/ForbiddenMechanicsHome.unity
+    guid: 4062cf621d2f313408720f61a52bd62c
+  - enabled: 1
     path: Assets/Scenes/Stages/01_FIRSTPUSH.unity
     guid: e9ea44a9da4c630438f49a706a8566aa
   - enabled: 1

@@ -371,6 +371,17 @@ namespace StreetSkate
             SceneManager.LoadScene(sceneName);
         }
 
+        public void ReturnHome()
+        {
+            if (loading || !Application.CanStreamedLevelBeLoaded(RooftopHome.SceneName)) return;
+
+            loading = true;
+            StopHighlight();
+            rider.SetPaused(true);
+            PauseMechanisms(true);
+            SceneManager.LoadScene(RooftopHome.SceneName);
+        }
+
         private void LateUpdate()
         {
             PresentHighlight();
