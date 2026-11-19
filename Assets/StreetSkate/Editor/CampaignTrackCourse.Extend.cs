@@ -277,7 +277,7 @@ namespace StreetSkate.Editor
             Flat(width + 5.5f);
         }
 
-        private void BuildRailBridge(float demand)
+        private void BuildRailBridge(float demand, float releaseOffset = 1.15f)
         {
             Vector2 lip = cursor;
             float span = Mathf.Lerp(18.1f, 19.1f, demand);
@@ -286,7 +286,7 @@ namespace StreetSkate.Editor
                 lip + new Vector2(12.75f, 0.74f), lip.y - 5f);
             TransferRails.Add(rail.Collider);
             GapArrow(4.35f);
-            GapArrow(1.15f);
+            GapArrow(releaseOffset);
             Arrow(rail.End - new Vector2(0.72f, 0.14f), -2f);
             FrameTerrain(lip.x - 13f, landing.x + 3f, lip.y - 0.65f, landing.y + 2.2f, 8.9f, 0.29f);
             GapTo(landing, 12.4f, tagHeight: 0.8f);

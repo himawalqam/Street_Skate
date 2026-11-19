@@ -5,6 +5,26 @@ namespace StreetSkate
 {
     public sealed partial class RooftopSkater
     {
+        internal readonly struct FlightLanding
+        {
+            internal readonly Vector2 Start;
+            internal readonly Vector2 End;
+            internal readonly float Charge;
+            internal readonly float AlignmentError;
+            internal readonly float HorizontalSpeed;
+            internal readonly bool OnRoof;
+
+            internal FlightLanding(Vector2 start, Vector2 end, float charge, float alignmentError, float horizontalSpeed, bool onRoof)
+            {
+                Start = start;
+                End = end;
+                Charge = charge;
+                AlignmentError = alignmentError;
+                HorizontalSpeed = horizontalSpeed;
+                OnRoof = onRoof;
+            }
+        }
+
         [Header("Jump tricks")]
         [SerializeField, Min(0f)] private float trickLandingMargin = 0.055f;
         [SerializeField] private AirTrickDefinition[] airTricks =
@@ -38,9 +58,15 @@ namespace StreetSkate
         private bool hasAirTrickStates;
         private bool hasAutomaticJumpSpeed;
         private bool restartingAirMotion;
+        private Vector2 lastSupportedJumpPosition;
+        private Vector2 flightStart;
+        private float flightCharge = -1f;
 
+        internal event System.Action<FlightLanding> FlightLanded;
         public bool IsCharging => jump.IsCharging;
         public float JumpCharge => jump.GetCharge(Time.unscaledTime, chargeDuration);
+
+        internal static bool IsPeakCharge(float charge) => Mathf.Abs(charge - ChargePeak) <= ChargePeakTolerance + 0.0001f;
 
         private Vector2 JumpBoardPosition => trackControls ? TrackPosition :
             new Vector2(body.position.x, footprint.bounds.min.y);
@@ -82,6 +108,8 @@ namespace StreetSkate
             if (trickBoard != null)
                 velocity.y *= Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, speed));
 
+            flightStart = grounded ? JumpBoardPosition : lastSupportedJumpPosition;
+            flightCharge = charge;
             jump.Launch(JumpBoardPosition.y, velocity.y);
             OllieLaunched?.Invoke();
             return true;

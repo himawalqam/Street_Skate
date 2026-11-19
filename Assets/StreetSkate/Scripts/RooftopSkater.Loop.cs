@@ -18,6 +18,8 @@ namespace StreetSkate
         private bool loopRollingBack;
         private bool returningFromLoop;
 
+        internal event System.Action LoopCompleted;
+
         public bool LoopFallImpact { get; private set; }
 
         private void InitializeLoops()
@@ -140,6 +142,7 @@ namespace StreetSkate
                 ReleaseLoop();
                 SetLoopHull(false);
                 if (railSchoolMotion) SetRailSchoolGroundHull(true);
+                LoopCompleted?.Invoke();
                 return false;
             }
 

@@ -1,4 +1,5 @@
 using System;
+using DG.Tweening;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -33,7 +34,16 @@ namespace StreetSkate
         [SerializeField] private Button[] levelButtons = Array.Empty<Button>();
         [SerializeField] private Text[] levelLabels = Array.Empty<Text>();
         [SerializeField] private GameObject chargePanel;
+        [Header("Highlight lettering")]
+        [SerializeField, Min(32f)] private float highlightWidth = 250f;
+        [SerializeField, Min(0.5f)] private float highlightDuration = 1.35f;
+        [SerializeField] private Vector2 highlightAnchor = new Vector2(0.58f, 0.72f);
 
+        private static Sprite[] highlightStickers;
+        private UnityEngine.UI.Image highlightImage;
+        private CanvasGroup highlightGroup;
+        private Text highlightCount;
+        private Sequence highlightTween;
         private int displayedSpeed = -1;
         private int displayedScore = -1;
         private int displayedChain = -1;
@@ -110,6 +120,101 @@ namespace StreetSkate
             safeFrame.anchorMax = new Vector2(area.xMax / size.x, area.yMax / size.y);
         }
 
+        internal void ShowHighlight(RooftopHighlight highlight, bool onResult)
+        {
+            if (highlightStickers == null)
+                highlightStickers = Resources.LoadAll<Sprite>("Highlight Voice/Praise Lettering");
+
+            string artwork = highlight switch
+            {
+                RooftopHighlight.Loop => "Loop",
+                RooftopHighlight.LongGap => "Gap",
+                RooftopHighlight.PerfectJump => "Perfect",
+                _ => "Flip"
+            };
+            Sprite sticker = Array.Find(highlightStickers, item => item.name == artwork);
+            RectTransform frame = safeFrame != null ? safeFrame : transform as RectTransform;
+            if (sticker == null || frame == null) return;
+
+            if (highlightImage == null) CreateHighlightPopup(frame);
+
+            highlightTween?.Kill();
+
+            RectTransform rect = highlightImage.rectTransform;
+            bool isStreak = artwork == "Flip";
+            Vector2 anchor = onResult ? new Vector2(0.5f, 0.85f) : highlightAnchor;
+            float width = Mathf.Min(highlightWidth, frame.rect.width * 0.36f);
+            rect.anchorMin = anchor;
+            rect.anchorMax = anchor;
+            rect.sizeDelta = new Vector2(width, width * sticker.rect.height / sticker.rect.width);
+            rect.SetAsLastSibling();
+            Vector2 rest = isStreak ? new Vector2(-24f, 0f) : Vector2.zero;
+            rect.anchoredPosition = rest + new Vector2(-38f, -10f);
+            rect.localRotation = Quaternion.Euler(0f, 0f, -9f);
+            rect.localScale = new Vector3(0.67f, 0.8f, 1f);
+            highlightImage.sprite = sticker;
+            highlightCount.gameObject.SetActive(isStreak);
+            if (isStreak) highlightCount.text = $"×{(int)highlight + 2}";
+            highlightGroup.alpha = 0f;
+            highlightImage.gameObject.SetActive(true);
+
+            const float entrance = 0.25f;
+            const float exit = 0.22f;
+            highlightTween = DOTween.Sequence().SetUpdate(true);
+            highlightTween.Append(rect.DOAnchorPos(rest, entrance).SetEase(Ease.OutCubic));
+            highlightTween.Join(rect.DOScale(1f, entrance).SetEase(Ease.OutBack, 1.6f));
+            highlightTween.Join(rect.DOLocalRotate(Vector3.zero, entrance).SetEase(Ease.OutCubic));
+            highlightTween.Join(highlightGroup.DOFade(1f, 0.09f));
+            highlightTween.AppendInterval(Mathf.Max(0f, highlightDuration - entrance - exit));
+            highlightTween.Append(rect.DOAnchorPos(rest + new Vector2(17f, 15f), exit).SetEase(Ease.InQuad));
+            highlightTween.Join(highlightGroup.DOFade(0f, exit));
+            highlightTween.OnComplete(() =>
+            {
+                highlightTween = null;
+                highlightImage.gameObject.SetActive(false);
+            });
+        }
+
+        private void CreateHighlightPopup(RectTransform frame)
+        {
+            var popup = new GameObject("Highlight lettering", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(CanvasGroup));
+            popup.transform.SetParent(frame, false);
+            highlightImage = popup.GetComponent<UnityEngine.UI.Image>();
+            highlightImage.raycastTarget = false;
+            highlightImage.preserveAspect = true;
+            highlightGroup = popup.GetComponent<CanvasGroup>();
+            highlightGroup.blocksRaycasts = false;
+            highlightGroup.interactable = false;
+
+            var badge = new GameObject("Flip streak count", typeof(RectTransform), typeof(Text), typeof(Outline));
+            badge.transform.SetParent(popup.transform, false);
+            highlightCount = badge.GetComponent<Text>();
+            highlightCount.raycastTarget = false;
+            highlightCount.font = statusLabel != null ? statusLabel.font : Resources.GetBuiltinResource<Font>("Arial.ttf");
+            highlightCount.fontSize = 38;
+            highlightCount.fontStyle = FontStyle.BoldAndItalic;
+            highlightCount.alignment = TextAnchor.MiddleLeft;
+            highlightCount.color = ChargeGold;
+            RectTransform rect = highlightCount.rectTransform;
+            rect.anchorMin = new Vector2(1f, 0.53f);
+            rect.anchorMax = rect.anchorMin;
+            rect.pivot = new Vector2(0f, 0.5f);
+            rect.sizeDelta = new Vector2(70f, 54f);
+            rect.anchoredPosition = new Vector2(3f, 0f);
+            Outline outline = badge.GetComponent<Outline>();
+            outline.effectColor = new Color32(11, 22, 34, 255);
+            outline.effectDistance = new Vector2(2f, -2f);
+        }
+
+        internal void HideHighlight()
+        {
+            highlightTween?.Kill();
+            highlightTween = null;
+            if (highlightImage != null) highlightImage.gameObject.SetActive(false);
+        }
+
+        private void OnDisable() => HideHighlight();
+
         public void ShowReady(int total, string hint)
         {
             resultPanel.SetActive(false);
@@ -178,9 +283,8 @@ namespace StreetSkate
         private void UpdateCharge(bool charging, float charge)
         {
             if (chargePanel != null && chargePanel.activeSelf != charging) chargePanel.SetActive(charging);
-            float peakStart = RooftopSkater.ChargePeak - RooftopSkater.ChargePeakTolerance;
             float peakEnd = RooftopSkater.ChargePeak + RooftopSkater.ChargePeakTolerance;
-            bool sweet = charge >= peakStart && charge <= peakEnd;
+            bool sweet = RooftopSkater.IsPeakCharge(charge);
             string label = "按住跳跃";
             if (charging) label = sweet ? "现在松开" : charge > peakEnd ? "力度下降" : "蓄力中";
             if (pushLabel.text != label) pushLabel.text = label;

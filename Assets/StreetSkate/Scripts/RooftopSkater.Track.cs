@@ -15,6 +15,9 @@ namespace StreetSkate
         private const float LandingLookAheadDistance = 1.35f;
         private const float DeckProbeDistance = 0.095f;
         private const float RailSchoolDeckProbeDistance = 0.055f;
+        private const float UphillDeckProbeDistance = 0.11f;
+        private const float RollingDeckMinimumUp = 0.6f;
+        private const float SolidTrackMinimumUp = 0.5f;
         private float railSchoolBrake;
         private bool fallingFromRail;
 
@@ -56,12 +59,13 @@ namespace StreetSkate
         private bool FindRailSchoolDeck(int contactCount, float step, out Vector2 normal)
         {
             normal = Vector2.up;
-            float bestUp = 0.6f;
+            float bestUp = 0f;
             bool foundContact = false;
             for (int index = 0; index < contactCount; index++)
             {
                 ContactPoint2D contact = contacts[index];
-                if (contact.normal.y <= bestUp || Array.IndexOf(rails, contact.collider) >= 0) continue;
+                if (contact.normal.y <= bestUp || contact.normal.y <= RollingDeckNormalMinimum(contact.collider) ||
+                    Array.IndexOf(rails, contact.collider) >= 0) continue;
 
                 bestUp = contact.normal.y;
                 normal = contact.normal;
@@ -71,7 +75,9 @@ namespace StreetSkate
             if (foundContact) return true;
 
             Vector2 probeDirection = Vector2.down;
-            float probeDistance = RailSchoolDeckProbeDistance;
+            bool wasRolling = wasGrounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled;
+            bool rollingUphill = wasRolling && smoothedNormal.x * body.velocity.x < -0.01f;
+            float probeDistance = rollingUphill ? UphillDeckProbeDistance : RailSchoolDeckProbeDistance;
             if (footprint.enabled && !wasGrounded && (jump.LaunchedOllie || fallingFromRail) &&
                 !IsSomersaultPose && body.velocity.y < -4f)
             {
@@ -83,20 +89,62 @@ namespace StreetSkate
 
             int count = SupportHull.Cast(probeDirection, groundFilter, groundHits, probeDistance);
             float closest = probeDistance;
-            bool wasRolling = wasGrounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled;
             for (int index = 0; index < count; index++)
             {
                 RaycastHit2D hit = groundHits[index];
                 // Keep support through resting contact loss, but reject overlap normals on arrival.
-                if (hit.distance >= closest || hit.normal.y < 0.6f ||
+                if (hit.distance >= closest || hit.normal.y < RollingDeckNormalMinimum(hit.collider) ||
                     (hit.distance <= 0f && !wasRolling) ||
                     Array.IndexOf(rails, hit.collider) >= 0) continue;
+
+                if (rollingUphill && hit.distance >= RailSchoolDeckProbeDistance &&
+                    (!IsSolidTrackEdge(hit.collider) || hit.normal.x * body.velocity.x >= 0f)) continue;
 
                 closest = hit.distance;
                 normal = hit.normal;
             }
 
             return closest < probeDistance;
+        }
+
+        private static float RollingDeckNormalMinimum(Collider2D collider)
+        {
+            // Solid track arcs can reach 60 degrees while the rolling hull still has contact.
+            return IsSolidTrackEdge(collider) ? SolidTrackMinimumUp : RollingDeckMinimumUp;
+        }
+
+        private static bool IsSolidTrackEdge(Collider2D collider)
+        {
+            return collider is EdgeCollider2D && !collider.usedByEffector;
+        }
+
+        private void FollowUphillCurve(ref Vector2 velocity, Vector2 normal, int contactCount, float step)
+        {
+            if (normal.x * velocity.x >= -0.01f) return;
+
+            for (int index = 0; index < contactCount; index++)
+            {
+                ContactPoint2D contact = contacts[index];
+                if (contact.normal != normal || !IsSolidTrackEdge(contact.collider)) continue;
+
+                // Sample only the same surface ahead. A ramp lip or a gap has no continuation to follow.
+                float advance = velocity.x * step;
+                Vector2 ahead = contact.point + new Vector2(advance, -normal.x / normal.y * advance + 0.05f);
+                PhysicsScene2D physics = gameObject.scene.GetPhysicsScene2D();
+                int count = physics.Raycast(ahead, Vector2.down, 0.13f, groundFilter, groundHits);
+                for (int hitIndex = 0; hitIndex < count; hitIndex++)
+                {
+                    RaycastHit2D hit = groundHits[hitIndex];
+                    if (hit.collider != contact.collider || hit.distance <= 0f || hit.normal.y <= normal.y ||
+                        hit.normal.x * velocity.x > 0f) continue;
+
+                    // Shed separation speed before the convex transition would lift the board off the deck.
+                    float outwardSpeed = Vector2.Dot(velocity, hit.normal);
+                    if (outwardSpeed > 0f) velocity.y -= outwardSpeed / hit.normal.y;
+                    break;
+                }
+                break;
+            }
         }
 
         /// <summary>

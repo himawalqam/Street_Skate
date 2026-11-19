@@ -408,6 +408,13 @@ MonoBehaviour:
   crash: {fileID: 8300000, guid: 8da96ab9910d9d54294bf501d22c3f66, type: 3}
   menuClick: {fileID: 8300000, guid: 62265ef7cd0cd7343921a24413c5c0f0, type: 3}
   clear: {fileID: 8300000, guid: fe400b60443a5f0439689cd4cd7056f3, type: 3}
+  highlightVolume: 0.74
+  flipTwoPraise: {fileID: 8300000, guid: 462d19a59be0651458cc49c1c00c3663, type: 3}
+  flipThreePraise: {fileID: 8300000, guid: d76f330041cae314ca550d0f41464e58, type: 3}
+  flipFourPraise: {fileID: 8300000, guid: 52dd6c411b2f5d34fb23024602eee7cf, type: 3}
+  flipFivePraise: {fileID: 8300000, guid: ac74982647494b34895b11b1f10f38aa, type: 3}
+  longGapPraise: {fileID: 8300000, guid: 104f982e6caab9d47abe105d675fe562, type: 3}
+  perfectJumpPraise: {fileID: 8300000, guid: 8933067ebe32ac140bf58ad1abf08fc8, type: 3}
 --- !u!1 &386749987780876245
 GameObject:
   m_ObjectHideFlags: 0

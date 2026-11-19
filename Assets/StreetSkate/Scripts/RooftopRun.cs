@@ -5,7 +5,7 @@ using UnityEngine.SceneManagement;
 
 namespace StreetSkate
 {
-    public sealed class RooftopRun : MonoBehaviour
+    public sealed partial class RooftopRun : MonoBehaviour
     {
         [Serializable]
         private struct Cue
@@ -88,6 +88,7 @@ namespace StreetSkate
             surfaceFeedback = gameObject.AddComponent<RooftopSurfaceFeedback>();
             surfaceFeedback.Initialize();
             InitializeParallax();
+            FindHighlightCrossings();
             savedPickups = new bool[pickups.Length];
             cameraStart = spawn.position.x + LegacyCameraLead;
             cameraEnd = finish.position.x - 2f;
@@ -102,6 +103,9 @@ namespace StreetSkate
             hud.Bind(this, rider, campaign, stageIndex);
             rider.BoardTrickLanded += OnBoardTrickLanded;
             rider.BoardTrickCaught += OnBoardTrickCaught;
+            rider.LoopCompleted += OnLoopCompleted;
+            rider.SomersaultLanded += OnSomersaultLanded;
+            rider.FlightLanded += OnFlightLanded;
             rider.RouteSampled += SampleRoute;
             Restart();
         }
@@ -113,6 +117,9 @@ namespace StreetSkate
 
             rider.BoardTrickLanded -= OnBoardTrickLanded;
             rider.BoardTrickCaught -= OnBoardTrickCaught;
+            rider.LoopCompleted -= OnLoopCompleted;
+            rider.SomersaultLanded -= OnSomersaultLanded;
+            rider.FlightLanded -= OnFlightLanded;
             if (audioFeedback != null)
             {
                 rider.OllieLaunched -= audioFeedback.PlayOllie;
@@ -135,10 +142,11 @@ namespace StreetSkate
         private void ShowCombo(string label, int points, bool rail, bool includeBasePoints = true)
         {
             int bonus = combo.Register(points, rider.TrackPosition.x, elapsed, rail);
+            int chainCount = combo.Count(elapsed);
             comboScore += bonus;
             string action = includeBasePoints ? $"{label}   +{points}" : label;
             trickText = bonus > 0
-                ? $"{action}   连招 ×{combo.Count(elapsed)} +{bonus}"
+                ? $"{action}   连招 ×{chainCount} +{bonus}"
                 : action;
             trickTimer = 1.4f;
             hud.TrickSummary = trickText;
@@ -232,6 +240,8 @@ namespace StreetSkate
         private void FailRun()
         {
             state = RunState.Fell;
+            StopHighlight();
+            ResetFlipStreak();
             audioFeedback?.PlayCrash();
             rider.StopRide(true);
             surfaceFeedback?.Clear();
@@ -322,6 +332,7 @@ namespace StreetSkate
         {
             if (campaign == null || loading) return;
 
+            StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
             hud.ShowMap(true);
@@ -354,6 +365,7 @@ namespace StreetSkate
             if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
 
             loading = true;
+            StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
             SceneManager.LoadScene(sceneName);
@@ -361,6 +373,7 @@ namespace StreetSkate
 
         private void LateUpdate()
         {
+            PresentHighlight();
             bool moving = state == RunState.Riding && !loading && !hud.MapOpen;
             audioFeedback?.UpdateBoard(moving && (rider.IsOnDeck || rider.IsGuided), moving && rider.IsGrinding, rider.Speed);
             if (shotCamera != null)
@@ -393,6 +406,8 @@ namespace StreetSkate
         private void ResetRun()
         {
             state = RunState.Ready;
+            StopHighlight();
+            ResetFlipStreak();
             Vector3 restart = checkpointIndex >= 0 ? checkpoints[checkpointIndex].position : spawn.position;
             collected = 0;
             trickScore = checkpointIndex >= 0 ? savedTrickScore : 0;

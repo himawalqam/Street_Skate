@@ -14,13 +14,22 @@ namespace StreetSkate
         [SerializeField] private AudioClip crash;
         [SerializeField] private AudioClip menuClick;
         [SerializeField] private AudioClip clear;
+        [SerializeField, Range(0f, 1f)] private float highlightVolume = 0.74f;
+        [SerializeField] private AudioClip flipTwoPraise;
+        [SerializeField] private AudioClip flipThreePraise;
+        [SerializeField] private AudioClip flipFourPraise;
+        [SerializeField] private AudioClip flipFivePraise;
+        [SerializeField] private AudioClip longGapPraise;
+        [SerializeField] private AudioClip perfectJumpPraise;
 
         private static AudioSource musicSource;
         private static RooftopAudio active;
         private AudioSource effects;
         private AudioSource wheels;
         private AudioSource grind;
+        private AudioSource voice;
         private AudioClip music;
+        internal bool IsHighlightPlaying => voice != null && voice.isPlaying;
 
         private const string MusicPrefKey = "StreetSkate.Settings.Music";
         private const string EffectsPrefKey = "StreetSkate.Settings.Effects";
@@ -52,6 +61,7 @@ namespace StreetSkate
             effects = CreateSource(gameObject);
             wheels = CreateSource(gameObject, wheelsLoop);
             grind = CreateSource(gameObject, grindLoop);
+            voice = CreateSource(gameObject);
             wheels.volume = 0f;
             grind.volume = 0f;
             music = stageIndex < 12 ? daytimeMusic : eveningMusic;
@@ -80,6 +90,8 @@ namespace StreetSkate
             SetMuted(effects, !on);
             SetMuted(wheels, !on);
             SetMuted(grind, !on);
+            SetMuted(voice, !on);
+            if (!on) StopHighlight();
         }
 
         private static void SetMuted(AudioSource source, bool muted)
@@ -115,6 +127,33 @@ namespace StreetSkate
         internal void PlayCrash() => Play(crash, 0.68f);
         internal void PlayMenuClick() => Play(menuClick, 0.32f);
         internal void PlayClear() => Play(clear, 0.66f);
+
+        internal AudioClip GetHighlightClip(RooftopHighlight highlight)
+        {
+            return highlight switch
+            {
+                RooftopHighlight.FlipTwo => flipTwoPraise,
+                RooftopHighlight.FlipThree => flipThreePraise,
+                RooftopHighlight.FlipFour or RooftopHighlight.Loop => flipFourPraise,
+                RooftopHighlight.FlipFive => flipFivePraise,
+                RooftopHighlight.LongGap => longGapPraise,
+                RooftopHighlight.PerfectJump => perfectJumpPraise,
+                _ => null
+            };
+        }
+
+        internal void PlayHighlight(RooftopHighlight highlight)
+        {
+            if (voice == null || !EffectsEnabled || highlightVolume <= 0f || voice.isPlaying) return;
+
+            AudioClip clip = GetHighlightClip(highlight);
+            if (clip != null) voice.PlayOneShot(clip, highlightVolume);
+        }
+
+        internal void StopHighlight()
+        {
+            if (voice != null) voice.Stop();
+        }
 
         private void Play(AudioClip clip, float volume)
         {

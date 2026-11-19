@@ -103,6 +103,7 @@ namespace StreetSkate.Editor
         public RooftopDistrictArt Build(Transform route, RooftopRun run, CampaignTrackCourse course, int stage, float start)
         {
             int district = stage / 4;
+            TilemapRenderer.Mode facadeMode = stage == 2 || stage == 3 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
             Transform art = Child(route, "Rooftop buildings and surfaces", Vector2.zero);
             Transform blocks = Child(art, "Masonry facades", Vector2.zero);
             Transform rear = Child(art, "Recessed roof equipment", Vector2.zero);
@@ -136,7 +137,7 @@ namespace StreetSkate.Editor
                 {
                     float width = 18f + ((building * 7 + stage * 3) % 5) * 3.5f;
                     float next = right - left < width + 9f ? right : left + width;
-                    AddBuilding(blocks, rear, masonry, deck, left, next, building, district, objects);
+                    AddBuilding(blocks, rear, masonry, deck, left, next, building, district, objects, facadeMode);
                     building++;
                     left = next;
                 }
@@ -151,7 +152,7 @@ namespace StreetSkate.Editor
         }
 
         private void AddBuilding(Transform blocks, Transform rear, CampaignTrackMesh masonry, Vector2[] deck,
-            float start, float endX, int index, int district, Bounds[] objects)
+            float start, float endX, int index, int district, Bounds[] objects, TilemapRenderer.Mode facadeMode)
         {
             const float join = 0.07f;
             float left = start + join;
@@ -173,6 +174,7 @@ namespace StreetSkate.Editor
             Tilemap map = Child(grid.transform, "Window bays and cornices", Vector2.zero).gameObject.AddComponent<Tilemap>();
             map.color = tint;
             var renderer = map.gameObject.AddComponent<TilemapRenderer>();
+            renderer.mode = facadeMode;
             renderer.sortingOrder = -3;
             Matrix4x4 scale = Matrix4x4.Scale(new Vector3(bay / window.sprite.bounds.size.x, Storey / window.sprite.bounds.size.y, 1f));
 
