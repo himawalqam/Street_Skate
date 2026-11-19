@@ -1,12 +1,13 @@
 using System;
 using Cinemachine;
-using Unity.VisualScripting;
 using UnityEngine;
 
 namespace StreetSkate
 {
     public sealed class RooftopCamera : MonoBehaviour
     {
+        internal const float DefaultRiderScreenX = 0.35f;
+
         [Serializable]
         private struct Shot
         {
@@ -25,6 +26,10 @@ namespace StreetSkate
         [SerializeField] private CinemachineVirtualCamera virtualCamera;
         [SerializeField] private RooftopSkater rider;
         [SerializeField] private Shot[] shots = Array.Empty<Shot>();
+        [Header("Follow")]
+        [SerializeField, Range(0.2f, 0.5f)] private float riderScreenX = DefaultRiderScreenX;
+        [SerializeField, Range(0f, 0.08f)] private float speedLead = 0.025f;
+        [SerializeField, Min(0f)] private float horizontalDamping = 0.12f;
 
         private CinemachineFramingTransposer framing;
         private float zoomVelocity;
@@ -60,9 +65,10 @@ namespace StreetSkate
         {
             Vector3 position = rider.transform.position;
             Shot shot = GetShot(position.x);
-            float speed = Mathf.InverseLerp(1f, RooftopSkater.TopSpeed, rider.Speed);
+            float speed = Mathf.InverseLerp(1f, RooftopSkater.TopSpeed, Mathf.Abs(rider.HorizontalSpeed));
             float direction = rider.FacingDirection;
-            float targetX = 0.5f - direction * shot.forwardRoom * Mathf.Lerp(0.48f, 1f, speed);
+            float shotLead = speedLead * Mathf.InverseLerp(0.1f, 0.3f, shot.forwardRoom);
+            float targetX = 0.5f - direction * (0.5f - riderScreenX + shotLead * speed);
             float targetSize = shot.size + shot.speedZoom * speed;
             float step = CinemachineCore.DeltaTime;
             LensSettings lens = virtualCamera.m_Lens;
@@ -85,6 +91,8 @@ namespace StreetSkate
                 framing.m_TrackedObjectOffset = followOffset + Quaternion.Inverse(follow.rotation) * correction;
             }
 
+            framing.m_DeadZoneWidth = 0.015f;
+            framing.m_XDamping = horizontalDamping;
             framing.m_YDamping = shot.verticalDamping > 0f ? shot.verticalDamping : 0.75f;
             brain.ManualUpdate();
         }

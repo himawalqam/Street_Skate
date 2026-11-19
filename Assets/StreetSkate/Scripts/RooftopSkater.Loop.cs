@@ -168,7 +168,6 @@ namespace StreetSkate
             if (HasBarrierImpact(contactCount))
             {
                 LoopFallImpact = true;
-                ReportImpact(0.92f);
                 return true;
             }
 
@@ -181,7 +180,6 @@ namespace StreetSkate
                 if (IsLandingMisaligned(normal))
                 {
                     LoopFallImpact = true;
-                    ReportImpact(0.92f);
                     return true;
                 }
 

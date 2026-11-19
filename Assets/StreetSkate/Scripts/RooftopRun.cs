@@ -32,11 +32,20 @@ namespace StreetSkate
         [SerializeField] private int stageIndex;
         [SerializeField] private float fallHeight = -4f;
 
+        [Header("Speed presentation")]
+        [SerializeField, Range(0f, 1f)] private float farCityScroll = 0.18f;
+        [SerializeField, Range(0f, 1f)] private float middleCityScroll = 0.42f;
+        [SerializeField, Range(0f, 1f)] private float nearCityScroll = 0.72f;
+        [SerializeField, Range(1f, 2f)] private float foregroundScroll = 1.45f;
+        [SerializeField, Range(0f, 1f)] private float foregroundOpacity = 0.72f;
+        [SerializeField, Min(0f)] private float windStartSpeed = 8.6f;
+        [SerializeField, Range(0f, 1f)] private float windOpacity = 0.32f;
+        [SerializeField, Range(0f, 1f)] private float railSparkOpacity = 0.9f;
+
         private enum RunState { Ready, Riding, Fell, Finished }
 
         private const float CameraHeight = 1.55f;
         private const int TagPoints = 100;
-        private const float ShakeDuration = 0.28f;
         private readonly HashSet<Collider2D> scoredRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> chainRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> savedRails = new HashSet<Collider2D>();
@@ -48,6 +57,11 @@ namespace StreetSkate
         private int comboScore;
         private int savedComboScore;
         private RooftopSurfaceFeedback surfaceFeedback;
+        private SpriteRenderer farCity;
+        private SpriteRenderer nearCity;
+        private Sprite cityBuildings;
+        private SpriteRenderer[] foreground = Array.Empty<SpriteRenderer>();
+        private float cityHorizon;
         private int checkpointIndex = -1;
         private bool[] savedPickups;
         private bool loading;
@@ -60,9 +74,6 @@ namespace StreetSkate
         private RooftopAudio audioFeedback;
         private string trickText;
         private float trickTimer;
-        private float shakeTime;
-        private float shakeStrength;
-        private Vector3 cameraShakeOffset;
 
         private int RatingScore => collected * TagPoints + trickScore;
         private int Score => RatingScore + comboScore;
@@ -73,11 +84,12 @@ namespace StreetSkate
             if (districtArt != null && rider.UsesTrackControls)
             {
                 rider.DistrictArt = districtArt;
-                surfaceFeedback = districtArt.gameObject.AddComponent<RooftopSurfaceFeedback>();
-                surfaceFeedback.Initialize();
             }
+            surfaceFeedback = gameObject.AddComponent<RooftopSurfaceFeedback>();
+            surfaceFeedback.Initialize();
+            InitializeParallax();
             savedPickups = new bool[pickups.Length];
-            cameraStart = spawn.position.x + 3.5f;
+            cameraStart = spawn.position.x + LegacyCameraLead;
             cameraEnd = finish.position.x - 2f;
             if (hud.TryGetComponent(out audioFeedback))
             {
@@ -90,13 +102,13 @@ namespace StreetSkate
             hud.Bind(this, rider, campaign, stageIndex);
             rider.BoardTrickLanded += OnBoardTrickLanded;
             rider.BoardTrickCaught += OnBoardTrickCaught;
-            rider.Impact += ShakeCamera;
             rider.RouteSampled += SampleRoute;
             Restart();
         }
 
         private void OnDestroy()
         {
+            if (cityBuildings != null) Destroy(cityBuildings);
             if (rider == null) return;
 
             rider.BoardTrickLanded -= OnBoardTrickLanded;
@@ -106,7 +118,6 @@ namespace StreetSkate
                 rider.OllieLaunched -= audioFeedback.PlayOllie;
                 rider.BoardLanded -= audioFeedback.PlayLanding;
             }
-            rider.Impact -= ShakeCamera;
             rider.RouteSampled -= SampleRoute;
         }
 
@@ -208,7 +219,8 @@ namespace StreetSkate
             elapsed += Time.fixedDeltaTime;
             if (rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || position.y < fallHeight) return;
 
-            surfaceFeedback?.Tick(rider.CurrentSurface, position, rider.HorizontalSpeed, Time.fixedDeltaTime);
+            surfaceFeedback?.Tick(rider.CurrentSurface, position, rider.HorizontalSpeed, rider.IsGrinding,
+                windStartSpeed, windOpacity, railSparkOpacity, Time.fixedDeltaTime);
             CollectRailChain();
             CollectNearby(rider.PickupCenter);
             if (rider.IsGuided) return;
@@ -351,7 +363,6 @@ namespace StreetSkate
         {
             bool moving = state == RunState.Riding && !loading && !hud.MapOpen;
             audioFeedback?.UpdateBoard(moving && (rider.IsOnDeck || rider.IsGuided), moving && rider.IsGrinding, rider.Speed);
-            routeCamera.transform.position -= cameraShakeOffset;
             if (shotCamera != null)
             {
                 shotCamera.Tick();
@@ -360,28 +371,13 @@ namespace StreetSkate
             }
             else
             {
-                float lookAhead = rider.FacingDirection > 0f ? 3.5f : -2.7f;
+                float lookAhead = rider.FacingDirection * LegacyCameraLead;
                 float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
-                float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.18f);
+                float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.12f);
                 float targetY = CameraHeight + Mathf.Clamp(rider.TrackPosition.y - 0.8f, 0f, 4.3f);
-                float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.24f);
+                float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.32f);
                 FrameRoute(x, y);
             }
-
-            shakeTime = Mathf.Max(0f, shakeTime - Time.unscaledDeltaTime);
-            float envelope = shakeTime / ShakeDuration;
-            float phase = (ShakeDuration - shakeTime) * 72f;
-            cameraShakeOffset = new Vector3(Mathf.Sin(phase), -Mathf.Sin(phase * 1.31f) * 0.85f) *
-                (0.13f * shakeStrength * envelope * envelope);
-            routeCamera.transform.position += cameraShakeOffset;
-        }
-
-        private void ShakeCamera(float strength)
-        {
-            if (strength < shakeStrength * shakeTime / ShakeDuration) return;
-
-            shakeStrength = Mathf.Clamp01(strength);
-            shakeTime = ShakeDuration;
         }
 
         private string RouteHint(float x)
@@ -408,8 +404,6 @@ namespace StreetSkate
             chainRails.Clear();
             cameraVelocity = 0f;
             verticalVelocity = 0f;
-            shakeTime = 0f;
-            cameraShakeOffset = Vector3.zero;
             trickTimer = 0f;
             Vector3 beforeReset = rider.transform.position;
             rider.ResetRider(restart);
@@ -432,7 +426,7 @@ namespace StreetSkate
 
             if (shotCamera == null)
             {
-                FrameRoute(restart.x + 3.5f, CameraHeight + Mathf.Max(0f, restart.y - 0.8f));
+                FrameRoute(restart.x + LegacyCameraLead, CameraHeight + Mathf.Max(0f, restart.y - 0.8f));
             }
             else
             {
@@ -487,18 +481,118 @@ namespace StreetSkate
             }
         }
 
+        private float LegacyCameraLead => (0.5f - RooftopCamera.DefaultRiderScreenX) *
+            2f * routeCamera.orthographicSize * routeCamera.aspect;
+
+        private void InitializeParallax()
+        {
+            if (distanceLayer != null && distanceLayer.sprite != null && distanceLayer.drawMode == SpriteDrawMode.Tiled)
+            {
+                cityHorizon = distanceLayer.bounds.max.y;
+                farCity = CreateCityLayer("Far skyline", 0.48f, 0.48f, distanceLayer.sortingOrder - 1);
+                Sprite skylineArt = distanceLayer.sprite;
+                Rect buildingRect = skylineArt.rect;
+                // The upper third of the district art contains the clouds. Keep it on the far layer.
+                buildingRect.height = Mathf.Floor(buildingRect.height * 0.67f);
+                cityBuildings = Sprite.Create(skylineArt.texture, buildingRect, new Vector2(0.5f, 0.5f),
+                    skylineArt.pixelsPerUnit, 0, SpriteMeshType.FullRect);
+                distanceLayer.sprite = cityBuildings;
+                nearCity = CreateCityLayer("Near skyline", 0.78f, 0.9f, distanceLayer.sortingOrder + 1);
+                distanceLayer.transform.localScale *= 0.62f;
+                Color tint = distanceLayer.color;
+                tint.a *= 0.7f;
+                distanceLayer.color = tint;
+            }
+
+            Sprite[] props = Resources.LoadAll<Sprite>(RooftopDistrictArt.ArtFolder + "Rooftop Props");
+            Sprite rail = Array.Find(props, sprite => sprite.name == "Safety rail");
+            Sprite vent = Array.Find(props, sprite => sprite.name == "Tall exhaust");
+            if (rail == null || vent == null) return;
+
+            foreground = new SpriteRenderer[6];
+            for (int index = 0; index < foreground.Length; index++)
+            {
+                SpriteRenderer prop = CreateParallaxRenderer("Passing roof edge", transform);
+                prop.sprite = index % 3 == 0 ? vent : rail;
+                prop.sortingOrder = 18;
+                prop.sharedMaterial = skyline != null ? skyline.sharedMaterial : prop.sharedMaterial;
+                prop.transform.localScale = Vector3.one * (index % 3 == 0 ? 0.85f : 1.25f);
+                foreground[index] = prop;
+            }
+        }
+
+        private SpriteRenderer CreateCityLayer(string layerName, float scale, float opacity, int sortingOrder)
+        {
+            SpriteRenderer layer = CreateParallaxRenderer(layerName, distanceLayer.transform.parent);
+            layer.sprite = distanceLayer.sprite;
+            layer.drawMode = SpriteDrawMode.Tiled;
+            layer.sharedMaterial = distanceLayer.sharedMaterial;
+            layer.sortingLayerID = distanceLayer.sortingLayerID;
+            layer.sortingOrder = sortingOrder;
+            layer.transform.localScale = distanceLayer.transform.localScale * scale;
+            Color tint = distanceLayer.color;
+            tint.a *= opacity;
+            layer.color = tint;
+            return layer;
+        }
+
+        private SpriteRenderer CreateParallaxRenderer(string objectName, Transform parent)
+        {
+            var layer = new GameObject(objectName);
+            if (layer.scene != gameObject.scene) SceneManager.MoveGameObjectToScene(layer, gameObject.scene);
+
+            layer.transform.SetParent(parent, false);
+            return layer.AddComponent<SpriteRenderer>();
+        }
+
         private void FrameParallax(float x, float y)
         {
-            if (districtArt != null) return;
-
             float halfWidth = routeCamera.orthographicSize * routeCamera.aspect;
-            float scroll = Mathf.InverseLerp(cameraStart, cameraEnd, x);
-            FrameBackground(skyline, x, y, halfWidth, scroll);
-            if (distanceLayer != null) FrameBackground(distanceLayer, x, y, halfWidth, Mathf.Lerp(0.1f, 0.9f, scroll));
+            float travel = x - spawn.position.x;
+            if (farCity != null)
+            {
+                // Keep the city in view through tall route sections, with stronger vertical travel up close.
+                float skylineTop = Mathf.Clamp(cityHorizon - y, 2f, 6f);
+                FrameCityLayer(farCity, x, y + skylineTop, halfWidth, travel * farCityScroll);
+                FrameCityLayer(distanceLayer, x, y + skylineTop - 3f, halfWidth, travel * middleCityScroll + 8f);
+                FrameCityLayer(nearCity, x, y + skylineTop - 4.7f, halfWidth, travel * nearCityScroll + 17f);
+            }
+            else
+            {
+                float scroll = Mathf.InverseLerp(cameraStart, cameraEnd, x);
+                FrameBackground(skyline, x, y, halfWidth, scroll);
+                FrameBackground(distanceLayer, x, y, halfWidth, Mathf.Lerp(0.1f, 0.9f, scroll));
+            }
+
+            const float spacing = 8.5f;
+            float span = foreground.Length * spacing;
+            float bottom = y - routeCamera.orthographicSize;
+            for (int index = 0; index < foreground.Length; index++)
+            {
+                SpriteRenderer prop = foreground[index];
+                float offset = Mathf.Repeat(index * spacing - travel * foregroundScroll + span * 0.5f, span) - span * 0.5f;
+                prop.transform.position = new Vector3(x + offset, bottom - 0.05f, 0f);
+                prop.color = new Color(0.34f, 0.31f, 0.42f, foregroundOpacity);
+            }
+        }
+
+        private static void FrameCityLayer(SpriteRenderer layer, float x, float top, float halfWidth, float travel)
+        {
+            Vector2 tile = layer.sprite.bounds.size;
+            float period = tile.x * Mathf.Abs(layer.transform.lossyScale.x);
+            int tiles = 2 * Mathf.CeilToInt(halfWidth / period + 1f) + 1;
+            Vector2 size = new Vector2(tile.x * tiles, tile.y);
+            if (layer.size != size) layer.size = size;
+
+            float offset = Mathf.Repeat(travel + period * 0.5f, period) - period * 0.5f;
+            float halfHeight = tile.y * Mathf.Abs(layer.transform.lossyScale.y) * 0.5f;
+            layer.transform.position = new Vector3(x - offset, top - halfHeight, layer.transform.position.z);
         }
 
         private void FrameBackground(SpriteRenderer layer, float x, float y, float halfWidth, float scroll)
         {
+            if (layer == null || layer.sprite == null) return;
+
             float visibleHeight = 2f * routeCamera.orthographicSize + 0.15f;
             float scale = Mathf.Max(visibleHeight / layer.sprite.bounds.size.y, (2f * halfWidth + 0.2f) / layer.sprite.bounds.size.x);
             layer.transform.localScale = new Vector3(scale, scale, 1f);

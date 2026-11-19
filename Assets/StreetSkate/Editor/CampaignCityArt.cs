@@ -270,7 +270,8 @@ namespace StreetSkate.Editor
         {
             Physics2D.SyncTransforms();
             var occupied = route.GetComponentsInChildren<Collider2D>()
-                .Where(collider => collider.enabled && collider.name != "Rideable deck").Select(collider => collider.bounds).ToList();
+                .Where(collider => collider.enabled && !collider.name.StartsWith("Rideable deck", StringComparison.Ordinal))
+                .Select(collider => collider.bounds).ToList();
             foreach (RooftopLoopTrack loop in route.GetComponentsInChildren<RooftopLoopTrack>())
                 occupied.Add(new Bounds(loop.Center, Vector3.one * (loop.Radius * 2f + 2f)));
 

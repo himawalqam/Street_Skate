@@ -102,9 +102,8 @@ namespace StreetSkate
         /// <summary>
         /// v7 全关统一地面速度模型（原 02 关专用 RailSchoolGroundSpeed）。
         /// 刹车有起刹延迟、滑行阻力随速度平方增长、推蹬是「起步猛 / 巡航收力」的 S 曲线，
-        /// 上坡补偿按平滑后的坡度给，避免坡折处推力突变。
         /// </summary>
-        private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed, float uphillLoss)
+        private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed)
         {
             // 刹车/转向：速度越高刹车力越大，低速时仍能干净停住
             if (railSchoolBrake > 0f)
@@ -144,10 +143,32 @@ namespace StreetSkate
             // 推蹬加速：S 曲线——起步猛，接近巡航时收力
             float t = Mathf.Clamp01(speed / TopSpeed);
             float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t);
-            // 上坡补偿：推蹬时对抗 uphillLoss 的大部分
-            push += uphillLoss * uphillAssist;
             float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
             return Mathf.MoveTowards(speed, cap, push * step);
+        }
+
+        private void AssistUphill(ref Vector2 velocity, Vector2 normal, int contactCount)
+        {
+            if (uphillAssist <= 0f || driveDirection == 0 || braking || railSchoolBrake > 0f ||
+                normal.x * driveDirection >= -0.01f || velocity.x * driveDirection <= 0f) return;
+
+            Vector2 tangent = new Vector2(normal.y, -normal.x);
+            float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
+            float carriedSpeed = Mathf.Clamp(approachVelocity.x * driveDirection, 0f, cap);
+            float speed = Vector2.Dot(velocity, tangent) * normal.y * driveDirection;
+            // 保住坡折前的水平动量。原有推蹬仍负责从低速加速。
+            float missingSpeed = Mathf.Max(0f, carriedSpeed - speed);
+            velocity += tangent * (missingSpeed * uphillAssist * driveDirection / normal.y);
+            // 用切向力抵消本次物理步的坡面重力，保留正常的法向压力。
+            // 探针单独命中时可能仍在空中，只有真实承重接触才能抵消重力。
+            for (int index = 0; index < contactCount; index++)
+            {
+                if (Vector2.Dot(contacts[index].normal, normal) < 0.98f) continue;
+
+                Vector2 gravity = Physics2D.gravity * body.gravityScale;
+                body.AddForce(tangent * (-Vector2.Dot(gravity, tangent) * uphillAssist * body.mass));
+                break;
+            }
         }
 
         private float LandingSlope()

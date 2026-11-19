@@ -104,18 +104,21 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
-            CampaignStageTuning.Plan plan = CampaignStageTuning.For(stageIndex + 1);
-            BuildFinale(plan);
             const float finishOffset = 3.5f;
             const float finishRunout = 6f;
-            BuildExtension(plan, spawnX + plan.TargetSpan - finishOffset - finishRunout);
+            if (stageIndex != 2)
+            {
+                CampaignStageTuning.Plan plan = CampaignStageTuning.For(stageIndex + 1);
+                BuildFinale(plan);
+                BuildExtension(plan, spawnX + plan.TargetSpan - finishOffset - finishRunout);
+            }
             QuietFlat(finishRunout);
 
             Finish = cursor + Vector2.right * finishOffset;
             PlaceCheckpoints(spawnX);
             Marker(Finish, true);
             Flat(10f);
-            FlushDeck();
+            FlushDeck(stageIndex == 2 ? "Rideable deck14" : "Rideable deck");
             return structure.Build(roofs, surfaces, markings);
         }
 
@@ -369,14 +372,14 @@ namespace StreetSkate.Editor
         }
 
         private Crossing GapTo(Vector2 landing, float landingWidth, float exitRise = 0f, bool slopedLanding = false,
-            float tagHeight = 1.9f, Vector2? boostStart = null, float boostSpeed = 0f)
+            float tagHeight = 1.9f, Vector2? boostStart = null, float boostSpeed = 0f, string deckName = "Rideable deck")
         {
             Vector2 lip = cursor;
             if (landing.x <= lip.x || landingWidth <= 0f)
                 throw new ArgumentException("A crossing needs a forward landing with positive width.", nameof(landing));
 
             bool boosted = boostStart.HasValue;
-            EdgeCollider2D surface = FlushDeck(boosted ? "Wallride run-in and lip" : "Rideable deck");
+            EdgeCollider2D surface = FlushDeck(boosted ? "Wallride run-in and lip" : deckName);
             if (boosted) AddWallTrack(surface, boostStart.Value, lip, boostSpeed);
 
             hazardEdges.Add(lip);
