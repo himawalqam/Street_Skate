@@ -101,7 +101,6 @@ namespace StreetSkate
             FlipBailed = true;
             jump.YieldToTrack();
             ApplyVisualFacing();
-            ReportImpact(0.92f);
         }
     }
 }

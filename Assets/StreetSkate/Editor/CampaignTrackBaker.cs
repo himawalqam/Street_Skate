@@ -605,9 +605,11 @@ namespace StreetSkate.Editor
             LensSettings lens = vcam.m_Lens;
             lens.OrthographicSize = opening.size;
             vcam.m_Lens = lens;
-            framing.m_ScreenX = 0.5f - opening.lead * 0.48f;
+            framing.m_ScreenX = data.FindProperty("riderScreenX").floatValue;
             framing.m_ScreenY = opening.screenY;
+            framing.m_DeadZoneWidth = 0.015f;
             framing.m_DeadZoneHeight = 0.045f;
+            framing.m_XDamping = data.FindProperty("horizontalDamping").floatValue;
             framing.m_YDamping = opening.damping;
             CinemachineConfiner2D confiner = vcam.GetComponent<CinemachineConfiner2D>();
             if (confiner != null)

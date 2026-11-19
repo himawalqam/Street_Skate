@@ -16,7 +16,6 @@ namespace StreetSkate
 
         private const float PredictionHorizon = 1f;
         private const int PredictionSegments = 8;
-        private const float QuietOllieSpeed = 3f;
         private const float AutomaticPredictionHorizon = 1.5f;
 
         private static readonly int AutomaticJumpSpeed = Animator.StringToHash("AutomaticJumpSpeed");
@@ -39,7 +38,6 @@ namespace StreetSkate
         private bool hasAirTrickStates;
         private bool hasAutomaticJumpSpeed;
         private bool restartingAirMotion;
-        private bool suppressOllieShake;
 
         public bool IsCharging => jump.IsCharging;
         public float JumpCharge => jump.GetCharge(Time.unscaledTime, chargeDuration);
@@ -84,7 +82,6 @@ namespace StreetSkate
             if (trickBoard != null)
                 velocity.y *= Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, speed));
 
-            suppressOllieShake = speed < QuietOllieSpeed;
             jump.Launch(JumpBoardPosition.y, velocity.y);
             OllieLaunched?.Invoke();
             return true;

@@ -136,12 +136,11 @@ MonoBehaviour:
   slopeNormalAbsorb: 7
   groundSupportTolerance: 1.8
   slopeLandingGrace: 0.12
-  uphillSmoothRate: 5
   momentumDrag: 0.45
   tuckDrag: 0.09
   pushLaunchAccel: 19
   pushCruiseAccel: 7.5
-  uphillAssist: 0.9
+  uphillAssist: 1
   rollingAirDrag: 0.003
   brakeLow: 9
   brakeHigh: 18

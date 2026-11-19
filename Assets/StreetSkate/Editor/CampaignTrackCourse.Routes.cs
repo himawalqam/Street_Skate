@@ -77,25 +77,88 @@ namespace StreetSkate.Editor
 
         private void RooftopSteps()
         {
-            Segment("沿长坡加速，在箭头前准备蓄力，接近断口时松手。", true, new Vector2(19f, -1.1f));
-            Slope(18f, -1.65f);
-            Flat(4f);
-            Gap(2.85f, 0.35f, 16f);
-            Flat(5f);
+            Segment("沿长坡加速。看到第一组箭头就蓄力，到断口前松手。", true, new Vector2(19f, -1.1f));
+            ArcSlope(20.85f - cursor.x, -1.657f);
+            Flat(24.348f - cursor.x);
+            RooftopStepsGap("Rideable deck1", new Vector2(33.729f, -2f), 42.9f, charged: true);
 
-            Segment("在坡顶起跳上高屋顶，低处还有一条平台路线。", true, new Vector2(18f, 1.2f), 9f);
-            Slope(11f, 1.22f);
-            Crossing near = Gap(3.6f, 0.7f, 16.3f);
-            UpperDeck("Upper roof", near.Landing + new Vector2(0.7f, 1.75f),
-                near.Landing + new Vector2(11.25f, 1.54f));
+            Segment("沿凹坡滑到坡底，再持续推蹬上坡。下坡后朝屋檐起跳。", true, new Vector2(23f, 1f));
+            ArcSlope(49.695f - cursor.x, -2.894f - cursor.y);
+            ArcSlope(69.355f - cursor.x, 3.123f - cursor.y);
+            ArcSlope(81.9f - cursor.x, 0.88f - cursor.y);
+            Flat(84.8f - cursor.x);
+            Vector2 eaveStart = new Vector2(89.942f, 0.260f);
+            UpperDeck("Upper eave5", eaveStart, new Vector2(102.237f, -0.720f));
+            RecordLanding(eaveStart);
+            RooftopStepsGap("Rideable deck2", new Vector2(95.037f, -1.940f), 111.537f, charged: true);
 
-            Segment("从上层屋檐跨过下一道断口，低层也有起跳边缘。", true, new Vector2(8f, 1.35f), checkpoint: false);
-            Gap(3.65f, 0.46f, 10f);
-            Vector2 secondStart = cursor - Vector2.right * 10f;
-            UpperDeck("Upper eave", secondStart + new Vector2(-2.68f, 1.46f),
-                secondStart + new Vector2(7.2f, 1.22f));
-            Flat(6.5f);
-            Gap(3.3f, 0.12f, 14f, -0.45f);
+            Segment("沿深碗的圆弧下滑，持续推板到出口。到下一组箭头准备跨过巷道。", true,
+                new Vector2(24f, -7f), checkpoint: false);
+            RooftopStepsGap("Rideable deck - Lower eave runway", new Vector2(117.716f, -2.060f), 119.3f);
+            RooftopStepsBowl(new Vector2(145.7f, -13.862f), new Vector2(174.9f, -1.232f));
+            ArcSlope(183.8f - cursor.x, -2.496f - cursor.y);
+            Flat(186.813f - cursor.x);
+            RooftopStepsGap("Rideable deck6", new Vector2(195.972f, -2.819f), 196.1f, charged: true);
+
+            Segment("踩住加速，沿金色加速带进入钢制圆环。", true, new Vector2(16f, 3.7f), checkpoint: false);
+            BoostLoop(2.65f, false);
+            QuietFlat(219.231f - cursor.x);
+            Segment("出环后沿低层屋顶滑行。右前方有一座可选的高位桥。", false, new Vector2(19f, 0.75f), 22f);
+            Flat(232.297f - cursor.x);
+            Flat(244.4f - cursor.x);
+            Vector2 bridgeStart = new Vector2(241.541f, -1.789f);
+            UpperDeck("Optional rooftop bridge8", bridgeStart, new Vector2(250.541f, -1.659f));
+            RecordLanding(bridgeStart);
+            RooftopStepsGap("Rideable deck7", new Vector2(252.793f, -3.039f), 260.0f, charged: true);
+
+            Segment("保持推蹬登上高屋顶，沿背坡滑到边缘后跳向低处屋顶。", true,
+                new Vector2(31f, 11f), checkpoint: false);
+            ArcSlope(292.240f - cursor.x, 8.689f - cursor.y);
+            ArcSlope(335.9f - cursor.x, 3.734f - cursor.y);
+            Flat(338.433f - cursor.x);
+            FrameTerrain(328f, 351f, -2.553f, 5.7f, 7.25f, 0.24f);
+            RooftopStepsGap("Rideable deck9", new Vector2(346.982f, -2.553f), 349.2f);
+
+            Segment("滑过双向圆弧深碗，出弯后留意两道低栏。", true, new Vector2(45f, -8f), checkpoint: false);
+            ArcSlope(361.147f - cursor.x, -1.709f - cursor.y);
+            ArcSlope(369.160f - cursor.x, -2.437f - cursor.y);
+            RooftopStepsBowl(new Vector2(396.624f, -14.619f), new Vector2(425.8f, -2.437f));
+            Flat(431.080f - cursor.x);
+            Segment("短跳越过两道黄栏，再蓄力跨上下一座屋顶。", true, new Vector2(16f, 1f));
+            Flat(441.2f - cursor.x);
+            FinaleHurdle(0.60f);
+            Flat(457.2f - cursor.x);
+            FinaleHurdle(0.82f);
+            Flat(496.018f - cursor.x);
+            Flat(507.0f - cursor.x);
+            RooftopStepsGap("Rideable deck10", new Vector2(515.208f, -2.333f), 521.5f, charged: true);
+
+            Segment("跨上短屋顶后尽快准备下一跳，最后一跳落到终点屋顶。", true,
+                new Vector2(32f, 1f), checkpoint: false);
+            ArcSlope(540.905f - cursor.x, -2.183f - cursor.y);
+            Flat(550.839f - cursor.x);
+            RooftopStepsGap("Rideable deck12", new Vector2(558.467f, -1.443f), 560.4f, charged: true);
+            ArcSlope(566.081f - cursor.x, -1.509f - cursor.y);
+            Flat(567.55f - cursor.x);
+            RooftopStepsGap("Rideable deck13", new Vector2(577.029f, -2.289f), 590.373f, charged: true);
+            Flat(595.820f - cursor.x);
+        }
+
+        private void RooftopStepsGap(string deckName, Vector2 landing, float runwayEnd, bool charged = false)
+        {
+            MarkGapTakeoff(alternateTiming: charged, charged: charged);
+            GapTo(landing, runwayEnd - landing.x, tagHeight: charged ? 2.1f : 1.25f, deckName: deckName);
+        }
+
+        private void RooftopStepsBowl(Vector2 bottom, Vector2 exit)
+        {
+            Vector2 entry = cursor;
+            const float floorWidth = 1.2f;
+            ArcSlope(bottom.x - floorWidth * 0.5f - cursor.x, bottom.y - cursor.y);
+            Flat(floorWidth, track: true);
+            ArcSlope(exit.x - cursor.x, exit.y - cursor.y);
+            Plate(cursor);
+            FrameTerrain(entry.x - 5f, exit.x + 2f, bottom.y, Mathf.Max(entry.y, exit.y) + 1.4f, 7.55f, 0.23f);
         }
 
         private void MorningCircuit()

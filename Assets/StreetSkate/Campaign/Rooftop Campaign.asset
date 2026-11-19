@@ -26,8 +26,8 @@ MonoBehaviour:
   - sceneName: 03_ROOFTOPSTEPS
     title: "\u5C4B\u9876\u9636\u68AF"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 2800
-    threeStars: 4800
+    twoStars: 2600
+    threeStars: 4600
   - sceneName: 04_MORNINGCIRCUIT
     title: "\u6668\u95F4\u56DE\u8DEF"
     district: "\u6668\u5149\u8857\u533A"

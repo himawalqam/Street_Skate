@@ -12,24 +12,39 @@ namespace StreetSkate
             internal float Time;
             internal float Duration;
             internal float Spin;
+            internal float Gravity;
+            internal Color Tint;
         }
 
-        private readonly Fleck[] flecks = new Fleck[24];
+        private readonly Fleck[] flecks = new Fleck[32];
         private readonly System.Random random = new System.Random(3817);
         private Sprite water;
         private Sprite ice;
+        private Sprite wind;
+        private Texture2D windTexture;
         private int next;
         private float cooldown;
+        private float windCooldown;
+        private float sparkCooldown;
 
         internal void Initialize()
         {
             water = Resources.Load<Sprite>(RooftopDistrictArt.ArtFolder + "Spray");
             ice = Resources.Load<Sprite>(RooftopDistrictArt.ArtFolder + "IceSpark");
-            if (water == null || ice == null) return;
+            const int width = 24;
+            windTexture = new Texture2D(width, 1, TextureFormat.RGBA32, false);
+            windTexture.wrapMode = TextureWrapMode.Clamp;
+            for (int x = 0; x < width; x++)
+            {
+                float t = x / (width - 1f);
+                windTexture.SetPixel(x, 0, new Color(1f, 1f, 1f, Mathf.Sin(Mathf.PI * t) * t));
+            }
+            windTexture.Apply(false, true);
+            wind = Sprite.Create(windTexture, new Rect(0f, 0f, width, 1f), new Vector2(0.5f, 0.5f));
 
             for (int index = 0; index < flecks.Length; index++)
             {
-                var sprite = new GameObject("Surface spray").AddComponent<SpriteRenderer>();
+                var sprite = new GameObject("Skate feedback").AddComponent<SpriteRenderer>();
                 sprite.transform.SetParent(transform, false);
                 sprite.sortingOrder = 19;
                 sprite.enabled = false;
@@ -37,10 +52,9 @@ namespace StreetSkate
             }
         }
 
-        internal void Tick(RooftopSurface surface, Vector2 board, float horizontalSpeed, float step)
+        internal void Tick(RooftopSurface surface, Vector2 board, float horizontalSpeed, bool grinding,
+            float windStartSpeed, float windOpacity, float sparkOpacity, float step)
         {
-            if (water == null || ice == null) return;
-
             for (int index = 0; index < flecks.Length; index++)
             {
                 ref Fleck fleck = ref flecks[index];
@@ -49,51 +63,110 @@ namespace StreetSkate
                 fleck.Time -= step;
                 fleck.Renderer.enabled = fleck.Time > 0f;
                 fleck.Position += fleck.Velocity * step;
-                fleck.Velocity.y -= 5f * step;
+                fleck.Velocity.y -= fleck.Gravity * step;
                 fleck.Renderer.transform.position = fleck.Position;
                 fleck.Renderer.transform.Rotate(0f, 0f, fleck.Spin * step);
-                fleck.Renderer.color = new Color(1f, 1f, 1f, Mathf.Clamp01(fleck.Time / (0.5f * fleck.Duration)));
+                Color tint = fleck.Tint;
+                tint.a *= Mathf.Clamp01(fleck.Time / (0.5f * fleck.Duration));
+                fleck.Renderer.color = tint;
             }
 
-            cooldown -= step;
             float speed = Mathf.Abs(horizontalSpeed);
+            float direction = Mathf.Sign(horizontalSpeed);
+            cooldown -= step;
+            windCooldown -= step;
+            sparkCooldown -= step;
+            if (grinding && ice != null && speed > 1.1f && sparkCooldown <= 0f && sparkOpacity > 0f)
+                EmitRailSparks(board, speed, direction, sparkOpacity);
+            if (speed > windStartSpeed && windCooldown <= 0f && windOpacity > 0f)
+                EmitWind(board, speed, direction, windStartSpeed, windOpacity);
             if (surface == RooftopSurface.Dry || speed < 1.1f || cooldown > 0f) return;
 
             bool wet = surface == RooftopSurface.Water;
-            float direction = Mathf.Sign(horizontalSpeed);
+            Sprite art = wet ? water : ice;
+            if (art == null) return;
+
             cooldown = Mathf.Lerp(0.16f, 0.065f, speed / RooftopSkater.TopSpeed);
             for (int index = 0; index < (wet ? 2 : 3); index++)
             {
-                ref Fleck fleck = ref flecks[next];
-                next = (next + 1) % flecks.Length;
-                Sprite art = wet ? water : ice;
-                fleck.Position = board + new Vector2(-direction * (0.22f + 0.08f * index), 0.055f);
-                fleck.Velocity = new Vector2(-direction * (1.1f + 1.9f * Sample()), 0.8f + 1.5f * Sample());
-                fleck.Duration = wet ? 0.26f : 0.42f;
-                fleck.Time = fleck.Duration;
-                fleck.Spin = wet ? 12f * direction : 210f * (Sample() - 0.5f);
-                fleck.Renderer.sprite = art;
-                fleck.Renderer.flipX = direction > 0f;
                 float width = wet
                     ? (index == 0 ? 0.66f : 0.32f) + 0.24f * Sample()
                     : 0.12f + 0.10f * Sample();
-                float scale = width / art.bounds.size.x;
-                fleck.Renderer.transform.localScale = new Vector3(scale, scale, 1f);
-                fleck.Renderer.transform.position = fleck.Position;
-                fleck.Renderer.transform.rotation = Quaternion.identity;
-                fleck.Renderer.color = Color.white;
-                fleck.Renderer.enabled = true;
+                Vector2 position = board + new Vector2(-direction * (0.22f + 0.08f * index), 0.055f);
+                Vector2 velocity = new Vector2(-direction * (1.1f + 1.9f * Sample()), 0.8f + 1.5f * Sample());
+                Vector2 size = new Vector2(width, width * art.bounds.size.y / art.bounds.size.x);
+                ref Fleck fleck = ref Emit(art, position, velocity, size, Color.white, wet ? 0.26f : 0.42f);
+                fleck.Gravity = 5f;
+                fleck.Spin = wet ? 12f * direction : 210f * (Sample() - 0.5f);
+                fleck.Renderer.flipX = direction > 0f;
             }
+        }
+
+        private void EmitRailSparks(Vector2 board, float speed, float direction, float opacity)
+        {
+            sparkCooldown = Mathf.Lerp(0.13f, 0.055f, speed / RooftopSkater.TopSpeed);
+            for (int index = 0; index < 2; index++)
+            {
+                Vector2 position = board + new Vector2(-direction * (0.14f + 0.16f * Sample()), 0.025f);
+                Vector2 velocity = new Vector2(-direction * (1.7f + 2.7f * Sample()), 0.4f + 1.4f * Sample());
+                Vector2 size = new Vector2(0.15f + 0.12f * Sample(), 0.075f);
+                Color tint = new Color(1f, 0.54f + 0.36f * Sample(), 0.18f, opacity);
+                ref Fleck fleck = ref Emit(ice, position, velocity, size, tint, 0.16f + Sample() * 0.12f);
+                fleck.Gravity = 8f;
+                fleck.Spin = direction * 150f;
+                fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, -direction * 23f);
+            }
+        }
+
+        private void EmitWind(Vector2 board, float speed, float direction, float threshold, float opacity)
+        {
+            float intensity = Mathf.InverseLerp(threshold, threshold + 2.5f, speed);
+            windCooldown = Mathf.Lerp(0.2f, 0.07f, intensity);
+            Vector2 position = board + new Vector2(direction * (2f + 4f * Sample()), 0.45f + 3f * Sample());
+            Vector2 velocity = Vector2.left * (direction * (2f + 3f * intensity));
+            Vector2 size = new Vector2(0.5f + intensity * 0.62f + 0.3f * Sample(), 0.028f);
+            Color tint = new Color(0.84f, 0.92f, 1f, intensity * opacity);
+            ref Fleck fleck = ref Emit(wind, position, velocity, size, tint, 0.24f + 0.14f * Sample());
+            fleck.Renderer.flipX = direction < 0f;
+        }
+
+        private ref Fleck Emit(Sprite sprite, Vector2 position, Vector2 velocity, Vector2 size, Color tint, float duration)
+        {
+            ref Fleck fleck = ref flecks[next];
+            next = (next + 1) % flecks.Length;
+            fleck.Position = position;
+            fleck.Velocity = velocity;
+            fleck.Duration = duration;
+            fleck.Time = duration;
+            fleck.Tint = tint;
+            fleck.Gravity = 0f;
+            fleck.Spin = 0f;
+            SpriteRenderer renderer = fleck.Renderer;
+            renderer.sprite = sprite;
+            renderer.flipX = false;
+            renderer.transform.localScale = new Vector3(size.x / sprite.bounds.size.x, size.y / sprite.bounds.size.y, 1f);
+            renderer.transform.SetPositionAndRotation(position, Quaternion.identity);
+            renderer.color = tint;
+            renderer.enabled = true;
+            return ref fleck;
         }
 
         internal void Clear()
         {
             cooldown = 0f;
+            windCooldown = 0f;
+            sparkCooldown = 0f;
             for (int index = 0; index < flecks.Length; index++)
             {
                 flecks[index].Time = 0f;
                 if (flecks[index].Renderer != null) flecks[index].Renderer.enabled = false;
             }
+        }
+
+        private void OnDestroy()
+        {
+            if (wind != null) Destroy(wind);
+            if (windTexture != null) Destroy(windTexture);
         }
 
         private float Sample() => (float)random.NextDouble();
