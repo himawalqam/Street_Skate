@@ -230,7 +230,7 @@ namespace StreetSkate.Editor
             QuietFlat(20f - cursor.x);
             RooftopStepsBowl(new Vector2(53f, -13.5f), new Vector2(86.6f, 0.25f));
             QuietFlat(91f - cursor.x);
-            MorningLaunch(8.4f, 1.45f, 12.1f, 2.10f, 124f, 8.7f);
+            ArcLaunch(8.4f, 1.45f, 12.1f, 2.10f, 124f, 8.7f);
 
             Segment("加速过第一环，看到闸门红灯就提前刹车。闸门打开后再加速。", true, new Vector2(21f, 4f));
             QuietFlat(129.5f - cursor.x);
@@ -248,7 +248,7 @@ namespace StreetSkate.Editor
             QuietFlat(229f - cursor.x);
             GravityLoop(3.1f, false);
             QuietFlat(300.5f - cursor.x);
-            MorningLaunch(11.5f, 2f, 13.8f, 1.4f, 331f, 9.6f);
+            ArcLaunch(11.5f, 2f, 13.8f, 1.4f, 331f, 9.6f);
 
             Segment("进窄台前点刹。小缝用轻跳，落稳后立刻蓄力跨过第二道。", true, new Vector2(25f, 1.3f));
             Flat(354f - cursor.x);
@@ -269,7 +269,7 @@ namespace StreetSkate.Editor
             ArcSlope(rim.x + 84.2f - cursor.x, 8.4f);
             ArcSlope(13.5f, -3.8f);
             FrameTerrain(rim.x - 6f, rim.x + 104f, rim.y - 14.25f, rim.y + 1.8f, 9.2f, 0.22f);
-            MorningLaunch(8.5f, 1.8f, 14.8f, 2.35f, runoutStart, 10.7f);
+            ArcLaunch(8.5f, 1.8f, 14.8f, 2.35f, runoutStart, 10.7f);
         }
 
         private void ExtendMorningCircuit()
@@ -280,7 +280,7 @@ namespace StreetSkate.Editor
             Flat(411f - cursor.x);
             FinaleHurdle(0.84f);
             ArcSlope(13f, -3.5f);
-            MorningLaunch(9f, 1.6f, 13.3f, 0.85f, 468f, 8.7f);
+            ArcLaunch(9f, 1.6f, 13.3f, 0.85f, 468f, 8.7f);
 
             BuildMorningRailTransfer();
             Segment("落回屋顶后再蓄力，跨过高台断口。", true, new Vector2(19f, 2f), checkpoint: false);
@@ -324,10 +324,10 @@ namespace StreetSkate.Editor
             GapArrow(1.5f);
             const float lipWidth = 3.3f;
             GapTo(cursor + new Vector2(shortGap, stepUp), platform - lipWidth, tagHeight: 0.45f, deckName: approachDeck);
-            MorningLaunch(lipWidth, 0.65f, longGap, drop, exitX, platform - 0.6f, platformDeck);
+            ArcLaunch(lipWidth, 0.65f, longGap, drop, exitX, platform - 0.6f, platformDeck);
         }
 
-        private void MorningLaunch(float width, float rise, float gap, float drop, float exitX, float chargeLead,
+        private void ArcLaunch(float width, float rise, float gap, float drop, float exitX, float chargeLead,
             string deckName = "Rideable deck")
         {
             Vector2 start = cursor;
@@ -345,22 +345,125 @@ namespace StreetSkate.Editor
             GapTo(landing, exitX - landing.x, tagHeight: 2.2f, deckName: deckName);
         }
 
-        private void LoadingDocks()
+        private void LoadingDocks(float runoutStart)
         {
-            Segment("沿装卸坡道提速，蓄力后在靠近断口的箭头处起跳。", false, new Vector2(22f, -0.75f));
-            Slope(16f, -1.45f);
-            Flat(6f);
-            Gap(3.25f, 0.24f, 11f);
-            Slope(9f, 1.1f);
+            Segment("沿货场背坡攒速度。压到钢坡边缘再松手，跳向对面的货棚。", true, new Vector2(52f, -5f));
+            Flat(20f - cursor.x);
+            ArcSlope(25f, -4.2f);
+            ArcSlope(25f, 3f);
+            ArcSlope(26f, -6f);
+            ArcLaunch(8.5f, 1.6f, 12.4f, 1.6f, 132f, 10.7f);
 
-            Segment("在上墙前保持加速，坡顶会把你送过断口。", true, new Vector2(52f, 1.2f), 48f);
-            WallTransfer(4.1f, 3.05f, 15f, 1.82f, 1.02f, -0.66f);
-            Slope(9f, -0.65f);
+            Segment("轻蓄力上斜轨，从杆尾跳向窄货台。落台立即准备下一跳。", true, new Vector2(33f, 2f));
+            Flat(150f - cursor.x);
+            LoadingRailToCargo(-0.52f, 0.35f, 7.2f, 11.5f, 204f);
 
-            Segment("从货台沿坡道下滑，在条纹边缘起跳。", false,
-                new Vector2(9f, 0.7f), checkpoint: false);
-            Slope(8f, 0.63f);
-            Gap(4.85f, 0.28f, 15f);
+            Segment("保持推蹬穿过深弧。出弯贴近跳台边缘，再向对面卸货棚起跳。", true, new Vector2(47f, -9f));
+            QuietFlat(216f - cursor.x);
+            float entryY = cursor.y;
+            RooftopStepsBowl(new Vector2(248f, entryY - 14.6f), new Vector2(281.5f, entryY + 0.6f));
+            QuietFlat(283f - cursor.x);
+            ArcLaunch(9f, 1.7f, 13.3f, 1.8f, 318f, 8.8f);
+
+            LoadingSplitRoof();
+
+            Segment("红灯点刹，等闸门升起。短跳过黄栏，再贴边跨过货运巷。", true, new Vector2(30f, 2f));
+            Flat(403f - cursor.x);
+            TimingGate(cursor, 19f, 0.25f, covered: true);
+            Flat(421f - cursor.x);
+            FinaleHurdle(0.76f);
+            Flat(437f - cursor.x);
+            RooftopStepsGap("Rideable deck - Freight lane", new Vector2(448.3f, cursor.y - 0.65f), 468f, charged: true);
+
+            Segment("先落到斜轨前半段，再跳向微微上翘的第二根。到杆尾跳回卸货棚。", true, new Vector2(38f, 2.5f));
+            Flat(486f - cursor.x);
+            LoadingRailRelay();
+            RooftopStepsGap("Rideable deck - Warehouse bank", new Vector2(550.5f, cursor.y - 0.4f), 569f, charged: true);
+
+            Segment("下沉货场用长弧提速。出弯看到箭头开始蓄力，在峰值区贴坡口松手。", true, new Vector2(59f, -9f));
+            QuietFlat(577f - cursor.x);
+            entryY = cursor.y;
+            RooftopStepsBowl(new Vector2(605.5f, entryY - 14.85f), new Vector2(637f, entryY + 1.1f));
+            ArcSlope(7f, -2.3f);
+            ArcLaunch(9.5f, 1.75f, 14.25f, 2.25f, 682f, 7.4f);
+
+            Segment("先跳上左侧货柜，再跳到较低的装卸坪。落下后准备短跳越栏。", true, new Vector2(28f, 2f));
+            Flat(697f - cursor.x);
+            RooftopStepsGap("Rideable deck - Cargo approach", new Vector2(705.5f, cursor.y + 0.55f), 714f, charged: true);
+            RooftopStepsGap("Rideable deck - Stacked cargo", new Vector2(722.85f, cursor.y - 0.95f), 739.5f, charged: true);
+            FinaleHurdle(0.63f);
+            QuietFlat(760f - cursor.x);
+
+            Segment("背坡攒速后落上斜轨，接窄货台再跳。最后借下坡速度跳过货场出口。", true, new Vector2(47f, -2f));
+            Flat(766f - cursor.x);
+            ArcSlope(23f, -4f);
+            QuietFlat(804f - cursor.x);
+            LoadingRailToCargo(0.44f, 0.95f, 7.4f, 11.75f, 851f);
+            ArcSlope(runoutStart - 24.6f - cursor.x, -3.65f);
+            ArcLaunch(8f, 1.6f, 14.1f, 1.85f, runoutStart, 9.7f);
+        }
+
+        private void LoadingSplitRoof()
+        {
+            Segment("蓄力跳上货桥。落地后再蓄力，从桥尾跳到闸门前的屋顶。", true, new Vector2(34f, 2.3f));
+            Flat(340f - cursor.x);
+            Vector2 lip = cursor;
+            Vector2 upperStart = new Vector2(347.9572f, -5.63508368f);
+            Vector2 upperEnd = new Vector2(361.246521f, -5.995189f);
+            UpperDeck("Upper loading bridge2", upperStart, upperEnd, track: true);
+            MarkGapTakeoff(alternateTiming: true, charged: true);
+            FlushDeck("Rideable deck - Split loading approach");
+            RemovedLoadingApronIndex = mainDecks.Count;
+
+            hazardEdges.Add(lip);
+            hazardEdges.Add(upperEnd);
+            RecordLanding(upperStart);
+            Arrow(upperEnd - new Vector2(0.85f, 0.24f), -2f);
+            float formerApronHeight = lip.y - 1.65f;
+            Vector2 landing = new Vector2(373.4f, formerApronHeight + 0.45f);
+            AddRoofFace(landing, formerApronHeight - 0.65f);
+            RecordLanding(landing);
+            AddCrossingTags(lip, upperStart, 0.8f);
+            // Move the apron pickups onto the rebuilt bridge so the rest of the stage keeps its pickup order.
+            Tags.Add(Vector2.Lerp(upperStart, upperEnd, 0.14f) + Vector2.up * 0.64f);
+            Tags.Add(Vector2.Lerp(upperStart, upperEnd, 0.52f) + Vector2.up * 0.64f);
+            Tags.Add(Vector2.Lerp(upperStart, upperEnd, 0.9f) + Vector2.up * 0.64f);
+            AddCrossingTags(upperEnd, landing, 2.1f);
+            ResumeDeck(landing, 388f - landing.x, 0f);
+        }
+
+        private void LoadingRailRelay()
+        {
+            Vector2 lip = cursor;
+            Surface first = Rail("Loading relay - down rail", lip + new Vector2(2.65f, 0.84f),
+                lip + new Vector2(13.65f, 0.33f), lip.y - 4.4f);
+            Surface second = Rail("Loading relay - up rail", lip + new Vector2(20.05f, 0.98f),
+                lip + new Vector2(30.55f, 1.53f), lip.y - 4.4f);
+            TransferRails.Add(first.Collider);
+            TransferRails.Add(second.Collider);
+            GapArrow(3.1f);
+            GapArrow(0.85f);
+            Arrow(first.End - new Vector2(0.72f, 0.14f), -3f);
+            Arrow(second.End - new Vector2(0.77f, 0.14f), 3f);
+            Vector2 landing = lip + new Vector2(38.4f, 0.9f);
+            FrameTerrain(lip.x - 11f, landing.x + 5f, lip.y - 1.4f, landing.y + 4.5f, 9.5f, 0.27f);
+            GapTo(landing, 540f - landing.x, tagHeight: 0.5f, deckName: "Rideable deck - Loading relay approach");
+        }
+
+        private void LoadingRailToCargo(float railRise, float cargoRise, float cargoWidth, float exitGap, float exitX)
+        {
+            Vector2 lip = cursor;
+            Surface rail = Rail("Loading track - diagonal transfer", lip + new Vector2(3.2f, 0.88f),
+                lip + new Vector2(12.8f, 0.88f + railRise), lip.y - 4.2f);
+            TransferRails.Add(rail.Collider);
+            GapArrow(4.05f);
+            GapArrow(0.8f);
+            Arrow(rail.End - new Vector2(0.78f, 0.14f), Mathf.Atan2(railRise, 9.6f) * Mathf.Rad2Deg);
+            Vector2 cargo = lip + new Vector2(19.6f, cargoRise);
+            FrameTerrain(lip.x - 8f, cargo.x + cargoWidth + exitGap + 3f, lip.y - 1.4f, cargo.y + 4.3f, 9.1f, 0.26f);
+            const float rampWidth = 3.5f;
+            GapTo(cargo, cargoWidth - rampWidth, tagHeight: 0.45f, deckName: "Rideable deck - Cargo rail approach");
+            ArcLaunch(rampWidth, 0.65f, exitGap, 1.95f, exitX, cargoWidth - 0.6f, "Rideable deck - Narrow cargo");
         }
 
         private void CraneYard()

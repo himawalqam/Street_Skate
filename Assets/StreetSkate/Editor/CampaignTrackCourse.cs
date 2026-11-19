@@ -46,6 +46,7 @@ namespace StreetSkate.Editor
         public IReadOnlyList<(float x, string text)> JumpCues => jumpCues;
         public IReadOnlyList<(float from, float to, float height, float size, float lead)> CameraZones => cameraZones;
         internal IReadOnlyList<Vector2[]> MainDecks => mainDecks;
+        internal int? RemovedLoadingApronIndex { get; private set; }
         public Vector2 Finish { get; private set; }
 
         private readonly List<string> cues = new List<string>();
@@ -89,7 +90,7 @@ namespace StreetSkate.Editor
                 1 => RailSchool,
                 2 => RooftopSteps,
                 3 => () => MorningCircuit(finalRunoutStart),
-                4 => LoadingDocks,
+                4 => () => LoadingDocks(finalRunoutStart),
                 5 => CraneYard,
                 6 => ScaffoldLine,
                 7 => ShiftChange,
@@ -112,7 +113,7 @@ namespace StreetSkate.Editor
             {
                 ExtendRooftopSteps(finalRunoutStart, plan.Demand);
             }
-            else if (stageIndex != 3)
+            else if (stageIndex != 3 && stageIndex != 4)
             {
                 BuildFinale(plan);
                 BuildExtension(plan, finalRunoutStart);
@@ -166,7 +167,7 @@ namespace StreetSkate.Editor
 
         private void PlaceCheckpoints(float spawnX)
         {
-            if (stageIndex == 3)
+            if (stageIndex == 3 || stageIndex == 4)
             {
                 foreach (Vector2 point in checkpointCandidates) AddCheckpoint(point);
                 return;
@@ -402,17 +403,22 @@ namespace StreetSkate.Editor
             if (!boosted)
             {
                 mainJumpEdges.Add(lip);
-                for (int i = 1; i <= 3; i++)
-                {
-                    float t = i * 0.25f;
-                    Tags.Add(Vector2.Lerp(lip, landing, t) + Vector2.up * (0.62f + tagHeight * Mathf.Sin(t * Mathf.PI)));
-                }
+                AddCrossingTags(lip, landing, tagHeight);
             }
 
             if (landing.y > lip.y) AddRoofFace(landing, lip.y - 0.65f);
 
             ResumeDeck(landing, landingWidth, exitRise, slopedLanding);
             return new Crossing(lip, landing, landingWidth, exitRise);
+        }
+
+        private void AddCrossingTags(Vector2 lip, Vector2 landing, float height)
+        {
+            for (int i = 1; i <= 3; i++)
+            {
+                float t = i * 0.25f;
+                Tags.Add(Vector2.Lerp(lip, landing, t) + Vector2.up * (0.62f + height * Mathf.Sin(t * Mathf.PI)));
+            }
         }
 
         private float GapWidth(float distance, float drop, bool alternateTiming, bool charged)

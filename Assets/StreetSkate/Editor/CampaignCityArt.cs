@@ -103,7 +103,7 @@ namespace StreetSkate.Editor
         public RooftopDistrictArt Build(Transform route, RooftopRun run, CampaignTrackCourse course, int stage, float start)
         {
             int district = stage / 4;
-            TilemapRenderer.Mode facadeMode = stage == 2 || stage == 3 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
+            TilemapRenderer.Mode facadeMode = stage >= 2 && stage <= 4 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
             Transform art = Child(route, "Rooftop buildings and surfaces", Vector2.zero);
             Transform blocks = Child(art, "Masonry facades", Vector2.zero);
             Transform rear = Child(art, "Recessed roof equipment", Vector2.zero);
@@ -114,8 +114,12 @@ namespace StreetSkate.Editor
             float minY = float.PositiveInfinity;
             float maxY = float.NegativeInfinity;
 
-            foreach (Vector2[] deck in course.MainDecks)
+            for (int deckIndex = 0; deckIndex < course.MainDecks.Count; deckIndex++)
             {
+                // Reserve the removed facade's index so later buildings keep their original layout and tint.
+                if (deckIndex == course.RemovedLoadingApronIndex) building++;
+
+                Vector2[] deck = course.MainDecks[deckIndex];
                 CollectFlats(deck, flats);
                 foreach (Vector2 point in deck)
                 {
@@ -147,7 +151,8 @@ namespace StreetSkate.Editor
             LayoutBackdrop(run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY);
             var districtArt = art.gameObject.AddComponent<RooftopDistrictArt>();
             float? firstPuddleX = stage == 1 ? course.Gates[0].transform.position.x - 8f : (float?)null;
-            districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x, firstPuddleX));
+            districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x, firstPuddleX,
+                course.RemovedLoadingApronIndex.HasValue));
             return districtArt;
         }
 
@@ -216,13 +221,15 @@ namespace StreetSkate.Editor
         }
 
         private RooftopDistrictArt.SurfaceZone[] AddPuddles(Transform art, List<Vector3> flats, Bounds[] objects,
-            float start, float finish, float? firstPuddleX)
+            float start, float finish, float? firstPuddleX, bool removedLoadingApron)
         {
             Transform surfaces = Child(art, "Puddles and ice patches", Vector2.zero);
             var zones = new List<RooftopDistrictArt.SurfaceZone>(4);
             var centers = new List<Vector2>(4);
             for (int i = 0; i < 4; i++)
             {
+                if (i == 1 && removedLoadingApron) continue;
+
                 bool isWater = i % 2 == 0;
                 float width = isWater ? PuddleWidth : IceWidth;
                 float target = Mathf.Lerp(start, finish, 0.17f + 0.22f * i);
