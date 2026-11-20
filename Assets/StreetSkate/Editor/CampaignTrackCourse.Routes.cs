@@ -1,3 +1,4 @@
+using UnityEditor;
 using UnityEngine;
 
 namespace StreetSkate.Editor
@@ -662,34 +663,29 @@ namespace StreetSkate.Editor
             GapTo(landing, 477f - landing.x, tagHeight: 0.55f, deckName: "Rideable deck - Crane relay approach");
         }
 
-        private void ScaffoldLine()
+        private void ScaffoldLine(float runoutStart)
         {
-            // S1 6 -> 92：三段不同周期的升降台 + 低栏，上方检修栏为高线。
-            Segment("看平台升到顶点再起跳，三次周期不一样；上方检修栏可以直接滑过去。", false,
-                new Vector2(18f, 0.65f), 9f, checkpoint: false);
-            Flat(22f);
-            MovingPlatform(cursor + new Vector2(5.5f, 0.6f), 4.6f, 1.05f, 4.6f);
-            Flat(16f);
-            MovingPlatform(cursor + new Vector2(5.5f, 0.6f), 4.6f, 1.25f, 3.9f);
-            Flat(14f);
-            MovingPlatform(cursor + new Vector2(5.5f, 0.6f), 4.6f, 0.95f, 5.2f);
-            Flat(8f);
-            FinaleHurdle(0.75f);
-            Rail("Scaffold service rail", new Vector2(22f, 1.95f), new Vector2(58f, 2.2f), -0.5f);
-            QuietFlat(92f - cursor.x);
+            Segment("热身：短跳越过黄栏，再贴近边缘跳上加高的脚手架。", false,
+                new Vector2(21f, 1.5f), checkpoint: false);
+            Flat(22f - cursor.x);
+            FinaleHurdle(0.67f);
+            Flat(41f - cursor.x);
+            RooftopStepsGap("Rideable deck - Hoist staging", new Vector2(48.8f, 0.25f), 56f, charged: true);
 
-            // S2 92 -> 176：双相位闸组 + 上层旁通。
-            Segment("第一道闸红灯就刹在标线前；第二道相位相反，不要沿用刚才的节奏。", true,
-                new Vector2(26f, 2.5f), 13f, checkpoint: false);
-            Flat(16f);
+            Segment("连过两台吊舱。观察它们的高低，落稳立刻蓄力，跳向下一台。", true,
+                new Vector2(32f, 3.8f), checkpoint: false);
+            AddCheckpoint(cursor);
+            Flat(76f - cursor.x);
+            ScaffoldHoistCrossing();
+
+            Segment("两道闸门相位不同，分别读灯。第二道上方的金色栈道可走高线。", true,
+                new Vector2(45f, 2.5f), 35f, checkpoint: false);
+            AddCheckpoint(cursor);
+            Flat(129f - cursor.x);
             TimingGate(cursor, 18f, 0.20f, covered: true);
-            Flat(30f);
+            Flat(158f - cursor.x);
             TimingGate(cursor, 16f, 0.85f, covered: false);
-            Flat(17f);
-            MovingPlatform(cursor + new Vector2(5f, 0.62f), 4.4f, 1.2f, 4.1f);
-            Flat(10f);
-            FinaleHurdle(0.82f);
-            UpperDeck("Gate bypass", new Vector2(104f, 2.65f), new Vector2(136f, 2.4f));
+            UpperDeck("Gate bypass", new Vector2(146f, 2.48f), new Vector2(166f, 2.63f));
             QuietFlat(176f - cursor.x);
 
             // S3 176 -> 254：长弧提速 + 13.4 m 大跨，CP1。
@@ -704,7 +700,7 @@ namespace StreetSkate.Editor
             ArcLaunch(9.5f, 1.85f, 13.4f, 2.15f, 254f, 8.4f);
 
             // S4 254 -> 332：三层脚手架分叉 + 13.8 m 蓄力跨。
-            Segment("金色箭头指向三层脚手架，贴边跳上二层栈道；低线走宽沟，落地再跨栏。", true,
+            Segment("越过脚手架宽沟，落地短跳过黄栏。上方检修杆可作为高线。", true,
                 new Vector2(22f, 2.4f), 17f, checkpoint: false);
             Flat(21f);
             float s4Y = cursor.y;
@@ -717,7 +713,7 @@ namespace StreetSkate.Editor
             QuietFlat(332f - cursor.x);
 
             // S5 332 -> 415：墙抛接力，上层落台 + 出口高杆，CP2。
-            Segment("上墙前保速，飞出后落进检修台；出口还有一根高杆。", true,
+            Segment("保持推蹬飞上墙坡，落进检修台后准备下一组窄台。", true,
                 new Vector2(30f, 3f), 11f, checkpoint: false);
             AddCheckpoint(new Vector2(332f, cursor.y));
             Flat(7f);
@@ -743,17 +739,18 @@ namespace StreetSkate.Editor
 
             // S7 493 -> 573：波形磨杆 + 升降 + 窄台复合，CP3。
             // Signal gate6（x≈506）已移除，空档改为波形磨杆高线。
-            Segment("沿波形磨杆起伏压板，或走下层读平台；随后立刻进窄台连跳。", true,
+            Segment("上层可磨波形杆。走下层时先越黄栏，落稳后准备下一组窄台。", true,
                 new Vector2(24f, 2.6f), 12f, checkpoint: false);
             AddCheckpoint(new Vector2(493f, cursor.y));
             Flat(13f);
             float s7Y = cursor.y;
             WaveRail("Wave grind rail", 470f, 530f, s7Y + 1.15f, 0.55f, 2, s7Y);
-            Flat(16f);
-            MovingPlatform(cursor + new Vector2(5f, 0.6f), 4.4f, 1.3f, 3.8f);
-            Flat(15f);
+            Flat(513f - cursor.x);
+            FinaleHurdle(0.76f);
+            Flat(537f - cursor.x);
             // Precision landing 窄台按碰撞体整体右移 4.41m（用户粗调，跳跃参数不变）。
             MorningNarrowTransfer(2.4f, 0.65f, 6.9f, 11.75f, 2.85f, 573f, releaseLead: 0.5f, platformShiftX: 4.41f);
+            jumpCues.Add((530f, "向窄台用中段蓄力，落稳后立即为长跳蓄力。"));
             QuietFlat(573f - cursor.x);
 
             // S8 573 -> 653：唯一一次 16.6 m 深碗（绝对坐标，不用 Bowl）。
@@ -791,18 +788,53 @@ namespace StreetSkate.Editor
             BoostLoop(3.35f, false);
             QuietFlat(812f - cursor.x);
 
-            // S11 812 -> 897.28：终局读灯 + 双平台 + 12.55 m 出口大跨，CP5。
-            Segment("最后一闸看灯，出闸连踩两块平台，贴近坡口松手飞越出口。", true,
+            Segment("越过脊背，蓄力跳上检修屋顶。顺着长下坡攒速，再贴坡口飞越终点前的缺口。", true,
                 new Vector2(30f, 2.5f), checkpoint: false);
             AddCheckpoint(new Vector2(812f, cursor.y));
             QuietFlat(6f);
-            MovingPlatform(cursor + new Vector2(5f, 0.6f), 4.6f, 1.35f, 3.7f);
-            MovingPlatform(cursor + new Vector2(12f, 0.6f), 4.4f, 0.95f, 4.4f);
-            float s11Rim = cursor.y;
-            Rail("Final service rail", new Vector2(838f, s11Rim + 1.9f),
-                new Vector2(856f, s11Rim + 1.7f), s11Rim);
-            ArcSlope(15f, -5f);
-            ArcLaunch(9.5f, 1.85f, 12.55f, 2.2f, 897.28f, 8.2f, releaseLead: 0.65f);
+            ArcSlope(7f, 1.3f);
+            QuietFlat(0.85f);
+            ArcSlope(7.15f, -1.85f);
+            RooftopStepsGap("Rideable deck - Scaffold spine", new Vector2(840.55f, cursor.y + 0.55f), 854f, charged: true);
+            ArcSlope(13f, -5f);
+            ArcLaunch(9.5f, 1.85f, 13.1f, 2.2f, runoutStart, 8.2f, releaseLead: 0.65f);
+        }
+
+        private void ScaffoldHoistCrossing()
+        {
+            Vector2 lip = cursor;
+            MarkGapTakeoff(alternateTiming: true, charged: true);
+            RooftopLift first = MovingPlatform(new Vector2(86.55f, -1.2f), 8.4f, 2f, 4.6f,
+                phaseOffset: 0.12f, oneWay: true, name: "Scaffold hoist A");
+            RooftopLift second = MovingPlatform(new Vector2(99.3f, -1.1f), 7.8f, 1.65f, 5.3f,
+                phaseOffset: 0.54f, oneWay: true, name: "Scaffold hoist B");
+            Sprite motor = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StreetSkate/Art/Scaffold Hoist Motor.png");
+            foreach (RooftopLift lift in new[] { first, second })
+            {
+                Vector2 dock = lift.transform.localPosition;
+                var steel = new Color32(91, 126, 148, 255);
+                structure.Beam(dock + new Vector2(-2.6f, -4f), dock + new Vector2(-2.6f, 4.8f), 0.21f, steel);
+                structure.Beam(dock + new Vector2(2.6f, -4f), dock + new Vector2(2.6f, 4.8f), 0.21f, steel);
+                structure.Beam(dock + new Vector2(-3.02f, 4.65f), dock + new Vector2(3.02f, 4.65f), 0.24f, steel);
+                if (motor != null)
+                {
+                    Transform motorMount = new GameObject("Hoist motor carriage").transform;
+                    motorMount.SetParent(lift.transform, false);
+                    motorMount.localPosition = Vector2.down * 1.18f;
+                    FitArtwork(motorMount, motor, new Vector2(8.1f, 2.82f), 3);
+                }
+            }
+
+            Vector2 landing = new Vector2(108.2f, 0f);
+            FrameTerrain(lip.x - 11f, landing.x + 6f, lip.y - 4.5f, lip.y + 5.2f, 8.4f, 0.26f);
+            AddCrossingTags(lip, new Vector2(82.35f, 0.65f), 0.75f);
+            AddCrossingTags(new Vector2(90.75f, 0.8f), new Vector2(95.4f, 0.45f), 0.8f);
+            AddCrossingTags(new Vector2(103.2f, 0.45f), landing, 0.85f);
+            FlushDeck("Rideable deck - Scaffold hoist approach");
+            hazardEdges.Add(lip);
+            mainJumpEdges.Add(lip);
+            RecordLanding(landing);
+            ResumeDeck(landing, 116f - landing.x, 0f);
         }
 
         private void ScaffoldRelay()
@@ -811,10 +843,10 @@ namespace StreetSkate.Editor
             float floor = lip.y - 4.2f;
             Surface first = Rail("Scaffold relay A", new Vector2(666.4f, lip.y + 0.86f),
                 new Vector2(677.2f, lip.y + 0.32f), floor, applyStageLift: false);
-            Surface second = Rail("Scaffold relay B", new Vector2(684.1f, lip.y + 1.42f),
+            Surface second = Rail("Scaffold relay B", new Vector2(683.55f, lip.y + 1.12f),
                 new Vector2(694.6f, lip.y + 1.66f), floor, applyStageLift: false);
             Surface third = Rail("Scaffold relay C", new Vector2(701f, lip.y + 2f),
-                new Vector2(708f, lip.y + 2.1f), floor, applyStageLift: false);
+                new Vector2(709.25f, lip.y + 2.1f), floor, applyStageLift: false);
             TransferRails.Add(first.Collider);
             TransferRails.Add(second.Collider);
             TransferRails.Add(third.Collider);

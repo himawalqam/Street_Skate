@@ -29,6 +29,7 @@ namespace StreetSkate
 
         internal AirTrick Kind => kind;
         internal float Weight => weight;
+        internal float Duration => duration;
 
         internal AirTrickDefinition(AirTrick kind, float duration, float minimumHorizontalSpeed,
             float minimumTakeoffSpeed, float maximumFallSpeed, float weight)

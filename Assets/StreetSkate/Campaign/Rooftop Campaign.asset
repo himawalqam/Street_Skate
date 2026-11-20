@@ -46,8 +46,8 @@ MonoBehaviour:
   - sceneName: 07_SCAFFOLDLINE
     title: "\u811A\u624B\u67B6\u8DEF\u7EBF"
     district: "\u5DE5\u4E1A\u533A"
-    twoStars: 7600
-    threeStars: 13000
+    twoStars: 7000
+    threeStars: 11900
   - sceneName: 08_SHIFTCHANGE
     title: "\u4EA4\u73ED\u65F6\u523B"
     district: "\u5DE5\u4E1A\u533A"

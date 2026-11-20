@@ -96,7 +96,7 @@ namespace StreetSkate.Editor
                 3 => () => MorningCircuit(finalRunoutStart),
                 4 => () => LoadingDocks(finalRunoutStart),
                 5 => () => CraneYard(finalRunoutStart),
-                6 => ScaffoldLine,
+                6 => () => ScaffoldLine(finalRunoutStart),
                 7 => ShiftChange,
                 8 => Waterfront,
                 9 => Breakwater,
@@ -117,7 +117,7 @@ namespace StreetSkate.Editor
             {
                 ExtendRooftopSteps(finalRunoutStart, plan.Demand);
             }
-            else if (stageIndex < 3 || stageIndex > 5)
+            else if (stageIndex < 3 || stageIndex > 6)
             {
                 BuildFinale(plan);
                 BuildExtension(plan, finalRunoutStart);
@@ -888,9 +888,10 @@ namespace StreetSkate.Editor
         }
 
         /// <summary>垂直移动平台：需要读节奏后起跳，不靠数值提升难度。</summary>
-        private void MovingPlatform(Vector2 floor, float width, float travel, float period)
+        private RooftopLift MovingPlatform(Vector2 floor, float width, float travel, float period, float phaseOffset = 0f,
+            bool oneWay = false, string name = "Moving platform")
         {
-            GameObject platform = Child("Moving platform");
+            GameObject platform = Child(name);
             platform.transform.localPosition = floor + Vector2.up * 0.35f;
             var body = platform.AddComponent<Rigidbody2D>();
             body.bodyType = RigidbodyType2D.Kinematic;
@@ -898,16 +899,24 @@ namespace StreetSkate.Editor
             var box = platform.AddComponent<BoxCollider2D>();
             box.size = new Vector2(width, 0.3f);
             box.sharedMaterial = contact;
+            if (oneWay)
+            {
+                box.usedByEffector = true;
+                var effector = platform.AddComponent<PlatformEffector2D>();
+                effector.surfaceArc = 145f;
+            }
             FitArtwork(platform.transform, platformPanel, box.size, 4);
 
             var lift = platform.AddComponent<RooftopLift>();
             var data = new SerializedObject(lift);
             data.FindProperty("travel").floatValue = travel;
             data.FindProperty("period").floatValue = period;
+            data.FindProperty("phaseOffset").floatValue = phaseOffset;
             data.ApplyModifiedPropertiesWithoutUndo();
             Lifts.Add(lift);
             Support(floor, floor.y - 2.1f);
             Tags.Add(floor + Vector2.up * (travel + 0.85f));
+            return lift;
         }
 
         private static void FitArtwork(Transform parent, Sprite sprite, Vector2 size, int order)

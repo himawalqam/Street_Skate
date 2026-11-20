@@ -404,6 +404,7 @@ namespace StreetSkate
                 smoothedNormal = Vector2.up;
             }
 
+            if (deck is BoxCollider2D) deck.TryGetComponent(out lift);
             float liftSpeed = lift != null ? lift.VerticalSpeed : 0f;
             float supportSpeed = trackControls ? Vector2.Dot(velocity, normal) : velocity.y;
             // 下坡时水平速度在新法线上有正的离地分量，旧阈值 0.15 会把角色误判为腾空，
