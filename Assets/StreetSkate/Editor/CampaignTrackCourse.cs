@@ -171,7 +171,7 @@ namespace StreetSkate.Editor
 
         private void PlaceCheckpoints(float spawnX)
         {
-            if (stageIndex >= 3 && stageIndex <= 5)
+            if (stageIndex >= 3 && stageIndex <= 6)
             {
                 foreach (Vector2 point in checkpointCandidates) AddCheckpoint(point);
                 return;
@@ -354,6 +354,32 @@ namespace StreetSkate.Editor
             }
 
             return new Surface(start, end, rail);
+        }
+
+        /// <summary>波形磨杆：一根正弦起伏的开放磨杆，波峰轻微失重、波谷需控速。</summary>
+        private void WaveRail(string name, float startX, float endX, float baseY, float amplitude, int waves, float floor)
+        {
+            const int samplesPerWave = 16;
+            int segments = waves * samplesPerWave;
+            var points = new Vector2[segments + 1];
+            for (int i = 0; i <= segments; i++)
+            {
+                float t = i / (float)segments;
+                float x = Mathf.Lerp(startX, endX, t);
+                float y = baseY + amplitude * Mathf.Sin(t * waves * Mathf.PI * 2f);
+                points[i] = new Vector2(x, y);
+            }
+
+            EdgeCollider2D rail = OneWayEdge(name, points, 0.045f);
+            Rails.Add(rail);
+            surfaces.Ribbon(points, 0.13f, 1.25f, Color.white, rail.edgeRadius, coping: true);
+            for (int i = 0; i <= segments; i += samplesPerWave / 2)
+            {
+                Vector2 top = points[i];
+                structure.Beam(new Vector2(top.x, Mathf.Min(top.y - 0.25f, floor)), top, 0.095f,
+                    new Color32(95, 128, 152, 255));
+                Tags.Add(top + Vector2.up * 0.64f);
+            }
         }
 
         private EdgeCollider2D OneWayEdge(string name, Vector2[] points, float radius, float surfaceArc = 170f)
@@ -655,7 +681,8 @@ namespace StreetSkate.Editor
         }
 
         private Crossing WallTransfer(float wallHeight, float gap, float width, float landingHeight,
-            float upperHeight = 0f, float exitRise = 0f, float climb = 20f, float upperSpan = 0f)
+            float upperHeight = 0f, float exitRise = 0f, float climb = 20f, float upperSpan = 0f,
+            Vector2 takeoffVelocity = default)
         {
             float arcScale = Mathf.Lerp(1.07f, 1.13f, stageIndex / 19f);
             wallHeight *= arcScale;
@@ -667,7 +694,7 @@ namespace StreetSkate.Editor
             Profile(run, t => wallHeight * t * t, 0.14f);
             Vector2 lip = cursor;
             EdgeCollider2D surface = FlushDeck("Wallride run-in and lip");
-            AddWallTrack(surface, crest, lip);
+            AddWallTrack(surface, crest, lip, takeoffVelocity: takeoffVelocity);
 
             Plate(origin - Vector2.right * 1.2f);
             Support(lip - new Vector2(0.45f, 0.82f), origin.y - 2.15f);
