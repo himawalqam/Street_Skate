@@ -7,6 +7,7 @@ namespace StreetSkate
     public sealed class RooftopLift : MonoBehaviour
     {
         [SerializeField, Min(0.1f)] private float travel = 0.86f;
+        [SerializeField] private float horizontalTravel;
         [SerializeField, Min(2f)] private float period = 5.6f;
         [SerializeField, Range(0f, 1f)] private float phaseOffset;
 
@@ -53,7 +54,7 @@ namespace StreetSkate
         private Vector2 PositionAt(float normalized)
         {
             float rise = 0.5f - 0.5f * Mathf.Cos(normalized * Mathf.PI * 2f);
-            return dock + Vector2.up * (rise * travel);
+            return dock + new Vector2(horizontalTravel, travel) * rise;
         }
     }
 }

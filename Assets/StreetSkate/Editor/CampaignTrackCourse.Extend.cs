@@ -261,10 +261,10 @@ namespace StreetSkate.Editor
             }
         }
 
-        private void FinaleHurdle(float height)
+        private void FinaleHurdle(float height, float cueLead = 2.35f)
         {
             RailSchoolBarrier("Low yellow hurdle", cursor, 0.84f, height);
-            RailSchoolTakeoff(cursor - Vector2.right * 2.35f);
+            RailSchoolTakeoff(cursor - Vector2.right * cueLead);
             Flat(11f);
         }
 

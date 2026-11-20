@@ -257,7 +257,7 @@ namespace StreetSkate
 
         private bool TryAssistedLaunch(RooftopWallTrack track, Collider2D support, float step, ref Vector2 velocity)
         {
-            if (track == null || track.LandingSpeed <= 0f || support != track.Surface ||
+            if (track == null || !track.LaunchReady || track.LandingSpeed <= 0f || support != track.Surface ||
                 driveDirection <= 0 || braking || velocity.x <= 0f) return false;
 
             if (TrackPosition.x + velocity.x * step < track.LaunchLip.x) return false;

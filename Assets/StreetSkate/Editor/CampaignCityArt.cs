@@ -148,7 +148,8 @@ namespace StreetSkate.Editor
             }
 
             SaveBackingMesh(blocks, masonry.Build(), route.gameObject.scene.name);
-            float skyCeiling = stage == 5 ? course.CameraZones.Max(zone => zone.height + zone.size + 2f) : 0f;
+            float skyCeiling = stage == 5 || stage >= 7 && stage <= 14 ?
+                course.CameraZones.Max(zone => zone.height + zone.size + 2f) : 0f;
             LayoutBackdrop(run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
             var districtArt = art.gameObject.AddComponent<RooftopDistrictArt>();
             float? firstPuddleX = stage == 1 ? course.Gates[0].transform.position.x - 8f : (float?)null;
