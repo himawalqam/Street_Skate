@@ -18,6 +18,7 @@ namespace StreetSkate
             if (visual == null) return;
 
             visualScale = visual.localScale;
+            manualRestRotation = visual.localRotation;
         }
 
         private void LateUpdate()
@@ -30,6 +31,7 @@ namespace StreetSkate
             if (visual == null) return;
 
             visual.localScale = new Vector3(Mathf.Abs(visualScale.x) * FacingDirection, visualScale.y, visualScale.z);
+            ApplyManualPose();
         }
 
         private void ScoreAirTrick(AirTrick trick)

@@ -21,6 +21,15 @@ namespace StreetSkate
             restingColor = face.color;
         }
 
+        internal bool IsOllie => control == RooftopSkater.Control.Jump;
+
+        internal void BindManual(RooftopSkater target)
+        {
+            control = RooftopSkater.Control.Manual;
+            rider = target;
+            GetComponentInChildren<Text>(true).text = "平衡";
+        }
+
         public void Bind(RooftopSkater target)
         {
             rider = target;

@@ -56,9 +56,10 @@ namespace StreetSkate
             ConfigureBody();
         }
 
-        private bool FindRailSchoolDeck(int contactCount, float step, out Vector2 normal)
+        private bool FindRailSchoolDeck(int contactCount, float step, out Vector2 normal, out Collider2D surface)
         {
             normal = Vector2.up;
+            surface = null;
             float bestUp = 0f;
             bool foundContact = false;
             for (int index = 0; index < contactCount; index++)
@@ -69,6 +70,7 @@ namespace StreetSkate
 
                 bestUp = contact.normal.y;
                 normal = contact.normal;
+                surface = contact.collider;
                 foundContact = true;
             }
 
@@ -78,7 +80,7 @@ namespace StreetSkate
             bool wasRolling = wasGrounded && railSchoolGroundHull != null && railSchoolGroundHull.enabled;
             bool rollingUphill = wasRolling && smoothedNormal.x * body.velocity.x < -0.01f;
             float probeDistance = rollingUphill ? UphillDeckProbeDistance : RailSchoolDeckProbeDistance;
-            if (footprint.enabled && !wasGrounded && (jump.LaunchedOllie || fallingFromRail) &&
+            if (footprint.enabled && !wasGrounded && (jump.LaunchedOllie || fallingFromRail || assistedLandingSpeed > 0f) &&
                 !IsSomersaultPose && body.velocity.y < -4f)
             {
                 // Detect roof contact this step before switching from the air hull to the rolling hull.
@@ -102,6 +104,7 @@ namespace StreetSkate
 
                 closest = hit.distance;
                 normal = hit.normal;
+                surface = hit.collider;
             }
 
             return closest < probeDistance;
@@ -250,6 +253,19 @@ namespace StreetSkate
             float stiffness = grounded ? 245f : 155f;
             float acceleration = Mathf.Clamp(error * stiffness + (angularSpeed - body.angularVelocity) * 22f, -limit, limit);
             body.AddTorque(acceleration * Mathf.Deg2Rad * body.inertia);
+        }
+
+        private bool TryAssistedLaunch(RooftopWallTrack track, Collider2D support, float step, ref Vector2 velocity)
+        {
+            if (track == null || track.LandingSpeed <= 0f || support != track.Surface ||
+                driveDirection <= 0 || braking || velocity.x <= 0f) return false;
+
+            if (TrackPosition.x + velocity.x * step < track.LaunchLip.x) return false;
+
+            assistedLandingSpeed = track.LandingSpeed;
+            velocity = track.TakeoffVelocity;
+            jump.ClearInput();
+            return true;
         }
 
         private RooftopWallTrack FindWallTrack()

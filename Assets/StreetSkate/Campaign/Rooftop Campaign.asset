@@ -41,8 +41,8 @@ MonoBehaviour:
   - sceneName: 06_CRANEYARD
     title: "\u8D77\u91CD\u673A\u5DE5\u5730"
     district: "\u5DE5\u4E1A\u533A"
-    twoStars: 4200
-    threeStars: 7300
+    twoStars: 5800
+    threeStars: 9900
   - sceneName: 07_SCAFFOLDLINE
     title: "\u811A\u624B\u67B6\u8DEF\u7EBF"
     district: "\u5DE5\u4E1A\u533A"

@@ -26,6 +26,7 @@ namespace StreetSkate
         private float cooldown;
         private float windCooldown;
         private float sparkCooldown;
+        private float manualCooldown;
 
         internal void Initialize()
         {
@@ -53,7 +54,7 @@ namespace StreetSkate
         }
 
         internal void Tick(RooftopSurface surface, Vector2 board, float horizontalSpeed, bool grinding,
-            float windStartSpeed, float windOpacity, float sparkOpacity, float step)
+            float windStartSpeed, float windOpacity, float sparkOpacity, float step, bool balancing = false)
         {
             for (int index = 0; index < flecks.Length; index++)
             {
@@ -76,6 +77,14 @@ namespace StreetSkate
             cooldown -= step;
             windCooldown -= step;
             sparkCooldown -= step;
+            manualCooldown -= step;
+            if (balancing && ice != null && manualCooldown <= 0f)
+            {
+                manualCooldown = 0.052f;
+                Vector2 contact = board + new Vector2(-0.36f * direction, 0.03f);
+                Emit(ice, contact, new Vector2(-3.8f * direction, 0.35f), new Vector2(0.26f, 0.09f),
+                    new Color32(134, 252, 219, 205), 0.18f);
+            }
             if (grinding && ice != null && speed > 1.1f && sparkCooldown <= 0f && sparkOpacity > 0f)
                 EmitRailSparks(board, speed, direction, sparkOpacity);
             if (speed > windStartSpeed && windCooldown <= 0f && windOpacity > 0f)
@@ -99,6 +108,25 @@ namespace StreetSkate
                 fleck.Gravity = 5f;
                 fleck.Spin = wet ? 12f * direction : 210f * (Sample() - 0.5f);
                 fleck.Renderer.flipX = direction > 0f;
+            }
+        }
+
+        internal void PlayGantryClear(Vector2 board, float speed)
+        {
+            if (ice == null) return;
+
+            for (int index = 0; index < 12; index++)
+            {
+                float angle = (index + 0.5f) * (Mathf.PI / 12f);
+                Vector2 ray = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 velocity = ray * (2.8f + 3.5f * Sample()) + Vector2.right * Mathf.Clamp(speed * 0.16f, 0f, 2.2f);
+                Color tint = index % 2 == 0 ? new Color32(250, 217, 117, 235) : new Color32(134, 252, 219, 230);
+                float length = 0.28f + 0.28f * Sample();
+                ref Fleck fleck = ref Emit(ice, board + ray * 0.18f, velocity, new Vector2(length, 0.11f),
+                    tint, 0.3f + 0.18f * Sample());
+                fleck.Gravity = 12f;
+                fleck.Spin = 65f * (1f - 2f * Sample());
+                fleck.Renderer.transform.localRotation = Quaternion.Euler(0f, 0f, angle * Mathf.Rad2Deg);
             }
         }
 
@@ -156,6 +184,7 @@ namespace StreetSkate
             cooldown = 0f;
             windCooldown = 0f;
             sparkCooldown = 0f;
+            manualCooldown = 0f;
             for (int index = 0; index < flecks.Length; index++)
             {
                 flecks[index].Time = 0f;

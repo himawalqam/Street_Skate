@@ -100,6 +100,7 @@ namespace StreetSkate
                 rider.OllieLaunched += audioFeedback.PlayOllie;
                 rider.BoardLanded += audioFeedback.PlayLanding;
             }
+            rider.ManualSurface = HasGantryChallenge ? gantryBridge : null;
             hud.Bind(this, rider, campaign, stageIndex);
             rider.BoardTrickLanded += OnBoardTrickLanded;
             rider.BoardTrickCaught += OnBoardTrickCaught;
@@ -205,9 +206,11 @@ namespace StreetSkate
                 trackProgress = Mathf.Max(trackProgress, progress);
                 progress = trackProgress;
             }
+            string gantryHint = GantryHint(position);
+            string actionHint = gantryHint ?? (trickTimer > 0f ? trickText : null);
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
-                RouteHint(position.x), trickTimer > 0f ? trickText : SurfaceHint(rider.CurrentSurface));
-            hud.SetScore(Score, ChainPoints);
+                RouteHint(position.x), actionHint ?? SurfaceHint(rider.CurrentSurface));
+            hud.SetScore(Score, ChainPoints + GantryPendingPoints);
         }
 
         private static string SurfaceHint(RooftopSurface surface)
@@ -228,8 +231,9 @@ namespace StreetSkate
             if (rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || position.y < fallHeight) return;
 
             surfaceFeedback?.Tick(rider.CurrentSurface, position, rider.HorizontalSpeed, rider.IsGrinding,
-                windStartSpeed, windOpacity, railSparkOpacity, Time.fixedDeltaTime);
+                windStartSpeed, windOpacity, railSparkOpacity, Time.fixedDeltaTime, rider.IsManual);
             CollectRailChain();
+            UpdateGantry(position);
             CollectNearby(rider.PickupCenter);
             if (rider.IsGuided) return;
 
@@ -248,6 +252,7 @@ namespace StreetSkate
             combo.Reset();
             PauseMechanisms(true);
             chainRails.Clear();
+            gantryProgress = GantryProgress.None;
             hud.SetScore(Score, 0);
             hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0,
                 rider.LoopFallImpact, flipBailed: rider.FlipBailed);
@@ -285,6 +290,7 @@ namespace StreetSkate
 
             savedTrickScore = trickScore;
             savedComboScore = comboScore;
+            savedGantryComplete = gantryComplete;
             savedRails.Clear();
             savedRails.UnionWith(scoredRails);
             for (int i = 0; i < pickups.Length; i++)
@@ -307,7 +313,7 @@ namespace StreetSkate
             int bestScore = campaign != null ? campaign.GetBestScore(stageIndex) : -1;
             float bestTime = campaign != null ? campaign.GetBestTime(stageIndex) : -1f;
             hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false,
-                bestScore: bestScore, bestTime: bestTime, newRecord: newRecord);
+                bestScore: bestScore, bestTime: bestTime, newRecord: newRecord, challenge: GantryResult);
         }
 
         public void Restart()
@@ -423,6 +429,8 @@ namespace StreetSkate
             collected = 0;
             trickScore = checkpointIndex >= 0 ? savedTrickScore : 0;
             comboScore = checkpointIndex >= 0 ? savedComboScore : 0;
+            gantryProgress = GantryProgress.None;
+            gantryComplete = checkpointIndex >= 0 && savedGantryComplete;
             combo.Reset();
             surfaceFeedback?.Clear();
             scoredRails.Clear();
