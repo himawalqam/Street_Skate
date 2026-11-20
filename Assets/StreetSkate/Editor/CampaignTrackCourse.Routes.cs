@@ -318,12 +318,14 @@ namespace StreetSkate.Editor
         }
 
         private void MorningNarrowTransfer(float shortGap, float stepUp, float platform, float longGap, float drop, float exitX,
-            string approachDeck = "Rideable deck", string platformDeck = "Rideable deck - Precision landing", float releaseLead = 0.8f)
+            string approachDeck = "Rideable deck", string platformDeck = "Rideable deck - Precision landing", float releaseLead = 0.8f,
+            float platformShiftX = 0f)
         {
             GapArrow(2.7f);
             GapArrow(1.5f);
             const float lipWidth = 3.3f;
-            GapTo(cursor + new Vector2(shortGap, stepUp), platform - lipWidth, tagHeight: 0.45f, deckName: approachDeck);
+            Vector2 shortLanding = cursor + new Vector2(shortGap + platformShiftX, stepUp);
+            GapTo(shortLanding, platform - lipWidth, tagHeight: 0.45f, deckName: approachDeck);
             ArcLaunch(lipWidth, 0.65f, longGap, drop, exitX, platform - 0.6f, platformDeck, releaseLead);
         }
 
@@ -662,24 +664,168 @@ namespace StreetSkate.Editor
 
         private void ScaffoldLine()
         {
-            Segment("跳上宽脚手架，落地时留出滑行空间。", true, new Vector2(18f, 0.65f));
-            Slope(11f, 0.75f);
-            Flat(5f);
-            Gap(3.75f, 0.12f, 14f);
+            // S1 6 -> 92：三段不同周期的升降台 + 低栏，上方检修栏为高线。
+            Segment("看平台升到顶点再起跳，三次周期不一样；上方检修栏可以直接滑过去。", false,
+                new Vector2(18f, 0.65f), 9f, checkpoint: false);
+            Flat(22f);
+            MovingPlatform(cursor + new Vector2(5.5f, 0.6f), 4.6f, 1.05f, 4.6f);
+            Flat(16f);
+            MovingPlatform(cursor + new Vector2(5.5f, 0.6f), 4.6f, 1.25f, 3.9f);
+            Flat(14f);
+            MovingPlatform(cursor + new Vector2(5.5f, 0.6f), 4.6f, 0.95f, 5.2f);
+            Flat(8f);
+            FinaleHurdle(0.75f);
+            Rail("Scaffold service rail", new Vector2(22f, 1.95f), new Vector2(58f, 2.2f), -0.5f);
+            QuietFlat(92f - cursor.x);
 
-            Segment("斜滑杆高于脚手架，从它的起点起跳。", true, new Vector2(17f, 2f), 5f);
-            Vector2 start = cursor;
-            Rail("Inclined scaffold rail", start + new Vector2(6.1f, 0.83f),
-                start + new Vector2(17f, 1.61f), start.y - 0.6f);
-            Slope(17f, -0.68f);
-            Flat(1.4f);
-            Crossing scaffold = Gap(3.3f, 0.12f, 17f);
-            UpperDeck("Angled scaffold exit", scaffold.Landing + new Vector2(0f, 1.66f),
-                scaffold.Landing + new Vector2(11.1f, 0.92f));
+            // S2 92 -> 176：双相位闸组 + 上层旁通。
+            Segment("第一道闸红灯就刹在标线前；第二道相位相反，不要沿用刚才的节奏。", true,
+                new Vector2(26f, 2.5f), 13f, checkpoint: false);
+            Flat(16f);
+            TimingGate(cursor, 18f, 0.20f, covered: true);
+            Flat(30f);
+            TimingGate(cursor, 16f, 0.85f, covered: false);
+            Flat(17f);
+            MovingPlatform(cursor + new Vector2(5f, 0.62f), 4.4f, 1.2f, 4.1f);
+            Flat(10f);
+            FinaleHurdle(0.82f);
+            UpperDeck("Gate bypass", new Vector2(104f, 2.65f), new Vector2(136f, 2.4f));
+            QuietFlat(176f - cursor.x);
 
-            Segment("下脚手架后跳过巷道。", false, new Vector2(9f, 0.65f), checkpoint: false);
-            Flat(5.8f);
-            Gap(4.4f, 0.65f, 14f, -0.52f);
+            // S3 176 -> 254：长弧提速 + 13.4 m 大跨，CP1。
+            Segment("沿长下坡攒速，贴坡口松手越过大跨；上方检修栏保速直入跳台。", true,
+                new Vector2(34f, -5f), checkpoint: false);
+            AddCheckpoint(new Vector2(176f, cursor.y));
+            QuietFlat(8f);
+            float s3Rim = cursor.y;
+            ArcSlope(26f, -8f);
+            Rail("Catwalk launch rail", new Vector2(196f, s3Rim + 2.8f),
+                new Vector2(224f, s3Rim + 2.25f), s3Rim - 1f);
+            ArcLaunch(9.5f, 1.85f, 13.4f, 2.15f, 254f, 8.4f);
+
+            // S4 254 -> 332：三层脚手架分叉 + 13.8 m 蓄力跨。
+            Segment("金色箭头指向三层脚手架，贴边跳上二层栈道；低线走宽沟，落地再跨栏。", true,
+                new Vector2(22f, 2.4f), 17f, checkpoint: false);
+            Flat(21f);
+            float s4Y = cursor.y;
+            float s4LipX = cursor.x + 13.8f;
+            GapTo(new Vector2(s4LipX, cursor.y - 0.55f), 315f - s4LipX,
+                tagHeight: 2.1f, deckName: "Rideable deck - Scaffold lower lane");
+            FinaleHurdle(0.7f);
+            // Tier-2 catwalk 已按需求移除。
+            Rail("Tier-3 rail", new Vector2(296f, s4Y + 4.85f), new Vector2(319f, s4Y + 4.6f), s4Y);
+            QuietFlat(332f - cursor.x);
+
+            // S5 332 -> 415：墙抛接力，上层落台 + 出口高杆，CP2。
+            Segment("上墙前保速，飞出后落进检修台；出口还有一根高杆。", true,
+                new Vector2(30f, 3f), 11f, checkpoint: false);
+            AddCheckpoint(new Vector2(332f, cursor.y));
+            Flat(7f);
+            // 首点左延伸至 283.51（保留你对 Wallride 甲板首部的碰撞体调整）；
+            // 墙抛坡面重新设计：提高墙高并给出向上起跳速度，确保能飞出并落进检修台。
+            // Upper transfer landing 与 Wall-exit rail 已按需求移除。
+            WallTransfer(4.85f, 3.55f, 14.2f, 1.62f,
+                upperHeight: 0f, exitRise: -0.42f, climb: 21f,
+                takeoffVelocity: new Vector2(0f, 6.2f));
+            QuietFlat(415f - cursor.x);
+
+            // S6 415 -> 493：断桥窄台，短跳 2.45 + 窄台 6.95 + 长跳 11.8。
+            Segment("轻点短跳落进窄台，落地立即蓄力，贴最后一支箭头跳断桥。", true,
+                new Vector2(20f, 2.2f), 10f, checkpoint: false);
+            Flat(15f);
+            float s6Y = cursor.y;
+            MorningNarrowTransfer(2.45f, 0.66f, 6.95f, 11.8f, 2.82f, 475f, releaseLead: 0.5f);
+            // 断桥栈道按碰撞体调整：首部 434→436.18、尾部 463→445.88。
+            UpperDeck("Broken scaffold bridge", new Vector2(436.18f, s6Y + 2.15f),
+                new Vector2(445.88f, s6Y + 2.10f), tint: new Color32(232, 214, 178, 255), track: true);
+            // Narrow platform rail 已按需求移除。
+            QuietFlat(493f - cursor.x);
+
+            // S7 493 -> 573：波形磨杆 + 升降 + 窄台复合，CP3。
+            // Signal gate6（x≈506）已移除，空档改为波形磨杆高线。
+            Segment("沿波形磨杆起伏压板，或走下层读平台；随后立刻进窄台连跳。", true,
+                new Vector2(24f, 2.6f), 12f, checkpoint: false);
+            AddCheckpoint(new Vector2(493f, cursor.y));
+            Flat(13f);
+            float s7Y = cursor.y;
+            WaveRail("Wave grind rail", 470f, 530f, s7Y + 1.15f, 0.55f, 2, s7Y);
+            Flat(16f);
+            MovingPlatform(cursor + new Vector2(5f, 0.6f), 4.4f, 1.3f, 3.8f);
+            Flat(15f);
+            // Precision landing 窄台按碰撞体整体右移 4.41m（用户粗调，跳跃参数不变）。
+            MorningNarrowTransfer(2.4f, 0.65f, 6.9f, 11.75f, 2.85f, 573f, releaseLead: 0.5f, platformShiftX: 4.41f);
+            QuietFlat(573f - cursor.x);
+
+            // S8 573 -> 653：唯一一次 16.6 m 深碗（绝对坐标，不用 Bowl）。
+            Segment("推板过弧，出碗保留速度；入碗前与出碗后各有一根检修栏。", true,
+                new Vector2(46f, -10.5f), checkpoint: false);
+            QuietFlat(10f);
+            float s8Rim = cursor.y;
+            RooftopStepsBowl(new Vector2(617f, s8Rim - 16.6f), new Vector2(647f, s8Rim + 0.75f));
+            FrameTerrain(568f, 660f, s8Rim - 16.6f, s8Rim + 2f, 9.2f, 0.23f);
+            Rail("Bowl approach rail", new Vector2(586f, s8Rim + 2.1f),
+                new Vector2(600f, s8Rim + 1.8f), s8Rim);
+            Rail("Bowl exit rim rail", new Vector2(649f, s8Rim + 1.9f),
+                new Vector2(665f, s8Rim + 1.7f), s8Rim);
+            QuietFlat(653f - cursor.x);
+
+            // S9 653 -> 731：三杆接力 + 跨沟，CP4。
+            Segment("每落一杆重新蓄力，从 C 杆尾跳回主屋顶。", true,
+                new Vector2(24f, 2.4f), 12f, checkpoint: false);
+            AddCheckpoint(new Vector2(653f, cursor.y));
+            // Scaffold relay 落台尾部按碰撞体由 662 收至 659.63：S9 入场平段 9f → 6.63f。
+            Flat(6.63f);
+            ScaffoldRelay();
+            QuietFlat(731f - cursor.x);
+
+            // S10 731 -> 812：重力环 + 加速环。
+            // 两个固定长度圆环共占 77.06 m，81 m 段落仅剩 3.94 m 缓冲，
+            // 因此把方案的 7/6/6 m 前序平段收为各 1 m，避免 QuietFlat 负宽度。
+            // S10 原节奏闸门（Signal gate1，x≈787）已按需求移除。
+            Segment("下坡入环，出环后直接加速进入第二环。", true,
+                new Vector2(26f, 3.5f), 8f, checkpoint: false);
+            QuietFlat(1f);
+            GravityLoop(3.2f, false);
+            QuietFlat(1f);
+            QuietFlat(1f);
+            BoostLoop(3.35f, false);
+            QuietFlat(812f - cursor.x);
+
+            // S11 812 -> 897.28：终局读灯 + 双平台 + 12.55 m 出口大跨，CP5。
+            Segment("最后一闸看灯，出闸连踩两块平台，贴近坡口松手飞越出口。", true,
+                new Vector2(30f, 2.5f), checkpoint: false);
+            AddCheckpoint(new Vector2(812f, cursor.y));
+            QuietFlat(6f);
+            MovingPlatform(cursor + new Vector2(5f, 0.6f), 4.6f, 1.35f, 3.7f);
+            MovingPlatform(cursor + new Vector2(12f, 0.6f), 4.4f, 0.95f, 4.4f);
+            float s11Rim = cursor.y;
+            Rail("Final service rail", new Vector2(838f, s11Rim + 1.9f),
+                new Vector2(856f, s11Rim + 1.7f), s11Rim);
+            ArcSlope(15f, -5f);
+            ArcLaunch(9.5f, 1.85f, 12.55f, 2.2f, 897.28f, 8.2f, releaseLead: 0.65f);
+        }
+
+        private void ScaffoldRelay()
+        {
+            Vector2 lip = cursor;
+            float floor = lip.y - 4.2f;
+            Surface first = Rail("Scaffold relay A", new Vector2(666.4f, lip.y + 0.86f),
+                new Vector2(677.2f, lip.y + 0.32f), floor, applyStageLift: false);
+            Surface second = Rail("Scaffold relay B", new Vector2(684.1f, lip.y + 1.42f),
+                new Vector2(694.6f, lip.y + 1.66f), floor, applyStageLift: false);
+            Surface third = Rail("Scaffold relay C", new Vector2(701f, lip.y + 2f),
+                new Vector2(708f, lip.y + 2.1f), floor, applyStageLift: false);
+            TransferRails.Add(first.Collider);
+            TransferRails.Add(second.Collider);
+            TransferRails.Add(third.Collider);
+            GapArrow(4.1f);
+            GapArrow(0.8f);
+            Arrow(first.End - new Vector2(0.75f, 0.14f), RailPitch(first));
+            Arrow(second.End - new Vector2(0.75f, 0.14f), RailPitch(second));
+            Arrow(third.End - new Vector2(0.75f, 0.14f), RailPitch(third));
+            Vector2 landing = new Vector2(716f, lip.y + 1.9f);
+            FrameTerrain(lip.x - 11f, landing.x + 18.5f, lip.y - 1f, landing.y + 2.7f, 9.5f, 0.27f);
+            GapTo(landing, 14.5f, tagHeight: 0.5f, deckName: "Rideable deck - Scaffold relay");
         }
 
         private void ShiftChange()
