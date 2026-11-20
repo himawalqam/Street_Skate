@@ -134,6 +134,13 @@ namespace StreetSkate
                     ApplyBackflipBoost();
                 return;
             }
+            if (brakeHeld && !loopFalling && jump.ActiveTrick == AirTrick.None &&
+                jump.LastCompletedTrick == AirTrick.Backflip && brakeAirTrick.Weight > 0f && CanRepeatBackflip(velocity))
+            {
+                StartAirTrick(AirTrick.Backflip);
+                return;
+            }
+
             if (requested)
             {
                 float timeAvailable = jump.LaunchedOllie ? PredictTrickTime(velocity) : 0f;
@@ -207,16 +214,29 @@ namespace StreetSkate
             }
         }
 
-        private float PredictTrickTime(Vector2 velocity)
+        private bool CanRepeatBackflip(Vector2 velocity)
+        {
+            float duration = brakeAirTrick.Duration;
+            if (TryGetMotion(BackflipState, out AnimatorStateInfo state))
+            {
+                float rate = Mathf.Abs(state.speed * state.speedMultiplier * animator.speed);
+                if (rate <= 0.01f) return false;
+
+                duration = Mathf.Max(duration, state.length / rate);
+            }
+
+            return PredictTrickTime(velocity, allowBelowTakeoff: true) >= duration + Time.fixedDeltaTime;
+        }
+
+        private float PredictTrickTime(Vector2 velocity, bool allowBelowTakeoff = false)
         {
             float gravity = GravityMagnitude * Mathf.Max(1f, Mathf.Max(fastFallGravity, Mathf.Max(fallGravity, apexGravity)));
             Vector2 origin = JumpBoardPosition;
-            float budget = AirTrickSelector.TimeToTakeoffHeight(origin.y - jump.TakeoffHeight, velocity.y, gravity);
-            budget = Mathf.Min(budget, PredictionHorizon);
+            float budget = allowBelowTakeoff ? PredictionHorizon :
+                Mathf.Min(AirTrickSelector.TimeToTakeoffHeight(origin.y - jump.TakeoffHeight, velocity.y, gravity), PredictionHorizon);
             if (budget <= trickLandingMargin) return 0f;
 
-            // 下方落差只会延长坠落，估算上限仍取回到起跳高度的时间。
-            // 沿轨迹查找更早出现的坡面、平台和栏杆。
+            // 连翻可用到低于起跳点的落差，仍须留出最近坡面、平台或栏杆的接板时间。
             PhysicsScene2D physicsScene = gameObject.scene.GetPhysicsScene2D();
             if (!physicsScene.IsValid()) return 0f;
 
