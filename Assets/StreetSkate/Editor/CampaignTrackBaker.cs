@@ -474,6 +474,14 @@ namespace StreetSkate.Editor
             data.FindProperty("fallHeight").floatValue = course.MainDecks.Min(deck => deck.Min(point => point.y)) - 6.5f;
             SetReferences(data.FindProperty("gates"), course.Gates);
             SetReferences(data.FindProperty("lifts"), course.Lifts);
+            RooftopMechanism[] mechanisms = finish.parent.GetComponentsInChildren<RooftopMechanism>();
+            SetReferences(data.FindProperty("routeMechanisms"), mechanisms);
+            foreach (RooftopMechanism mechanism in mechanisms)
+            {
+                var mechanismData = new SerializedObject(mechanism);
+                mechanismData.FindProperty("rider").objectReferenceValue = data.FindProperty("rider").objectReferenceValue;
+                mechanismData.ApplyModifiedPropertiesWithoutUndo();
+            }
             SetReferences(data.FindProperty("pickups"), tags);
             SetReferences(data.FindProperty("checkpoints"), checkpoints);
             data.FindProperty("gantryEntryRail").objectReferenceValue = course.GantryEntryRail;

@@ -97,14 +97,14 @@ namespace StreetSkate.Editor
                 4 => () => LoadingDocks(finalRunoutStart),
                 5 => () => CraneYard(finalRunoutStart),
                 6 => () => ScaffoldLine(finalRunoutStart),
-                7 => ShiftChange,
-                8 => Waterfront,
-                9 => Breakwater,
-                10 => ContainerRoofs,
-                11 => HarborCircuit,
-                12 => AmberLine,
-                13 => SunsetRelay,
-                14 => LongShadows,
+                7 => () => ShiftChange(finalRunoutStart),
+                8 => () => Waterfront(finalRunoutStart),
+                9 => () => Breakwater(finalRunoutStart),
+                10 => () => ContainerRoofs(finalRunoutStart),
+                11 => () => HarborCircuit(finalRunoutStart),
+                12 => () => AmberLine(finalRunoutStart),
+                13 => () => SunsetRelay(finalRunoutStart),
+                14 => () => LongShadows(finalRunoutStart),
                 15 => LastLight,
                 16 => NeonEntry,
                 17 => NightFreight,
@@ -117,7 +117,7 @@ namespace StreetSkate.Editor
             {
                 ExtendRooftopSteps(finalRunoutStart, plan.Demand);
             }
-            else if (stageIndex < 3 || stageIndex > 6)
+            else if (stageIndex < 3 || stageIndex > 14)
             {
                 BuildFinale(plan);
                 BuildExtension(plan, finalRunoutStart);
@@ -542,10 +542,9 @@ namespace StreetSkate.Editor
             Barriers.Add(face);
         }
 
-        private RooftopLoopTrack BoostLoop(float radius, bool elevated)
+        private RooftopLoopTrack BoostLoop(float radius, bool elevated, float stripLength = 12.5f)
         {
             radius = LoopRadius(radius);
-            const float stripLength = 12.5f;
             Vector2 strip = cursor;
             if (elevated)
             {
@@ -568,10 +567,10 @@ namespace StreetSkate.Editor
             return loop;
         }
 
-        private RooftopLoopTrack GravityLoop(float radius, bool elevated)
+        private RooftopLoopTrack GravityLoop(float radius, bool elevated, float extraDrop = 0f)
         {
             radius = LoopRadius(radius);
-            float drop = 3.15f * (radius - 0.64f) - 0.8f;
+            float drop = 3.15f * (radius - 0.64f) - 0.8f + extraDrop;
             if (!elevated)
             {
                 Vector2 crest = GravityRunIn(drop, 20f, 1.6f);
@@ -728,7 +727,7 @@ namespace StreetSkate.Editor
         }
 
         private void AddWallTrack(EdgeCollider2D surface, Vector2 start, Vector2 lip, float boostSpeed = 0f,
-            Vector2 takeoffVelocity = default, float landingSpeed = 0f)
+            Vector2 takeoffVelocity = default, float landingSpeed = 0f, RooftopStuntBeacon stuntBeacon = null)
         {
             GameObject holder = Child(boostSpeed > 0f ? "Boost launch" : "Wall transfer");
             holder.transform.localPosition = start;
@@ -739,6 +738,7 @@ namespace StreetSkate.Editor
             data.FindProperty("boostSpeed").floatValue = boostSpeed;
             data.FindProperty("takeoffVelocity").vector2Value = takeoffVelocity;
             data.FindProperty("landingSpeed").floatValue = landingSpeed;
+            data.FindProperty("stuntBeacon").objectReferenceValue = stuntBeacon;
             data.ApplyModifiedPropertiesWithoutUndo();
             Walls.Add(track);
         }
@@ -845,6 +845,8 @@ namespace StreetSkate.Editor
         /// <summary>通用节奏闸门：startDistance 控制起振距离，phaseOffset 控制开合相位。</summary>
         private void TimingGate(Vector2 floor, float startDistance, float phaseOffset, bool covered = false)
         {
+            // 第 8 关起闸门周期收紧 14%：从“等一整轮再冲”变成“看准下一次开合”。
+            if (stageIndex >= 7) startDistance *= 0.86f;
             GameObject frame = Child("Signal gate");
             frame.transform.localPosition = floor;
             GameObject panel = Child("Signal shutter");
@@ -889,7 +891,7 @@ namespace StreetSkate.Editor
 
         /// <summary>垂直移动平台：需要读节奏后起跳，不靠数值提升难度。</summary>
         private RooftopLift MovingPlatform(Vector2 floor, float width, float travel, float period, float phaseOffset = 0f,
-            bool oneWay = false, string name = "Moving platform")
+            bool oneWay = false, string name = "Moving platform", float horizontalTravel = 0f)
         {
             GameObject platform = Child(name);
             platform.transform.localPosition = floor + Vector2.up * 0.35f;
@@ -910,12 +912,13 @@ namespace StreetSkate.Editor
             var lift = platform.AddComponent<RooftopLift>();
             var data = new SerializedObject(lift);
             data.FindProperty("travel").floatValue = travel;
+            data.FindProperty("horizontalTravel").floatValue = horizontalTravel;
             data.FindProperty("period").floatValue = period;
             data.FindProperty("phaseOffset").floatValue = phaseOffset;
             data.ApplyModifiedPropertiesWithoutUndo();
             Lifts.Add(lift);
             Support(floor, floor.y - 2.1f);
-            Tags.Add(floor + Vector2.up * (travel + 0.85f));
+            Tags.Add(floor + new Vector2(horizontalTravel, travel + 0.85f));
             return lift;
         }
 

@@ -24,6 +24,7 @@ namespace StreetSkate
         [SerializeField] private RooftopCamera shotCamera;
         [SerializeField] private RooftopGate[] gates = Array.Empty<RooftopGate>();
         [SerializeField] private RooftopLift[] lifts = Array.Empty<RooftopLift>();
+        [SerializeField] private RooftopMechanism[] routeMechanisms = Array.Empty<RooftopMechanism>();
         [SerializeField] private SpriteRenderer skyline;
         [SerializeField] private SpriteRenderer distanceLayer;
         [SerializeField] private RooftopDistrictArt districtArt;
@@ -451,6 +452,11 @@ namespace StreetSkate
                 lift.SetPaused(true);
                 lift.ResetCycle();
             }
+            foreach (RooftopMechanism mechanism in routeMechanisms)
+            {
+                mechanism.SetPaused(true);
+                mechanism.ResetCycle();
+            }
             for (int i = 0; i < pickups.Length; i++)
             {
                 bool available = checkpointIndex < 0 || savedPickups[i];
@@ -512,6 +518,10 @@ namespace StreetSkate
             foreach (RooftopLift lift in lifts)
             {
                 lift.SetPaused(paused);
+            }
+            foreach (RooftopMechanism mechanism in routeMechanisms)
+            {
+                mechanism.SetPaused(paused);
             }
         }
 

@@ -131,6 +131,40 @@ namespace StreetSkate
         internal float HorizontalSpeed => body.velocity.x;
         public bool IsRiding { get; private set; }
         public bool HitBarrier { get; private set; }
+
+        internal bool IsHoldingBrake => braking;
+
+        private Vector2 pendingSpringLaunch;
+
+        internal void QueueSpringLaunch(Vector2 launchVelocity)
+        {
+            pendingSpringLaunch = launchVelocity;
+        }
+
+        private bool TryLaunchSpring(ref Vector2 velocity)
+        {
+            if (pendingSpringLaunch.y <= 0f) return false;
+
+            velocity = pendingSpringLaunch;
+            pendingSpringLaunch = Vector2.zero;
+            jump.ClearInput();
+            return true;
+        }
+
+        internal void ApplyWind(Vector2 acceleration)
+        {
+            body.AddForce(acceleration * body.mass);
+        }
+
+        internal void StabilizeDuctCharge()
+        {
+            jump.StabilizeCharge(ChargePeak);
+        }
+
+        internal void TripHazard()
+        {
+            HitBarrier = true;
+        }
         public bool WantsToRide => ReadDirection() != 0 || trackControls && ReadNoseLift() ||
             IsCharging || jump.HasBufferedJump || Input.GetKey(KeyCode.Space);
 
@@ -205,6 +239,7 @@ namespace StreetSkate
             railSchoolBrake = 0f;
             wasGrounded = false;
             HitBarrier = false;
+            pendingSpringLaunch = Vector2.zero;
             FlipBailed = false;
             CancelControls();
             acceptingInput = true;
@@ -533,7 +568,7 @@ namespace StreetSkate
                     }
                 }
 
-                if (wall != null && wall.BoostSpeed > 0f && driveDirection > 0 && !braking)
+                if (wall != null && wall.LaunchReady && wall.BoostSpeed > 0f && driveDirection > 0 && !braking)
                 {
                     Vector2 boostTangent = new Vector2(rawNormal.y, -rawNormal.x);
                     float speedOnRamp = Vector2.Dot(velocity, boostTangent);
@@ -568,7 +603,8 @@ namespace StreetSkate
 
             bool requestedAirFlip = jump.ConsumeTrickRequest(!grounded && !landingRebound && !IsGuided);
             bool launchedThisStep = !HitBarrier &&
-                (TryAssistedLaunch(wall, SupportedDeck, step, ref velocity) || TryLaunchJump(ref velocity, normal, grounded, liftSpeed));
+                (TryLaunchSpring(ref velocity) || TryAssistedLaunch(wall, SupportedDeck, step, ref velocity) ||
+                    TryLaunchJump(ref velocity, normal, grounded, liftSpeed));
             if (launchedThisStep || highLanding && !HitBarrier && reboundMaxHeight > 0f)
             {
                 landingRebound = !launchedThisStep;

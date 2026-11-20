@@ -15,6 +15,7 @@ namespace StreetSkate
         private bool jumpHeld;
         private bool trickRequested;
         private float? chargeStart;
+        private float? stabilizedCharge;
         private float jumpBuffer;
         private float bufferedCharge;
         private float groundGrace;
@@ -40,7 +41,12 @@ namespace StreetSkate
 
         internal float GetCharge(float now, float duration)
         {
-            return chargeStart.HasValue ? Mathf.Clamp01((now - chargeStart.Value) / duration) : 0f;
+            return chargeStart.HasValue ? stabilizedCharge ?? Mathf.Clamp01((now - chargeStart.Value) / duration) : 0f;
+        }
+
+        internal void StabilizeCharge(float value)
+        {
+            if (IsCharging) stabilizedCharge = value;
         }
 
         internal void SetJumpHeld(bool held, float now, float chargeDuration, bool guided)
@@ -57,6 +63,7 @@ namespace StreetSkate
                     return;
                 }
 
+                stabilizedCharge = null;
                 chargeStart = now;
                 return;
             }
@@ -64,6 +71,7 @@ namespace StreetSkate
             if (!chargeStart.HasValue) return;
 
             bufferedCharge = GetCharge(now, chargeDuration);
+            stabilizedCharge = null;
             chargeStart = null;
             jumpBuffer = JumpBufferDuration;
         }
