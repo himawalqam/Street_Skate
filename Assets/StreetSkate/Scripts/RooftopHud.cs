@@ -83,6 +83,16 @@ namespace StreetSkate
                 hold.Bind(rider);
             }
 
+            if (run.HasGantryChallenge)
+            {
+                AddManualButton(rider);
+                if (scoreLabel != null)
+                {
+                    scoreLabel.resizeTextForBestFit = true;
+                    scoreLabel.resizeTextMinSize = 14;
+                    scoreLabel.resizeTextMaxSize = scoreLabel.fontSize;
+                }
+            }
             if (campaign != null)
             {
                 resultDetail.rectTransform.offsetMin -= Vector2.up * 24f;
@@ -113,6 +123,18 @@ namespace StreetSkate
                 int level = i;
                 levelButtons[i].onClick.AddListener(() => run.LoadLevel(level));
             }
+        }
+
+        private void AddManualButton(RooftopSkater rider)
+        {
+            RooftopHoldButton ollie = Array.Find(holdButtons, button => button != null && button.IsOllie);
+            if (ollie == null) return;
+
+            RooftopHoldButton manual = Instantiate(ollie, ollie.transform.parent);
+            manual.name = "Manual";
+            manual.BindManual(rider);
+            var rect = (RectTransform)manual.transform;
+            rect.anchoredPosition -= Vector2.right * (rect.rect.width + 10f);
         }
 
         private void LateUpdate()
@@ -330,7 +352,7 @@ namespace StreetSkate
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
             bool fellFromLoop = false, int bestScore = -1, float bestTime = -1f,
-            bool newRecord = false, bool flipBailed = false)
+            bool newRecord = false, bool flipBailed = false, string challenge = null)
         {
             speedLabel.text = "00 公里/时";
             displayedSpeed = 0;
@@ -349,6 +371,7 @@ namespace StreetSkate
                         (newRecord ? "   /   新纪录" : "") + "</size>";
                 }
                 resultDetail.text += $"\n<size=16>花式   /   {TrickSummary}</size>";
+                if (!string.IsNullOrEmpty(challenge)) resultDetail.text += $"\n<size=16>{challenge}</size>";
             }
             if (retryLabel != null)
             {

@@ -476,6 +476,10 @@ namespace StreetSkate.Editor
             SetReferences(data.FindProperty("lifts"), course.Lifts);
             SetReferences(data.FindProperty("pickups"), tags);
             SetReferences(data.FindProperty("checkpoints"), checkpoints);
+            data.FindProperty("gantryEntryRail").objectReferenceValue = course.GantryEntryRail;
+            data.FindProperty("gantryBridge").objectReferenceValue = course.GantryBridge;
+            data.FindProperty("gantryExitRail").objectReferenceValue = course.GantryExitRail;
+            data.FindProperty("gantryLanding").objectReferenceValue = course.GantryLanding;
             var routeCues = course.Starts.Select((x, i) => (x, text: course.Cues[i]))
                 .Concat(course.JumpCues).OrderBy(cue => cue.x).ToArray();
             SerializedProperty cues = data.FindProperty("cues");

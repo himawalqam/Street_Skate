@@ -48,6 +48,10 @@ namespace StreetSkate.Editor
         internal IReadOnlyList<Vector2[]> MainDecks => mainDecks;
         internal int? RemovedLoadingApronIndex { get; private set; }
         public Vector2 Finish { get; private set; }
+        public Collider2D GantryEntryRail { get; private set; }
+        public Collider2D GantryBridge { get; private set; }
+        public Collider2D GantryExitRail { get; private set; }
+        public Collider2D GantryLanding { get; private set; }
 
         private readonly List<string> cues = new List<string>();
         private readonly List<bool> tallShots = new List<bool>();
@@ -91,7 +95,7 @@ namespace StreetSkate.Editor
                 2 => RooftopSteps,
                 3 => () => MorningCircuit(finalRunoutStart),
                 4 => () => LoadingDocks(finalRunoutStart),
-                5 => CraneYard,
+                5 => () => CraneYard(finalRunoutStart),
                 6 => ScaffoldLine,
                 7 => ShiftChange,
                 8 => Waterfront,
@@ -113,7 +117,7 @@ namespace StreetSkate.Editor
             {
                 ExtendRooftopSteps(finalRunoutStart, plan.Demand);
             }
-            else if (stageIndex != 3 && stageIndex != 4)
+            else if (stageIndex < 3 || stageIndex > 5)
             {
                 BuildFinale(plan);
                 BuildExtension(plan, finalRunoutStart);
@@ -167,7 +171,7 @@ namespace StreetSkate.Editor
 
         private void PlaceCheckpoints(float spawnX)
         {
-            if (stageIndex == 3 || stageIndex == 4)
+            if (stageIndex >= 3 && stageIndex <= 5)
             {
                 foreach (Vector2 point in checkpointCandidates) AddCheckpoint(point);
                 return;
@@ -696,7 +700,8 @@ namespace StreetSkate.Editor
             return new Crossing(lip, landing, width, exitRise, upper);
         }
 
-        private void AddWallTrack(EdgeCollider2D surface, Vector2 start, Vector2 lip, float boostSpeed = 0f)
+        private void AddWallTrack(EdgeCollider2D surface, Vector2 start, Vector2 lip, float boostSpeed = 0f,
+            Vector2 takeoffVelocity = default, float landingSpeed = 0f)
         {
             GameObject holder = Child(boostSpeed > 0f ? "Boost launch" : "Wall transfer");
             holder.transform.localPosition = start;
@@ -705,6 +710,8 @@ namespace StreetSkate.Editor
             data.FindProperty("surface").objectReferenceValue = surface;
             data.FindProperty("launchLip").vector2Value = lip - start;
             data.FindProperty("boostSpeed").floatValue = boostSpeed;
+            data.FindProperty("takeoffVelocity").vector2Value = takeoffVelocity;
+            data.FindProperty("landingSpeed").floatValue = landingSpeed;
             data.ApplyModifiedPropertiesWithoutUndo();
             Walls.Add(track);
         }

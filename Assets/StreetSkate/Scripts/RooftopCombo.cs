@@ -27,6 +27,11 @@ namespace StreetSkate
             return points * (chain - 1) / 4;
         }
 
+        internal void Sustain(float time)
+        {
+            if (Count(time) > 0) lastMoveTime = time;
+        }
+
         internal void Reset()
         {
             chain = 0;

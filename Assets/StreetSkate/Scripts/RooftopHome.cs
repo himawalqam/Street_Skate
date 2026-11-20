@@ -16,6 +16,10 @@ namespace StreetSkate
         [SerializeField] private GameObject levels;
         [SerializeField] private GameObject settings;
         [SerializeField] private GameObject exitScreen;
+        [SerializeField] private GameObject levelConfirmation;
+        [SerializeField] private CanvasGroup levelBrowserControls;
+        [SerializeField] private Text selectedLevelLabel;
+        [SerializeField] private Button cancelLevelButton;
         [SerializeField] private ScrollRect levelList;
         [SerializeField] private Button levelTemplate;
         [SerializeField] private Button startButton;
@@ -31,6 +35,8 @@ namespace StreetSkate
         [SerializeField] private RectTransform menuStack;
 
         private bool loading;
+        private int pendingLevel = -1;
+        private Button pendingLevelRow;
         private Sequence screenMotion;
 
         private void Awake()
@@ -49,6 +55,12 @@ namespace StreetSkate
         private void Update()
         {
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
+
+            if (pendingLevel >= 0)
+            {
+                CancelLevelSelection();
+                return;
+            }
 
             if (levels.activeSelf || settings.activeSelf || exitScreen.activeSelf)
                 BackToHome();
@@ -74,6 +86,12 @@ namespace StreetSkate
 
         public void BackToHome()
         {
+            if (pendingLevel >= 0)
+            {
+                CancelLevelSelection();
+                return;
+            }
+
             PlayClick();
             Button focus = levels.activeSelf ? levelsButton : settings.activeSelf ? settingsButton : exitButton;
             SetScreen(home);
@@ -121,9 +139,51 @@ namespace StreetSkate
                 int stars = campaign.GetStars(index);
                 row.interactable = campaign.IsUnlocked(index);
                 row.transform.Find("Progress").GetComponent<Text>().text = !row.interactable ? "未解锁" : $"{stars} / 3 星";
-                row.onClick.AddListener(() => OpenLevel(index));
+                row.onClick.AddListener(() => RequestLevel(index, row));
                 row.gameObject.SetActive(true);
             }
+        }
+
+        private void RequestLevel(int index, Button row)
+        {
+            if (loading || pendingLevel >= 0 || !campaign.IsUnlocked(index)) return;
+
+            PlayClick();
+            pendingLevel = index;
+            pendingLevelRow = row;
+            selectedLevelLabel.text = $"第 {index + 1:00} 关 · {campaign.GetLevel(index).Title}";
+            levelList.StopMovement();
+            levelBrowserControls.interactable = false;
+            levelBrowserControls.blocksRaycasts = false;
+            levelConfirmation.SetActive(true);
+            Focus(cancelLevelButton);
+        }
+
+        public void ConfirmLevelSelection()
+        {
+            if (pendingLevel < 0) return;
+
+            int index = pendingLevel;
+            CloseLevelConfirmation();
+            OpenLevel(index);
+        }
+
+        public void CancelLevelSelection()
+        {
+            if (pendingLevel < 0) return;
+
+            PlayClick();
+            CloseLevelConfirmation();
+        }
+
+        private void CloseLevelConfirmation()
+        {
+            pendingLevel = -1;
+            levelConfirmation.SetActive(false);
+            levelBrowserControls.interactable = true;
+            levelBrowserControls.blocksRaycasts = true;
+            Focus(pendingLevelRow);
+            pendingLevelRow = null;
         }
 
         private void OpenLevel(int index)

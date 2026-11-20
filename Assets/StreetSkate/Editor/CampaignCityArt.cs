@@ -148,7 +148,8 @@ namespace StreetSkate.Editor
             }
 
             SaveBackingMesh(blocks, masonry.Build(), route.gameObject.scene.name);
-            LayoutBackdrop(run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY);
+            float skyCeiling = stage == 5 ? course.CameraZones.Max(zone => zone.height + zone.size + 2f) : 0f;
+            LayoutBackdrop(run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
             var districtArt = art.gameObject.AddComponent<RooftopDistrictArt>();
             float? firstPuddleX = stage == 1 ? course.Gates[0].transform.position.x - 8f : (float?)null;
             districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x, firstPuddleX,
@@ -328,7 +329,8 @@ namespace StreetSkate.Editor
             AssetDatabase.SaveAssetIfDirty(mesh);
         }
 
-        private static void LayoutBackdrop(RooftopRun run, int districtIndex, int chapterAct, float start, float finish, float minY, float maxY)
+        private static void LayoutBackdrop(RooftopRun run, int districtIndex, int chapterAct, float start, float finish, float minY,
+            float maxY, float skyCeiling)
         {
             var serialized = new SerializedObject(run);
             var sky = (SpriteRenderer)serialized.FindProperty("skyline").objectReferenceValue;
@@ -341,7 +343,9 @@ namespace StreetSkate.Editor
             float x = (start + finish) * 0.5f;
             float y = (minY + maxY) * 0.5f - 0.8f;
             Color skyTint = Color.Lerp(SkyTints[districtIndex], LightTints[districtIndex], chapterAct * 0.12f);
-            ConfigureSprite(sky, LoadSprite(district + " sky"), new Vector2(x, y), width, height, -50, skyTint);
+            float skyExtension = skyCeiling > 0f ? Mathf.Max(0f, skyCeiling - (y + height * 0.5f)) : 0f;
+            ConfigureSprite(sky, LoadSprite(district + " sky"), new Vector2(x, y + skyExtension * 0.5f),
+                width, height + skyExtension, -50, skyTint);
 
             Sprite city = LoadSprite(district + " skyline", fullRect: true);
             float horizon = Mathf.Lerp(minY, maxY, 0.28f) + 3.7f;
