@@ -47,8 +47,11 @@ namespace StreetSkate.Editor
             BakeCourses(stage, stage);
         }
 
-        private static void BakeCourses(int first, int last)
+        public static void BakeCourses(int first, int last)
         {
+            if (first < 1 || last > StageCount || last < first)
+                throw new ArgumentOutOfRangeException(nameof(first), "Invalid campaign stage range.");
+
             Scene active = SceneManager.GetActiveScene();
             if (EditorApplication.isPlayingOrWillChangePlaymode || Enumerable.Range(0, SceneManager.sceneCount)
                     .Any(i => SceneManager.GetSceneAt(i).isDirty))
@@ -337,8 +340,10 @@ namespace StreetSkate.Editor
                 Mesh generated = course.Build(spawnPoint.x);
                 ValidateCourse(course, scene.name);
                 float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan;
-                if (Mathf.Abs(course.Finish.x - spawnPoint.x - targetSpan) > 0.02f)
-                    throw new InvalidOperationException($"{scene.name} does not match its target route length.");
+                float span = course.Finish.x - spawnPoint.x;
+                bool authoredRooftop = index >= 6 && index <= 14;
+                if (span < targetSpan - 0.02f || (!authoredRooftop && span > targetSpan + 0.02f))
+                    throw new InvalidOperationException($"{scene.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
 
                 CampaignRouteArt.Decorate(root.transform, course.Branches, course.HazardEdges, course.Landings, course.DeckHeightAt);
                 mesh = SaveMesh(scene.name, generated);
@@ -539,6 +544,10 @@ namespace StreetSkate.Editor
             float finish = course.Finish.x;
             float bottom = course.MainDecks.Min(deck => deck.Min(point => point.y)) - 9f;
             float top = course.MainDecks.Max(deck => deck.Max(point => point.y)) + 12f;
+            if (stageIndex >= 6 && stageIndex <= 14 && course.CameraZones.Count > 0)
+            {
+                top = Mathf.Max(top, course.CameraZones.Max(zone => zone.height + zone.size) + 2f);
+            }
             confiner.SetPath(0, new[] { new Vector2(-18f, bottom), new Vector2(finish + 20f, bottom),
                 new Vector2(finish + 20f, top), new Vector2(-18f, top) });
 

@@ -29,7 +29,8 @@ namespace StreetSkate.Editor
             }
         }
 
-        // Spans come from the previous campaign's spawn and finish markers, so rebaking is idempotent.
+        // Keep the baked spawn-to-finish spans as the minimum for the authored rooftop courses (7–15).
+        // The other stages fit their plans to an exact span.
         private static readonly Plan[] Stages =
         {
             new Plan(169.3000f, 0.00f,

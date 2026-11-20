@@ -21,28 +21,45 @@ namespace StreetSkate.Editor
             throw new InvalidOperationException("Missing rooftop mechanism sprite: " + spriteName);
         }
 
-        private void BreakawayCrossing(float exitX, float entryGap, float firstWidth, float middleGap,
-            float secondWidth, float exitGap, float delay)
+        private readonly struct CrackedSpan
         {
-            // 第 8 关起裂板撑得更短：落脚后几乎没有停顿，必须直接进入下一跳。
-            if (stageIndex >= 7) delay *= 0.78f;
+            public readonly float Width;
+            public readonly Vector2 Exit;
+            public readonly float Hold;
+
+            public CrackedSpan(float width, float exitGap, float exitRise, float hold)
+            {
+                Width = width;
+                Exit = new Vector2(exitGap, exitRise);
+                Hold = hold;
+            }
+        }
+
+        private void CrackedRoofs(float entryGap, float runway, params CrackedSpan[] spans)
+        {
             Vector2 lip = cursor;
-            MarkGapTakeoff(alternateTiming: true, charged: true);
+            MarkGapTakeoff(alternateTiming: true, charged: false);
             FlushDeck("Rideable deck - Breakaway approach");
             hazardEdges.Add(lip);
             mainJumpEdges.Add(lip);
 
-            Vector2 first = lip + new Vector2(entryGap, -0.45f);
-            Vector2 second = first + new Vector2(firstWidth + middleGap, -0.45f);
-            Vector2 landing = second + new Vector2(secondWidth + exitGap, -0.45f);
-            BreakawayDeck(first, firstWidth, delay);
-            BreakawayDeck(second, secondWidth, delay - 0.04f);
-            AddCrossingTags(lip, first, 0.85f);
-            AddCrossingTags(first + Vector2.right * firstWidth, second, 0.83f);
-            AddCrossingTags(second + Vector2.right * secondWidth, landing, 0.88f);
-            FrameTerrain(lip.x - 9f, landing.x + 7f, landing.y - 3f, lip.y + 5.7f, 7.4f, 0.24f);
-            RecordLanding(landing);
-            ResumeDeck(landing, exitX - landing.x, 0f);
+            Vector2 start = lip + new Vector2(entryGap, -0.45f);
+            AddCrossingTags(lip, start, 0.85f);
+            float bottom = start.y;
+            float top = lip.y;
+            foreach (CrackedSpan span in spans)
+            {
+                BreakawayDeck(start, span.Width, span.Hold);
+                Vector2 end = start + Vector2.right * span.Width;
+                start = end + span.Exit;
+                AddCrossingTags(end, start, 0.85f);
+                bottom = Mathf.Min(bottom, start.y);
+                top = Mathf.Max(top, start.y);
+            }
+
+            FrameTerrain(lip.x - 9f, start.x + 7f, bottom - 3f, top + 5.7f, 7.4f, 0.24f);
+            RecordLanding(start);
+            ResumeDeck(start, runway, 0f);
         }
 
         private void BreakawayDeck(Vector2 start, float width, float delay)
@@ -150,14 +167,14 @@ namespace StreetSkate.Editor
             ResumeDeck(landing, exitX - landing.x, 0f);
         }
 
-        private void WindCrossing(float exitX, float gap, float drop, float calmCycle = 0f)
+        private void WindCrossing(float exitX, float gap, float drop, float calmCycle, float activeSeconds)
         {
             Vector2 lip = cursor;
             MarkGapTakeoff(alternateTiming: true, charged: true);
             FlushDeck("Rideable deck - Wind launch");
 
             Vector2 start = lip + new Vector2(2.9f, -1.25f);
-            const float width = 8.7f;
+            const float width = 11.75f;
             GameObject vent = Child("Roof exhaust updraft");
             vent.transform.localPosition = start;
             SpriteRenderer fan = MechanismArt(vent.transform, "Updraft vent", new Vector2(width + 0.2f, 2.6f), 4);
@@ -167,7 +184,7 @@ namespace StreetSkate.Editor
             {
                 var liftArrow = new GameObject("Airflow arrow");
                 liftArrow.transform.SetParent(vent.transform, false);
-                liftArrow.transform.localPosition = new Vector2(1.25f + (i % 3) * 3.05f, 0.85f + (i / 3) * 2.7f);
+                liftArrow.transform.localPosition = new Vector2(width * (0.15f + (i % 3) * 0.35f), 0.85f + (i / 3) * 3.9f);
                 liftArrow.transform.localRotation = Quaternion.Euler(0f, 0f, 75f);
                 FitArtwork(liftArrow.transform, boostArrow, new Vector2(1.45f, 0.78f), 6);
                 air[i] = liftArrow.GetComponentInChildren<SpriteRenderer>();
@@ -175,10 +192,10 @@ namespace StreetSkate.Editor
 
             var data = new SerializedObject(vent.AddComponent<RooftopUpdraft>());
             data.FindProperty("fan").objectReferenceValue = fan;
-            data.FindProperty("size").vector2Value = new Vector2(width, 16f);
-            data.FindProperty("acceleration").vector2Value = calmCycle > 0f ? new Vector2(7f, 29f) : new Vector2(5f, 25.5f);
+            data.FindProperty("size").vector2Value = new Vector2(width, 23f);
+            data.FindProperty("acceleration").vector2Value = new Vector2(6.7f, Mathf.Lerp(30f, 38.7f, Mathf.InverseLerp(32f, 45f, gap)));
             data.FindProperty("cycleSeconds").floatValue = calmCycle;
-            data.FindProperty("activeSeconds").floatValue = 2.55f;
+            data.FindProperty("activeSeconds").floatValue = activeSeconds;
             SerializedProperty arrows = data.FindProperty("airflow");
             arrows.arraySize = air.Length;
             for (int i = 0; i < air.Length; i++)
@@ -190,12 +207,14 @@ namespace StreetSkate.Editor
             hazardEdges.Add(lip);
             mainJumpEdges.Add(lip);
             Vector2 landing = lip + new Vector2(gap, -drop);
+            float crest = Mathf.Lerp(9f, 14f, Mathf.InverseLerp(32f, 45f, gap));
+            AddCrossingTags(lip, landing, crest);
             RecordLanding(landing);
-            FrameTerrain(lip.x - 13f, landing.x + 5.5f, landing.y - 3f, lip.y + 13.7f, 10.65f, 0.31f);
+            FrameTerrain(lip.x - 13f, landing.x + 5.5f, Mathf.Min(lip.y, landing.y) - 2f, lip.y + 21f, 12.5f, 0.31f);
             ResumeDeck(landing, exitX - landing.x, 0f);
         }
 
-        private void GrindInterlock(Vector2 floor, float contactSeconds)
+        private void GrindInterlock(Vector2 floor, float contactSeconds, int firstContact)
         {
             GameObject root = Child("Grind powered shutter");
             root.transform.localPosition = floor;
@@ -208,11 +227,12 @@ namespace StreetSkate.Editor
             FitArtwork(root.transform, gateShutter, new Vector2(1.7f, 5.3f), 6);
             SpriteRenderer shutterArt = root.GetComponentInChildren<SpriteRenderer>();
             shutterArt.transform.localPosition = Vector2.up * 2.65f;
-            BindGrindContacts(root, shutter, shutterArt, contactSeconds);
+            BindGrindContacts(root, shutter, shutterArt, contactSeconds, firstContact);
             FrameTerrain(floor.x - 20f, floor.x + 7f, floor.y - 1.5f, floor.y + 9f, 6.85f, 0.24f);
         }
 
-        private void BindGrindContacts(GameObject root, Collider2D shutter, SpriteRenderer shutterArt, float contactSeconds)
+        private void BindGrindContacts(GameObject root, Collider2D shutter, SpriteRenderer shutterArt, float contactSeconds,
+            int firstContact)
         {
             var data = new SerializedObject(root.AddComponent<RooftopGrindInterlock>());
             data.FindProperty("shutter").objectReferenceValue = shutter;
@@ -220,11 +240,12 @@ namespace StreetSkate.Editor
             data.FindProperty("contactSeconds").floatValue = contactSeconds;
             SerializedProperty contacts = data.FindProperty("contacts");
             SerializedProperty lights = data.FindProperty("contactLights");
-            contacts.arraySize = TransferRails.Count;
-            lights.arraySize = TransferRails.Count;
-            for (int i = 0; i < TransferRails.Count; i++)
+            int contactCount = TransferRails.Count - firstContact;
+            contacts.arraySize = contactCount;
+            lights.arraySize = contactCount;
+            for (int i = 0; i < contactCount; i++)
             {
-                var rail = (EdgeCollider2D)TransferRails[i];
+                var rail = (EdgeCollider2D)TransferRails[firstContact + i];
                 var mount = new GameObject("Grind contact " + (i + 1));
                 mount.transform.SetParent(rail.transform, false);
                 Vector2 center = (rail.points[0] + rail.points[rail.pointCount - 1]) * 0.5f;
@@ -273,12 +294,12 @@ namespace StreetSkate.Editor
                 data.FindProperty("launchVelocity").vector2Value = span.LaunchVelocity;
                 data.ApplyModifiedPropertiesWithoutUndo();
                 Vector2 landing = end + span.Exit;
-                AddCrossingTags(end, landing, 2.8f);
+                AddCrossingTags(end, landing, 9.5f);
                 start = landing;
             }
 
             RecordLanding(start);
-            FrameTerrain(lip.x - 9f, start.x + 8f, start.y - 3.25f, lip.y + 10.4f, 9.45f, 0.28f);
+            FrameTerrain(lip.x - 9f, start.x + 8f, start.y - 3.25f, lip.y + 19f, 12.5f, 0.28f);
             ResumeDeck(start, exitX - start.x, 0f);
         }
 
