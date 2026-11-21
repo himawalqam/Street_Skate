@@ -13,7 +13,6 @@ namespace StreetSkate
 
         private readonly List<AirTrick> completedTricks = new List<AirTrick>(2);
         private bool jumpHeld;
-        private bool trickRequested;
         private float? chargeStart;
         private float? stabilizedCharge;
         private float jumpBuffer;
@@ -33,8 +32,6 @@ namespace StreetSkate
         internal bool HasBufferedJump => jumpBuffer > 0f;
         internal bool ShowingLanding => State == Phase.Landing && showLanding;
         internal AirTrick ActiveTrick => State == Phase.Trick ? activeTrick : AirTrick.None;
-        private bool CanRequestFrontflip => ActiveTrick == AirTrick.None ||
-            ActiveTrick == AirTrick.Kickflip || ActiveTrick == AirTrick.Ollie360;
         internal AirTrick LastCompletedTrick => completedTricks.Count > 0
             ? completedTricks[completedTricks.Count - 1]
             : AirTrick.None;
@@ -56,12 +53,7 @@ namespace StreetSkate
             jumpHeld = held;
             if (held)
             {
-                if (guided) return;
-                trickRequested = CanRequestFrontflip;
-                if (IsAirborne || (HasBufferedJump && groundGrace > 0f))
-                {
-                    return;
-                }
+                if (guided || IsAirborne || (HasBufferedJump && groundGrace > 0f)) return;
 
                 stabilizedCharge = null;
                 chargeStart = now;
@@ -74,19 +66,6 @@ namespace StreetSkate
             stabilizedCharge = null;
             chargeStart = null;
             jumpBuffer = JumpBufferDuration;
-        }
-
-        internal bool ConsumeTrickRequest(bool freeAir)
-        {
-            bool requested = trickRequested && freeAir && CanRequestFrontflip;
-            trickRequested = false;
-            if (requested)
-            {
-                chargeStart = null;
-                jumpBuffer = 0f;
-            }
-
-            return requested;
         }
 
         internal bool TryConsumeJump(out float charge)
@@ -184,7 +163,6 @@ namespace StreetSkate
             jumpHeld = false;
             chargeStart = null;
             jumpBuffer = 0f;
-            trickRequested = false;
         }
 
         internal void YieldToTrack()
@@ -206,7 +184,6 @@ namespace StreetSkate
 
         private void EndFlight()
         {
-            trickRequested = false;
             AirTime = 0f;
             LaunchedOllie = false;
             TakeoffSpeed = 0f;

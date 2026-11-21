@@ -81,7 +81,7 @@ namespace StreetSkate
             bool rollingUphill = wasRolling && smoothedNormal.x * body.velocity.x < -0.01f;
             float probeDistance = rollingUphill ? UphillDeckProbeDistance : RailSchoolDeckProbeDistance;
             if (footprint.enabled && !wasGrounded && (jump.LaunchedOllie || fallingFromRail || assistedLandingSpeed > 0f) &&
-                !IsSomersaultPose && body.velocity.y < -4f)
+                !IsBackflipPose && body.velocity.y < -4f)
             {
                 // Detect roof contact this step before switching from the air hull to the rolling hull.
                 Vector2 travel = (body.velocity + Physics2D.gravity * body.gravityScale * step) * step;

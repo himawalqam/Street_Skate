@@ -9624,9 +9624,9 @@ MonoBehaviour:
   windStartSpeed: 8.6
   windOpacity: 0.32
   railSparkOpacity: 0.9
-  flipStreakWindow: 2.25
+  flipStreakWindow: 3.25
   longGapWidth: 8
-  perfectLandingAngle: 12
+  perfectLandingAngle: 18
 --- !u!4 &420381268
 Transform:
   m_ObjectHideFlags: 0

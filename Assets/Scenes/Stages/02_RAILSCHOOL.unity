@@ -46171,6 +46171,10 @@ PrefabInstance:
       propertyPath: m_Name
       value: 08  Campaign HUD
       objectReference: {fileID: 0}
+    - target: {fileID: 5767954220108643353, guid: 0363edecd95f35849bf7eac3acb6c474, type: 3}
+      propertyPath: m_Text
+      value: "02  \u6ED1\u6746\u8BAD\u7EC3"
+      objectReference: {fileID: 0}
     - target: {fileID: 9080943748625183082, guid: 0363edecd95f35849bf7eac3acb6c474, type: 3}
       propertyPath: m_Pivot.x
       value: 0

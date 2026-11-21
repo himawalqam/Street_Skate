@@ -246,7 +246,7 @@ namespace StreetSkate
         {
             state = RunState.Fell;
             StopHighlight();
-            ResetFlipStreak();
+            ResetHighlightRules();
             audioFeedback?.PlayCrash();
             rider.StopRide(true);
             surfaceFeedback?.Clear();
@@ -425,7 +425,7 @@ namespace StreetSkate
         {
             state = RunState.Ready;
             StopHighlight();
-            ResetFlipStreak();
+            ResetHighlightRules();
             Vector3 restart = checkpointIndex >= 0 ? checkpoints[checkpointIndex].position : spawn.position;
             collected = 0;
             trickScore = checkpointIndex >= 0 ? savedTrickScore : 0;

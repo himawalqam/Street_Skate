@@ -13066,9 +13066,9 @@ MonoBehaviour:
   gantryBridge: {fileID: 0}
   gantryExitRail: {fileID: 2121305768}
   gantryLanding: {fileID: 0}
-  flipStreakWindow: 2.25
+  flipStreakWindow: 3.25
   longGapWidth: 8
-  perfectLandingAngle: 12
+  perfectLandingAngle: 18
 --- !u!4 &420381268
 Transform:
   m_ObjectHideFlags: 0

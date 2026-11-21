@@ -3,25 +3,39 @@ using UnityEngine;
 
 namespace StreetSkate
 {
-    internal enum RooftopHighlight { FlipTwo, FlipThree, FlipFour, FlipFive, Loop, LongGap, PerfectJump }
+    internal enum RooftopHighlight
+    {
+        FlipOne = 1,
+        FlipTwo = 2,
+        FlipThree = 3,
+        FlipFour = 4,
+        FlipFive = 5,
+        Loop,
+        LongGap,
+        PerfectJump
+    }
 
     public sealed partial class RooftopRun
     {
         [Header("Highlight rules")]
-        [SerializeField, Min(0.1f)] private float flipStreakWindow = 2.25f;
+        [SerializeField, Min(0.1f)] private float flipStreakWindow = 3.25f;
         [SerializeField, Min(1f)] private float longGapWidth = 8f;
-        [SerializeField, Range(1f, 30f)] private float perfectLandingAngle = 12f;
+        [SerializeField, Range(1f, 30f)] private float perfectLandingAngle = 18f;
 
-        private const float EdgeTolerance = 0.32f;
-        private const int MaxFlipStreak = 5;
-        private const float MinimumHighlightSpacing = 0.5f;
+        private const float GapEdgeTolerance = 0.45f;
+        private const float HurdleEdgeTolerance = 0.2f;
+        private const float HurdleHeightTolerance = 1f;
+        private const float PerfectJumpChargeTolerance = 0.15f;
+        private const float PerfectJumpMinSpeed = 3f;
+        private const float SilentHighlightSpacing = 0.5f;
+        private const float LongGapCooldown = 8f;
         private readonly List<Vector2> courseGaps = new List<Vector2>();
         private readonly List<Bounds> jumpObstacles = new List<Bounds>();
         private readonly Queue<RooftopHighlight> highlights = new Queue<RooftopHighlight>();
         private int flipStreak;
-        private float lastFlipLandedAt;
-        private bool flippedThisFlight;
-        private float nextHighlightAt;
+        private float lastFlipLandedAt = float.NegativeInfinity;
+        private float nextSilentHighlightAt;
+        private float nextLongGapAt;
 
         private bool CanRegisterHighlight => state == RunState.Riding && !loading && !hud.MapOpen;
 
@@ -35,7 +49,7 @@ namespace StreetSkate
             {
                 if (child.TryGetComponent(out EdgeCollider2D edge) && !edge.usedByEffector &&
                     (child.name.StartsWith("Rideable deck", System.StringComparison.Ordinal) ||
-                        child.name == "Wallride run-in and lip"))
+                        child.name.StartsWith("Wallride run-in and lip", System.StringComparison.Ordinal)))
                 {
                     roofs.Add(new Vector2(edge.bounds.min.x + edge.edgeRadius, edge.bounds.max.x - edge.edgeRadius));
                 }
@@ -56,32 +70,38 @@ namespace StreetSkate
         {
             if (!CanRegisterHighlight) return;
 
-            flippedThisFlight = true;
             if (elapsed - lastFlipLandedAt > flipStreakWindow) flipStreak = 0;
             lastFlipLandedAt = elapsed;
-            flipStreak = Mathf.Min(flipStreak + 1, MaxFlipStreak);
-            if (flipStreak >= 2) highlights.Enqueue((RooftopHighlight)(flipStreak - 2));
+            flipStreak = Mathf.Min(flipStreak + 1, (int)RooftopHighlight.FlipFive);
+            QueueHighlight((RooftopHighlight)flipStreak);
         }
 
         private void OnLoopCompleted()
         {
-            if (CanRegisterHighlight) highlights.Enqueue(RooftopHighlight.Loop);
+            if (CanRegisterHighlight) QueueHighlight(RooftopHighlight.Loop);
         }
 
         private void OnFlightLanded(RooftopSkater.FlightLanding landing)
         {
-            if (!CanRegisterHighlight) return;
-
-            if (landing.Charge >= 0f && !flippedThisFlight) ResetFlipStreak();
-            flippedThisFlight = false;
-            if (!landing.OnRoof) return;
+            if (!CanRegisterHighlight || !landing.OnRoof) return;
 
             float gap = CrossedGapWidth(landing.Start.x, landing.End.x);
-            if (gap >= longGapWidth) highlights.Enqueue(RooftopHighlight.LongGap);
+            bool perfect = landing.Charge >= RooftopSkater.ChargePeak - PerfectJumpChargeTolerance &&
+                landing.Charge <= RooftopSkater.ChargePeak + PerfectJumpChargeTolerance &&
+                landing.AlignmentError <= perfectLandingAngle && landing.HorizontalSpeed >= PerfectJumpMinSpeed &&
+                (gap > 0f || CrossedHurdle(landing));
+            if (perfect) QueueHighlight(RooftopHighlight.PerfectJump);
 
-            bool perfect = RooftopSkater.IsPeakCharge(landing.Charge) && landing.AlignmentError <= perfectLandingAngle &&
-                landing.HorizontalSpeed >= 4f && (gap > 0f || CrossedHurdle(landing));
-            if (perfect) highlights.Enqueue(RooftopHighlight.PerfectJump);
+            if (gap >= longGapWidth && elapsed >= nextLongGapAt && QueueHighlight(RooftopHighlight.LongGap))
+                nextLongGapAt = elapsed + LongGapCooldown;
+        }
+
+        private bool QueueHighlight(RooftopHighlight highlight)
+        {
+            if (highlights.Contains(highlight)) return false;
+
+            highlights.Enqueue(highlight);
+            return true;
         }
 
         private float CrossedGapWidth(float start, float end)
@@ -90,7 +110,7 @@ namespace StreetSkate
             foreach (Vector2 gap in courseGaps)
             {
                 if (gap.x > end) break;
-                if (start <= gap.x + EdgeTolerance && end >= gap.y - EdgeTolerance)
+                if (start <= gap.x + GapEdgeTolerance && end >= gap.y - GapEdgeTolerance)
                     width = Mathf.Max(width, gap.y - gap.x);
             }
             return width;
@@ -100,35 +120,36 @@ namespace StreetSkate
         {
             foreach (Bounds hurdle in jumpObstacles)
             {
-                if (landing.Start.x <= hurdle.min.x && landing.End.x >= hurdle.max.x &&
-                    Mathf.Abs(landing.Start.y - hurdle.min.y) <= 0.7f &&
-                    Mathf.Abs(landing.End.y - hurdle.min.y) <= 0.7f) return true;
+                if (landing.Start.x <= Mathf.Min(hurdle.min.x + HurdleEdgeTolerance, hurdle.center.x) &&
+                    landing.End.x >= Mathf.Max(hurdle.max.x - HurdleEdgeTolerance, hurdle.center.x) &&
+                    Mathf.Abs(landing.Start.y - hurdle.min.y) <= HurdleHeightTolerance &&
+                    Mathf.Abs(landing.End.y - hurdle.min.y) <= HurdleHeightTolerance) return true;
             }
             return false;
         }
 
-        private void ResetFlipStreak()
+        private void ResetHighlightRules()
         {
+            nextLongGapAt = 0f;
             flipStreak = 0;
             lastFlipLandedAt = float.NegativeInfinity;
-            flippedThisFlight = false;
         }
 
         private void PresentHighlight()
         {
-            if (highlights.Count == 0 || Time.unscaledTime < nextHighlightAt ||
-                (audioFeedback != null && audioFeedback.IsHighlightPlaying)) return;
+            if (highlights.Count == 0 || AudioListener.pause || Time.unscaledTime < nextSilentHighlightAt ||
+                (audioFeedback != null && !audioFeedback.CanAdvanceHighlight)) return;
 
             RooftopHighlight highlight = highlights.Dequeue();
-            nextHighlightAt = Time.unscaledTime + MinimumHighlightSpacing;
             hud.ShowHighlight(highlight, state == RunState.Finished);
-            audioFeedback?.PlayHighlight(highlight);
+            if (audioFeedback == null || !audioFeedback.TryPlayHighlight(highlight))
+                nextSilentHighlightAt = Time.unscaledTime + SilentHighlightSpacing;
         }
 
         private void StopHighlight()
         {
             highlights.Clear();
-            nextHighlightAt = 0f;
+            nextSilentHighlightAt = 0f;
             hud.HideHighlight();
             audioFeedback?.StopHighlight();
         }

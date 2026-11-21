@@ -33,6 +33,9 @@ namespace StreetSkate
         [SerializeField] private Text effectsStatus;
         [SerializeField] private RectTransform titleArtwork;
         [SerializeField] private RectTransform menuStack;
+        [SerializeField] private RooftopHud controlLayoutSource;
+        [SerializeField] private Button controlLayoutButton;
+        [SerializeField] private RooftopControlLayoutEditor controlLayoutEditor;
 
         private bool loading;
         private int pendingLevel = -1;
@@ -43,6 +46,7 @@ namespace StreetSkate
         {
             BuildLevelList();
             RefreshAudio();
+            BindControlLayoutSettings();
         }
 
         private void Start()
@@ -55,6 +59,12 @@ namespace StreetSkate
         private void Update()
         {
             if (!Input.GetKeyDown(KeyCode.Escape)) return;
+
+            if (controlLayoutEditor != null && controlLayoutEditor.IsOpen)
+            {
+                controlLayoutEditor.Close();
+                return;
+            }
 
             if (pendingLevel >= 0)
             {
@@ -123,6 +133,23 @@ namespace StreetSkate
             }
 
             Application.Quit();
+        }
+
+        private void BindControlLayoutSettings()
+        {
+            if (controlLayoutSource == null || controlLayoutButton == null || controlLayoutEditor == null) return;
+
+            controlLayoutEditor.Bind(controlLayoutSource.LayoutControls, controlLayoutSource.LayoutMeter, () =>
+            {
+                settings.SetActive(true);
+                Focus(controlLayoutButton);
+            });
+            controlLayoutButton.onClick.AddListener(() =>
+            {
+                PlayClick();
+                settings.SetActive(false);
+                controlLayoutEditor.Open();
+            });
         }
 
         private void BuildLevelList()

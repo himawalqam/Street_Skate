@@ -21,31 +21,20 @@ namespace StreetSkate
             restingColor = face.color;
         }
 
-        internal bool IsOllie => control == RooftopSkater.Control.Jump;
+        internal RooftopSkater.Control Action => control;
 
-        internal void BindManual(RooftopSkater target)
-        {
-            control = RooftopSkater.Control.Manual;
-            rider = target;
-            GetComponentInChildren<Text>(true).text = "平衡";
-        }
+        internal static Color PressedTint(Color resting) => resting * new Color(0.73f, 0.77f, 0.78f, 1f);
 
         public void Bind(RooftopSkater target)
         {
             rider = target;
-            if (control == RooftopSkater.Control.Left && target.UsesTrackControls &&
-                GetComponentInChildren<Text>(true) is Text label &&
-                (label.text == "LEFT" || label.text == "LIFT"))
-            {
-                label.text = "刹车 / 翻滚";
-            }
         }
 
         public void OnPointerDown(PointerEventData eventData)
         {
             if (eventData.button != PointerEventData.InputButton.Left || !pointers.Add(eventData.pointerId)) return;
 
-            face.color = Color.Lerp(restingColor, Color.white, 0.28f);
+            face.color = PressedTint(restingColor);
             if (pointers.Count == 1) rider?.SetTouch(control, true);
         }
 
