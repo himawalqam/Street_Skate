@@ -27,7 +27,6 @@ namespace StreetSkate
         [SerializeField, Min(0f), Tooltip("设为 0 可禁用这个手动动作。")]
         private float weight;
 
-        internal AirTrick Kind => kind;
         internal float Weight => weight;
         internal float Duration => duration;
 

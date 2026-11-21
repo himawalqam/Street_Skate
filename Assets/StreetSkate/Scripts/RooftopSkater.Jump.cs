@@ -27,16 +27,13 @@ namespace StreetSkate
 
         [Header("Jump tricks")]
         [SerializeField, Min(0f)] private float trickLandingMargin = 0.055f;
-        [SerializeField] private AirTrickDefinition[] airTricks =
-        {
-            new AirTrickDefinition(AirTrick.Frontflip, 0.38f, 2.2f, 6.7f, 6f, 2.6f)
-        };
         [SerializeField] private AirTrickDefinition brakeAirTrick =
             new AirTrickDefinition(AirTrick.Backflip, 0.40f, 2.8f, 6.8f, 6f, 1f);
 
         private const float PredictionHorizon = 1f;
         private const int PredictionSegments = 8;
         private const float AutomaticPredictionHorizon = 1.5f;
+        private const int FrontflipMotion = 3;
 
         private static readonly int AutomaticJumpSpeed = Animator.StringToHash("AutomaticJumpSpeed");
         private static readonly int OllieState = Animator.StringToHash("Base Layer.Ollie");
@@ -49,11 +46,14 @@ namespace StreetSkate
         {
             (AirTrick.None, "Ollie"),
             (AirTrick.Kickflip, "Kickflip"),
-            (AirTrick.Ollie360, "Ollie 360")
+            (AirTrick.Ollie360, "Ollie 360"),
+            (AirTrick.Frontflip, "Frontflip")
         };
 
         private readonly SkateJumpStateMachine jump = new SkateJumpStateMachine();
         private readonly float[] automaticClipLengths = new float[AutomaticMotions.Length];
+        private int availableStandardMotions = 1;
+        private int playedStandardMotions;
         private bool previousBrakeHeld;
         private bool hasAirTrickStates;
         private bool hasAutomaticJumpSpeed;
@@ -86,7 +86,10 @@ namespace StreetSkate
             {
                 for (int index = 0; index < AutomaticMotions.Length; index++)
                 {
-                    if (clip.name == AutomaticMotions[index].clipName) automaticClipLengths[index] = clip.length;
+                    if (clip.name != AutomaticMotions[index].clipName || clip.length <= 0f) continue;
+
+                    automaticClipLengths[index] = clip.length;
+                    if (index < FrontflipMotion) availableStandardMotions |= 1 << index;
                 }
             }
         }
@@ -115,7 +118,7 @@ namespace StreetSkate
             return true;
         }
 
-        private void UpdateAirTrick(bool canTrick, bool brakeHeld, bool startedAirborne, Vector2 velocity, bool requested)
+        private void UpdateAirTrick(bool canTrick, bool brakeHeld, bool startedAirborne, Vector2 velocity)
         {
             bool takingOff = jump.State == SkateJumpStateMachine.Phase.Takeoff;
             bool requestedBackflip = brakeHeld && (!previousBrakeHeld || startedAirborne);
@@ -141,30 +144,17 @@ namespace StreetSkate
                 return;
             }
 
-            if (requested)
-            {
-                float timeAvailable = jump.LaunchedOllie ? PredictTrickTime(velocity) : 0f;
-                foreach (AirTrickDefinition definition in airTricks)
-                {
-                    if (definition.Kind != AirTrick.Frontflip || definition.Weight <= 0f ||
-                        (jump.LaunchedOllie &&
-                         !definition.Fits(speed, velocity.y, jump.TakeoffSpeed, timeAvailable, trickBoard != null))) continue;
-
-                    StartAirTrick(definition.Kind);
-                    return;
-                }
-            }
             if (takingOff && hasAutomaticJumpSpeed) PlayAutomaticJump(velocity.y);
         }
 
         private void PlayAutomaticJump(float verticalSpeed)
         {
-            int index = Random.Range(0, AutomaticMotions.Length);
+            int index = SelectAutomaticMotion();
             float airtime = EstimateAutomaticAirtime(verticalSpeed);
             animator.SetFloat(AutomaticJumpSpeed, automaticClipLengths[index] > 0f ? automaticClipLengths[index] / airtime : 1f);
 
             AirTrick selected = AutomaticMotions[index].trick;
-            if (selected != AirTrick.None)
+            if (selected != AirTrick.None && automaticClipLengths[index] > 0f)
             {
                 StartAirTrick(selected);
             }
@@ -172,6 +162,27 @@ namespace StreetSkate
             {
                 animator.Play(OllieState, 0, 0f);
             }
+        }
+
+        private int SelectAutomaticMotion()
+        {
+            if (playedStandardMotions == availableStandardMotions && automaticClipLengths[FrontflipMotion] > 0f)
+            {
+                playedStandardMotions = 0;
+                return FrontflipMotion;
+            }
+
+            int index;
+            int motion;
+            do
+            {
+                index = Random.Range(0, FrontflipMotion);
+                motion = 1 << index;
+            }
+            while ((availableStandardMotions & motion) == 0);
+
+            playedStandardMotions |= motion;
+            return index;
         }
 
         private float EstimateAutomaticAirtime(float verticalSpeed)
@@ -295,7 +306,8 @@ namespace StreetSkate
         private AirTrick CatchAutomaticTrick()
         {
             AirTrick trick = jump.ActiveTrick;
-            if ((trick != AirTrick.Kickflip && trick != AirTrick.Ollie360) || restartingAirMotion || !animator.isInitialized)
+            if ((trick != AirTrick.Kickflip && trick != AirTrick.Ollie360 && trick != AirTrick.Frontflip) ||
+                restartingAirMotion || !animator.isInitialized)
                 return AirTrick.None;
 
             // 接板后只剩恢复姿势，允许它接上连招，原星级计分仍使用完整动作。

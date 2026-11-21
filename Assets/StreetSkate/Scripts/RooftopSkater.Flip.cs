@@ -24,19 +24,19 @@ namespace StreetSkate
 
         public bool FlipBailed { get; private set; }
 
-        private bool IsSomersaultPose
+        private bool IsBackflipPose
         {
             get
             {
                 AirTrick trick = jump.ActiveTrick != AirTrick.None ? jump.ActiveTrick : jump.LastCompletedTrick;
-                return trick == AirTrick.Frontflip || trick == AirTrick.Backflip;
+                return trick == AirTrick.Backflip;
             }
         }
 
         private bool IsLandingMisaligned(Vector2 normal)
         {
             Vector2 boardUp = Vector2.up;
-            if (IsSomersaultPose && trickBoard != null)
+            if (trickBoard != null)
             {
                 // 动画转动的是板面；把视觉姿势与当前物理步的刚体角度合起来判定。
                 boardUp = transform.InverseTransformVector(trickBoard.TransformVector(Vector3.up));

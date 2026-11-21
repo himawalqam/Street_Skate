@@ -29,10 +29,23 @@ namespace StreetSkate
         private AudioSource grind;
         private AudioSource voice;
         private AudioClip music;
-        internal bool IsHighlightPlaying => voice != null && voice.isPlaying;
+        private AudioClip previousPraise;
+        private int nextBasicPraise;
 
         private const string MusicPrefKey = "StreetSkate.Settings.Music";
         private const string EffectsPrefKey = "StreetSkate.Settings.Effects";
+        private const float HighlightHandoffFraction = 0.80f;
+
+        internal bool CanAdvanceHighlight
+        {
+            get
+            {
+                if (voice == null || !voice.isPlaying) return true;
+
+                AudioClip clip = voice.clip;
+                return clip != null && voice.timeSamples >= clip.samples * HighlightHandoffFraction;
+            }
+        }
 
         /// <summary>背景音乐开关，跨场景、跨会话保存（默认开启）。</summary>
         public static bool MusicEnabled => PlayerPrefs.GetInt(MusicPrefKey, 1) != 0;
@@ -128,11 +141,11 @@ namespace StreetSkate
         internal void PlayMenuClick() => Play(menuClick, 0.32f);
         internal void PlayClear() => Play(clear, 0.66f);
 
-        internal AudioClip GetHighlightClip(RooftopHighlight highlight)
+        private AudioClip GetHighlightClip(RooftopHighlight highlight)
         {
             return highlight switch
             {
-                RooftopHighlight.FlipTwo => flipTwoPraise,
+                RooftopHighlight.FlipOne or RooftopHighlight.FlipTwo => PickBasicFlipPraise(),
                 RooftopHighlight.FlipThree => flipThreePraise,
                 RooftopHighlight.FlipFour or RooftopHighlight.Loop => flipFourPraise,
                 RooftopHighlight.FlipFive => flipFivePraise,
@@ -142,12 +155,40 @@ namespace StreetSkate
             };
         }
 
-        internal void PlayHighlight(RooftopHighlight highlight)
+        private AudioClip PickBasicFlipPraise()
         {
-            if (voice == null || !EffectsEnabled || highlightVolume <= 0f || voice.isPlaying) return;
+            AudioClip fallback = null;
+            const int variantCount = 4;
+            for (int variant = 0; variant < variantCount; variant++)
+            {
+                AudioClip clip = nextBasicPraise switch
+                {
+                    0 => flipTwoPraise,
+                    1 => flipThreePraise,
+                    2 => flipFourPraise,
+                    _ => flipFivePraise
+                };
+                nextBasicPraise = (nextBasicPraise + 1) % variantCount;
+                if (clip == null) continue;
+                if (clip != previousPraise) return clip;
+                fallback = clip;
+            }
+            return fallback;
+        }
+
+        internal bool TryPlayHighlight(RooftopHighlight highlight)
+        {
+            if (voice == null || !voice.isActiveAndEnabled || !EffectsEnabled || highlightVolume <= 0f) return false;
 
             AudioClip clip = GetHighlightClip(highlight);
-            if (clip != null) voice.PlayOneShot(clip, highlightVolume);
+            if (clip == null) return false;
+
+            voice.Stop();
+            voice.clip = clip;
+            previousPraise = clip;
+            voice.volume = highlightVolume;
+            voice.Play();
+            return true;
         }
 
         internal void StopHighlight()

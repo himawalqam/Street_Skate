@@ -5,7 +5,7 @@ using UnityEngine.UI;
 
 namespace StreetSkate
 {
-    public sealed class RooftopHud : MonoBehaviour
+    public sealed partial class RooftopHud : MonoBehaviour
     {
         [SerializeField] private Text stageTitle;
         [SerializeField] private Text districtLabel;
@@ -78,14 +78,8 @@ namespace StreetSkate
         {
             campaign = stages;
             stageIndex = index;
-            foreach (RooftopHoldButton hold in holdButtons)
-            {
-                hold.Bind(rider);
-            }
-
             if (run.HasGantryChallenge)
             {
-                AddManualButton(rider);
                 if (scoreLabel != null)
                 {
                     scoreLabel.resizeTextForBestFit = true;
@@ -93,6 +87,7 @@ namespace StreetSkate
                     scoreLabel.resizeTextMaxSize = scoreLabel.fontSize;
                 }
             }
+            BindGameplayLayout(rider, run.HasGantryChallenge);
             if (campaign != null)
             {
                 resultDetail.rectTransform.offsetMin -= Vector2.up * 24f;
@@ -125,30 +120,24 @@ namespace StreetSkate
             }
         }
 
-        private void AddManualButton(RooftopSkater rider)
-        {
-            RooftopHoldButton ollie = Array.Find(holdButtons, button => button != null && button.IsOllie);
-            if (ollie == null) return;
-
-            RooftopHoldButton manual = Instantiate(ollie, ollie.transform.parent);
-            manual.name = "Manual";
-            manual.BindManual(rider);
-            var rect = (RectTransform)manual.transform;
-            rect.anchoredPosition -= Vector2.right * (rect.rect.width + 10f);
-        }
-
         private void LateUpdate()
         {
             if (safeFrame == null || Screen.width == 0 || Screen.height == 0) return;
 
             Rect area = Screen.safeArea;
             var size = new Vector2Int(Screen.width, Screen.height);
-            if (area == lastSafeArea && size == lastScreenSize) return;
+            if (area != lastSafeArea || size != lastScreenSize)
+            {
+                lastSafeArea = area;
+                lastScreenSize = size;
+                if (area.width > 0f && area.height > 0f)
+                {
+                    safeFrame.anchorMin = new Vector2(area.xMin / size.x, area.yMin / size.y);
+                    safeFrame.anchorMax = new Vector2(area.xMax / size.x, area.yMax / size.y);
+                }
+            }
 
-            lastSafeArea = area;
-            lastScreenSize = size;
-            safeFrame.anchorMin = new Vector2(area.xMin / size.x, area.yMin / size.y);
-            safeFrame.anchorMax = new Vector2(area.xMax / size.x, area.yMax / size.y);
+            if (safeFrame.rect.size != gameplayFrameSize) RefreshGameplayLayout();
         }
 
         internal void ShowHighlight(RooftopHighlight highlight, bool onResult)
@@ -172,20 +161,20 @@ namespace StreetSkate
             highlightTween?.Kill();
 
             RectTransform rect = highlightImage.rectTransform;
-            bool isStreak = artwork == "Flip";
+            bool isFlip = highlight >= RooftopHighlight.FlipOne && highlight <= RooftopHighlight.FlipFive;
             Vector2 anchor = onResult ? new Vector2(0.5f, 0.85f) : highlightAnchor;
             float width = Mathf.Min(highlightWidth, frame.rect.width * 0.36f);
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
             rect.sizeDelta = new Vector2(width, width * sticker.rect.height / sticker.rect.width);
             rect.SetAsLastSibling();
-            Vector2 rest = isStreak ? new Vector2(-24f, 0f) : Vector2.zero;
+            Vector2 rest = isFlip ? new Vector2(-24f, 0f) : Vector2.zero;
             rect.anchoredPosition = rest + new Vector2(-38f, -10f);
             rect.localRotation = Quaternion.Euler(0f, 0f, -9f);
             rect.localScale = new Vector3(0.67f, 0.8f, 1f);
             highlightImage.sprite = sticker;
-            highlightCount.gameObject.SetActive(isStreak);
-            if (isStreak) highlightCount.text = $"×{(int)highlight + 2}";
+            highlightCount.gameObject.SetActive(isFlip);
+            if (isFlip) highlightCount.text = $"×{(int)highlight}";
             highlightGroup.alpha = 0f;
             highlightImage.gameObject.SetActive(true);
 
@@ -221,7 +210,8 @@ namespace StreetSkate
             badge.transform.SetParent(popup.transform, false);
             highlightCount = badge.GetComponent<Text>();
             highlightCount.raycastTarget = false;
-            highlightCount.font = statusLabel != null ? statusLabel.font : Resources.GetBuiltinResource<Font>("Arial.ttf");
+            Font statusFont = statusLabel != null ? statusLabel.font : null;
+            highlightCount.font = statusFont != null ? statusFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             highlightCount.fontSize = 38;
             highlightCount.fontStyle = FontStyle.BoldAndItalic;
             highlightCount.alignment = TextAnchor.MiddleLeft;
@@ -260,7 +250,8 @@ namespace StreetSkate
         {
             resultMotion?.Kill();
             resultPanel.SetActive(false);
-            if (touchControls != null) touchControls.SetActive(true);
+            SetGameplayPanelsVisible(!MapOpen);
+            if (touchControls != null) touchControls.SetActive(!MapOpen);
             SetCollection(0, total);
             SetTelemetry(0f, 0f, false, false, 0f, hint);
         }
@@ -328,12 +319,14 @@ namespace StreetSkate
             mapPanel.SetActive(open);
             mapMotion?.Kill();
             if (open) mapMotion = RooftopUiMotion.Reveal(mapPanel, mapCard);
-            if (touchControls != null) touchControls.SetActive(!open && !resultPanel.activeSelf);
+            bool showGameplay = !open && !resultPanel.activeSelf;
+            SetGameplayPanelsVisible(showGameplay);
+            if (touchControls != null) touchControls.SetActive(showGameplay);
         }
 
         private void UpdateCharge(bool charging, float charge)
         {
-            if (chargePanel != null && chargePanel.activeSelf != charging) chargePanel.SetActive(charging);
+            if (!charging) charge = 0f;
             float peakEnd = RooftopSkater.ChargePeak + RooftopSkater.ChargePeakTolerance;
             bool sweet = RooftopSkater.IsPeakCharge(charge);
             string label = "按住跳跃";
@@ -381,6 +374,7 @@ namespace StreetSkate
             if (retryButton != null) retryButton.gameObject.SetActive(!finished);
             if (nextButton != null) nextButton.gameObject.SetActive(finished && campaign != null && stageIndex + 1 < campaign.Count);
             if (touchControls != null) touchControls.SetActive(false);
+            SetGameplayPanelsVisible(false);
             UpdateCharge(false, 0f);
             resultPanel.SetActive(true);
             resultMotion?.Kill();

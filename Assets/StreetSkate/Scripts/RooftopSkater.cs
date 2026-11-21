@@ -205,6 +205,7 @@ namespace StreetSkate
         public void ResetRider(Vector2 spawn)
         {
             jump.Reset();
+            playedStandardMotions = 0;
             lastSupportedJumpPosition = spawn;
             flightStart = spawn;
             flightCharge = -1f;
@@ -390,8 +391,7 @@ namespace StreetSkate
                 if (loopFalling)
                 {
                     jump.UpdateSupport(false, false, JumpBoardPosition.y, body.velocity.y, false, step);
-                    bool requestedFlip = jump.ConsumeTrickRequest(!LoopFallImpact);
-                    UpdateAirTrick(!LoopFallImpact, brakeHeld, !wasLoopFalling, body.velocity, requestedFlip);
+                    UpdateAirTrick(!LoopFallImpact, brakeHeld, !wasLoopFalling, body.velocity);
                     SetPose(SelectAirPose());
                 }
                 else
@@ -478,7 +478,7 @@ namespace StreetSkate
             bool highLanding = freshLanding && impactSpeed > 2.5f && approachVelocity.y < 0f &&
                 drop >= reboundMinDrop && rail == null && wall == null && lift == null && !wasLoopFalling;
             if (railSchoolMotion && CheckBodyFirstImpact(contactCount)) return;
-            if (landed && !wasLoopFalling && IsSomersaultPose && IsLandingMisaligned(rawNormal))
+            if (landed && !wasLoopFalling && IsBackflipPose && IsLandingMisaligned(rawNormal))
             {
                 ReportBadLanding();
                 return;
@@ -593,7 +593,8 @@ namespace StreetSkate
                 }
 
                 jump.ResolveLanding(ScoreAirTrick);
-                ReportAirTrick(caughtTrick, BoardTrickCaught);
+                if (caughtTrick == AirTrick.Frontflip) ScoreAirTrick(caughtTrick);
+                else ReportAirTrick(caughtTrick, BoardTrickCaught);
                 float alignment = Mathf.Atan2(-rawNormal.x, rawNormal.y) * Mathf.Rad2Deg;
                 float alignmentError = Mathf.Abs(Mathf.DeltaAngle(body.rotation, alignment));
                 bool onRoof = rail == null && wall == null && !wasLoopFalling && flightTime >= 0.25f;
@@ -601,7 +602,6 @@ namespace StreetSkate
                     alignmentError, Mathf.Abs(velocity.x), onRoof));
             }
 
-            bool requestedAirFlip = jump.ConsumeTrickRequest(!grounded && !landingRebound && !IsGuided);
             bool launchedThisStep = !HitBarrier &&
                 (TryLaunchSpring(ref velocity) || TryAssistedLaunch(wall, SupportedDeck, step, ref velocity) ||
                     TryLaunchJump(ref velocity, normal, grounded, liftSpeed));
@@ -638,7 +638,7 @@ namespace StreetSkate
             approachVelocity = velocity;
             if (grounded && loopApproach != null) BoostLoopApproach(loopApproach, step);
             bool freeAir = !grounded && !landingRebound && !IsGuided;
-            UpdateAirTrick(freeAir && assistedLandingSpeed <= 0f, brakeHeld, !wasAirborne, velocity, requestedAirFlip);
+            UpdateAirTrick(freeAir && assistedLandingSpeed <= 0f, brakeHeld, !wasAirborne, velocity);
             ApplyBoardAlignment(grounded, normal, rawNormal, step);
             approachSpeed = velocity.x;
             if (!trackControls && Mathf.Abs(velocity.x) > 0.18f) FacingDirection = Mathf.Sign(velocity.x);
