@@ -339,7 +339,7 @@ namespace StreetSkate.Editor
             {
                 Mesh generated = course.Build(spawnPoint.x);
                 ValidateCourse(course, scene.name);
-                float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan;
+                float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan + course.AddedStreetLineLength;
                 float span = course.Finish.x - spawnPoint.x;
                 bool authoredRooftop = index >= 6 && index <= 14;
                 if (span < targetSpan - 0.02f || (!authoredRooftop && span > targetSpan + 0.02f))
@@ -374,7 +374,7 @@ namespace StreetSkate.Editor
             runSettings.ApplyModifiedPropertiesWithoutUndo();
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course, index);
-            CampaignStreetLineSections.AddToBakedRoute(run, index);
+            course.BindStreetLines(run);
 
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
             foreach (GameObject previous in roots)
@@ -556,7 +556,7 @@ namespace StreetSkate.Editor
 
             if (stageIndex == 1)
             {
-                BindRailSchoolCamera(camera, finish);
+                BindRailSchoolCamera(camera, finish, course.RouteX);
                 return;
             }
 
@@ -586,7 +586,7 @@ namespace StreetSkate.Editor
             WriteCameraShots(camera, finish, shots);
         }
 
-        internal static void BindRailSchoolCamera(RooftopCamera camera, float finish)
+        internal static void BindRailSchoolCamera(RooftopCamera camera, float finish, Func<float, float> routeX = null)
         {
             // Switch before each terrain change to give the camera room to settle at riding speed.
             (float x, float size, float screenY, float lead, float zoom, float damping, float focusY, float weight)[] shots =
@@ -608,6 +608,8 @@ namespace StreetSkate.Editor
                 (728f, 10.95f, 0.46f, 0.34f, 0.45f, 0.46f, 3.78f, 1f),   // Launch and landing
                 (787f, 6.35f, 0.43f, 0.21f, 0.45f, 0.55f, 0.74f, 0.50f)
             };
+            if (routeX != null)
+                for (int i = 0; i < shots.Length; i++) shots[i].x = routeX(shots[i].x);
             WriteCameraShots(camera, finish, shots);
         }
 

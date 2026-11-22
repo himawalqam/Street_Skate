@@ -25,6 +25,7 @@ namespace StreetSkate
         private int savedStreetLineThrows;
         private int savedStreetLineLandings;
         private float streetLineLandingDeadline;
+        private float streetLineWideUntil;
         private bool streetLineLandingEligible;
         private bool streetLineReleaseReady;
 
@@ -59,6 +60,7 @@ namespace StreetSkate
             ridingStreetLine = -1;
             landingStreetLine = -1;
             streetLineReleaseReady = false;
+            streetLineWideUntil = float.NegativeInfinity;
         }
 
         private void SaveStreetLines()
@@ -72,9 +74,11 @@ namespace StreetSkate
         {
             if (board.x < marker.position.x) return false;
 
-            return streetLines.Length == 0 || marker.parent != streetLines[0].transform.parent ||
-                (rider.IsOnDeck && board.y >= marker.position.y - 1.15f);
+            return !IsStreetLineCheckpoint(marker) || rider.IsOnDeck && board.y >= marker.position.y - 1.15f;
         }
+
+        private bool IsStreetLineCheckpoint(Transform marker) =>
+            streetLines.Length > 0 && marker.parent == streetLines[0].transform.parent;
 
         private bool BelowRoute(Vector2 board)
         {
@@ -162,6 +166,7 @@ namespace StreetSkate
             if (!streetLineLandingEligible || elapsed > streetLineLandingDeadline ||
                 !rider.IsOnDeck || !anchor.CatchesLanding(position)) return;
 
+            streetLineWideUntil = elapsed + 0.55f;
             streetLineLandings++;
             comboScore += StreetLinePoints;
             trickText = $"接线落地 · +{StreetLinePoints}";
@@ -194,6 +199,10 @@ namespace StreetSkate
             int upcoming = FindStreetLine(rider.TrackPosition, 18f);
             return upcoming >= 0 ? streetLines[upcoming].Pivot : (Vector2?)null;
         }
+
+        private bool HoldStreetLineWide => ridingStreetLine >= 0 ||
+            landingStreetLine >= 0 && streetLineLandingEligible && elapsed <= streetLineLandingDeadline ||
+            elapsed <= streetLineWideUntil;
 
         private void DrawStreetLines(bool visible)
         {
@@ -231,8 +240,15 @@ namespace StreetSkate
                 if (!live) continue;
 
                 Vector2 hand = rider.StreetLineAttachment;
-                streetLineEffects.Stroke(hand, anchor.Pivot, 0.14f, Steel);
-                streetLineEffects.Stroke(hand, anchor.Pivot, 0.075f, rider.IsHoldingBrake ? Amber : StreetLinePink);
+                float takeUp = rider.StreetLineTakeUp;
+                Color line = rider.IsHoldingBrake ? Amber : Color.Lerp(StreetLinePink, StreetLineLive, takeUp * 0.7f);
+                streetLineEffects.Stroke(hand, anchor.Pivot, Mathf.Lerp(0.18f, 0.12f, takeUp), Steel);
+                streetLineEffects.Stroke(hand, anchor.Pivot, Mathf.Lerp(0.09f, 0.055f, takeUp), line);
+                if (!rider.IsHoldingBrake && takeUp < 0.98f)
+                {
+                    Vector2 pulse = Vector2.Lerp(hand, anchor.Pivot, takeUp);
+                    streetLineEffects.Stroke(pulse, Vector2.Lerp(hand, anchor.Pivot, takeUp + 0.13f), 0.11f, Pale);
+                }
                 streetLineEffects.Ring(hand, Vector2.one * 0.16f, 0.055f, Pale);
             }
             streetLineEffects.Submit();

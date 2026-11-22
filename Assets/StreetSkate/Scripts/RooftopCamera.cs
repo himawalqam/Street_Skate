@@ -7,6 +7,7 @@ namespace StreetSkate
     public sealed class RooftopCamera : MonoBehaviour
     {
         internal const float DefaultRiderScreenX = 0.35f;
+        internal const float StreetLineLandingSize = 7.8f;
 
         [Serializable]
         private struct Shot
@@ -40,6 +41,7 @@ namespace StreetSkate
         private Vector2 focusVelocity;
 
         internal Vector2? StreetLineFocus { get; set; }
+        internal bool HoldStreetLineWide { get; set; }
 
         private void Awake()
         {
@@ -80,6 +82,12 @@ namespace StreetSkate
                 float anchorRoom = (StreetLineFocus.Value.y - position.y + 1.35f) / (2f * screenY);
                 targetSize = Mathf.Max(targetSize, Mathf.Min(anchorRoom, 13.5f));
                 focusWeight *= 0.45f;
+            }
+            if (HoldStreetLineWide)
+            {
+                targetSize = Mathf.Max(targetSize, StreetLineLandingSize);
+                targetX = Mathf.Min(targetX, 0.34f);
+                focusWeight = 0f;
             }
             float step = CinemachineCore.DeltaTime;
             LensSettings lens = virtualCamera.m_Lens;

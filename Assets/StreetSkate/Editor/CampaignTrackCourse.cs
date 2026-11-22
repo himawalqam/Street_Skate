@@ -72,6 +72,7 @@ namespace StreetSkate.Editor
             stageIndex = index;
             this.hazard = hazard;
             this.boostArrow = boostArrow;
+            streetLines = new CampaignStreetLineSections(root, contact, stageIndex);
             const string variantFolder = "Assets/StreetSkate/Art/Rail Variants/";
             railCap = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Rail Cap.png");
             railBeam = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Rail Beam.png");
@@ -129,6 +130,7 @@ namespace StreetSkate.Editor
             Marker(Finish, true);
             Flat(10f);
             FlushDeck();
+            FinishStreetLineSplices();
             return structure.Build(roofs, surfaces, markings);
         }
 
@@ -778,6 +780,8 @@ namespace StreetSkate.Editor
 
         private void Marker(Vector2 point, bool finish)
         {
+            float savedOffset = structure.OffsetX;
+            structure.OffsetX = markings.OffsetX = RouteX(point.x) - point.x;
             Color32 post = new Color32(93, 136, 160, 255);
             Color32 beacon = finish ? new Color32(255, 202, 80, 255) : new Color32(106, 245, 208, 255);
             float height = finish ? 2.9f : 1.85f;
@@ -787,6 +791,7 @@ namespace StreetSkate.Editor
                 Vector2 offset = new Vector2(0.27f, height - 0.22f * i);
                 markings.Beam(point + offset - Vector2.right * 0.22f, point + offset + Vector2.right * 0.22f, 0.11f, beacon, true);
             }
+            structure.OffsetX = markings.OffsetX = savedOffset;
         }
 
         private void Plate(Vector2 point)
@@ -990,7 +995,7 @@ namespace StreetSkate.Editor
         private void Flat(float width, bool track = false)
         {
             Vector2 start = cursor;
-            Add(cursor + Vector2.right * width, track);
+            AddFlat(width, track);
             for (float x = 3.5f; x < width - 1f; x += 4.7f)
             {
                 if (start.x + x >= 3f) Tags.Add(start + new Vector2(x, 0.64f));
@@ -1021,7 +1026,7 @@ namespace StreetSkate.Editor
             if (deck.Count >= 2)
             {
                 Vector2[] points = deck.ToArray();
-                mainDecks.Add(points);
+                mainDecks.Add(Array.ConvertAll(points, point => point + Vector2.right * structure.OffsetX));
                 edge = Edge(name, points, 0.018f);
                 int start = 0;
                 for (int i = 1; i < deck.Count; i++)
@@ -1053,7 +1058,7 @@ namespace StreetSkate.Editor
         private GameObject Child(string name)
         {
             var child = new GameObject(name);
-            child.transform.SetParent(root, false);
+            child.transform.SetParent(routePart != null ? routePart : root, false);
             return child;
         }
 

@@ -14,9 +14,15 @@ namespace StreetSkate
         private int savedSealedSections;
         private float relayGrindTime;
 
-        private Transform NextRelayMarker => checkpointIndex + 1 < checkpoints.Length
-            ? checkpoints[checkpointIndex + 1]
-            : finish;
+        private Transform NextRelayMarker
+        {
+            get
+            {
+                for (int i = checkpointIndex + 1; i < checkpoints.Length; i++)
+                    if (!IsStreetLineCheckpoint(checkpoints[i])) return checkpoints[i];
+                return finish;
+            }
+        }
 
         private string RelayResult
         {
@@ -24,7 +30,10 @@ namespace StreetSkate
             {
                 if (!relayEnabled) return GantryResult;
 
-                string result = $"屋顶信标   /   {sealedSections} / {checkpoints.Length + 1}";
+                int total = 1;
+                foreach (Transform checkpoint in checkpoints)
+                    if (!IsStreetLineCheckpoint(checkpoint)) total++;
+                string result = $"屋顶信标   /   {sealedSections} / {total}";
                 return HasGantryChallenge ? $"{GantryResult}\n{result}" : result;
             }
         }
@@ -67,7 +76,7 @@ namespace StreetSkate
 
         private void SealRelaySection(Transform marker, bool atFinish = false)
         {
-            if (!relayEnabled || !relay.SealSection(marker.position.x)) return;
+            if (!relayEnabled || IsStreetLineCheckpoint(marker) || !relay.SealSection(marker.position.x)) return;
 
             sealedSections++;
             comboScore += RelaySealPoints;

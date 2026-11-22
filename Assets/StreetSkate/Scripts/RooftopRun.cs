@@ -69,6 +69,8 @@ namespace StreetSkate
         private float elapsed;
         private float cameraVelocity;
         private float verticalVelocity;
+        private float legacyCameraSize;
+        private float legacyZoomVelocity;
         private float cameraStart;
         private float cameraEnd;
         private float trackProgress;
@@ -94,6 +96,7 @@ namespace StreetSkate
             BindStampBridges();
             InitializeStreetLines();
             savedPickups = new bool[pickups.Length];
+            legacyCameraSize = routeCamera.orthographicSize;
             cameraStart = spawn.position.x + LegacyCameraLead;
             cameraEnd = finish.position.x - 2f;
             if (hud.TryGetComponent(out audioFeedback))
@@ -429,16 +432,24 @@ namespace StreetSkate
             if (shotCamera != null)
             {
                 shotCamera.StreetLineFocus = moving ? StreetLineCameraFocus() : null;
+                shotCamera.HoldStreetLineWide = moving && HoldStreetLineWide;
                 shotCamera.Tick();
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
             }
             else
             {
+                Vector2? pivot = moving ? StreetLineCameraFocus() : null;
+                bool wide = moving && HoldStreetLineWide;
+                float size = wide ? Mathf.Max(legacyCameraSize, RooftopCamera.StreetLineLandingSize) : legacyCameraSize;
+                if (pivot.HasValue)
+                    size = Mathf.Max(size, Mathf.Min(13.5f, (pivot.Value.y - rider.TrackPosition.y + 1.5f) / 1.2f));
+                routeCamera.orthographicSize = Mathf.SmoothDamp(routeCamera.orthographicSize, size, ref legacyZoomVelocity, 0.42f);
                 float lookAhead = rider.FacingDirection * LegacyCameraLead;
                 float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
                 float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.12f);
                 float targetY = CameraHeight + Mathf.Clamp(rider.TrackPosition.y - 0.8f, 0f, 4.3f);
+                if (wide || pivot.HasValue) targetY = Mathf.Max(targetY, rider.TrackPosition.y + 0.9f);
                 float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.32f);
                 FrameRoute(x, y);
             }
@@ -502,10 +513,13 @@ namespace StreetSkate
 
             if (shotCamera == null)
             {
+                routeCamera.orthographicSize = legacyCameraSize;
+                legacyZoomVelocity = 0f;
                 FrameRoute(restart.x + LegacyCameraLead, CameraHeight + Mathf.Max(0f, restart.y - 0.8f));
             }
             else
             {
+                shotCamera.HoldStreetLineWide = false;
                 shotCamera.StreetLineFocus = StreetLineCameraFocus();
                 shotCamera.Warp(rider.transform.position - beforeReset);
                 Vector3 position = routeCamera.transform.position;
