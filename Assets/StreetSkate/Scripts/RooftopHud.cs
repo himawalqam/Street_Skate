@@ -53,6 +53,7 @@ namespace StreetSkate
         private Tween chargeMotion;
         private bool chargeWasSweet;
         private int displayedSpeed = -1;
+        private Color normalSpeedColor;
         private int displayedScore = -1;
         private int displayedChain = -1;
         private Rect lastSafeArea;
@@ -68,6 +69,7 @@ namespace StreetSkate
 
         private void Awake()
         {
+            if (speedLabel != null) normalSpeedColor = speedLabel.color;
             if (Application.platform != RuntimePlatform.WebGLPlayer || webChineseFont == null) return;
 
             foreach (Text label in GetComponentsInChildren<Text>(true))
@@ -278,7 +280,7 @@ namespace StreetSkate
         }
 
         public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint,
-            string actionHint = null)
+            string actionHint = null, bool relayBoost = false)
         {
             int rounded = Mathf.RoundToInt(speed * 3.6f);
             if (rounded != displayedSpeed)
@@ -286,6 +288,8 @@ namespace StreetSkate
                 displayedSpeed = rounded;
                 speedLabel.text = $"{rounded:00} 公里/时";
             }
+            Color speedColor = relayBoost ? SweetSpot : normalSpeedColor;
+            if (speedLabel.color != speedColor) speedLabel.color = speedColor;
 
             SetRouteProgress(progress);
             string status = actionHint ?? (grinding ? "滑杆中，按住跳跃准备接下一段" : routeHint);
@@ -348,6 +352,7 @@ namespace StreetSkate
             bool newRecord = false, bool flipBailed = false, string challenge = null)
         {
             speedLabel.text = "00 公里/时";
+            speedLabel.color = normalSpeedColor;
             displayedSpeed = 0;
             resultTitle.text = finished ? (newRecord ? "刷新纪录  /  赛道通过" : "赛道通过") :
                 fellFromLoop ? "跌出圆环" : flipBailed ? "翻滚落地失败" :
@@ -364,8 +369,8 @@ namespace StreetSkate
                         (newRecord ? "   /   新纪录" : "") + "</size>";
                 }
                 resultDetail.text += $"\n<size=16>花式   /   {TrickSummary}</size>";
-                if (!string.IsNullOrEmpty(challenge)) resultDetail.text += $"\n<size=16>{challenge}</size>";
             }
+            if (!string.IsNullOrEmpty(challenge)) resultDetail.text += $"\n<size=16>{challenge}</size>";
             if (retryLabel != null)
             {
                 retryLabel.text = checkpoint && !finished ? "从检查点继续" : campaign == null ? "回车重试" : "再试一次";

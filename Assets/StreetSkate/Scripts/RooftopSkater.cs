@@ -107,6 +107,7 @@ namespace StreetSkate
         private bool touchRight;
         private bool touchJump;
         private bool keyboardJump;
+        private bool jumpButtonHeld;
         private bool acceptingInput;
         private bool paused;
         private Pose currentPose;
@@ -114,6 +115,7 @@ namespace StreetSkate
         internal event System.Action<Vector2> RouteSampled;
         internal event System.Action OllieLaunched;
         internal event System.Action<float> BoardLanded;
+        internal event System.Action AirStampPressed;
 
         public float Speed => trackControls ? body.velocity.magnitude : Mathf.Abs(body.velocity.x);
         public bool UsesTrackControls => trackControls;
@@ -128,11 +130,21 @@ namespace StreetSkate
         public bool IsOnDeck { get; private set; }
         internal RooftopDistrictArt DistrictArt { get; set; }
         internal RooftopSurface CurrentSurface { get; private set; }
+        internal bool RelayBoost { get; set; }
         internal float HorizontalSpeed => body.velocity.x;
         public bool IsRiding { get; private set; }
         public bool HitBarrier { get; private set; }
 
         internal bool IsHoldingBrake => braking;
+        internal bool CanAirStamp => trackControls && IsRiding && !paused && !IsGuided &&
+            !HitBarrier && !FlipBailed && jump.LaunchedOllie && jump.IsAirborne;
+
+        internal void PressBoardForStamp()
+        {
+            Vector2 velocity = body.velocity;
+            velocity.y = Mathf.Min(velocity.y, -3.1f);
+            body.velocity = velocity;
+        }
 
         private Vector2 pendingSpringLaunch;
 
@@ -301,11 +313,12 @@ namespace StreetSkate
                     touchJump = held;
                     if (cancelled && !keyboardJump)
                     {
+                        jumpButtonHeld = false;
                         jump.ClearInput();
                     }
                     else
                     {
-                        jump.SetJumpHeld(touchJump || keyboardJump, Time.unscaledTime, chargeDuration, IsGuided);
+                        SetJumpInput();
                     }
                     break;
             }
@@ -320,7 +333,16 @@ namespace StreetSkate
             crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             keyboardJump = Input.GetKey(KeyCode.Space);
             if (ManualSurface != null) SetManualInput(Input.GetKey(KeyCode.E), touch: false);
-            jump.SetJumpHeld(touchJump || keyboardJump, Time.unscaledTime, chargeDuration, IsGuided);
+            SetJumpInput();
+        }
+
+        private void SetJumpInput()
+        {
+            bool held = touchJump || keyboardJump;
+            bool pressed = held && !jumpButtonHeld;
+            jumpButtonHeld = held;
+            jump.SetJumpHeld(held, Time.unscaledTime, chargeDuration, IsGuided);
+            if (pressed && CanAirStamp) AirStampPressed?.Invoke();
         }
 
         private int ReadDirection()
@@ -362,6 +384,7 @@ namespace StreetSkate
             touchRight = false;
             touchJump = false;
             keyboardJump = false;
+            jumpButtonHeld = false;
             previousBrakeHeld = false;
             braking = false;
             crouching = false;
@@ -556,7 +579,8 @@ namespace StreetSkate
                 }
                 else if (wall == null || braking)
                 {
-                    float targetSpeed = GroundSpeedAlongSurface(speedAlongSurface, step, loopApproach != null);
+                    float targetSpeed = GroundSpeedAlongSurface(speedAlongSurface, step, loopApproach != null,
+                        wall == null && lift == null);
                     velocity += tangent * (targetSpeed - speedAlongSurface);
 
                     // 坡折时速度仍沿旧方向，会在新法线上留下离地分量；

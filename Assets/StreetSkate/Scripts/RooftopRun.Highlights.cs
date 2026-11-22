@@ -78,7 +78,10 @@ namespace StreetSkate
 
         private void OnLoopCompleted()
         {
-            if (CanRegisterHighlight) QueueHighlight(RooftopHighlight.Loop);
+            if (!CanRegisterHighlight) return;
+
+            QueueHighlight(RooftopHighlight.Loop);
+            RegisterRelayMove(RelayMove.Loop);
         }
 
         private void OnFlightLanded(RooftopSkater.FlightLanding landing)
@@ -86,14 +89,18 @@ namespace StreetSkate
             if (!CanRegisterHighlight || !landing.OnRoof) return;
 
             float gap = CrossedGapWidth(landing.Start.x, landing.End.x);
-            bool perfect = landing.Charge >= RooftopSkater.ChargePeak - PerfectJumpChargeTolerance &&
+            bool stable = landing.AlignmentError <= perfectLandingAngle && landing.HorizontalSpeed >= PerfectJumpMinSpeed;
+            bool perfect = stable && landing.Charge >= RooftopSkater.ChargePeak - PerfectJumpChargeTolerance &&
                 landing.Charge <= RooftopSkater.ChargePeak + PerfectJumpChargeTolerance &&
-                landing.AlignmentError <= perfectLandingAngle && landing.HorizontalSpeed >= PerfectJumpMinSpeed &&
                 (gap > 0f || CrossedHurdle(landing));
             if (perfect) QueueHighlight(RooftopHighlight.PerfectJump);
 
             if (gap >= longGapWidth && elapsed >= nextLongGapAt && QueueHighlight(RooftopHighlight.LongGap))
                 nextLongGapAt = elapsed + LongGapCooldown;
+
+            // A single landing can supply one relay move, even if it triggers multiple highlights.
+            if (relayEnabled && pendingFlightMove == RelayMove.None && (perfect || stable && gap >= longGapWidth))
+                pendingFlightMove = RelayMove.Precision;
         }
 
         private bool QueueHighlight(RooftopHighlight highlight)

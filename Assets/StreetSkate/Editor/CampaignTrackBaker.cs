@@ -348,6 +348,7 @@ namespace StreetSkate.Editor
                 CampaignRouteArt.Decorate(root.transform, course.Branches, course.HazardEdges, course.Landings, course.DeckHeightAt);
                 mesh = SaveMesh(scene.name, generated);
                 art = cityArt.Build(root.transform, run, course, index, Spawn.x);
+                if (index == 2) CampaignStampBridges.AddToCourse(root.transform, rider);
             }
             catch
             {

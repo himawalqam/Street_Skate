@@ -1,7 +1,10 @@
 using System;
+using System.Collections.Generic;
 using System.IO;
 using UnityEditor;
 using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
 
 internal static class CampaignReviewOnce
 {
@@ -48,10 +51,19 @@ internal static class CampaignReviewOnce
         try
         {
             File.WriteAllText(Status, "Verifying");
-            File.WriteAllText(ReviewDirectory + "/campaign-physics.json", Newtonsoft.Json.JsonConvert.SerializeObject(new
+            WithPreviewLighting(() =>
             {
-                normal = Normal(), second = Second(), checkpoints = Checkpoint(), negativeRail = NegativeRail(), negativeGate = NegativeGate(), camera = Camera()
-            }));
+                var results = new
+                {
+                    normal = Normal(),
+                    second = Second(),
+                    checkpoints = Checkpoint(),
+                    negativeRail = NegativeRail(),
+                    negativeGate = NegativeGate(),
+                    camera = Camera()
+                };
+                File.WriteAllText(ReviewDirectory + "/campaign-physics.json", Newtonsoft.Json.JsonConvert.SerializeObject(results));
+            });
             File.WriteAllText(Status, "Complete");
         }
         catch (Exception error)
@@ -59,6 +71,51 @@ internal static class CampaignReviewOnce
             File.WriteAllText(Status, error.ToString());
         }
     }
+
+    private static void WithPreviewLighting(Action review)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Campaign scene previews require Edit Mode.");
+
+        // URP registers global 2D lights across loaded scenes, including preview scenes.
+        var openSceneLights = new List<Light2D>();
+        for (int i = 0; i < SceneManager.sceneCount; i++)
+        {
+            Scene scene = SceneManager.GetSceneAt(i);
+            if (!scene.isLoaded) continue;
+
+            foreach (GameObject root in scene.GetRootGameObjects())
+            {
+                foreach (Light2D light in root.GetComponentsInChildren<Light2D>())
+                {
+                    if (light.isActiveAndEnabled && light.lightType == Light2D.LightType.Global)
+                        openSceneLights.Add(light);
+                }
+            }
+        }
+
+        try
+        {
+            foreach (Light2D light in openSceneLights) light.enabled = false;
+            review();
+        }
+        finally
+        {
+            foreach (Light2D light in openSceneLights)
+            {
+                if (light != null) light.enabled = true;
+            }
+        }
+    }
+
+    private static string[] StagePaths()
+    {
+        string[] paths = Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes/Stages" }),
+            AssetDatabase.GUIDToAssetPath);
+        Array.Sort(paths, StringComparer.Ordinal);
+        return paths;
+    }
+
 private static object Normal()
 {
 
@@ -72,8 +129,7 @@ var dataField = riderType.GetField("jump", rf);
 var chargeDuration = riderType.GetField("chargeDuration", rf);
 var gateTick = typeof(StreetSkate.RooftopGate).GetMethod("FixedUpdate", rf);
 var liftTick = typeof(StreetSkate.RooftopLift).GetMethod("FixedUpdate", rf);
-var paths = System.Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new string[] {"Assets/StreetSkate/Campaign/Stages"}), AssetDatabase.GUIDToAssetPath);
-System.Array.Sort(paths);
+var paths = StagePaths();
 var results = new System.Collections.Generic.List<object>();
 var openPreview = typeof(UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
@@ -267,8 +323,7 @@ var dataField = riderType.GetField("jump", rf);
 var chargeDuration = riderType.GetField("chargeDuration", rf);
 var gateTick = typeof(StreetSkate.RooftopGate).GetMethod("FixedUpdate", rf);
 var liftTick = typeof(StreetSkate.RooftopLift).GetMethod("FixedUpdate", rf);
-var paths = System.Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new string[] {"Assets/StreetSkate/Campaign/Stages"}), AssetDatabase.GUIDToAssetPath);
-System.Array.Sort(paths);
+var paths = StagePaths();
 var results = new System.Collections.Generic.List<object>();
 var openPreview = typeof(UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
@@ -445,8 +500,7 @@ var dataField = riderType.GetField("jump", rf);
 var chargeDuration = riderType.GetField("chargeDuration", rf);
 var gateTick = typeof(StreetSkate.RooftopGate).GetMethod("FixedUpdate", rf);
 var liftTick = typeof(StreetSkate.RooftopLift).GetMethod("FixedUpdate", rf);
-var paths = System.Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new string[] {"Assets/StreetSkate/Campaign/Stages"}), AssetDatabase.GUIDToAssetPath);
-System.Array.Sort(paths);
+var paths = StagePaths();
 var results = new System.Collections.Generic.List<object>();
 var openPreview = typeof(UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
@@ -647,8 +701,7 @@ var dataField = riderType.GetField("jump", rf);
 var chargeDuration = riderType.GetField("chargeDuration", rf);
 var gateTick = typeof(StreetSkate.RooftopGate).GetMethod("FixedUpdate", rf);
 var liftTick = typeof(StreetSkate.RooftopLift).GetMethod("FixedUpdate", rf);
-var paths = System.Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new string[] {"Assets/StreetSkate/Campaign/Stages"}), AssetDatabase.GUIDToAssetPath);
-System.Array.Sort(paths);
+var paths = StagePaths();
 var results = new System.Collections.Generic.List<object>();
 var openPreview = typeof(UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
@@ -842,8 +895,7 @@ var dataField = riderType.GetField("jump", rf);
 var chargeDuration = riderType.GetField("chargeDuration", rf);
 var gateTick = typeof(StreetSkate.RooftopGate).GetMethod("FixedUpdate", rf);
 var liftTick = typeof(StreetSkate.RooftopLift).GetMethod("FixedUpdate", rf);
-var paths = System.Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new string[] {"Assets/StreetSkate/Campaign/Stages"}), AssetDatabase.GUIDToAssetPath);
-System.Array.Sort(paths);
+var paths = StagePaths();
 var results = new System.Collections.Generic.List<object>();
 var openPreview = typeof(UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
@@ -1038,8 +1090,7 @@ var dataField = riderType.GetField("jump", rf);
 var chargeDuration = riderType.GetField("chargeDuration", rf);
 var gateTick = typeof(StreetSkate.RooftopGate).GetMethod("FixedUpdate", rf);
 var liftTick = typeof(StreetSkate.RooftopLift).GetMethod("FixedUpdate", rf);
-var paths = System.Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new string[] {"Assets/StreetSkate/Campaign/Stages"}), AssetDatabase.GUIDToAssetPath);
-System.Array.Sort(paths);
+var paths = StagePaths();
 var results = new System.Collections.Generic.List<object>();
 var openPreview = typeof(UnityEditor.SceneManagement.EditorSceneManager).GetMethod("OpenPreviewScene",
     System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static,
