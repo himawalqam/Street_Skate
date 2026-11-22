@@ -296,7 +296,7 @@ namespace StreetSkate.Editor
         {
             if (width <= 0f) return;
 
-            Add(cursor + Vector2.right * width);
+            AddFlat(width, false);
         }
     }
 }

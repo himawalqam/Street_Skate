@@ -4,7 +4,8 @@ namespace StreetSkate
 {
     public sealed partial class RooftopSkater
     {
-        private const float StreetLineReelSpeed = 8.2f;
+        private const float StreetLineReelStart = 5.8f;
+        private const float StreetLineReelSpeed = 10.4f;
         private const float StreetLineReelTravel = 3.8f;
         private const float StreetLineSpeedLimit = 17f;
         private DistanceJoint2D streetLineJoint;
@@ -18,6 +19,8 @@ namespace StreetSkate
         internal event System.Action<bool> StreetLineReleased;
         internal bool OnStreetLine => streetLineJoint != null && streetLineJoint.enabled;
         internal Vector2 StreetLineAttachment => body.worldCenterOfMass;
+        internal float StreetLineTakeUp =>
+            Mathf.InverseLerp(streetLineStartLength, streetLineTargetLength, streetLineJoint.distance);
         internal bool CanCatchStreetLine => streetLineJoint != null && IsRiding && !paused && !IsGuided &&
             !OnStreetLine && !IsOnDeck && !IsGrinding && jump.IsAirborne && !HitBarrier && !FlipBailed;
 
@@ -58,7 +61,7 @@ namespace StreetSkate
 
             Vector2 tangent = ForwardTangent(radial);
             float carry = Mathf.Clamp(Vector2.Dot(body.velocity, tangent), 6.8f, 14f);
-            Vector2 launch = tangent * carry - radial.normalized * StreetLineReelSpeed;
+            Vector2 launch = tangent * carry - radial.normalized * StreetLineReelStart;
             body.velocity = launch;
             body.angularVelocity = 0f;
             streetLineJoint.enabled = true;
@@ -116,7 +119,8 @@ namespace StreetSkate
             streetLineAge += step;
             bool payingOut = ReadBrake();
             float requestedLength = payingOut ? streetLineStartLength : streetLineTargetLength;
-            float reelSpeed = payingOut ? 4.8f : StreetLineReelSpeed;
+            float takeUpRate = Mathf.SmoothStep(StreetLineReelStart, StreetLineReelSpeed, streetLineAge / 0.16f);
+            float reelSpeed = payingOut ? 4.8f : takeUpRate;
             streetLineJoint.distance = Mathf.MoveTowards(streetLineJoint.distance, requestedLength, reelSpeed * step);
             previousBrakeHeld = payingOut;
             Vector2 tangent = ForwardTangent(radial);

@@ -3,21 +3,16 @@ using System.Collections.Generic;
 using System.Linq;
 using Cinemachine;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace StreetSkate.Editor
 {
-    public static class CampaignStreetLineSections
+    public sealed class CampaignStreetLineSections
     {
-        private const string GroupName = "Street line crossings";
-        private const string AnchorAsset = "Assets/StreetSkate/Resources/Rooftop District/Street Line Anchor.png";
-        private const float Approach = 21f;
+        internal const float Approach = 21f;
         private const float Island = 20f;
         private const float Exit = 25f;
-        private const string ApproachCheckpoint = "Street line approach checkpoint";
-        private const string LandingCheckpoint = "Street line landing checkpoint";
+        private const string AnchorAsset = "Assets/StreetSkate/Resources/Rooftop District/Street Line Anchor.png";
         private static readonly Color32 Pink = new Color32(255, 118, 173, 255);
         private static readonly Color32 Mint = new Color32(145, 246, 203, 255);
         private static readonly Color32 Steel = new Color32(117, 138, 162, 255);
@@ -41,226 +36,135 @@ namespace StreetSkate.Editor
         private static readonly Crossing Taller = new Crossing(16.6f, 6.9f, 9.6f, 13.8f);
         private static readonly Crossing Tallest = new Crossing(18f, 7.3f, 10.4f, 14.5f);
 
-        private static readonly (bool atStart, Crossing[] crossings)[] Plans =
+        // Distances refer to the existing rooftop, before the inserted track is counted.
+        private static readonly (float at, Crossing[] crossings)[][] Plans =
         {
-            (true, new[] { Wide }),
-            (true, new[] { Raised, High }),
-            (false, new[] { High }),
-            (false, new[] { Wide, Raised }),
-            (false, new[] { Long, High }),
-            (false, new[] { Taller }),
-            (true, new[] { Wide, High }),
-            (false, new[] { Raised, Long }),
-            (false, new[] { High, Long, Wide }),
-            (false, new[] { Long, Raised }),
-            (false, new[] { High, Wide, Taller }),
-            (true, new[] { Raised, High, Wide }),
-            (false, new[] { High, Long }),
-            (false, new[] { Long, Taller, Raised }),
-            (false, new[] { Wide, High, Long, Taller }),
-            (false, new[] { High }),
-            (true, new[] { Wide, High, Long, Raised }),
-            (false, new[] { High, Long, Taller }),
-            (false, new[] { Wide, Taller, Long }),
-            (false, new[] { Long, High, Raised, Tallest })
+            new[] { (159.6f, new[] { Wide }) },
+            new[] { (265.1f, new[] { Raised }), (510.4f, new[] { High }) },
+            new[] { (482.1f, new[] { High }) },
+            new[] { (478.8f, new[] { Wide, Raised }) },
+            new[] { (380.7f, new[] { Long }), (559.8f, new[] { High }) },
+            new[] { (468f, new[] { Taller }) },
+            new[] { (436.4f, new[] { Wide }), (766.4f, new[] { High }) },
+            new[] { (507f, new[] { Raised, Long }) },
+            new[] { (464.9f, new[] { High }), (870.7f, new[] { Long, Wide }) },
+            new[] { (574.6f, new[] { Long }), (976.3f, new[] { Raised }) },
+            new[] { (825.8f, new[] { High, Wide, Taller }) },
+            new[] { (555.2f, new[] { Raised, High }), (1125.7f, new[] { Wide }) },
+            new[] { (737.3f, new[] { High, Long }) },
+            new[] { (716.9f, new[] { Long }), (1239.4f, new[] { Taller, Raised }) },
+            new[] { (948.5f, new[] { Wide, High, Long, Taller }) },
+            new[] { (302.8f, new[] { High }) },
+            new[] { (297.2f, new[] { Wide, High, Long, Raised }) },
+            new[] { (362.6f, new[] { High, Long, Taller }) },
+            new[] { (408.5f, new[] { Wide }), (705f, new[] { Taller, Long }) },
+            new[] { (549.6f, new[] { Long, High, Raised, Tallest }) }
         };
 
-        [MenuItem("Street Skate/Install Street Line Crossings")]
-        public static void InstallCampaign()
+        private readonly List<RooftopStreetLineCrossing> anchors = new List<RooftopStreetLineCrossing>();
+        private readonly List<Transform> checkpoints = new List<Transform>();
+        private readonly CampaignTrackMesh structure = new CampaignTrackMesh();
+        private readonly CampaignTrackMesh roofs = new CampaignTrackMesh();
+        private readonly (float at, Crossing[] crossings)[] plan;
+        private readonly Transform course;
+        private readonly PhysicsMaterial2D contact;
+        private Transform group;
+        private int next;
+        internal float NextSplice => next < plan.Length ? plan[next].at : float.PositiveInfinity;
+
+        internal CampaignStreetLineSections(Transform course, PhysicsMaterial2D contact, int stage)
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode ||
-                Enumerable.Range(0, SceneManager.sceneCount).Any(i => SceneManager.GetSceneAt(i).isDirty))
-                throw new InvalidOperationException("Save open scenes in Edit Mode before installing the crossings.");
-
-            string[] paths = CampaignReviewOnce.StagePaths();
-            if (paths.Length != Plans.Length)
-                throw new InvalidOperationException("Could not resolve all campaign stages.");
-
-            int updated = 0;
-            for (int index = 0; index < paths.Length; index++)
-            {
-                string path = paths[index];
-                Scene loaded = SceneManager.GetSceneByPath(path);
-                if (loaded.isLoaded)
-                {
-                    if (InstallInScene(loaded, index)) updated++;
-                    continue;
-                }
-
-                int stage = index;
-                CampaignReviewOnce.WithPreviewLighting(() =>
-                {
-                    Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
-                    try
-                    {
-                        if (InstallInScene(scene, stage)) updated++;
-                    }
-                    finally
-                    {
-                        EditorSceneManager.CloseScene(scene, true);
-                    }
-                });
-            }
-            Debug.Log($"Installed required street line crossings in {updated} campaign stages.");
+            this.course = course;
+            this.contact = contact;
+            plan = Plans[stage];
         }
 
-        private static bool InstallInScene(Scene scene, int index)
+        internal float InsertAt(Vector2 start)
         {
-            RooftopRun run = scene.GetRootGameObjects().Select(root => root.GetComponent<RooftopRun>())
-                .Single(component => component != null);
-            if (!AddToBakedRoute(run, index)) return false;
-
-            EditorSceneManager.MarkSceneDirty(scene);
-            if (!EditorSceneManager.SaveScene(scene)) throw new InvalidOperationException("Could not save " + scene.path);
-            return true;
-        }
-
-        internal static bool AddToBakedRoute(RooftopRun run, int index)
-        {
-            var settings = new SerializedObject(run);
-            SerializedProperty streetLines = settings.FindProperty("streetLines");
-            if (streetLines.arraySize > 0 && streetLines.GetArrayElementAtIndex(0).objectReferenceValue != null)
-                return false;
-
-            var oldSpawn = (Transform)settings.FindProperty("spawn").objectReferenceValue;
-            var oldFinish = (Transform)settings.FindProperty("finish").objectReferenceValue;
-            if (oldSpawn == null || oldFinish == null || oldSpawn.parent != oldFinish.parent)
-                throw new InvalidOperationException("The route needs baked start and finish markers.");
-
-            Transform course = oldSpawn.parent;
-            if (course.Find(GroupName) != null) return false;
-
-            var plan = Plans[index];
+            Crossing[] crossings = plan[next++].crossings;
+            if (group == null) group = CreateMarker(course, "Street line crossings", Vector2.zero);
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AnchorAsset);
             if (sprite == null) throw new InvalidOperationException("Missing the street line anchor sprite.");
 
-            Material[] materials = course.GetComponent<MeshRenderer>().sharedMaterials;
-            EdgeCollider2D baseEdge = FindBoundary(course, plan.atStart, out Vector2 boundary);
-            var marks = new List<Transform>();
-            SerializedProperty checkpoints = settings.FindProperty("checkpoints");
-            for (int i = 0; i < checkpoints.arraySize; i++)
-                marks.Add((Transform)checkpoints.GetArrayElementAtIndex(i).objectReferenceValue);
-
-            var group = new GameObject(GroupName).transform;
-            group.SetParent(course, false);
-            group.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
-            float minimum = boundary.y;
-            Vector2 start = boundary;
-            if (plan.atStart)
-            {
-                foreach (Crossing crossing in plan.crossings) start -= crossing.Span;
-                start.x -= Approach + Island * (plan.crossings.Length - 1) + Exit;
-            }
-            else
-            {
-                marks.Add(CreateMarker(group, ApproachCheckpoint, (Vector2)oldFinish.position + Vector2.up * 0.065f));
-            }
-
             Vector2 lip = start + Vector2.right * Approach;
-            if (plan.atStart)
+            AddDeck(group, new[] { start + Vector2.left * 0.04f, lip }, contact, oneWay: false);
+            DrawRoof(roofs, structure, start, lip, false);
+            AddCheckpoint(start + Vector2.right * 4f);
+
+            for (int i = 0; i < crossings.Length; i++)
             {
-                AddDeck(group, start, lip, baseEdge.sharedMaterial, oneWay: false);
-                settings.FindProperty("spawn").objectReferenceValue =
-                    CreateMarker(course, "Street line start", start + new Vector2(3.7f, 0.07f));
-            }
-            else
-            {
-                Vector2[] points = baseEdge.points;
-                Array.Resize(ref points, points.Length + 1);
-                points[points.Length - 1] = (Vector2)baseEdge.transform.InverseTransformPoint(lip) - baseEdge.offset;
-                baseEdge.points = points;
-                oldFinish.name = "Street line approach marker";
-            }
-            minimum = Mathf.Min(minimum, lip.y);
+                Crossing crossing = crossings[i];
+                bool last = i == crossings.Length - 1;
+                Vector2 landing = lip + crossing.Span;
+                Vector2 end = landing + Vector2.right * (last ? Exit : Island);
+                anchors.Add(CreateAnchor(group, sprite, lip, landing, crossing, anchors.Count + 1, end.x - landing.x - 2f));
 
-            var anchors = new List<RooftopStreetLineCrossing>(plan.crossings.Length);
-            for (int i = 0; i < plan.crossings.Length; i++)
-            {
-                Crossing crossing = plan.crossings[i];
-                bool last = i == plan.crossings.Length - 1;
-                Vector2 landing = last && plan.atStart ? boundary - Vector2.right * Exit : lip + crossing.Span;
-                Vector2 nextLip = landing + Vector2.right * (last ? Exit : Island);
-                anchors.Add(CreateAnchor(group, sprite, lip, landing, crossing, i + 1, nextLip.x - landing.x - 2f));
-
-                Vector2 end = last && plan.atStart ? nextLip + Vector2.right * 0.05f : nextLip;
-                AddDeck(group, landing, end, baseEdge.sharedMaterial, oneWay: true);
-
-                if ((i == 1 && plan.crossings.Length == 4) || (last && plan.atStart))
-                {
-                    Vector2 checkpoint = landing + new Vector2(last ? 4.5f : 7.5f, 0f);
-                    marks.Add(CreateMarker(group, LandingCheckpoint, checkpoint + Vector2.up * 0.065f));
-                }
-
-                minimum = Mathf.Min(minimum, landing.y);
-                lip = nextLip;
-            }
-
-            if (!plan.atStart)
-            {
-                Vector2 goal = lip - Vector2.right * 6.5f;
-                settings.FindProperty("finish").objectReferenceValue = CreateMarker(course, "Finish", goal);
-            }
-
-            marks.Sort((a, b) => a.position.x.CompareTo(b.position.x));
-            checkpoints.arraySize = marks.Count;
-            for (int i = 0; i < marks.Count; i++)
-                checkpoints.GetArrayElementAtIndex(i).objectReferenceValue = marks[i];
-            streetLines.arraySize = anchors.Count;
-            for (int i = 0; i < anchors.Count; i++)
-                streetLines.GetArrayElementAtIndex(i).objectReferenceValue = anchors[i];
-            SerializedProperty fallHeight = settings.FindProperty("fallHeight");
-            fallHeight.floatValue = Mathf.Min(fallHeight.floatValue, minimum - 7f);
-            settings.ApplyModifiedPropertiesWithoutUndo();
-
-            ExpandCameraBounds(settings, anchors);
-            ExpandBackdrop(settings, anchors);
-            Mesh mesh = BakeArtwork(settings, group, anchors, plan.atStart);
-            group.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = group.gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterials = materials;
-            renderer.sortingOrder = 2;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            return true;
-        }
-
-        private static Mesh BakeArtwork(SerializedObject settings, Transform group, IReadOnlyList<RooftopStreetLineCrossing> anchors,
-            bool atStart)
-        {
-            var structure = new CampaignTrackMesh();
-            var roofs = new CampaignTrackMesh();
-            Vector2 lip = anchors[0].Takeoff;
-            DrawRoof(roofs, structure, lip - Vector2.right * Approach, lip, false);
-
-            for (int i = 0; i < anchors.Count; i++)
-            {
-                RooftopStreetLineCrossing anchor = anchors[i];
-                lip = anchor.Takeoff;
                 for (int arrow = 0; arrow < 3; arrow++)
                 {
                     Vector2 point = lip + new Vector2(-2.2f + 0.58f * arrow, 0.09f);
                     structure.Beam(point, point + new Vector2(0.36f, 0.15f), 0.105f, Pink, true);
                 }
 
-                float endX = anchor.LandingEndX + (atStart && i == anchors.Count - 1 ? 2.05f : 2f);
-                bool elevated = anchor.Landing.y - lip.y > 2f;
-                DrawRoof(roofs, structure, anchor.Landing, new Vector2(endX, anchor.Landing.y), elevated);
+                AddDeck(group, new[] { landing, end }, contact, oneWay: true);
+                DrawRoof(roofs, structure, landing, end, crossing.Span.y > 2f);
+                if (i == 1 && crossings.Length == 4) AddCheckpoint(landing + Vector2.right * 7.5f);
+                lip = end;
             }
 
-            foreach (Transform marker in group)
+            // Rejoin the original roof at its authored height, with a rolling transition after the last landing.
+            float rise = start.y - lip.y;
+            float width = Mathf.Max(14f, Mathf.Abs(rise) * 3.5f);
+            var runout = new Vector2[43];
+            for (int i = 0; i < runout.Length - 1; i++)
             {
-                if (marker.name == ApproachCheckpoint || marker.name == LandingCheckpoint)
-                    DrawPost(structure, (Vector2)marker.position - Vector2.up * 0.065f, Mint);
+                float t = i / (float)(runout.Length - 2);
+                runout[i] = lip + new Vector2(width * t, rise * (0.5f - 0.5f * Mathf.Cos(t * Mathf.PI)));
             }
-            if (!atStart)
-            {
-                var finish = (Transform)settings.FindProperty("finish").objectReferenceValue;
-                DrawPost(structure, finish.position, new Color32(255, 203, 87, 255));
-            }
+            runout[0] += Vector2.left * 0.045f;
+            runout[runout.Length - 1] = new Vector2(lip.x + width + 0.045f, start.y);
+            AddDeck(group, runout, contact, oneWay: false);
+            roofs.Ribbon(runout, 0.8f, 5.5f, Color.white, 0.018f, vertical: true, roof: true);
+            return lip.x + width - start.x;
+        }
 
-            Mesh mesh = CampaignTrackBaker.SaveMesh(group.gameObject.scene.name + " Street Line", structure.Build(roofs));
+        internal void Bind(RooftopRun run)
+        {
+            if (next != plan.Length)
+                throw new InvalidOperationException($"{run.gameObject.scene.name} has no flat rooftop at {NextSplice:0.0} m.");
+
+            var settings = new SerializedObject(run);
+            SerializedProperty serializedLines = settings.FindProperty("streetLines");
+            serializedLines.arraySize = anchors.Count;
+            for (int i = 0; i < anchors.Count; i++)
+                serializedLines.GetArrayElementAtIndex(i).objectReferenceValue = anchors[i];
+
+            SerializedProperty serializedCheckpoints = settings.FindProperty("checkpoints");
+            for (int i = 0; i < serializedCheckpoints.arraySize; i++)
+                checkpoints.Add((Transform)serializedCheckpoints.GetArrayElementAtIndex(i).objectReferenceValue);
+            checkpoints.Sort((a, b) => a.position.x.CompareTo(b.position.x));
+            serializedCheckpoints.arraySize = checkpoints.Count;
+            for (int i = 0; i < checkpoints.Count; i++)
+                serializedCheckpoints.GetArrayElementAtIndex(i).objectReferenceValue = checkpoints[i];
+            var fallHeight = settings.FindProperty("fallHeight");
+            fallHeight.floatValue = Mathf.Min(fallHeight.floatValue, anchors.Min(a => Mathf.Min(a.Takeoff.y, a.Landing.y)) - 7f);
+            settings.ApplyModifiedPropertiesWithoutUndo();
+
+            Mesh mesh = CampaignTrackBaker.SaveMesh(run.gameObject.scene.name + " Street Line", structure.Build(roofs));
+            group.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
+            var renderer = group.gameObject.AddComponent<MeshRenderer>();
+            renderer.sharedMaterials = course.GetComponent<MeshRenderer>().sharedMaterials;
+            renderer.sortingOrder = 2;
+            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+            renderer.receiveShadows = false;
             AssetDatabase.SaveAssetIfDirty(mesh);
-            return mesh;
+            ExpandCameraBounds(settings, anchors);
+            ExpandBackdrop(settings, anchors);
+        }
+
+        private void AddCheckpoint(Vector2 position)
+        {
+            checkpoints.Add(CreateMarker(group, "Street line checkpoint", position + Vector2.up * 0.065f));
+            DrawPost(structure, position, Mint);
         }
 
         private static void ExpandCameraBounds(SerializedObject settings, IReadOnlyList<RooftopStreetLineCrossing> anchors)
@@ -317,26 +221,6 @@ namespace StreetSkate.Editor
             city.transform.position += Vector3.right * ((rightTiles - leftTiles) * tileWidth * 0.5f);
         }
 
-        private static EdgeCollider2D FindBoundary(Transform course, bool first, out Vector2 result)
-        {
-            EdgeCollider2D best = null;
-            result = default;
-            foreach (Transform child in course)
-            {
-                if (!child.name.StartsWith("Rideable deck", StringComparison.Ordinal) &&
-                    !child.name.StartsWith("Wallride run-in and lip", StringComparison.Ordinal)) continue;
-                if (!child.TryGetComponent(out EdgeCollider2D edge) || edge.usedByEffector || edge.pointCount < 2) continue;
-
-                Vector2[] points = edge.points;
-                Vector2 end = child.TransformPoint(points[first ? 0 : points.Length - 1] + edge.offset);
-                if (best != null && (first ? end.x >= result.x : end.x <= result.x)) continue;
-
-                best = edge;
-                result = end;
-            }
-            return best != null ? best : throw new InvalidOperationException("The route has no boundary roof.");
-        }
-
         private static RooftopStreetLineCrossing CreateAnchor(Transform group, Sprite sprite, Vector2 lip, Vector2 landing,
             Crossing crossing, int number, float usableLanding)
         {
@@ -354,11 +238,11 @@ namespace StreetSkate.Editor
             return anchor;
         }
 
-        private static void AddDeck(Transform group, Vector2 start, Vector2 end, PhysicsMaterial2D contact, bool oneWay)
+        private static void AddDeck(Transform group, Vector2[] points, PhysicsMaterial2D contact, bool oneWay)
         {
             Transform roof = CreateMarker(group, "Rideable deck - Street line", Vector2.zero);
             var edge = roof.gameObject.AddComponent<EdgeCollider2D>();
-            edge.points = new[] { start, end };
+            edge.points = points;
             edge.edgeRadius = 0.018f;
             edge.sharedMaterial = contact;
             if (oneWay)

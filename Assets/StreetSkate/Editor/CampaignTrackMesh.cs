@@ -12,6 +12,8 @@ namespace StreetSkate.Editor
         private readonly List<Color32> colors = new List<Color32>();
         private readonly List<int> triangles = new List<int>();
 
+        internal float OffsetX { get; set; }
+
         public void Ribbon(IReadOnlyList<Vector2> points, float thickness, float repeat, Color32 color,
             float contactOffset = 0f, bool coping = false, bool vertical = false, bool roof = false)
         {
@@ -98,7 +100,7 @@ namespace StreetSkate.Editor
 
         private void Vertex(Vector2 position, Vector2 textureCoordinate, Color32 color)
         {
-            vertices.Add(position);
+            vertices.Add(new Vector3(position.x + OffsetX, position.y, 0f));
             uv.Add(textureCoordinate);
             colors.Add(color);
         }
