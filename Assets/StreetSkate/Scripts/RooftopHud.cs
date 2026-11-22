@@ -280,7 +280,7 @@ namespace StreetSkate
         }
 
         public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint,
-            string actionHint = null, bool relayBoost = false)
+            string actionHint = null, bool relayBoost = false, bool swinging = false)
         {
             int rounded = Mathf.RoundToInt(speed * 3.6f);
             if (rounded != displayedSpeed)
@@ -294,7 +294,17 @@ namespace StreetSkate
             SetRouteProgress(progress);
             string status = actionHint ?? (grinding ? "滑杆中，按住跳跃准备接下一段" : routeHint);
             if (statusLabel.text != status) statusLabel.text = status;
-            UpdateCharge(charging, charge);
+            if (swinging)
+            {
+                pushLabel.text = "松手甩出";
+                pushFill.color = SweetSpot;
+                pushFill.rectTransform.anchorMax = Vector2.one;
+                chargeWasSweet = false;
+            }
+            else
+            {
+                UpdateCharge(charging, charge);
+            }
         }
 
         public void SetRouteProgress(float progress)

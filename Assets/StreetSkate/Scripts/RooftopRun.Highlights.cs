@@ -86,6 +86,7 @@ namespace StreetSkate
 
         private void OnFlightLanded(RooftopSkater.FlightLanding landing)
         {
+            if (CanRegisterHighlight) ResolveStreetLineLanding(landing.End);
             if (!CanRegisterHighlight || !landing.OnRoof) return;
 
             float gap = CrossedGapWidth(landing.Start.x, landing.End.x);

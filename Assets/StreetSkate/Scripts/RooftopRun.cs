@@ -92,6 +92,7 @@ namespace StreetSkate
             FindHighlightCrossings();
             InitializeRelay();
             BindStampBridges();
+            InitializeStreetLines();
             savedPickups = new bool[pickups.Length];
             cameraStart = spawn.position.x + LegacyCameraLead;
             cameraEnd = finish.position.x - 2f;
@@ -116,6 +117,7 @@ namespace StreetSkate
 
         private void OnDestroy()
         {
+            DisposeStreetLines();
             relayEffects?.Dispose();
             if (cityBuildings != null) Destroy(cityBuildings);
             if (rider == null) return;
@@ -201,7 +203,7 @@ namespace StreetSkate
             }
 
             Vector2 position = rider.TrackPosition;
-            if (rider.HitBarrier || rider.LoopFallImpact || rider.FlipBailed || position.y < fallHeight)
+            if (rider.HitBarrier || rider.LoopFallImpact || rider.FlipBailed || BelowRoute(position))
             {
                 FailRun();
                 return;
@@ -214,10 +216,11 @@ namespace StreetSkate
                 progress = trackProgress;
             }
             string gantryHint = GantryHint(position);
-            string actionHint = StampBridgeHint(position) ?? gantryHint ?? (trickTimer > 0f ? trickText : null);
+            string actionHint = StreetLineHint(position) ?? StampBridgeHint(position) ?? gantryHint ??
+                (trickTimer > 0f ? trickText : null);
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
                 RouteHint(position.x), actionHint ?? SurfaceHint(rider.CurrentSurface) ?? RelayHint(position),
-                rider.RelayBoost);
+                rider.RelayBoost, rider.OnStreetLine);
             hud.SetScore(Score, ChainPoints + GantryPendingPoints);
         }
 
@@ -236,7 +239,7 @@ namespace StreetSkate
             if (state != RunState.Riding || hud.MapOpen) return;
 
             elapsed += Time.fixedDeltaTime;
-            if (rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || position.y < fallHeight) return;
+            if (rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || BelowRoute(position)) return;
 
             RegisterRelayMove(pendingFlightMove);
             pendingFlightMove = RelayMove.None;
@@ -247,9 +250,9 @@ namespace StreetSkate
                 rider.RelayBoost && !rider.IsHoldingBrake);
             UpdateGantry(position);
             CollectNearby(rider.PickupCenter);
-            if (rider.IsGuided) return;
+            if (rider.IsGuided || rider.OnStreetLine) return;
 
-            CaptureCheckpoints(position.x);
+            CaptureCheckpoints(position);
             if (ReachedFinish(position)) CompleteLevel();
         }
 
@@ -302,10 +305,10 @@ namespace StreetSkate
             chainRails.Clear();
         }
 
-        private void CaptureCheckpoints(float x)
+        private void CaptureCheckpoints(Vector2 position)
         {
             int previous = checkpointIndex;
-            while (checkpointIndex + 1 < checkpoints.Length && x >= checkpoints[checkpointIndex + 1].position.x)
+            while (checkpointIndex + 1 < checkpoints.Length && ReachedCheckpoint(checkpoints[checkpointIndex + 1], position))
             {
                 checkpointIndex++;
                 SealRelaySection(checkpoints[checkpointIndex]);
@@ -316,6 +319,7 @@ namespace StreetSkate
             savedTrickScore = trickScore;
             savedComboScore = comboScore;
             savedGantryComplete = gantryComplete;
+            SaveStreetLines();
             savedRails.Clear();
             savedRails.UnionWith(scoredRails);
             for (int i = 0; i < pickups.Length; i++)
@@ -340,7 +344,7 @@ namespace StreetSkate
             int bestScore = campaign != null ? campaign.GetBestScore(stageIndex) : -1;
             float bestTime = campaign != null ? campaign.GetBestTime(stageIndex) : -1f;
             hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false,
-                bestScore: bestScore, bestTime: bestTime, newRecord: newRecord, challenge: RelayResult);
+                bestScore: bestScore, bestTime: bestTime, newRecord: newRecord, challenge: RunChallengeResult());
         }
 
         public void Restart()
@@ -420,9 +424,11 @@ namespace StreetSkate
             PresentHighlight();
             bool moving = state == RunState.Riding && !loading && !hud.MapOpen;
             DrawRelayMarker(moving || (state == RunState.Ready && !loading && !hud.MapOpen));
+            DrawStreetLines(moving || (state == RunState.Ready && !loading && !hud.MapOpen));
             audioFeedback?.UpdateBoard(moving && (rider.IsOnDeck || rider.IsGuided), moving && rider.IsGrinding, rider.Speed);
             if (shotCamera != null)
             {
+                shotCamera.StreetLineFocus = moving ? StreetLineCameraFocus() : null;
                 shotCamera.Tick();
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
@@ -471,6 +477,7 @@ namespace StreetSkate
             trickTimer = 0f;
             Vector3 beforeReset = rider.transform.position;
             rider.ResetRider(restart);
+            ResetStreetLines();
             foreach (RooftopGate gate in gates)
             {
                 gate.SetPaused(true);
@@ -499,6 +506,7 @@ namespace StreetSkate
             }
             else
             {
+                shotCamera.StreetLineFocus = StreetLineCameraFocus();
                 shotCamera.Warp(rider.transform.position - beforeReset);
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
@@ -510,6 +518,8 @@ namespace StreetSkate
                 readyHint = "街贴滑道 · 起跳后看准脚印，再按一次跳跃";
             if (relayEnabled && stageIndex == 1 && checkpointIndex < 0)
                 readyHint = "磨杆、花式、飞越或圆环 · 接上两种动作点亮信标";
+            if (checkpointIndex < 0 && FindStreetLine(restart, 22f) >= 0)
+                readyHint = "屋檐前起跳 · 离地后再次长按跳跃键挂线";
             hud.ShowReady(pickups.Length, readyHint);
             hud.TrickSummary = "未完成花式";
             hud.SetCollection(collected, pickups.Length);

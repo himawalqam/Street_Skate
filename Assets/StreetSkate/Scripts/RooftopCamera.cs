@@ -39,6 +39,8 @@ namespace StreetSkate
         private Vector2 focus;
         private Vector2 focusVelocity;
 
+        internal Vector2? StreetLineFocus { get; set; }
+
         private void Awake()
         {
             framing = virtualCamera.GetCinemachineComponent<CinemachineFramingTransposer>();
@@ -70,6 +72,15 @@ namespace StreetSkate
             float shotLead = speedLead * Mathf.InverseLerp(0.1f, 0.3f, shot.forwardRoom);
             float targetX = 0.5f - direction * (0.5f - riderScreenX + shotLead * speed);
             float targetSize = shot.size + shot.speedZoom * speed;
+            float screenY = shot.screenY;
+            float focusWeight = shot.focusWeight;
+            if (StreetLineFocus.HasValue)
+            {
+                screenY = Mathf.Max(screenY, 0.58f);
+                float anchorRoom = (StreetLineFocus.Value.y - position.y + 1.35f) / (2f * screenY);
+                targetSize = Mathf.Max(targetSize, Mathf.Min(anchorRoom, 13.5f));
+                focusWeight *= 0.45f;
+            }
             float step = CinemachineCore.DeltaTime;
             LensSettings lens = virtualCamera.m_Lens;
             lens.OrthographicSize = snap ? targetSize :
@@ -77,9 +88,9 @@ namespace StreetSkate
             virtualCamera.m_Lens = lens;
             framing.m_ScreenX = snap ? targetX :
                 Mathf.SmoothDamp(framing.m_ScreenX, targetX, ref horizontalVelocity, 0.32f, Mathf.Infinity, step);
-            framing.m_ScreenY = snap ? shot.screenY :
-                Mathf.SmoothDamp(framing.m_ScreenY, shot.screenY, ref verticalVelocity, 0.4f, Mathf.Infinity, step);
-            Vector2 desiredFocus = new Vector2(shot.focusY * shot.focusWeight, shot.focusWeight);
+            framing.m_ScreenY = snap ? screenY :
+                Mathf.SmoothDamp(framing.m_ScreenY, screenY, ref verticalVelocity, 0.4f, Mathf.Infinity, step);
+            Vector2 desiredFocus = new Vector2(shot.focusY * focusWeight, focusWeight);
             focus = snap ? desiredFocus : Vector2.SmoothDamp(focus, desiredFocus, ref focusVelocity, 0.38f, Mathf.Infinity, step);
             Transform follow = virtualCamera.Follow;
             if (follow != null)

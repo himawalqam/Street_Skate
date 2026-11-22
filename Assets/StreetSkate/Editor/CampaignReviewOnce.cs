@@ -72,7 +72,7 @@ internal static class CampaignReviewOnce
         }
     }
 
-    private static void WithPreviewLighting(Action review)
+    internal static void WithPreviewLighting(Action review)
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Campaign scene previews require Edit Mode.");
@@ -108,7 +108,7 @@ internal static class CampaignReviewOnce
         }
     }
 
-    private static string[] StagePaths()
+    internal static string[] StagePaths()
     {
         string[] paths = Array.ConvertAll(AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes/Stages" }),
             AssetDatabase.GUIDToAssetPath);
