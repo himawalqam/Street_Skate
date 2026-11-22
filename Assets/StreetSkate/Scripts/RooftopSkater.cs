@@ -136,7 +136,7 @@ namespace StreetSkate
         public bool HitBarrier { get; private set; }
 
         internal bool IsHoldingBrake => braking;
-        internal bool CanAirStamp => trackControls && IsRiding && !paused && !IsGuided &&
+        internal bool CanAirStamp => trackControls && IsRiding && !paused && !IsGuided && !OnStreetLine &&
             !HitBarrier && !FlipBailed && jump.LaunchedOllie && jump.IsAirborne;
 
         internal void PressBoardForStamp()
@@ -314,6 +314,7 @@ namespace StreetSkate
                     if (cancelled && !keyboardJump)
                     {
                         jumpButtonHeld = false;
+                        CancelStreetLineInput();
                         jump.ClearInput();
                     }
                     else
@@ -341,7 +342,13 @@ namespace StreetSkate
             bool held = touchJump || keyboardJump;
             bool pressed = held && !jumpButtonHeld;
             jumpButtonHeld = held;
-            jump.SetJumpHeld(held, Time.unscaledTime, chargeDuration, IsGuided);
+            if (pressed && CanCatchStreetLine) streetLineArmed = true;
+            if (!held && (streetLineArmed || OnStreetLine))
+            {
+                streetLineArmed = false;
+                ReleaseStreetLine(true, true);
+            }
+            jump.SetJumpHeld(held, Time.unscaledTime, chargeDuration, IsGuided || OnStreetLine);
             if (pressed && CanAirStamp) AirStampPressed?.Invoke();
         }
 
@@ -390,6 +397,7 @@ namespace StreetSkate
             crouching = false;
             speedTuck = false;
             ResetManual();
+            CancelStreetLineInput();
             jump.ClearInput();
         }
 
@@ -397,9 +405,11 @@ namespace StreetSkate
         {
             if (!IsRiding || paused || HitBarrier || FlipBailed || LoopFallImpact) return;
 
+            float step = Time.fixedDeltaTime;
+            if (HandleStreetLine(step)) return;
+
             SupportedDeck = null;
             ResolveJumpAnimation();
-            float step = Time.fixedDeltaTime;
             bool brakeHeld = ReadBrake();
             bool wasLoopFalling = loopFalling;
             RooftopLoopTrack loopApproach = trackControls ? FindLoopApproach() : null;

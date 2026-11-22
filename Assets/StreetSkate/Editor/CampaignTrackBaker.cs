@@ -374,6 +374,7 @@ namespace StreetSkate.Editor
             runSettings.ApplyModifiedPropertiesWithoutUndo();
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course, index);
+            CampaignStreetLineSections.AddToBakedRoute(run, index);
 
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
             foreach (GameObject previous in roots)
@@ -477,6 +478,7 @@ namespace StreetSkate.Editor
             var data = new SerializedObject(run);
             data.FindProperty("spawn").objectReferenceValue = start;
             data.FindProperty("finish").objectReferenceValue = finish;
+            data.FindProperty("streetLines").arraySize = 0;
             data.FindProperty("fallHeight").floatValue = course.MainDecks.Min(deck => deck.Min(point => point.y)) - 6.5f;
             SetReferences(data.FindProperty("gates"), course.Gates);
             SetReferences(data.FindProperty("lifts"), course.Lifts);
