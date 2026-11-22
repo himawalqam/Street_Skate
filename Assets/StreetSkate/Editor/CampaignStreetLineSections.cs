@@ -79,17 +79,19 @@ namespace StreetSkate.Editor
             plan = Plans[stage];
         }
 
-        internal float InsertAt(Vector2 start)
+        internal float InsertAt(Vector2 start, float lastDuctExitX)
         {
             Crossing[] crossings = plan[next++].crossings;
             if (group == null) group = CreateMarker(course, "Street line crossings", Vector2.zero);
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AnchorAsset);
             if (sprite == null) throw new InvalidOperationException("Missing the street line anchor sprite.");
 
-            Vector2 lip = start + Vector2.right * Approach;
+            // A duct on the previous roof may extend over the seam. Respawn beyond its trigger.
+            float checkpointX = Mathf.Max(start.x + 4f, lastDuctExitX + 3f);
+            Vector2 lip = new Vector2(Mathf.Max(start.x + Approach, checkpointX + 10f), start.y);
             AddDeck(group, new[] { start + Vector2.left * 0.04f, lip }, contact, oneWay: false);
             DrawRoof(roofs, structure, start, lip, false);
-            AddCheckpoint(start + Vector2.right * 4f);
+            AddCheckpoint(new Vector2(checkpointX, start.y));
 
             for (int i = 0; i < crossings.Length; i++)
             {

@@ -10,6 +10,7 @@ namespace StreetSkate.Editor
         private readonly List<(float x, float offset, Transform part)> streetLineSplices =
             new List<(float x, float offset, Transform part)>();
         private Transform routePart;
+        private float lastDuctExitX = float.NegativeInfinity;
 
         internal float AddedStreetLineLength => structure.OffsetX;
 
@@ -33,7 +34,7 @@ namespace StreetSkate.Editor
 
                 // Keep authored distances on the old grid. Move the generated suffix after the route is built.
                 float prior = AddedStreetLineLength;
-                float offset = prior + streetLines.InsertAt(cursor + Vector2.right * prior);
+                float offset = prior + streetLines.InsertAt(cursor + Vector2.right * prior, lastDuctExitX);
                 routePart = new GameObject("Route after street line " + (streetLineSplices.Count + 1)).transform;
                 routePart.SetParent(root, false);
                 streetLineSplices.Add((cursor.x, offset, routePart));

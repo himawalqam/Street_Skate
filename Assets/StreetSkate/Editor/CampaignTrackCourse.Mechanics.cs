@@ -113,6 +113,7 @@ namespace StreetSkate.Editor
 
         private void CrouchDuct(Vector2 entrance, float length)
         {
+            lastDuctExitX = entrance.x + AddedStreetLineLength + length;
             GameObject root = Child("Low clearance duct");
             root.transform.localPosition = entrance;
             const float artHeight = 1.72f;
