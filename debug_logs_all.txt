@@ -1,0 +1,158 @@
+Git 更新操作诊断日志汇总
+生成时间: 2026-11-20 22:43:00
+仓库: C:/UnityProject/Street_Skate
+远程: https://github.com/himawalqam/Street_Skate.git
+本地旧 HEAD: 3481253  远程最新: 02ed0209
+======================================================================
+
+----- FILE: gitsearch.txt (size=868) -----
+FOUND: C:\Program Files\Git\cmd\git.exe
+FOUND: C:\Users\himawari\AppData\Local\Atlassian\SourceTree\git_local\cmd\git.exe
+FOUND2: C:\Program Files\Git\bin\git.exe
+FOUND2: C:\Program Files\Git\cmd\git.exe
+FOUND2: C:\Program Files\Git\mingw64\bin\git.exe
+FOUND2: C:\Program Files\Git\mingw64\libexec\git-core\git.exe
+FOUND2: C:\Users\himawari\AppData\Local\Atlassian\SourceTree\git_local\bin\git.exe
+FOUND2: C:\Users\himawari\AppData\Local\Atlassian\SourceTree\git_local\cmd\git.exe
+FOUND2: C:\Users\himawari\AppData\Local\Atlassian\SourceTree\git_local\mingw32\bin\git.exe
+FOUND2: C:\Users\himawari\AppData\Local\Fork\gitInstance\2.50.1\bin\git.exe
+FOUND2: C:\Users\himawari\AppData\Local\Fork\gitInstance\2.50.1\cmd\git.exe
+FOUND2: C:\Users\himawari\AppData\Local\Fork\gitInstance\2.50.1\mingw64\bin\git.exe
+EXEC_PATH=C:/Program Files/Git/mingw64/libexec/git-core
+
+
+----- FILE: ip_final.txt (size=58) -----
+EXIT=0
+OUT=ea397aa9b3aea722f0584dddf183349da7d6d37b
+
+
+
+----- FILE: VERIFY_FINAL.txt (size=593) -----
+LOCAL_HEAD=02ed0209d909d5b15b3b0bf4821f7728ce71d9ed
+ORIGIN_MAIN=02ed0209d909d5b15b3b0bf4821f7728ce71d9ed
+REMOTE_TRUE=02ed0209d909d5b15b3b0bf4821f7728ce71d9ed
+--- 最近5条提交 ---
+git.exe : fatal: bad object HEAD
+所在位置 行:458 字符: 10
++ $log += (& $gitExe -C $repo log --oneline -5 2>&1 | Out-String)
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: bad object HEAD:String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+--- 工作区状态 ---
+fatal: bad object HEAD
+--- cleanup done ---
+
+
+----- FILE: diag_obj.txt (size=1611) -----
+--- cat-file HEAD ---
+git.exe : fatal: git cat-file: could not get object info
+所在位置 行:449 字符: 10
++ $log += (& $gitExe -C $repo cat-file -t 02ed0209d909d5b15b3b0bf4821f7 ...
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: git cat-...get object info 
+   :String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+--- pack 目录 ---
+full_import.idx 52032
+full_import.rev 7332
+pack-2b4caac045c4df682cbc1174d54df584ae03855f.idx 25544
+pack-2b4caac045c4df682cbc1174d54df584ae03855f.pack 16340157
+pack-2b4caac045c4df682cbc1174d54df584ae03855f.rev 3548
+tmp_pack_apHCi2 1032191
+tmp_pack_KKRtfV 1638399
+tmp_pack_LYMbD9 630783
+tmp_pack_Q9HGx6 778239
+tmp_pack_u8ncJc 1540095
+tmp_pack_xGW78p 2191359
+tmp_pack_yDUOBL 974847
+tmp_pack_ZteaPW 1204235
+
+--- log 用便携git ---
+git.exe : fatal: bad object HEAD
+所在位置 行:453 字符: 10
++ $log += (& git -C $repo log --oneline -3 2>&1 | Out-String)
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: bad object HEAD:String) [] 
+   , RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+--- status 用便携git ---
+git.exe : fatal: bad object HEAD
+所在位置 行:455 字符: 10
++ $log += (& git -C $repo status --short --branch 2>&1 | Out-String)
++          ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (fatal: bad object HEAD:String) [] 
+   , RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+
+
+
+----- FILE: src_check.txt (size=138) -----
+full.pack exists=False size=0
+chan1.pack exists=False size=0
+retry_pack.bin exists=False size=0
+fetch_result2.bin exists=False size=0
+
+
+----- FILE: diag2.txt (size=367) -----
+--- fsck 简版 (cat-file old commit) ---
+commit
+
+--- pack dir now ---
+pack-2b4caac045c4df682cbc1174d54df584ae03855f.idx
+pack-2b4caac045c4df682cbc1174d54df584ae03855f.pack
+pack-2b4caac045c4df682cbc1174d54df584ae03855f.rev
+tmp_pack_apHCi2
+tmp_pack_KKRtfV
+tmp_pack_LYMbD9
+tmp_pack_Q9HGx6
+tmp_pack_u8ncJc
+tmp_pack_xGW78p
+tmp_pack_yDUOBL
+tmp_pack_ZteaPW
+
+
+
+----- FILE: rb.txt (size=85) -----
+0049want 02ed0209d909d5b15b3b0bf4821f7728ce71d9ed side-band-64k ofs-delta00000008done
+
+----- FILE: rd_err.txt (size=0) -----
+[读取为空或二进制] 
+
+----- FILE: chk.txt (size=36) -----
+redownload.bin=978944 rb.txt=85
+
+
+----- FILE: dl_err.txt (size=0) -----
+[读取为空或二进制] 
+
+----- FILE: credcheck.txt (size=39) -----
+lines=4 user=himawalqam passlen=40
+
+
+----- FILE: dl1_err.txt (size=0) -----
+[读取为空或二进制] 
+
+----- FILE: dl1_log.txt (size=77) -----
+cred ok user=himawalqam
+before curl, bodylen=85
+after curl EXIT=7
+SIZE=0
+
+
+----- FILE: att_err.txt (size=0) -----
+[读取为空或二进制] 
+
+----- FILE: att_log.txt (size=148) -----
+att1 exit=7 size=0
+EXC=[safe-delete][SAFE_DELETE_FAIL_CLOSED] {"target":"C:/UnityProject/Street_Skate/.git/att1.bin","reason":"path-not-found"}
+
+
+----- FILE: attx_err.txt (size=0) -----
+[读取为空或二进制] 

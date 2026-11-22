@@ -1,4 +1,5 @@
 using UnityEngine;
+using static StreetSkate.RooftopMechanismEffects;
 
 namespace StreetSkate
 {
@@ -15,6 +16,7 @@ namespace StreetSkate
         private float timeLeft;
 
         public bool IsOpen => timeLeft > 0f;
+        protected override SpriteRenderer EffectAnchor => switchArt;
 
         public override void ResetCycle()
         {
@@ -39,6 +41,42 @@ namespace StreetSkate
             bridgeArt.color = IsOpen ? Color.white : new Color(0.52f, 0.65f, 0.74f, 0.25f);
             switchArt.color = IsOpen ? new Color(0.58f, 1f, 0.69f) :
                 Color.Lerp(Color.white, new Color(1f, 0.64f, 0.33f), held / brakeSeconds);
+        }
+
+        private protected override void DrawEffects(RooftopMechanismEffects layer)
+        {
+            float charge = held / brakeSeconds;
+            float timer = timeLeft / openSeconds;
+            Color status = IsOpen ? Mint : Amber;
+            Vector2 pad = (Vector2)transform.position + Vector2.up * 0.08f;
+            const int segments = 12;
+            for (int i = 0; i < segments; i++)
+            {
+                float fraction = (i + 0.5f) / segments;
+                float distance = Mathf.Abs(fraction - 0.5f) * 2f;
+                float alpha = IsOpen ? (distance <= timer ? 0.92f : 0.24f) : (distance <= charge ? 0.95f : 0.31f);
+                Vector2 tick = pad + Vector2.right * Mathf.Lerp(-padHalfWidth, padHalfWidth, fraction);
+                layer.Stroke(tick, tick + Vector2.right * (padHalfWidth / segments * 1.35f), 0.085f, Opacity(status, alpha));
+            }
+
+            Vector2 lamp = new Vector2(switchArt.bounds.center.x, switchArt.bounds.max.y + 0.18f);
+            if (charge > 0f || IsOpen)
+            {
+                float pulse = Mathf.Repeat(EffectTime * (IsOpen ? 1.8f : 3.4f), 1f);
+                layer.Ring(lamp, new Vector2(0.18f + 0.53f * pulse, 0.10f + 0.25f * pulse),
+                    0.044f, Opacity(status, (1f - pulse) * 0.9f), 10);
+            }
+
+            if (!IsOpen || !layer.TryGetSpan(bridge, out Vector2 start, out Vector2 end)) return;
+
+            Color rail = timer < 0.22f ? Color.Lerp(Coral, Amber, Mathf.PingPong(EffectTime * 7f, 1f)) : Mint;
+            layer.Stroke(start, end, 0.065f, Opacity(rail, 0.77f));
+            for (int i = 0; i < 8; i++)
+            {
+                float sweep = Mathf.Repeat(EffectTime * 0.52f + i / 8f, 1f);
+                Vector2 point = Vector2.Lerp(start, end, sweep) + Vector2.up * 0.13f;
+                layer.Chevron(point, Vector2.right, 0.16f, 0.048f, Opacity(rail, 0.83f));
+            }
         }
     }
 }

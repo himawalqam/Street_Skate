@@ -139,10 +139,10 @@ TextureImporter:
       name: Breakaway deck
       rect:
         serializedVersion: 2
-        x: 23
-        y: 570
-        width: 399
-        height: 96
+        x: 18
+        y: 554
+        width: 409
+        height: 107
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -160,10 +160,10 @@ TextureImporter:
       name: Maintenance trolley
       rect:
         serializedVersion: 2
-        x: 489
-        y: 533
-        width: 358
-        height: 232
+        x: 480
+        y: 517
+        width: 379
+        height: 251
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -181,10 +181,10 @@ TextureImporter:
       name: Crouch duct
       rect:
         serializedVersion: 2
-        x: 907
-        y: 573
-        width: 407
-        height: 168
+        x: 898
+        y: 543
+        width: 425
+        height: 180
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -202,10 +202,10 @@ TextureImporter:
       name: Brake switch
       rect:
         serializedVersion: 2
-        x: 1359
-        y: 561
-        width: 388
-        height: 147
+        x: 1356
+        y: 541
+        width: 394
+        height: 151
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -223,10 +223,10 @@ TextureImporter:
       name: Updraft vent
       rect:
         serializedVersion: 2
-        x: 28
-        y: 100
-        width: 388
-        height: 225
+        x: 23
+        y: 85
+        width: 398
+        height: 251
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -244,10 +244,10 @@ TextureImporter:
       name: Rail contact
       rect:
         serializedVersion: 2
-        x: 469
-        y: 116
-        width: 394
-        height: 172
+        x: 461
+        y: 106
+        width: 406
+        height: 177
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -265,10 +265,10 @@ TextureImporter:
       name: Spring plate
       rect:
         serializedVersion: 2
-        x: 910
-        y: 108
-        width: 399
-        height: 190
+        x: 906
+        y: 88
+        width: 409
+        height: 208
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}
@@ -286,10 +286,10 @@ TextureImporter:
       name: Trick beacon
       rect:
         serializedVersion: 2
-        x: 1401
-        y: 82
-        width: 293
-        height: 295
+        x: 1394
+        y: 71
+        width: 310
+        height: 316
       alignment: 0
       pivot: {x: 0.5, y: 0.5}
       border: {x: 0, y: 0, z: 0, w: 0}

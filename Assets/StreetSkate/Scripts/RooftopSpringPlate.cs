@@ -1,4 +1,5 @@
 using UnityEngine;
+using static StreetSkate.RooftopMechanismEffects;
 
 namespace StreetSkate
 {
@@ -12,6 +13,7 @@ namespace StreetSkate
         private float compression;
 
         public int Bounces { get; private set; }
+        protected override SpriteRenderer EffectAnchor => springArt;
 
         private void Awake()
         {
@@ -46,6 +48,29 @@ namespace StreetSkate
         {
             springArt.transform.localPosition = rest + Vector3.down * (0.22f * compression);
             springArt.color = Color.Lerp(Color.white, new Color(1f, 0.76f, 0.39f), compression);
+        }
+
+        private protected override void DrawEffects(RooftopMechanismEffects layer)
+        {
+            if (!layer.TryGetSpan(plate, out Vector2 left, out Vector2 right)) return;
+
+            layer.DeckLine(left, right, Color.Lerp(Opacity(Amber, 0.72f), Pale, compression));
+            if (compression <= 0f) return;
+
+            float released = 1f - compression;
+            Vector2 center = Vector2.Lerp(left, right, 0.5f);
+            Vector2 direction = launchVelocity.normalized;
+            Vector2 side = Vector2.Perpendicular(direction);
+            float rise = 0.45f + 2.6f * released;
+            layer.Ring(center + Vector2.up * (0.05f + released), new Vector2(0.5f + released * 1.35f, 0.12f + released * 0.38f),
+                0.055f, Opacity(Amber, compression));
+            for (int i = -2; i <= 2; i++)
+            {
+                Vector2 tip = center + direction * (rise - Mathf.Abs(i) * 0.16f) + side * i * (0.18f + released * 0.21f);
+                layer.Stroke(tip, tip - direction * (0.34f + released * 0.62f), 0.075f, 0.012f,
+                    Opacity(i == 0 ? Pale : Amber, compression), Opacity(Amber, 0f));
+                if (i == 0) layer.Chevron(tip, direction, 0.30f, 0.06f, Opacity(Mint, compression));
+            }
         }
     }
 }
