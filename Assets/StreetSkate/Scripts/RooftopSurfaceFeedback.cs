@@ -54,7 +54,7 @@ namespace StreetSkate
         }
 
         internal void Tick(RooftopSurface surface, Vector2 board, float horizontalSpeed, bool grinding,
-            float windStartSpeed, float windOpacity, float sparkOpacity, float step, bool balancing = false)
+            float windStartSpeed, float windOpacity, float sparkOpacity, float step, bool balancing, bool relayBoost)
         {
             for (int index = 0; index < flecks.Length; index++)
             {
@@ -88,7 +88,7 @@ namespace StreetSkate
             if (grinding && ice != null && speed > 1.1f && sparkCooldown <= 0f && sparkOpacity > 0f)
                 EmitRailSparks(board, speed, direction, sparkOpacity);
             if (speed > windStartSpeed && windCooldown <= 0f && windOpacity > 0f)
-                EmitWind(board, speed, direction, windStartSpeed, windOpacity);
+                EmitWind(board, speed, direction, windStartSpeed, windOpacity, relayBoost);
             if (surface == RooftopSurface.Dry || speed < 1.1f || cooldown > 0f) return;
 
             bool wet = surface == RooftopSurface.Water;
@@ -113,6 +113,21 @@ namespace StreetSkate
 
         internal void PlayGantryClear(Vector2 board, float speed)
         {
+            PlayBurst(board, speed, new Color32(250, 217, 117, 235));
+        }
+
+        internal void PlayRelayBurst(Vector2 board, float speed)
+        {
+            PlayBurst(board, speed, new Color32(214, 255, 249, 235));
+        }
+
+        internal void PlayStampBurst(Vector2 board, float speed)
+        {
+            PlayBurst(board, speed, new Color32(255, 94, 166, 245));
+        }
+
+        private void PlayBurst(Vector2 board, float speed, Color accent)
+        {
             if (ice == null) return;
 
             for (int index = 0; index < 12; index++)
@@ -120,7 +135,7 @@ namespace StreetSkate
                 float angle = (index + 0.5f) * (Mathf.PI / 12f);
                 Vector2 ray = new Vector2(Mathf.Cos(angle), Mathf.Sin(angle));
                 Vector2 velocity = ray * (2.8f + 3.5f * Sample()) + Vector2.right * Mathf.Clamp(speed * 0.16f, 0f, 2.2f);
-                Color tint = index % 2 == 0 ? new Color32(250, 217, 117, 235) : new Color32(134, 252, 219, 230);
+                Color tint = index % 2 == 0 ? accent : new Color32(134, 252, 219, 230);
                 float length = 0.28f + 0.28f * Sample();
                 ref Fleck fleck = ref Emit(ice, board + ray * 0.18f, velocity, new Vector2(length, 0.11f),
                     tint, 0.3f + 0.18f * Sample());
@@ -146,14 +161,16 @@ namespace StreetSkate
             }
         }
 
-        private void EmitWind(Vector2 board, float speed, float direction, float threshold, float opacity)
+        private void EmitWind(Vector2 board, float speed, float direction, float threshold, float opacity, bool relayBoost)
         {
             float intensity = Mathf.InverseLerp(threshold, threshold + 2.5f, speed);
-            windCooldown = Mathf.Lerp(0.2f, 0.07f, intensity);
+            windCooldown = relayBoost ? 0.047f : Mathf.Lerp(0.2f, 0.07f, intensity);
             Vector2 position = board + new Vector2(direction * (2f + 4f * Sample()), 0.45f + 3f * Sample());
             Vector2 velocity = Vector2.left * (direction * (2f + 3f * intensity));
             Vector2 size = new Vector2(0.5f + intensity * 0.62f + 0.3f * Sample(), 0.028f);
-            Color tint = new Color(0.84f, 0.92f, 1f, intensity * opacity);
+            Color tint = relayBoost
+                ? new Color(0.45f, 1f, 0.88f, Mathf.Lerp(0.33f, 0.76f, intensity))
+                : new Color(0.84f, 0.92f, 1f, intensity * opacity);
             ref Fleck fleck = ref Emit(wind, position, velocity, size, tint, 0.24f + 0.14f * Sample());
             fleck.Renderer.flipX = direction < 0f;
         }

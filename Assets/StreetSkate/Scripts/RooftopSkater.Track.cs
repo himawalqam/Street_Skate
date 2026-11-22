@@ -154,7 +154,7 @@ namespace StreetSkate
         /// v7 全关统一地面速度模型（原 02 关专用 RailSchoolGroundSpeed）。
         /// 刹车有起刹延迟、滑行阻力随速度平方增长、推蹬是「起步猛 / 巡航收力」的 S 曲线，
         /// </summary>
-        private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed)
+        private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed, bool ordinaryDeck)
         {
             // 刹车/转向：速度越高刹车力越大，低速时仍能干净停住
             if (railSchoolBrake > 0f)
@@ -179,22 +179,27 @@ namespace StreetSkate
                 return Mathf.MoveTowards(speed, 0f, drag * step);
             }
 
-            if (CurrentSurface == RooftopSurface.Water && speed > TopSpeed * 0.89f)
-                return Mathf.MoveTowards(speed, TopSpeed * 0.89f, 3.2f * step);
+            float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
+            bool boost = RelayBoost && ordinaryDeck && !carryLoopSpeed &&
+                CurrentSurface == RooftopSurface.Dry && driveDirection > 0 && !braking;
+            if (boost) cap += 1.5f;
+
+            if (CurrentSurface == RooftopSurface.Water && speed > cap)
+                return Mathf.MoveTowards(speed, cap, 3.2f * step);
 
             // 超速：下蹲俯冲保住更多动量，站立则平稳回落到巡航速度；
             // 圆环助跑带需要额外速度，此时不抹平动量。
-            if (speed > TopSpeed)
+            if (speed > cap)
             {
                 if (carryLoopSpeed) return speed;
                 float drag = crouching ? tuckDrag : momentumDrag;
-                return Mathf.MoveTowards(speed, TopSpeed, drag * step);
+                return Mathf.MoveTowards(speed, cap, drag * step);
             }
 
             // 推蹬加速：S 曲线——起步猛，接近巡航时收力
-            float t = Mathf.Clamp01(speed / TopSpeed);
+            float t = Mathf.Clamp01(speed / (boost ? cap : TopSpeed));
             float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t);
-            float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
+            if (boost) push *= 1.35f;
             return Mathf.MoveTowards(speed, cap, push * step);
         }
 
