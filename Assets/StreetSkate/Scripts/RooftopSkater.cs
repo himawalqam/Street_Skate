@@ -131,6 +131,7 @@ namespace StreetSkate
         internal RooftopDistrictArt DistrictArt { get; set; }
         internal RooftopSurface CurrentSurface { get; private set; }
         internal bool RelayBoost { get; set; }
+        internal bool MomentumBoost { get; set; }
         internal float HorizontalSpeed => body.velocity.x;
         public bool IsRiding { get; private set; }
         public bool HitBarrier { get; private set; }
@@ -252,6 +253,7 @@ namespace StreetSkate
             railSchoolBrake = 0f;
             wasGrounded = false;
             HitBarrier = false;
+            MomentumBoost = false;
             pendingSpringLaunch = Vector2.zero;
             FlipBailed = false;
             CancelControls();
