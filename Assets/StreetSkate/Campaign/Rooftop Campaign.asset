@@ -113,4 +113,4 @@ MonoBehaviour:
     district: "\u9713\u8679\u8857\u533A"
     twoStars: 23900
     threeStars: 40800
-  unlockAllLevels: 0
+  unlockAllLevels: 1
