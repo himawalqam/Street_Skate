@@ -183,6 +183,11 @@ namespace StreetSkate
             bool boost = RelayBoost && ordinaryDeck && !carryLoopSpeed &&
                 CurrentSurface == RooftopSurface.Dry && driveDirection > 0 && !braking;
             if (boost) cap += 1.5f;
+            // 青色失控能量来自高风险路线。仅在干燥地面、正常推板时提升巡航上限，
+            // 刹车、湿地、圆环和空中运动沿用原本的物理计算。
+            bool momentumBoost = MomentumBoost && ordinaryDeck && !carryLoopSpeed &&
+                CurrentSurface == RooftopSurface.Dry && driveDirection > 0 && !braking;
+            if (momentumBoost) cap += 2f;
 
             if (CurrentSurface == RooftopSurface.Water && speed > cap)
                 return Mathf.MoveTowards(speed, cap, 3.2f * step);
@@ -197,9 +202,10 @@ namespace StreetSkate
             }
 
             // 推蹬加速：S 曲线——起步猛，接近巡航时收力
-            float t = Mathf.Clamp01(speed / (boost ? cap : TopSpeed));
+            float t = Mathf.Clamp01(speed / (boost || momentumBoost ? cap : TopSpeed));
             float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t);
             if (boost) push *= 1.35f;
+            if (momentumBoost) push *= 1.3f;
             return Mathf.MoveTowards(speed, cap, push * step);
         }
 
