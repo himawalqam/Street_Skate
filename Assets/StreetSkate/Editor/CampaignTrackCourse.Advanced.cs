@@ -373,18 +373,18 @@ namespace StreetSkate.Editor
             RoofJump(6.2f, 1.25f, 14.05f, charged: false);
             VentRoof(36.3f, -2.25f, 20f);
 
-            RooftopAct("第一口风井持续送风，第二口有间歇。看青色箭头，再从矮屋顶起跳。", 48f, 4f, checkpoint: true);
+            RooftopAct("两口风井都持续送风。对准青色箭头，从矮屋顶边缘起跳。", 48f, 4f, checkpoint: true);
             Slope(18f, -3f);
             VentRoof(38f, 1.2f, 16.8f);
             RoofJump(8.55f, -0.95f, 17.4f, charged: false);
-            VentRoof(39.4f, 1.3f, 20f, period: 4.65f, active: 2.35f);
+            VentRoof(39.4f, 1.3f, 20f);
 
             RooftopAct("越过堤墙先稳住板，从低一层送风口跳向高处。过栏后就是第二道风口。", 50f, 7f);
             ArcLaunch(9.4f, 2.1f, 12f, 1.9f, cursor.x + 37.2f, 8f);
             VentRoof(37.6f, 2.75f, 20f);
             FinaleHurdle(0.92f, cueLead: 3.35f);
             QuietFlat(8f);
-            VentRoof(39.1f, -1.8f, 16.25f, period: 4.5f, active: 2.3f);
+            VentRoof(39.1f, -1.8f, 16.25f);
 
             RooftopAct("低位恢复线下沉最快。上层检修杆可以保住速度，两条线汇合后进下一口风井。", 45f, -4f,
                 checkpoint: true, branch: 6f);
@@ -394,38 +394,38 @@ namespace StreetSkate.Editor
             Rail("Harbor exhaust service line", rim + new Vector2(7f, 1.65f),
                 cursor + new Vector2(-4f, 1.74f), rim.y - 4f, applyStageLift: false);
             QuietFlat(15f);
-            VentRoof(42.15f, 0.8f, 17f, period: 5.1f, active: 2.3f);
+            VentRoof(42.15f, 0.8f, 17f);
             RoofJump(9f, -1.4f, 17.45f, charged: false);
 
-            RooftopAct("连续三口风井接高低屋顶。每落一次就重新看灯，别把第一口的起跳时机带到下一口。", 59f, 7f);
+            RooftopAct("连续三口风井接高低屋顶。每次落稳后重新蓄速，从下一段屋顶边缘起跳。", 59f, 7f);
             QuietFlat(13f);
             VentRoof(39.8f, 2.15f, 16f);
-            VentRoof(40.6f, -2f, 17.2f, period: 4.85f, active: 2.2f);
-            VentRoof(41.25f, 1.35f, 18.2f, period: 4.35f, active: 2.1f);
+            VentRoof(40.6f, -2f, 17.2f);
+            VentRoof(41.25f, 1.35f, 18.2f);
 
             RooftopAct("下堤后警示线后是低管，出管松手跨短沟。再从青色风口飞上长斜台。", 56f, -3f, checkpoint: true);
             Slope(24f, -5.7f);
             DuctExit(16f, 10.8f, -0.75f, 16.05f);
-            VentRoof(43.1f, 2.85f, 19.2f, period: 4.7f, active: 2.25f);
+            VentRoof(43.1f, 2.85f, 19.2f);
             RoofJump(11.75f, -2.15f, 18.7f);
             VentRoof(40.4f, 1.25f, 17f);
 
-            RooftopAct("两道间歇送风口被短屋面隔开。落稳第一段，减速等下一口气流亮起。", 47f, 8f);
+            RooftopAct("两道送风口之间隔着一段短屋面。落稳后控制速度，从屋顶边缘再起跳。", 47f, 8f);
             QuietFlat(13f);
-            VentRoof(43.7f, 0.65f, 14.2f, period: 5.05f, active: 2.05f);
-            VentRoof(42.9f, -0.7f, 16.6f, period: 5.25f, active: 2.05f);
+            VentRoof(43.7f, 0.65f, 14.2f);
+            VentRoof(42.9f, -0.7f, 16.6f);
             RoofJump(6.8f, 0.8f, 14.5f, charged: false);
-            VentRoof(43.3f, -1.4f, 17.4f, period: 4.85f, active: 2.1f);
+            VentRoof(43.3f, -1.4f, 17.4f);
 
             RooftopAct("顺堤下滑进入外港风塔。先飞到近岸补速，再借下一口风越过港池。", 64f, 6f, checkpoint: true);
             Slope(23f, -3.5f);
-            VentRoof(44.15f, 1.65f, 19.5f, period: 4.65f, active: 2.15f);
+            VentRoof(44.15f, 1.65f, 19.5f);
             RoofJump(9.55f, 0.85f, 23.2f);
-            VentRoof(45f, 1.55f, 24f, period: 5.2f, active: 2.25f);
+            VentRoof(45f, 1.55f, 24f);
 
             RooftopAct("最后一口风会把你送上港灯平台。离开风井后还有一矮一高两处断口。", 53f, 7f);
             QuietFlat(8.5f);
-            VentRoof(41.9f, 1.85f, 18.45f, period: 4.35f, active: 2.05f);
+            VentRoof(41.9f, 1.85f, 18.45f);
             RoofJump(8.35f, -1.05f, 13.05f, charged: false);
             RoofJump(8.9f, 1.6f, 24.85f);
         }

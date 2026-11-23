@@ -173,6 +173,7 @@ namespace StreetSkate.Editor
             BackUp(path);
             BackUp(MeshFolder + "/" + name + ".asset");
             BackUp(MeshFolder + "/" + name + " Masonry.asset");
+            BackUp(MeshFolder + "/" + name + " Street Line.asset");
 
             Scene scene = SceneManager.GetSceneByPath(path);
             bool alreadyOpen = scene.isLoaded;
@@ -375,6 +376,13 @@ namespace StreetSkate.Editor
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course, index);
             course.BindStreetLines(run);
+            float viewportBottom = run.LegacyViewportBottom;
+            if (camera != null)
+            {
+                var bounds = roots.Single(item => item.name == "Camera framing bounds").GetComponent<PolygonCollider2D>();
+                viewportBottom = bounds.bounds.min.y;
+            }
+            cityArt.ExtendFacadeCoverage(root.transform, viewportBottom, index);
 
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
             foreach (GameObject previous in roots)

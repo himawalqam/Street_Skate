@@ -33,6 +33,7 @@ namespace StreetSkate
         [SerializeField, Min(0f)] private float horizontalDamping = 0.12f;
 
         private CinemachineFramingTransposer framing;
+        private Collider2D framingBounds;
         private float zoomVelocity;
         private float horizontalVelocity;
         private float verticalVelocity;
@@ -47,6 +48,8 @@ namespace StreetSkate
         {
             framing = virtualCamera.GetCinemachineComponent<CinemachineFramingTransposer>();
             followOffset = framing.m_TrackedObjectOffset;
+            if (virtualCamera.TryGetComponent(out CinemachineConfiner2D confiner))
+                framingBounds = confiner.m_BoundingShape2D;
         }
 
         public void Tick()
@@ -114,6 +117,20 @@ namespace StreetSkate
             framing.m_XDamping = horizontalDamping;
             framing.m_YDamping = shot.verticalDamping > 0f ? shot.verticalDamping : 0.75f;
             brain.ManualUpdate();
+            if (framingBounds != null) ClampViewportBottom(brain.OutputCamera, framingBounds.bounds.min.y);
+        }
+
+        internal static void ClampViewportBottom(Camera camera, float floor)
+        {
+            if (camera == null || !camera.orthographic) return;
+
+            // Confiner damping and a changing zoom can briefly move the viewport outside the bounds.
+            Vector3 center = camera.transform.position;
+            float minimumY = floor + camera.orthographicSize;
+            if (center.y >= minimumY) return;
+
+            center.y = minimumY;
+            camera.transform.position = center;
         }
 
         private Shot GetShot(float x)

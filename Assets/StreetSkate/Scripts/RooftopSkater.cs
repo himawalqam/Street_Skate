@@ -54,9 +54,6 @@ namespace StreetSkate
         [SerializeField, Min(0f)] private float coastDragQuad = 0.008f;
         [SerializeField, Range(0f, 1f)] private float coastDragCrouchMult = 0.4f;
 
-        [Header("Rail / grind")]
-        [SerializeField, Min(0f)] private float grindDrag = 0.15f;
-
         [Header("Landing")]
         [SerializeField, Min(0f)] private float landingSoftSpeed = 7f;
         [SerializeField, Range(0f, 0.5f)] private float landingMaxLoss = 0.09f;
@@ -457,6 +454,7 @@ namespace StreetSkate
             // ── 坡面法线时间平滑 ──
             // 赛道坡道由 0.28 单位一段的折线构成，逐段法线是离散跳变的；旧代码每帧
             // 直接换 tangent 并硬性重定向速度，坡顶 / 坡底就像压过一次减速带。
+            Vector2 previousNormal = smoothedNormal;
             Vector2 normal = rawNormal;
             if (rail != null || supported)
             {
@@ -528,8 +526,27 @@ namespace StreetSkate
             if (freshLanding && impactSpeed > 1f) BoardLanded?.Invoke(impactSpeed);
             AirTrick caughtTrick = landed ? CatchAutomaticTrick() : AirTrick.None;
 
+            bool turning = wall == null && driveDirection != 0 && velocity.x * driveDirection < -0.15f;
+            // v7：刹车起刹延迟全关统一（原来只有 02 关有）。
+            float targetBrake = grounded && (braking || turning) ? 1f : 0f;
+            railSchoolBrake = Mathf.MoveTowards(railSchoolBrake, targetBrake,
+                step * (targetBrake > 0f ? 4.5f : 8f));
+
             Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
             float speedAlongSurface = Vector2.Dot(velocity, tangent);
+            if (rail != null && railSchoolBrake <= 0f)
+            {
+                // Keep entry momentum through the contact solve and carry it along inclined rails.
+                Vector2 previousTangent = new Vector2(previousNormal.y, -previousNormal.x);
+                bool wasOnRail = wasGrounded && !IsOnDeck;
+                float carriedSpeed = wasOnRail ? Vector2.Dot(approachVelocity, previousTangent) : approachVelocity.x;
+                if (Mathf.Abs(carriedSpeed) > Mathf.Abs(speedAlongSurface) && carriedSpeed * speedAlongSurface >= 0f)
+                {
+                    velocity += tangent * (carriedSpeed - speedAlongSurface);
+                    speedAlongSurface = carriedSpeed;
+                }
+            }
+
             GrindingRail = Mathf.Abs(speedAlongSurface) > 0.7f ? rail : null;
             IsOnDeck = grounded && rail == null;
             SupportedDeck = IsOnDeck ? deck : null;
@@ -548,11 +565,6 @@ namespace StreetSkate
             bool alreadyGrounded = wasGrounded;
             wasGrounded = grounded;
 
-            bool turning = wall == null && driveDirection != 0 && velocity.x * driveDirection < -0.15f;
-            // v7：刹车起刹延迟全关统一（原来只有 02 关有）。
-            float targetBrake = grounded && (braking || turning) ? 1f : 0f;
-            railSchoolBrake = Mathf.MoveTowards(railSchoolBrake, targetBrake,
-                step * (targetBrake > 0f ? 4.5f : 8f));
             if (grounded)
             {
                 if (wall == null && impactSpeed > landingSoftSpeed)
@@ -568,7 +580,7 @@ namespace StreetSkate
                     // 对齐差的部分叠加额外损速
                     float angleLoss = (1f - alignFactor) * landingAnglePenalty;
                     float totalLoss = Mathf.Min(impactLoss + angleLoss, landingMaxLossCap);
-                    if (!highLanding)
+                    if (!highLanding && rail == null)
                     {
                         float lost = Mathf.Max(0f, speedAlongSurface) * totalLoss;
                         velocity -= tangent * lost;
@@ -590,7 +602,7 @@ namespace StreetSkate
                 else if (wall == null || braking)
                 {
                     float targetSpeed = GroundSpeedAlongSurface(speedAlongSurface, step, loopApproach != null,
-                        wall == null && lift == null);
+                        wall == null && lift == null, rail != null);
                     velocity += tangent * (targetSpeed - speedAlongSurface);
 
                     // 坡折时速度仍沿旧方向，会在新法线上留下离地分量；
@@ -621,7 +633,7 @@ namespace StreetSkate
             {
                 if (assistedLandingSpeed > 0f)
                 {
-                    velocity.x = Mathf.Min(velocity.x, assistedLandingSpeed);
+                    if (rail == null) velocity.x = Mathf.Min(velocity.x, assistedLandingSpeed);
                     assistedLandingSpeed = 0f;
                     highLanding = false;
                 }

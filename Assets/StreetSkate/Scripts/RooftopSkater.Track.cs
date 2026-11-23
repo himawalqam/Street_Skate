@@ -154,7 +154,7 @@ namespace StreetSkate
         /// v7 全关统一地面速度模型（原 02 关专用 RailSchoolGroundSpeed）。
         /// 刹车有起刹延迟、滑行阻力随速度平方增长、推蹬是「起步猛 / 巡航收力」的 S 曲线，
         /// </summary>
-        private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed, bool ordinaryDeck)
+        private float GroundSpeedAlongSurface(float speed, float step, bool carryLoopSpeed, bool ordinaryDeck, bool onRail)
         {
             // 刹车/转向：速度越高刹车力越大，低速时仍能干净停住
             if (railSchoolBrake > 0f)
@@ -164,10 +164,7 @@ namespace StreetSkate
                 return Mathf.MoveTowards(speed, 0f, deceleration * railSchoolBrake * step);
             }
 
-            if (IsGrinding)
-            {
-                return Mathf.MoveTowards(speed, 0f, grindDrag * step);
-            }
+            if (onRail && (IsGrinding || driveDirection == 0)) return speed;
 
             // 滑行（无推蹬）：基础阻力 + 速度平方阻力（高速自然减速更明显）
             if (driveDirection == 0)

@@ -15,6 +15,8 @@ namespace StreetSkate.Editor
         private const string Folder = "Assets/StreetSkate/Art/City Rooftops/";
         private const string ReferenceFolder = "Assets/StreetSkate/Resources/Rooftop District/";
         private const float Storey = 1.85f;
+        internal const string StreetLineFacades = "Street line facades";
+        private const string WallMeshObject = "Walls fitted to the roof contours";
         private const float PuddleWidth = 7.2f;
         private const float IceWidth = 4.2f;
 
@@ -204,7 +206,7 @@ namespace StreetSkate.Editor
                 }
             }
 
-            if ((index + district) % 3 != 0 || right - left < 15f) return;
+            if (rear == null || (index + district) % 3 != 0 || right - left < 15f) return;
 
             float x = Mathf.Lerp(left, right, index % 2 == 0 ? 0.40f : 0.62f);
             float y = HeightAt(profile, x);
@@ -220,6 +222,82 @@ namespace StreetSkate.Editor
             float h = 1.8f / fixture.bounds.size.x * fixture.bounds.size.y;
             PutSprite(setback, fixture.name, fixture, new Vector2(1.3f, h * 0.5f - 0.12f), 1.8f, h, -10, slate);
             PutSprite(setback, "Setback parapet", brick.sprite, new Vector2(0f, -0.01f), 6.9f, 0.42f, -8, tint);
+        }
+
+        internal void ExtendFacadeCoverage(Transform route, float viewportBottom, int stage)
+        {
+            Transform blocks = route.Find("Rooftop buildings and surfaces/Masonry facades");
+            Transform crossings = route.Find("Street line crossings");
+            if (blocks.Find(StreetLineFacades) != null)
+            {
+                ExtendWindowTiles(blocks, viewportBottom);
+                return;
+            }
+
+            Transform frontage = Child(blocks, StreetLineFacades, Vector2.zero);
+            var newMasonry = new CampaignTrackMesh();
+            var mode = stage >= 2 && stage <= 4 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
+            int index = 0;
+            foreach (var deck in crossings.GetComponentsInChildren<EdgeCollider2D>())
+            {
+                Vector2[] profile = CampaignStreetLineSections.DeckProfile(deck);
+                AddBuilding(frontage, null, newMasonry, profile, profile[0].x, profile[profile.Length - 1].x,
+                    index++, stage / 4, Array.Empty<Bounds>(), mode);
+            }
+
+            MeshFilter wall = blocks.Find(WallMeshObject).GetComponent<MeshFilter>();
+            Mesh additions = newMasonry.Build();
+            float bottom = viewportBottom - Storey;
+            ExtendWallColumns(wall.sharedMesh, bottom);
+            ExtendWallColumns(additions, bottom);
+            var complete = new Mesh();
+            if (wall.sharedMesh.vertexCount + additions.vertexCount > ushort.MaxValue)
+                complete.indexFormat = UnityEngine.Rendering.IndexFormat.UInt32;
+            complete.CombineMeshes(new[] { new CombineInstance { mesh = wall.sharedMesh }, new CombineInstance { mesh = additions } },
+                mergeSubMeshes: true, useMatrices: false);
+            Object.DestroyImmediate(additions);
+            wall.sharedMesh = CampaignTrackBaker.SaveMesh(route.gameObject.scene.name + " Masonry", complete);
+            AssetDatabase.SaveAssetIfDirty(wall.sharedMesh);
+            ExtendWindowTiles(blocks, viewportBottom);
+        }
+
+        private void ExtendWindowTiles(Transform blocks, float viewportBottom)
+        {
+            foreach (var map in blocks.GetComponentsInChildren<Tilemap>())
+            {
+                BoundsInt cells = map.cellBounds;
+                int lastRow = map.WorldToCell(new Vector3(map.transform.position.x, viewportBottom, 0f)).y;
+                for (int x = cells.xMin; x < cells.xMax; x++)
+                {
+                    var bottomCell = new Vector3Int(x, cells.yMin, 0);
+                    TileBase tile = map.GetTile(bottomCell);
+                    if (tile == null || lastRow >= bottomCell.y) continue;
+
+                    Matrix4x4 scale = map.GetTransformMatrix(bottomCell);
+                    for (int y = bottomCell.y - 1; y >= lastRow; y--)
+                    {
+                        var cell = new Vector3Int(x, y, 0);
+                        Tile next = tile == end ? end : x % 6 == 4 ? brick : window;
+                        map.SetTile(cell, next);
+                        map.SetTransformMatrix(cell, scale);
+                    }
+                }
+            }
+        }
+
+        private static void ExtendWallColumns(Mesh mesh, float bottom)
+        {
+            Vector3[] vertices = mesh.vertices;
+            Vector2[] uv = mesh.uv;
+            // FillBelow places the top and bottom vertices of each wall column in consecutive pairs.
+            for (int i = 1; i < vertices.Length; i += 2)
+            {
+                vertices[i].y = Mathf.Min(vertices[i].y, bottom);
+                uv[i].y = vertices[i].y / Storey;
+            }
+            mesh.vertices = vertices;
+            mesh.uv = uv;
+            mesh.RecalculateBounds();
         }
 
         private RooftopDistrictArt.SurfaceZone[] AddPuddles(Transform art, List<Vector3> flats, Bounds[] objects,
@@ -320,7 +398,7 @@ namespace StreetSkate.Editor
         {
             mesh = CampaignTrackBaker.SaveMesh(sceneName + " Masonry", mesh);
 
-            GameObject wall = Child(blocks, "Walls fitted to the roof contours", Vector2.zero).gameObject;
+            GameObject wall = Child(blocks, WallMeshObject, Vector2.zero).gameObject;
             wall.AddComponent<MeshFilter>().sharedMesh = mesh;
             MeshRenderer renderer = wall.AddComponent<MeshRenderer>();
             renderer.sharedMaterial = wallMaterial;

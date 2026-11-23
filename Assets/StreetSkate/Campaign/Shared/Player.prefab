@@ -147,7 +147,6 @@ MonoBehaviour:
   coastDragBase: 0.42
   coastDragQuad: 0.008
   coastDragCrouchMult: 0.4
-  grindDrag: 0.15
   landingSoftSpeed: 7
   landingMaxLoss: 0.09
   landingMaxLossCap: 0.3

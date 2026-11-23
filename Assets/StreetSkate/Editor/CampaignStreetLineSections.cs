@@ -63,8 +63,6 @@ namespace StreetSkate.Editor
 
         private readonly List<RooftopStreetLineCrossing> anchors = new List<RooftopStreetLineCrossing>();
         private readonly List<Transform> checkpoints = new List<Transform>();
-        private readonly CampaignTrackMesh structure = new CampaignTrackMesh();
-        private readonly CampaignTrackMesh roofs = new CampaignTrackMesh();
         private readonly (float at, Crossing[] crossings)[] plan;
         private readonly Transform course;
         private readonly PhysicsMaterial2D contact;
@@ -90,7 +88,6 @@ namespace StreetSkate.Editor
             float checkpointX = Mathf.Max(start.x + 4f, lastDuctExitX + 3f);
             Vector2 lip = new Vector2(Mathf.Max(start.x + Approach, checkpointX + 10f), start.y);
             AddDeck(group, new[] { start + Vector2.left * 0.04f, lip }, contact, oneWay: false);
-            DrawRoof(roofs, structure, start, lip, false);
             AddCheckpoint(new Vector2(checkpointX, start.y));
 
             for (int i = 0; i < crossings.Length; i++)
@@ -101,14 +98,7 @@ namespace StreetSkate.Editor
                 Vector2 end = landing + Vector2.right * (last ? Exit : Island);
                 anchors.Add(CreateAnchor(group, sprite, lip, landing, crossing, anchors.Count + 1, end.x - landing.x - 2f));
 
-                for (int arrow = 0; arrow < 3; arrow++)
-                {
-                    Vector2 point = lip + new Vector2(-2.2f + 0.58f * arrow, 0.09f);
-                    structure.Beam(point, point + new Vector2(0.36f, 0.15f), 0.105f, Pink, true);
-                }
-
                 AddDeck(group, new[] { landing, end }, contact, oneWay: true);
-                DrawRoof(roofs, structure, landing, end, crossing.Span.y > 2f);
                 if (i == 1 && crossings.Length == 4) AddCheckpoint(landing + Vector2.right * 7.5f);
                 lip = end;
             }
@@ -125,7 +115,6 @@ namespace StreetSkate.Editor
             runout[0] += Vector2.left * 0.045f;
             runout[runout.Length - 1] = new Vector2(lip.x + width + 0.045f, start.y);
             AddDeck(group, runout, contact, oneWay: false);
-            roofs.Ribbon(runout, 0.8f, 5.5f, Color.white, 0.018f, vertical: true, roof: true);
             return lip.x + width - start.x;
         }
 
@@ -151,22 +140,88 @@ namespace StreetSkate.Editor
             fallHeight.floatValue = Mathf.Min(fallHeight.floatValue, anchors.Min(a => Mathf.Min(a.Takeoff.y, a.Landing.y)) - 7f);
             settings.ApplyModifiedPropertiesWithoutUndo();
 
-            Mesh mesh = CampaignTrackBaker.SaveMesh(run.gameObject.scene.name + " Street Line", structure.Build(roofs));
-            group.gameObject.AddComponent<MeshFilter>().sharedMesh = mesh;
-            var renderer = group.gameObject.AddComponent<MeshRenderer>();
-            renderer.sharedMaterials = course.GetComponent<MeshRenderer>().sharedMaterials;
-            renderer.sortingOrder = 2;
-            renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.receiveShadows = false;
-            AssetDatabase.SaveAssetIfDirty(mesh);
+            BakeArt(group);
             ExpandCameraBounds(settings, anchors);
             ExpandBackdrop(settings, anchors);
+        }
+
+        internal static Vector2[] DeckProfile(EdgeCollider2D deck)
+        {
+            return deck.points.Select(point => (Vector2)deck.transform.TransformPoint(point + deck.offset)).ToArray();
+        }
+
+        internal static void BakeArt(Transform crossings)
+        {
+            var structure = new CampaignTrackMesh();
+            var roofs = new CampaignTrackMesh();
+            foreach (var deck in crossings.GetComponentsInChildren<EdgeCollider2D>())
+            {
+                Vector2[] profile = DeckProfile(deck);
+                roofs.Ribbon(profile, 0.8f, 5.5f, Color.white, 0.018f, vertical: true, roof: true);
+            }
+
+            foreach (var anchor in crossings.GetComponentsInChildren<RooftopStreetLineCrossing>())
+            {
+                for (int arrow = 0; arrow < 3; arrow++)
+                {
+                    Vector2 point = anchor.Takeoff + new Vector2(-2.2f + 0.58f * arrow, 0.09f);
+                    structure.Beam(point, point + new Vector2(0.36f, 0.15f), 0.105f, Pink, true);
+                }
+                DrawAnchorSupport(structure, anchor);
+            }
+
+            foreach (Transform child in crossings)
+            {
+                if (child.name == "Street line checkpoint")
+                    DrawPost(structure, (Vector2)child.position - Vector2.up * 0.065f, Mint);
+            }
+
+            Mesh mesh = CampaignTrackBaker.SaveMesh(crossings.gameObject.scene.name + " Street Line", structure.Build(roofs));
+            if (!crossings.TryGetComponent(out MeshFilter filter))
+            {
+                filter = crossings.gameObject.AddComponent<MeshFilter>();
+                var renderer = crossings.gameObject.AddComponent<MeshRenderer>();
+                renderer.sharedMaterials = crossings.parent.GetComponent<MeshRenderer>().sharedMaterials;
+                renderer.sortingOrder = 2;
+                renderer.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                renderer.receiveShadows = false;
+            }
+            filter.sharedMesh = mesh;
+            AssetDatabase.SaveAssetIfDirty(mesh);
+        }
+
+        private static void DrawAnchorSupport(CampaignTrackMesh mesh, RooftopStreetLineCrossing anchor)
+        {
+            Vector2 mast = anchor.Takeoff + Vector2.left * 4.2f;
+            Vector2 top = new Vector2(mast.x, anchor.Pivot.y + 0.95f);
+            Vector2 tip = new Vector2(anchor.Pivot.x + 0.4f, top.y);
+            Vector2 lower = top + Vector2.down * 0.78f;
+            Vector2 foot = mast + Vector2.down * 0.55f;
+            var frame = new Color32(70, 82, 105, 255);
+            mesh.Beam(foot, top, 0.38f, frame);
+            mesh.Beam(foot + Vector2.left * 0.7f, top + Vector2.left * 0.7f, 0.23f, Steel);
+            mesh.Beam(mast + Vector2.left * 1.1f, mast + Vector2.right * 0.55f, 0.34f, frame);
+            for (float y = foot.y + 0.5f; y < lower.y - 0.8f; y += 1.25f)
+            {
+                Vector2 brace = new Vector2(mast.x - 0.7f, y);
+                mesh.Beam(brace, brace + new Vector2(0.7f, 0.85f), 0.14f, Steel);
+            }
+
+            mesh.Beam(top + Vector2.left * 0.82f, tip, 0.27f, frame);
+            mesh.Beam(lower + Vector2.left * 0.82f, tip + Vector2.down * 0.78f, 0.19f, Steel);
+            int bays = Mathf.CeilToInt((tip.x - top.x) / 1.8f);
+            for (int i = 0; i < bays; i++)
+            {
+                Vector2 start = Vector2.Lerp(lower, tip + Vector2.down * 0.78f, i / (float)bays);
+                Vector2 end = Vector2.Lerp(top, tip, (i + 1) / (float)bays);
+                mesh.Beam(start, end, 0.13f, Steel);
+            }
+            mesh.Beam(new Vector2(anchor.Pivot.x, top.y), anchor.Pivot, 0.22f, frame);
         }
 
         private void AddCheckpoint(Vector2 position)
         {
             checkpoints.Add(CreateMarker(group, "Street line checkpoint", position + Vector2.up * 0.065f));
-            DrawPost(structure, position, Mint);
         }
 
         private static void ExpandCameraBounds(SerializedObject settings, IReadOnlyList<RooftopStreetLineCrossing> anchors)
@@ -253,29 +308,6 @@ namespace StreetSkate.Editor
                 var platform = roof.gameObject.AddComponent<PlatformEffector2D>();
                 platform.useOneWay = true;
                 platform.surfaceArc = 165f;
-            }
-        }
-
-        private static void DrawRoof(CampaignTrackMesh roofs, CampaignTrackMesh structure, Vector2 start, Vector2 end, bool elevated)
-        {
-            roofs.Ribbon(new[] { start, end }, elevated ? 0.25f : 0.8f, 5.5f, Color.white, 0.018f, vertical: true, roof: true);
-            if (!elevated)
-            {
-                roofs.Ribbon(new[] { start + Vector2.down * 0.8f, end + Vector2.down * 0.8f },
-                    8.4f, 5.5f, new Color32(160, 157, 180, 255), vertical: true, roof: true);
-                return;
-            }
-
-            const float girderDepth = 0.58f;
-            structure.Beam(start + Vector2.down * girderDepth, end + Vector2.down * girderDepth, 0.12f, Steel);
-            int braces = Mathf.CeilToInt((end.x - start.x) / 2.3f);
-            for (int i = 0; i < braces; i++)
-            {
-                Vector2 a = Vector2.Lerp(start, end, (float)i / braces);
-                Vector2 b = Vector2.Lerp(start, end, (float)(i + 1) / braces);
-                Vector2 middle = (a + b) * 0.5f + Vector2.down * girderDepth;
-                structure.Beam(a + Vector2.down * 0.22f, middle, 0.085f, Steel);
-                structure.Beam(middle, b + Vector2.down * 0.22f, 0.085f, Steel);
             }
         }
 

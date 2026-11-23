@@ -8,6 +8,9 @@ namespace StreetSkate
         private const float StreetLineReelSpeed = 10.4f;
         private const float StreetLineReelTravel = 3.8f;
         private const float StreetLineSpeedLimit = 17f;
+        private const float StreetLineReleaseBoost = 2.4f;
+        private const float StreetLineMinimumReleaseSpeed = 10.5f;
+        private const float StreetLineMaximumReleaseSpeed = 19f;
         private DistanceJoint2D streetLineJoint;
         private Vector2 streetLinePivot;
         private float streetLineStartLength;
@@ -143,7 +146,7 @@ namespace StreetSkate
             if (!OnStreetLine) return;
 
             streetLineJoint.enabled = false;
-            if (tangentLaunch && streetLineAge >= 0.12f)
+            if (tangentLaunch)
             {
                 body.velocity = StreetLineReleaseVelocity();
                 approachVelocity = body.velocity;
@@ -181,8 +184,9 @@ namespace StreetSkate
         private Vector2 StreetLineReleaseVelocity()
         {
             Vector2 tangent = ForwardTangent(body.worldCenterOfMass - streetLinePivot);
-            float carry = Mathf.Clamp(Vector2.Dot(body.velocity, tangent), -StreetLineSpeedLimit, StreetLineSpeedLimit);
-            return tangent * carry;
+            float carry = Vector2.Dot(body.velocity, tangent);
+            float speed = Mathf.Clamp(carry + StreetLineReleaseBoost, StreetLineMinimumReleaseSpeed, StreetLineMaximumReleaseSpeed);
+            return tangent * speed;
         }
 
         private void ClearStreetLineSupport()

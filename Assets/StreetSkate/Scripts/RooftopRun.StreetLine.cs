@@ -9,6 +9,7 @@ namespace StreetSkate
         [SerializeField] private RooftopStreetLineCrossing[] streetLines = Array.Empty<RooftopStreetLineCrossing>();
 
         private const int StreetLinePoints = 380;
+        private const int StreetLineRopeSegments = 20;
         private static readonly Color StreetLinePink = new Color32(255, 89, 158, 255);
         private static readonly Color StreetLineLive = new Color32(255, 230, 244, 255);
         private static readonly Color StreetLineIdle = new Color32(220, 229, 236, 213);
@@ -239,19 +240,40 @@ namespace StreetSkate
                     DrawStreetLineLanding(anchor, live || i == landingStreetLine);
                 if (!live) continue;
 
-                Vector2 hand = rider.StreetLineAttachment;
-                float takeUp = rider.StreetLineTakeUp;
-                Color line = rider.IsHoldingBrake ? Amber : Color.Lerp(StreetLinePink, StreetLineLive, takeUp * 0.7f);
-                streetLineEffects.Stroke(hand, anchor.Pivot, Mathf.Lerp(0.18f, 0.12f, takeUp), Steel);
-                streetLineEffects.Stroke(hand, anchor.Pivot, Mathf.Lerp(0.09f, 0.055f, takeUp), line);
-                if (!rider.IsHoldingBrake && takeUp < 0.98f)
-                {
-                    Vector2 pulse = Vector2.Lerp(hand, anchor.Pivot, takeUp);
-                    streetLineEffects.Stroke(pulse, Vector2.Lerp(hand, anchor.Pivot, takeUp + 0.13f), 0.11f, Pale);
-                }
-                streetLineEffects.Ring(hand, Vector2.one * 0.16f, 0.055f, Pale);
+                DrawStreetLineRope(rider.StreetLineAttachment, anchor.Pivot);
             }
             streetLineEffects.Submit();
+        }
+
+        private void DrawStreetLineRope(Vector2 hand, Vector2 pivot)
+        {
+            float takeUp = rider.StreetLineTakeUp;
+            bool payingOut = rider.IsHoldingBrake;
+            Color tint = payingOut ? Amber : Color.Lerp(StreetLinePink, StreetLineLive, takeUp * 0.7f);
+            Vector2 span = pivot - hand;
+            float length = span.magnitude;
+            Vector2 direction = span.normalized;
+            Vector2 normal = Vector2.Perpendicular(direction);
+            float sag = Mathf.Min(1.6f, length * Mathf.Lerp(0.095f, 0.033f, takeUp));
+            float sideBend = sag * Mathf.InverseLerp(0.65f, 1f, Mathf.Abs(direction.y)) * 0.35f;
+            float flutter = Mathf.Min(0.22f, length * 0.012f) * (1f - takeUp * 0.65f);
+            float outerWidth = Mathf.Lerp(0.18f, 0.12f, takeUp);
+            float innerWidth = Mathf.Lerp(0.09f, 0.055f, takeUp);
+            Vector2 previous = hand;
+            for (int i = 1; i <= StreetLineRopeSegments; i++)
+            {
+                float t = i / (float)StreetLineRopeSegments;
+                float bend = 4f * t * (1f - t);
+                float wave = Mathf.Sin(t * 7f - elapsed * 12f) * flutter;
+                Vector2 point = hand + span * t + (Vector2.down * sag + normal * (sideBend + wave)) * bend;
+                float segmentStart = (i - 1) / (float)StreetLineRopeSegments;
+                bool pulse = !payingOut && takeUp < 0.98f && t >= takeUp && segmentStart < takeUp + 0.13f;
+                streetLineEffects.Stroke(previous, point, outerWidth, Steel);
+                streetLineEffects.Stroke(previous, point, innerWidth, pulse ? Pale : tint);
+                previous = point;
+            }
+
+            streetLineEffects.Ring(hand, Vector2.one * 0.16f, 0.055f, Pale);
         }
 
         private void DrawStreetLineLanding(RooftopStreetLineCrossing anchor, bool active)

@@ -563,8 +563,11 @@ namespace StreetSkate
         private void FrameRoute(float x, float y)
         {
             routeCamera.transform.position = new Vector3(x, y, -10f);
-            FrameParallax(x, y);
+            RooftopCamera.ClampViewportBottom(routeCamera, LegacyViewportBottom);
+            FrameParallax(x, routeCamera.transform.position.y);
         }
+
+        public float LegacyViewportBottom => fallHeight - 9f;
 
         private void PauseMechanisms(bool paused)
         {
