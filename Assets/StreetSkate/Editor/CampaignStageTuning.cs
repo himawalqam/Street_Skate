@@ -29,11 +29,10 @@ namespace StreetSkate.Editor
             }
         }
 
-        // Keep the baked spawn-to-finish spans as the minimum for the authored rooftop courses (7–15).
-        // The other stages fit their plans to an exact span.
+        // Authored courses use these spans as floors. The early plans fit their extension to the authored span.
         private static readonly Plan[] Stages =
         {
-            new Plan(169.3000f, 0.00f,
+            new Plan(169.3000f + 42f / LengthMultiplier, 0.00f,
                 new[] { Beat.Stairs, Beat.HighGap, Beat.DoubleHurdle },
                 Beat.Hurdle, Beat.ShortGap),
             new Plan(358.0984f, 0.12f,
@@ -53,26 +52,11 @@ namespace StreetSkate.Editor
             new Plan(1420f / LengthMultiplier, 1.0f, Array.Empty<Beat>()),
             new Plan(1500f / LengthMultiplier, 1.0f, Array.Empty<Beat>()),
             new Plan(1600f / LengthMultiplier, 1.0f, Array.Empty<Beat>()),
-            new Plan(281.5f, 0.77f,
-                new[] { Beat.Bowl, Beat.SplitRoof, Beat.DoubleHurdle, Beat.GateExit, Beat.Loop,
-                    Beat.TwoGaps },
-                Beat.BowlExit, Beat.RailCut, Beat.DeckTransfer),
-            new Plan(303.0f, 0.79f,
-                new[] { Beat.Stairs, Beat.Rail, Beat.TwoGaps, Beat.DeckTransfer, Beat.DoubleHurdle,
-                    Beat.GateExit, Beat.RailBridge },
-                Beat.Stairs, Beat.RailRelay, Beat.Lift, Beat.TwoGaps),
-            new Plan(356.4810f, 0.85f,
-                new[] { Beat.Gate, Beat.DeckTransfer, Beat.DoubleHurdle, Beat.HighGap, Beat.TwoGaps,
-                    Beat.SplitRoof, Beat.Rail, Beat.GateExit },
-                Beat.Gate, Beat.DeckTransfer, Beat.HighGap, Beat.RailRelay),
-            new Plan(400.7062f, 0.92f,
-                new[] { Beat.Loop, Beat.SplitRoof, Beat.DeckTransfer, Beat.TwoGaps, Beat.Stairs,
-                    Beat.GateExit, Beat.HighGap, Beat.Loop, Beat.StepDown },
-                Beat.BowlExit, Beat.SplitRoof, Beat.Loop, Beat.TwoGaps),
-            new Plan(432.3701f, 1.00f,
-                new[] { Beat.StepDown, Beat.DeckTransfer, Beat.GateExit, Beat.Loop, Beat.TwoGaps,
-                    Beat.Gate, Beat.DeckTransfer, Beat.SplitRoof, Beat.HighGap, Beat.RailBridge },
-                Beat.Stairs, Beat.BowlExit, Beat.RailRelay, Beat.Loop, Beat.TwoGaps)
+            new Plan(3115.86f / LengthMultiplier, 0.77f, Array.Empty<Beat>()),
+            new Plan(3272.52f / LengthMultiplier, 0.79f, Array.Empty<Beat>()),
+            new Plan(3160.53f / LengthMultiplier, 0.85f, Array.Empty<Beat>()),
+            new Plan(3308.87f / LengthMultiplier, 0.92f, Array.Empty<Beat>()),
+            new Plan(3178.96f / LengthMultiplier, 1.00f, Array.Empty<Beat>())
         };
 
         public static Plan For(int stage)

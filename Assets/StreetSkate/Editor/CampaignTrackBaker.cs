@@ -330,6 +330,10 @@ namespace StreetSkate.Editor
             RooftopCamera camera = roots.Select(root => root.GetComponent<RooftopCamera>()).SingleOrDefault(component => component != null);
             var runSettings = new SerializedObject(run);
             Vector2 spawnPoint = index == 1 ? (Vector2)rider.transform.position + RailSchoolBoardOffset(rider) : Spawn;
+            var previousSpawn = (Transform)runSettings.FindProperty("spawn").objectReferenceValue;
+            var previousFinish = (Transform)runSettings.FindProperty("finish").objectReferenceValue;
+            float previousSpan = previousSpawn != null && previousFinish != null ?
+                previousFinish.position.x - previousSpawn.position.x : 0f;
 
             var root = new GameObject(RouteName);
             SceneManager.MoveGameObjectToScene(root, scene);
@@ -342,7 +346,10 @@ namespace StreetSkate.Editor
                 ValidateCourse(course, scene.name);
                 float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan + course.AddedStreetLineLength;
                 float span = course.Finish.x - spawnPoint.x;
-                bool authoredRooftop = index >= 6 && index <= 14;
+                if (span < previousSpan - 0.02f)
+                    throw new InvalidOperationException($"{scene.name} would shrink from {previousSpan:0.00} to {span:0.00} m.");
+
+                bool authoredRooftop = index >= 6;
                 if (span < targetSpan - 0.02f || (!authoredRooftop && span > targetSpan + 0.02f))
                     throw new InvalidOperationException($"{scene.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
 
@@ -555,7 +562,7 @@ namespace StreetSkate.Editor
             float finish = course.Finish.x;
             float bottom = course.MainDecks.Min(deck => deck.Min(point => point.y)) - 9f;
             float top = course.MainDecks.Max(deck => deck.Max(point => point.y)) + 12f;
-            if (stageIndex >= 6 && stageIndex <= 14 && course.CameraZones.Count > 0)
+            if (stageIndex >= 6 && course.CameraZones.Count > 0)
             {
                 top = Mathf.Max(top, course.CameraZones.Max(zone => zone.height + zone.size) + 2f);
             }

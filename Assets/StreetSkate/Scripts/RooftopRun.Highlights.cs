@@ -89,6 +89,17 @@ namespace StreetSkate
             if (CanRegisterHighlight) ResolveStreetLineLanding(landing.End);
             if (!CanRegisterHighlight || !landing.OnRoof) return;
 
+            foreach (RooftopMechanism mechanism in routeMechanisms)
+            {
+                if (mechanism is not RooftopCounterweightRamp counterweight || !counterweight.TryPress(landing)) continue;
+
+                trickText = "配重坡抬起";
+                trickTimer = 1.1f;
+                if (pendingFlightMove == RelayMove.None) pendingFlightMove = RelayMove.Precision;
+                surfaceFeedback?.PlayStampBurst(landing.End, landing.HorizontalSpeed);
+                break;
+            }
+
             float gap = CrossedGapWidth(landing.Start.x, landing.End.x);
             bool stable = landing.AlignmentError <= perfectLandingAngle && landing.HorizontalSpeed >= PerfectJumpMinSpeed;
             bool perfect = stable && landing.Charge >= RooftopSkater.ChargePeak - PerfectJumpChargeTolerance &&

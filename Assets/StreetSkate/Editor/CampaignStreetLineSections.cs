@@ -54,11 +54,6 @@ namespace StreetSkate.Editor
             new[] { (737.3f, new[] { High, Long }) },
             new[] { (716.9f, new[] { Long }), (1239.4f, new[] { Taller, Raised }) },
             new[] { (948.5f, new[] { Wide, High, Long, Taller }) },
-            new[] { (302.8f, new[] { High }) },
-            new[] { (297.2f, new[] { Wide, High, Long, Raised }) },
-            new[] { (362.6f, new[] { High, Long, Taller }) },
-            new[] { (408.5f, new[] { Wide }), (705f, new[] { Taller, Long }) },
-            new[] { (549.6f, new[] { Long, High, Raised, Tallest }) }
         };
 
         private readonly List<RooftopStreetLineCrossing> anchors = new List<RooftopStreetLineCrossing>();
@@ -74,19 +69,38 @@ namespace StreetSkate.Editor
         {
             this.course = course;
             this.contact = contact;
-            plan = Plans[stage];
+            plan = stage >= 15 ? Array.Empty<(float at, Crossing[] crossings)>() : Plans[stage];
         }
 
         internal float InsertAt(Vector2 start, float lastDuctExitX)
         {
-            Crossing[] crossings = plan[next++].crossings;
+            return BuildCrossings(start, lastDuctExitX, plan[next++].crossings, Approach, Island, Exit, true).x - start.x;
+        }
+
+        internal Vector2 BuildEndgameCrossing(Vector2 start, float lastDuctExitX, int variant, bool relay)
+        {
+            Crossing[] crossings = variant switch
+            {
+                0 => new[] { High, Long },
+                1 => new[] { Raised, Taller },
+                2 => new[] { Long, Wide },
+                3 => new[] { Taller, Raised },
+                _ => new[] { Tallest, Long }
+            };
+            if (!relay) crossings = new[] { crossings[0] };
+            return BuildCrossings(start, lastDuctExitX, crossings, 15.5f, 16f + variant * 0.45f, 17f, false);
+        }
+
+        private Vector2 BuildCrossings(Vector2 start, float lastDuctExitX, Crossing[] crossings,
+            float approach, float island, float exit, bool returnToOriginalHeight)
+        {
             if (group == null) group = CreateMarker(course, "Street line crossings", Vector2.zero);
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AnchorAsset);
             if (sprite == null) throw new InvalidOperationException("Missing the street line anchor sprite.");
 
             // A duct on the previous roof may extend over the seam. Respawn beyond its trigger.
             float checkpointX = Mathf.Max(start.x + 4f, lastDuctExitX + 3f);
-            Vector2 lip = new Vector2(Mathf.Max(start.x + Approach, checkpointX + 10f), start.y);
+            Vector2 lip = new Vector2(Mathf.Max(start.x + approach, checkpointX + 10f), start.y);
             AddDeck(group, new[] { start + Vector2.left * 0.04f, lip }, contact, oneWay: false);
             AddCheckpoint(new Vector2(checkpointX, start.y));
 
@@ -95,13 +109,15 @@ namespace StreetSkate.Editor
                 Crossing crossing = crossings[i];
                 bool last = i == crossings.Length - 1;
                 Vector2 landing = lip + crossing.Span;
-                Vector2 end = landing + Vector2.right * (last ? Exit : Island);
+                Vector2 end = landing + Vector2.right * (last ? exit : island);
                 anchors.Add(CreateAnchor(group, sprite, lip, landing, crossing, anchors.Count + 1, end.x - landing.x - 2f));
 
                 AddDeck(group, new[] { landing, end }, contact, oneWay: true);
                 if (i == 1 && crossings.Length == 4) AddCheckpoint(landing + Vector2.right * 7.5f);
                 lip = end;
             }
+
+            if (!returnToOriginalHeight) return lip;
 
             // Rejoin the original roof at its authored height, with a rolling transition after the last landing.
             float rise = start.y - lip.y;
@@ -115,7 +131,7 @@ namespace StreetSkate.Editor
             runout[0] += Vector2.left * 0.045f;
             runout[runout.Length - 1] = new Vector2(lip.x + width + 0.045f, start.y);
             AddDeck(group, runout, contact, oneWay: false);
-            return lip.x + width - start.x;
+            return new Vector2(lip.x + width, start.y);
         }
 
         internal void Bind(RooftopRun run)

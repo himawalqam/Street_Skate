@@ -22,7 +22,7 @@ namespace StreetSkate
         private float lastMoveX = float.NegativeInfinity;
         private float boostUntil = float.NegativeInfinity;
 
-        internal static bool EnabledForStage(int index) => index >= 1 && index <= 14;
+        internal static bool EnabledForStage(int index) => index >= 0 && index < 20;
 
         internal int Charge
         {

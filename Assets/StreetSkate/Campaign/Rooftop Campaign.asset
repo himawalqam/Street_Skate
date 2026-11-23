@@ -16,8 +16,8 @@ MonoBehaviour:
   - sceneName: 01_FIRSTPUSH
     title: "\u521D\u6B21\u6ED1\u884C"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 1500
-    threeStars: 2700
+    twoStars: 1800
+    threeStars: 3200
   - sceneName: 02_RAILSCHOOL
     title: "\u6ED1\u6746\u8BAD\u7EC3"
     district: "\u6668\u5149\u8857\u533A"
@@ -91,26 +91,26 @@ MonoBehaviour:
   - sceneName: 16_LASTLIGHT
     title: "\u6700\u540E\u4E00\u7F15\u5149"
     district: "\u65E5\u843D\u57CE"
-    twoStars: 3600
-    threeStars: 6200
+    twoStars: 22800
+    threeStars: 39100
   - sceneName: 17_NEONENTRY
     title: "\u9713\u8679\u5165\u53E3"
     district: "\u9713\u8679\u8857\u533A"
-    twoStars: 4700
-    threeStars: 8000
+    twoStars: 22500
+    threeStars: 38700
   - sceneName: 18_NIGHTFREIGHT
     title: "\u591C\u95F4\u8D27\u8FD0"
     district: "\u9713\u8679\u8857\u533A"
-    twoStars: 3800
-    threeStars: 6500
+    twoStars: 23500
+    threeStars: 40200
   - sceneName: 19_SKYLINERELAY
     title: "\u5929\u9645\u7EBF\u63A5\u529B"
     district: "\u9713\u8679\u8857\u533A"
-    twoStars: 6200
-    threeStars: 10600
+    twoStars: 23000
+    threeStars: 39300
   - sceneName: 20_MIDNIGHTRUN
     title: "\u5348\u591C\u75BE\u9A70"
     district: "\u9713\u8679\u8857\u533A"
-    twoStars: 6200
-    threeStars: 10600
-  unlockAllLevels: 1
+    twoStars: 23900
+    threeStars: 40800
+  unlockAllLevels: 0

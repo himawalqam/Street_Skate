@@ -106,11 +106,7 @@ namespace StreetSkate.Editor
                 12 => AmberLine,
                 13 => SunsetRelay,
                 14 => LongShadows,
-                15 => LastLight,
-                16 => NeonEntry,
-                17 => NightFreight,
-                18 => SkylineRelay,
-                19 => MidnightRun,
+                >= 15 and <= 19 => () => BuildFinalDistrict(spawnX, finishOffset + finishRunout),
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
@@ -118,7 +114,7 @@ namespace StreetSkate.Editor
             {
                 ExtendRooftopSteps(finalRunoutStart, plan.Demand);
             }
-            else if (stageIndex < 3 || stageIndex > 14)
+            else if (stageIndex < 3)
             {
                 BuildFinale(plan);
                 BuildExtension(plan, finalRunoutStart);

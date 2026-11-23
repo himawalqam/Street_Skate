@@ -25,10 +25,6 @@ namespace StreetSkate.Editor
             Transform existing = root.Find(Holder);
             if (existing != null && !replace) return existing.GetComponentsInChildren<RooftopStampBridge>();
 
-            Sprite station = LoadSprite("Stamp Station");
-            Sprite target = LoadSprite("Stamp Target");
-            Sprite panel = LoadSprite("Folding Panel");
-
             var decks = root.GetComponentsInChildren<EdgeCollider2D>()
                 .Where(edge => !edge.usedByEffector && edge.name.StartsWith("Rideable deck", StringComparison.Ordinal))
                 .Select(edge => (edge, points: edge.points)).ToArray();
@@ -54,41 +50,52 @@ namespace StreetSkate.Editor
                 area.SetParent(group, false);
                 area.position = route.lip;
 
-                SpriteRenderer stationArt = AddSprite(area, "Roller station", station, new Vector2(-0.45f, -0.38f), 1.75f, 8);
-                SpriteRenderer targetArt = AddSprite(area, "Air stamp target", target, new Vector2(0.8f, 1.78f), 1.26f, 13);
-                Vector2 entry = new Vector2(1.3f, -0.55f);
-                Vector2 landing = route.landing - route.lip;
-                Vector2 exit = landing + new Vector2(-route.exitGap, route.exitHeight);
-
-                var surface = new GameObject("Temporary one-way skate deck");
-                surface.transform.SetParent(area, false);
-                var deck = surface.AddComponent<EdgeCollider2D>();
-                deck.points = new[] { entry, exit };
-                deck.edgeRadius = 0.025f;
-                deck.sharedMaterial = route.sharedMaterial;
-                deck.usedByEffector = true;
-                deck.enabled = false;
-                var effector = surface.AddComponent<PlatformEffector2D>();
-                effector.useOneWay = true;
-                effector.surfaceArc = 165f;
-
-                var bridge = area.gameObject.AddComponent<RooftopStampBridge>();
-                var data = new SerializedObject(bridge);
+                bridges[i] = CreateCrossing(area, route.landing - route.lip, route.sharedMaterial,
+                    route.exitGap, route.exitHeight, route.hold);
+                var data = new SerializedObject(bridges[i]);
                 data.FindProperty("rider").objectReferenceValue = rider;
-                data.FindProperty("entry").vector2Value = entry;
-                data.FindProperty("exit").vector2Value = exit;
-                data.FindProperty("landing").vector2Value = landing;
-                data.FindProperty("holdSeconds").floatValue = route.hold;
-                data.FindProperty("needsExitJump").boolValue = route.exitGap > 2f;
-                data.FindProperty("panelSkin").objectReferenceValue = panel;
-                data.FindProperty("station").objectReferenceValue = stationArt;
-                data.FindProperty("target").objectReferenceValue = targetArt;
-                data.FindProperty("deck").objectReferenceValue = deck;
                 data.ApplyModifiedPropertiesWithoutUndo();
-                bridges[i] = bridge;
             }
             if (existing != null) UnityEngine.Object.DestroyImmediate(existing.gameObject);
             return bridges;
+        }
+
+        internal static RooftopStampBridge CreateCrossing(Transform area, Vector2 landing, PhysicsMaterial2D contact,
+            float exitGap, float exitHeight, float hold)
+        {
+            Sprite station = LoadSprite("Stamp Station");
+            Sprite target = LoadSprite("Stamp Target");
+            Sprite panel = LoadSprite("Folding Panel");
+            SpriteRenderer stationArt = AddSprite(area, "Roller station", station, new Vector2(-0.45f, -0.38f), 1.75f, 8);
+            SpriteRenderer targetArt = AddSprite(area, "Air stamp target", target, new Vector2(0.8f, 1.78f), 1.26f, 13);
+            Vector2 entry = new Vector2(1.3f, -0.55f);
+            Vector2 exit = landing + new Vector2(-exitGap, exitHeight);
+
+            var surface = new GameObject("Temporary one-way skate deck");
+            surface.transform.SetParent(area, false);
+            var deck = surface.AddComponent<EdgeCollider2D>();
+            deck.points = new[] { entry, exit };
+            deck.edgeRadius = 0.025f;
+            deck.sharedMaterial = contact;
+            deck.usedByEffector = true;
+            deck.enabled = false;
+            var effector = surface.AddComponent<PlatformEffector2D>();
+            effector.useOneWay = true;
+            effector.surfaceArc = 165f;
+
+            var bridge = area.gameObject.AddComponent<RooftopStampBridge>();
+            var data = new SerializedObject(bridge);
+            data.FindProperty("entry").vector2Value = entry;
+            data.FindProperty("exit").vector2Value = exit;
+            data.FindProperty("landing").vector2Value = landing;
+            data.FindProperty("holdSeconds").floatValue = hold;
+            data.FindProperty("needsExitJump").boolValue = exitGap > 2f;
+            data.FindProperty("panelSkin").objectReferenceValue = panel;
+            data.FindProperty("station").objectReferenceValue = stationArt;
+            data.FindProperty("target").objectReferenceValue = targetArt;
+            data.FindProperty("deck").objectReferenceValue = deck;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            return bridge;
         }
 
         public static int InstallInBakedScene(Scene scene, bool replace = false)

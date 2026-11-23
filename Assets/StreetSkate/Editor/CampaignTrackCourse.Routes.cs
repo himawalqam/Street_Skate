@@ -13,6 +13,7 @@ namespace StreetSkate.Editor
             FinaleHurdle(0.45f);
             Roller(15f, 0.85f);
             Flat(8f);
+            BuildFirstPushCounterweight();
 
             Segment("低滑杆是练习支线。到断口前保持速度，按住跳跃键蓄力，在条纹前松手。", false, new Vector2(13f, 1.15f), 6f);
             Rail("Low practice rail", cursor + new Vector2(6f, 0.7f), cursor + new Vector2(20f, 0.72f), cursor.y);
@@ -50,6 +51,7 @@ namespace StreetSkate.Editor
                 alley.Landing + new Vector2(7.1f, 1.42f), new Color32(249, 226, 167, 255));
             Rail("Bonus rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
                 awning.End + new Vector2(10.25f, -0.38f), alley.Landing.y);
+            BuildCounterweight(new Vector2(58.65f, stairFloor), alley.Lip + new Vector2(-1f, 0.035f), 3.75f, 5.25f);
             Flat(13f);
 
             Segment("黄灯减速。过闸后持续推板过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
@@ -663,104 +665,6 @@ namespace StreetSkate.Editor
             Vector2 landing = lip + new Vector2(37.9f, 0.9f);
             FrameTerrain(lip.x - 11f, landing.x + 5f, lip.y - 1.4f, landing.y + 4.5f, 9.5f, 0.27f);
             GapTo(landing, 477f - landing.x, tagHeight: 0.55f, deckName: "Rideable deck - Crane relay approach");
-        }
-
-        private void LastLight()
-        {
-            Segment("滑过深碗池，保持速度驶上宽屋顶。", true, new Vector2(22f, -4.5f));
-            Bowl(4.55f, 17f, 7.5f, 16.8f);
-            Flat(9f);
-
-            Segment("坡道通向圆环助跑道，下方是主赛道。", true, new Vector2(28f, 4.75f), 9f);
-            Slope(7f, 0.7f);
-            BoostLoop(3.1f, true);
-
-            Segment("两条路线都能越过下一道屋顶断口。", true, new Vector2(9f, 1.55f), checkpoint: false);
-            Crossing roof = Gap(4.45f, 0.2f, 16f, 0.62f);
-            UpperDeck("High roof after the loop", roof.Landing + new Vector2(-0.1f, 1.37f),
-                roof.Landing + new Vector2(12.5f, 1.48f));
-            Flat(6f);
-        }
-
-        private void NeonEntry()
-        {
-            Segment("滑下宽楼梯，试试上方的短滑杆。", false, new Vector2(11f, 0.55f));
-            Flat(8f);
-            Vector2 stair = cursor;
-            Stairs(10, 0.19f, 0.97f);
-            Rail("Neon stair rail", stair + new Vector2(-1.65f, 0.72f),
-                cursor + new Vector2(1.2f, 0.68f), cursor.y);
-            Flat(10.4f);
-
-            Segment("两根滑杆交错排列，从低杆跳到高杆。", true, new Vector2(19f, 1.45f), 7f);
-            Vector2 start = cursor;
-            Surface first = Rail("Neon lower rail", start + new Vector2(6.4f, 0.74f),
-                start + new Vector2(15.6f, 0.88f), start.y);
-            Flat(16.35f);
-            Crossing lane = Gap(3.35f, 0.18f, 12.6f);
-            Rail("Neon upper rail", first.End + new Vector2(3.35f, 0.63f),
-                first.End + new Vector2(15.9f, 0.41f), lane.Landing.y);
-
-            Segment("沿第二根滑杆前进，落稳后跳向人行桥。", true, new Vector2(9f, 1.45f));
-            Flat(6.5f);
-            Crossing street = Gap(3.7f, 0.17f, 17f);
-            UpperDeck("Sloped footbridge", street.Landing + new Vector2(-0.18f, 1.95f),
-                street.Landing + new Vector2(11.8f, 1.05f));
-        }
-
-        private void NightFreight()
-        {
-            Segment("下坡加速，从墙顶看准两座货台。", true,
-                new Vector2(54f, 1.1f), 50f);
-            Flat(8f);
-            WallTransfer(4.18f, 3.25f, 11.7f, 1.75f, 0.92f, -0.62f);
-
-            Segment("上层货台较短，落地后继续冲向第二面墙。", true,
-                new Vector2(16f, 3.5f), checkpoint: false);
-            Slope(8f, 0.82f);
-            WallTransfer(4.35f, 5.4f, 14.5f, 1.58f, 0.74f, -0.53f, 13f, 16.5f);
-
-            Segment("上层平台跨过沟渠，走低处坡道时需要起跳。", true,
-                new Vector2(10f, 0.35f), checkpoint: false);
-            Slope(6f, -0.32f);
-            Gap(3.3f, 0.15f, 13.3f, -0.18f);
-        }
-
-        private void SkylineRelay()
-        {
-            Segment("走高架圆环，或从下方检修道通过。", true, new Vector2(21f, 4.6f), 6f);
-            BoostLoop(3.13f, true);
-            Flat(4.8f);
-
-            Segment("保持速度，飞离墙顶到另一座屋顶。", true, new Vector2(49f, 1.15f), checkpoint: false);
-            WallTransfer(3.92f, 3.52f, 14.1f, 1.67f, 0.83f, -0.3f, 17f);
-
-            Segment("从坡脊跳上高处下坡道，进入最后一个钢制圆环。", true,
-                new Vector2(51f, 5.7f), 22f, checkpoint: false);
-            GravityLoop(3.12f, true);
-            // The high lane drops back to the main deck before the last Ollie.
-            Flat(10f);
-            Gap(3.95f, 0.29f, 15.2f);
-        }
-
-        private void MidnightRun()
-        {
-            Segment("持续推板滑入深碗池，保持出池速度。", true, new Vector2(19f, -5.9f));
-            Bowl(5.25f, 17f, 7f, 15.8f);
-
-            Segment("出碗池后跳上圆环，或滑向墙面助跑道。", true,
-                new Vector2(21f, 4.7f), 6f);
-            BoostLoop(3.23f, true);
-            Flat(5f);
-
-            Segment("上墙时保持速度，可选下层货台或有标记的高屋顶。", true,
-                new Vector2(50f, 2f), checkpoint: false);
-            Crossing wall = WallTransfer(4.45f, 5.0f, 13.4f, 1.85f, exitRise: -0.42f, climb: 17f);
-            Vector2 highStart = wall.Landing + new Vector2(0.8f, 0.97f);
-            Vector2 highEnd = cursor + new Vector2(10.7f, 0.78f);
-            UpperDeck("Final high roof", highStart, highEnd);
-            landings.Add(highStart);
-            Gap(3.65f, 0.05f, 16.2f, 0.4f, slopedLanding: true);
         }
     }
 }
