@@ -33,7 +33,7 @@ namespace StreetSkate
             occupied = true;
             clear = crouched;
             indicator.color = crouched ? new Color(0.73f, 1f, 0.87f) : new Color(1f, 0.54f, 0.36f);
-            if (crouched) Rider.StabilizeDuctCharge();
+            if (crouched) Rider.StabilizeJumpCharge();
             else Rider.TripHazard();
         }
 

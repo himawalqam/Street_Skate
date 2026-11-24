@@ -64,7 +64,7 @@ namespace StreetSkate
 
         internal event System.Action<FlightLanding> FlightLanded;
         public bool IsCharging => jump.IsCharging;
-        public float JumpCharge => jump.GetCharge(Time.unscaledTime, chargeDuration);
+        public float JumpCharge => jump.GetCharge(Time.time, chargeDuration);
 
         internal static bool IsPeakCharge(float charge) => Mathf.Abs(charge - ChargePeak) <= ChargePeakTolerance + 0.0001f;
 

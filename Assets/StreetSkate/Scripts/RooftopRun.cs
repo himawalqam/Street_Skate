@@ -32,6 +32,7 @@ namespace StreetSkate
         [SerializeField] private RooftopCampaign campaign;
         [SerializeField] private int stageIndex;
         [SerializeField] private float fallHeight = -4f;
+        [SerializeField, Range(0.2f, 0.5f)] private float legacyRiderScreenX = RooftopCamera.DefaultRiderScreenX;
 
         [Header("Speed presentation")]
         [SerializeField, Range(0f, 1f)] private float farCityScroll = 0.18f;
@@ -64,6 +65,8 @@ namespace StreetSkate
         private SpriteRenderer[] foreground = Array.Empty<SpriteRenderer>();
         private float cityHorizon;
         private int checkpointIndex = -1;
+        private int checkpointAdRequestId;
+        private bool checkpointAdPending;
         private bool[] savedPickups;
         private bool loading;
         private float elapsed;
@@ -95,6 +98,7 @@ namespace StreetSkate
             InitializeRelay();
             BindStampBridges();
             InitializeStreetLines();
+            InitializeTutorials();
             savedPickups = new bool[pickups.Length];
             legacyCameraSize = routeCamera.orthographicSize;
             cameraStart = spawn.position.x + LegacyCameraLead;
@@ -118,8 +122,15 @@ namespace StreetSkate
             Restart();
         }
 
+        private void OnDisable()
+        {
+            checkpointAdPending = false;
+            EndTutorial();
+        }
+
         private void OnDestroy()
         {
+            EndTutorial();
             DisposeStreetLines();
             relayEffects?.Dispose();
             if (cityBuildings != null) Destroy(cityBuildings);
@@ -168,6 +179,7 @@ namespace StreetSkate
         private void Update()
         {
             if (loading) return;
+            if (UpdateTutorial()) return;
             trickTimer = Mathf.Max(0f, trickTimer - Time.deltaTime);
             if (Input.GetKeyDown(KeyCode.Escape) && campaign != null)
             {
@@ -359,19 +371,90 @@ namespace StreetSkate
 
         public void Retry()
         {
+            if (loading || hud.MapOpen || checkpointAdPending) return;
+
             if (state != RunState.Fell)
             {
                 Restart();
                 return;
             }
 
-            ResetRun();
+            if (checkpointIndex < 0)
+            {
+                ResetRun();
+                return;
+            }
+
+#if UNITY_EDITOR
+            RequestCheckpointAd(RewardedVideoManager.ShowEditorPreview);
+#else
+            var ads = RewardedVideoManager.Instance;
+            if (ads == null)
+            {
+                hud.SetRetryLabel("广告暂不可用");
+                return;
+            }
+
+            RequestCheckpointAd(ads.Show);
+#endif
+        }
+
+        private void RequestCheckpointAd(Action<Action, Action<string>, Action<bool>> showAd)
+        {
+            int requestId = ++checkpointAdRequestId;
+            checkpointAdPending = true;
+            hud.SetRetryLabel("正在加载广告…", interactable: false);
+            showAd(
+                () =>
+                {
+                    if (FinishCheckpointAdRequest(requestId)) ResetRun();
+                },
+                error =>
+                {
+                    if (!FinishCheckpointAdRequest(requestId)) return;
+
+                    Debug.LogWarning($"[TapTap][Ad] 检查点广告失败：{error}", this);
+                    // 真机扫码时 HUD 直接给出失败类别，完整错误留在 vConsole / DevTools 日志里。
+                    hud.SetRetryLabel(ShortAdFailure(error));
+                },
+                completed =>
+                {
+                    if (!completed && FinishCheckpointAdRequest(requestId))
+                    {
+                        hud.SetRetryLabel("广告未看完 · 重试");
+                    }
+                });
+        }
+
+        /// <summary>把冗长的宿主错误压缩成 HUD 可显示的短原因，完整信息仍写日志。</summary>
+        private static string ShortAdFailure(string error)
+        {
+            if (string.IsNullOrEmpty(error)) return "广告不可用 · 重试";
+            if (error.Contains("宿主不支持") || error.Contains("不是 TapTap") || error.Contains("无法创建"))
+                return "宿主不支持 · 重试";
+            if (error.Contains("广告位未生效") || error.Contains("instanceId") || error.Contains("广告位 ID"))
+                return "广告位未生效 · 重试";
+            if (error.Contains("超时")) return "广告超时 · 重试";
+            if (error.Contains("网络")) return "网络异常 · 重试";
+            if (error.Contains("填充") || error.Contains("库存") || error.Contains("暂无"))
+                return "暂无填充 · 重试";
+            return "广告不可用 · 重试";
+        }
+
+        private bool FinishCheckpointAdRequest(int requestId)
+        {
+            // 忽略重新挑战或离开关卡后才到达的旧广告回调。
+            if (this == null || loading || !checkpointAdPending || requestId != checkpointAdRequestId) return false;
+
+            checkpointAdPending = false;
+            return true;
         }
 
         public void OpenMap()
         {
-            if (campaign == null || loading) return;
+            if (campaign == null || loading || checkpointAdPending) return;
 
+            EndTutorial();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -405,6 +488,7 @@ namespace StreetSkate
             if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
 
             loading = true;
+            EndTutorial();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -416,6 +500,7 @@ namespace StreetSkate
             if (loading || !Application.CanStreamedLevelBeLoaded(RooftopHome.SceneName)) return;
 
             loading = true;
+            EndTutorial();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -424,6 +509,8 @@ namespace StreetSkate
 
         private void LateUpdate()
         {
+            if (activeTutorial != Lesson.None) return;
+
             PresentHighlight();
             bool moving = state == RunState.Riding && !loading && !hud.MapOpen;
             DrawRelayMarker(moving || (state == RunState.Ready && !loading && !hud.MapOpen));
@@ -467,6 +554,8 @@ namespace StreetSkate
 
         private void ResetRun()
         {
+            checkpointAdPending = false;
+            EndTutorial();
             state = RunState.Ready;
             StopHighlight();
             ResetHighlightRules();
@@ -585,7 +674,7 @@ namespace StreetSkate
             }
         }
 
-        private float LegacyCameraLead => (0.5f - RooftopCamera.DefaultRiderScreenX) *
+        private float LegacyCameraLead => (0.5f - legacyRiderScreenX) *
             2f * routeCamera.orthographicSize * routeCamera.aspect;
 
         private void InitializeParallax()

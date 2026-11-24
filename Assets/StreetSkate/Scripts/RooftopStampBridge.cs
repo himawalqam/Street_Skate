@@ -36,6 +36,8 @@ namespace StreetSkate
         internal event System.Action<RooftopStampBridge> Cleared;
         internal Vector2 LandingPosition => transform.TransformPoint(landing);
         internal Vector2 StampPosition => target.transform.position;
+        internal Vector2 TutorialTakeoff => transform.TransformPoint(entry);
+        internal bool CanTeachStamp => Rider.CanAirStamp && InStampWindow(Rider.TrackPosition, Rider.HorizontalSpeed);
 
         public override void ResetCycle()
         {

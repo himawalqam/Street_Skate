@@ -104,6 +104,7 @@ namespace StreetSkate
         private bool touchRight;
         private bool touchJump;
         private bool keyboardJump;
+        internal bool TutorialInputPaused { get; set; }
         private bool jumpButtonHeld;
         private bool acceptingInput;
         private bool paused;
@@ -165,7 +166,7 @@ namespace StreetSkate
             body.AddForce(acceleration * body.mass);
         }
 
-        internal void StabilizeDuctCharge()
+        internal void StabilizeJumpCharge()
         {
             jump.StabilizeCharge(ChargePeak);
         }
@@ -308,6 +309,7 @@ namespace StreetSkate
                     break;
                 case Control.Jump:
                     touchJump = held;
+                    if (TutorialInputPaused) break;
                     if (cancelled && !keyboardJump)
                     {
                         jumpButtonHeld = false;
@@ -324,14 +326,31 @@ namespace StreetSkate
 
         private void Update()
         {
-            if (!acceptingInput || paused || HitBarrier) return;
+            if (TutorialInputPaused) return;
 
+            ReadControls();
+        }
+
+        internal void ReadControls()
+        {
+            if (!acceptingInput || paused || HitBarrier) return;
             driveDirection = ReadDirection();
             braking = ReadBrake();
             crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             keyboardJump = Input.GetKey(KeyCode.Space);
             if (ManualSurface != null) SetManualInput(Input.GetKey(KeyCode.E), touch: false);
             SetJumpInput();
+        }
+
+        internal bool TutorialControlHeld(Control control)
+        {
+            return control switch
+            {
+                Control.Left => ReadBrake(),
+                Control.Jump => touchJump || Input.GetKey(KeyCode.Space),
+                Control.Manual => manualTouchHeld || Input.GetKey(KeyCode.E),
+                _ => false
+            };
         }
 
         private void SetJumpInput()
@@ -345,7 +364,7 @@ namespace StreetSkate
                 streetLineArmed = false;
                 ReleaseStreetLine(true, true);
             }
-            jump.SetJumpHeld(held, Time.unscaledTime, chargeDuration, IsGuided || OnStreetLine);
+            jump.SetJumpHeld(held, Time.time, chargeDuration, IsGuided || OnStreetLine);
             if (pressed && CanAirStamp) AirStampPressed?.Invoke();
         }
 

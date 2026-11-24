@@ -36,14 +36,43 @@ namespace StreetSkate
         [SerializeField] private RooftopHud controlLayoutSource;
         [SerializeField] private Button controlLayoutButton;
         [SerializeField] private RooftopControlLayoutEditor controlLayoutEditor;
+        [SerializeField] private RectTransform screenBackdrop;
+        [SerializeField] private Font webChineseFont;
 
         private bool loading;
         private int pendingLevel = -1;
         private Button pendingLevelRow;
         private Sequence screenMotion;
+        private RectTransform designFrame;
+        private RectTransform canvasFrame;
+        private Vector2 lastCanvasSize;
+        private Rect lastSafeArea;
+        private int guardWidth = -1;
+        private int guardHeight = -1;
 
         private void Awake()
         {
+            // 首页 Canvas 是 ScreenSpaceCamera，与局内 HUD 走同一套等比缩放口径。
+            RooftopScreenLayout.ConfigureAllScalers();
+            RooftopScreenLayout.LogDiagnostics("RooftopHome.Awake");
+
+            if (Application.platform == RuntimePlatform.WebGLPlayer && webChineseFont != null)
+            {
+                foreach (Text label in GetComponentsInChildren<Text>(true))
+                    label.font = webChineseFont;
+            }
+
+            designFrame = home.transform.parent as RectTransform;
+            canvasFrame = designFrame.parent as RectTransform;
+            if (screenBackdrop != null)
+            {
+                screenBackdrop.SetParent(canvasFrame, false);
+                screenBackdrop.SetAsFirstSibling();
+                screenBackdrop.anchorMin = screenBackdrop.anchorMax = screenBackdrop.pivot = Vector2.one * 0.5f;
+                screenBackdrop.anchoredPosition = Vector2.zero;
+                if (screenBackdrop.TryGetComponent(out Image backdrop)) backdrop.raycastTarget = false;
+            }
+
             BuildLevelList();
             RefreshAudio();
             BindControlLayoutSettings();
@@ -51,9 +80,40 @@ namespace StreetSkate
 
         private void Start()
         {
+            Canvas.ForceUpdateCanvases();
+            LateUpdate();
             audioFeedback.Bind(0);
             Focus(startButton);
             AnimateHome();
+        }
+
+        private void LateUpdate()
+        {
+            if (Screen.width != guardWidth || Screen.height != guardHeight)
+            {
+                guardWidth = Screen.width;
+                guardHeight = Screen.height;
+                RooftopScreenLayout.ConfigureAllScalers();
+                RooftopScreenLayout.LogDiagnostics("RooftopHome.LateUpdate");
+            }
+
+            Vector2 canvasSize = canvasFrame.rect.size;
+            Rect safeArea = RooftopScreenLayout.SafeArea();
+            if (canvasSize == lastCanvasSize && safeArea == lastSafeArea) return;
+
+            lastCanvasSize = canvasSize;
+            lastSafeArea = safeArea;
+
+            // 背景铺满 Canvas，菜单保留原比例并置于安全区。
+            if (screenBackdrop != null)
+                screenBackdrop.localScale = Vector3.one * RooftopScreenLayout.CoverScale(canvasSize, screenBackdrop.rect.size);
+
+            Vector2 safeSize = Vector2.Scale(canvasSize, safeArea.size);
+            // CanvasScaler(Expand) 已完成等比缩放；这里只针对安全区做额外收缩，
+            // 且禁止放大，避免两层缩放叠加把首页 UI 缩得过小。
+            float safetyScale = Mathf.Min(1f, RooftopScreenLayout.FitScale(safeSize, designFrame.rect.size));
+            designFrame.localScale = Vector3.one * safetyScale;
+            designFrame.anchoredPosition = Vector2.Scale(canvasSize, safeArea.center - Vector2.one * 0.5f);
         }
 
         private void Update()

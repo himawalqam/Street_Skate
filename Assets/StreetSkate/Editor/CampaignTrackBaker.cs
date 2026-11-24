@@ -344,7 +344,8 @@ namespace StreetSkate.Editor
             {
                 Mesh generated = course.Build(spawnPoint.x);
                 ValidateCourse(course, scene.name);
-                float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan + course.AddedStreetLineLength;
+                float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan + course.AddedStreetLineLength +
+                    course.FinishRhythmLength;
                 float span = course.Finish.x - spawnPoint.x;
                 if (span < previousSpan - 0.02f)
                     throw new InvalidOperationException($"{scene.name} would shrink from {previousSpan:0.00} to {span:0.00} m.");
@@ -382,6 +383,7 @@ namespace StreetSkate.Editor
             runSettings.ApplyModifiedPropertiesWithoutUndo();
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course, index);
+            else if (index == 0) BindFirstPushCamera(run, spawnPoint.x);
             course.BindStreetLines(run);
             float viewportBottom = run.LegacyViewportBottom;
             if (camera != null)
@@ -551,6 +553,23 @@ namespace StreetSkate.Editor
         {
             Transform board = rider.transform.Find("Rig/Deck");
             return board != null ? (Vector2)rider.transform.InverseTransformPoint(board.position) : Vector2.zero;
+        }
+
+        private static void BindFirstPushCamera(RooftopRun run, float spawnX)
+        {
+            const float openingSize = 6.3f;
+            const float riderScreenX = 0.425f;
+            const float previewAspect = 16f / 9f;
+            var settings = new SerializedObject(run);
+            settings.FindProperty("legacyRiderScreenX").floatValue = riderScreenX;
+            settings.ApplyModifiedPropertiesWithoutUndo();
+
+            var camera = (Camera)settings.FindProperty("routeCamera").objectReferenceValue;
+            camera.orthographicSize = openingSize;
+            Vector3 center = camera.transform.position;
+            center.x = spawnX + (0.5f - riderScreenX) * 2f * openingSize * previewAspect;
+            camera.transform.position = center;
+            EditorUtility.SetDirty(camera);
         }
 
         private static void BindCamera(GameObject[] roots, RooftopCamera camera, CampaignTrackCourse course, int stageIndex)

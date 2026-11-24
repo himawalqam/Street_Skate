@@ -119,6 +119,7 @@ namespace StreetSkate.Editor
                 BuildFinale(plan);
                 BuildExtension(plan, finalRunoutStart);
             }
+            BuildFinishRhythm();
             QuietFlat(finishRunout);
 
             Finish = cursor + Vector2.right * finishOffset;
@@ -127,6 +128,7 @@ namespace StreetSkate.Editor
             Flat(10f);
             FlushDeck();
             FinishStreetLineSplices();
+            BuildKineticSections(spawnX);
             return structure.Build(roofs, surfaces, markings);
         }
 

@@ -7,10 +7,12 @@ namespace StreetSkate.Editor
     {
         private void FirstPush()
         {
-            Segment("按住加速。先在矮台试跳，看到三支箭头就准备越过黄栏。", false, new Vector2(8f, 1.3f));
+            Segment("踩上滚轮加速，掠过矮台。看到箭头就在坡背起跳，越过第一道黄栏。", false,
+                new Vector2(8f, 1.3f));
             UpperDeck("Practice curb", cursor + new Vector2(6f, 0.42f), cursor + new Vector2(9.4f, 0.42f));
-            Flat(18f);
-            FinaleHurdle(0.45f);
+            Flat(10.2f);
+            Roller(7.8f, 0.31f);
+            FinaleHurdle(0.55f);
             Roller(15f, 0.85f);
             Flat(8f);
             BuildFirstPushCounterweight();
@@ -18,7 +20,7 @@ namespace StreetSkate.Editor
             Segment("低滑杆是练习支线。到断口前保持速度，按住跳跃键蓄力，在条纹前松手。", false, new Vector2(13f, 1.15f), 6f);
             Rail("Low practice rail", cursor + new Vector2(6f, 0.7f), cursor + new Vector2(20f, 0.72f), cursor.y);
             Flat(21.15f);
-            Gap(2.1f, 0.32f, 17f);
+            Gap(3.2f, 0.32f, 15.9f);
         }
 
         private void RailSchool()

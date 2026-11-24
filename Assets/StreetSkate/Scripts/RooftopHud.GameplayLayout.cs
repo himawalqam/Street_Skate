@@ -40,6 +40,7 @@ namespace StreetSkate
             float scale = RooftopControlLayout.Scale(size);
             if (gameplayHeader != null) gameplayHeader.localScale = Vector3.one * scale;
             if (chargePanel != null) chargePanel.transform.localScale = Vector3.one * scale;
+            controlLayout.Resolve(size);
             foreach (RooftopHoldButton hold in holdButtons)
                 controlLayout.Apply((RectTransform)hold.transform, hold.Action, size);
             if (manualButton != null) controlLayout.ApplyManual((RectTransform)manualButton.transform, size);

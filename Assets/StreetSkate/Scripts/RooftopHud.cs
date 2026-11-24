@@ -57,7 +57,8 @@ namespace StreetSkate
         private int displayedScore = -1;
         private int displayedChain = -1;
         private Rect lastSafeArea;
-        private Vector2Int lastScreenSize;
+        private int guardWidth = -1;
+        private int guardHeight = -1;
         private RooftopCampaign campaign;
         private int stageIndex;
         private static readonly Color ChargeGold = new Color32(255, 212, 74, 255);
@@ -69,6 +70,11 @@ namespace StreetSkate
 
         private void Awake()
         {
+            // 统一走全项目画布适配口径（等比 Expand），不再在运行时静默改写单个 scaler。
+            // 这里同时扫描整个场景，首页 / 关卡 / 动态加载的 Canvas 都会被覆盖，不依赖额外组件。
+            RooftopScreenLayout.ConfigureAllScalers();
+            RooftopScreenLayout.LogDiagnostics("RooftopHud.Awake");
+
             if (speedLabel != null) normalSpeedColor = speedLabel.color;
             if (Application.platform != RuntimePlatform.WebGLPlayer || webChineseFont == null) return;
 
@@ -124,19 +130,23 @@ namespace StreetSkate
 
         private void LateUpdate()
         {
-            if (safeFrame == null || Screen.width == 0 || Screen.height == 0) return;
+            // 分辨率 / 方向变化后重新统一缩放策略，避免宿主重置 CanvasScaler。
+            if (Screen.width != guardWidth || Screen.height != guardHeight)
+            {
+                guardWidth = Screen.width;
+                guardHeight = Screen.height;
+                RooftopScreenLayout.ConfigureAllScalers();
+                RooftopScreenLayout.LogDiagnostics("RooftopHud.LateUpdate");
+            }
 
-            Rect area = Screen.safeArea;
-            var size = new Vector2Int(Screen.width, Screen.height);
-            if (area != lastSafeArea || size != lastScreenSize)
+            if (safeFrame == null) return;
+
+            Rect area = RooftopScreenLayout.SafeArea();
+            if (area != lastSafeArea)
             {
                 lastSafeArea = area;
-                lastScreenSize = size;
-                if (area.width > 0f && area.height > 0f)
-                {
-                    safeFrame.anchorMin = new Vector2(area.xMin / size.x, area.yMin / size.y);
-                    safeFrame.anchorMax = new Vector2(area.xMax / size.x, area.yMax / size.y);
-                }
+                safeFrame.anchorMin = area.min;
+                safeFrame.anchorMax = area.max;
             }
 
             if (safeFrame.rect.size != gameplayFrameSize) RefreshGameplayLayout();
@@ -173,7 +183,8 @@ namespace StreetSkate
             Vector2 rest = isFlip ? new Vector2(-24f, 0f) : Vector2.zero;
             rect.anchoredPosition = rest + new Vector2(-38f, -10f);
             rect.localRotation = Quaternion.Euler(0f, 0f, -9f);
-            rect.localScale = new Vector3(0.67f, 0.8f, 1f);
+            // 入场动画只做等比缩放，避免出现非等比「压扁」帧。
+            rect.localScale = Vector3.one * 0.73f;
             highlightImage.sprite = sticker;
             highlightCount.gameObject.SetActive(isFlip);
             if (isFlip) highlightCount.text = $"×{(int)highlight}";
@@ -381,11 +392,7 @@ namespace StreetSkate
                 resultDetail.text += $"\n<size=16>花式   /   {TrickSummary}</size>";
             }
             if (!string.IsNullOrEmpty(challenge)) resultDetail.text += $"\n<size=16>{challenge}</size>";
-            if (retryLabel != null)
-            {
-                retryLabel.text = checkpoint && !finished ? "从检查点继续" : campaign == null ? "回车重试" : "再试一次";
-            }
-
+            SetRetryLabel(checkpoint && !finished ? "看广告 · 检查点继续" : campaign == null ? "回车重试" : "再试一次");
             if (retryButton != null) retryButton.gameObject.SetActive(!finished);
             if (nextButton != null) nextButton.gameObject.SetActive(finished && campaign != null && stageIndex + 1 < campaign.Count);
             if (touchControls != null) touchControls.SetActive(false);
@@ -394,6 +401,12 @@ namespace StreetSkate
             resultPanel.SetActive(true);
             resultMotion?.Kill();
             resultMotion = RooftopUiMotion.Reveal(resultPanel, resultCard);
+        }
+
+        internal void SetRetryLabel(string text, bool interactable = true)
+        {
+            if (retryLabel != null) retryLabel.text = text;
+            if (retryButton != null) retryButton.interactable = interactable;
         }
 
     }

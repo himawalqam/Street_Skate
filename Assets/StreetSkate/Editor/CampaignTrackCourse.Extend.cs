@@ -37,7 +37,15 @@ namespace StreetSkate.Editor
                 if (recovery < -0.01f)
                     throw new InvalidOperationException($"Stage {stageIndex + 1:00} challenge {beat} exceeds its route segment.");
 
-                if (recovery >= 20f && beat != Beat.Rollers && beat != Beat.Bowl)
+                if (stageIndex == 0 && recovery >= 38f &&
+                    (streetLines.NextSplice <= cursor.x || streetLines.NextSplice >= sectionEnd))
+                {
+                    float banks = recovery - 7f;
+                    Roller(banks * 0.44f, 0.76f);
+                    ArcSlope(banks * 0.28f, -1.15f);
+                    ArcSlope(banks * 0.28f, 1.15f);
+                }
+                else if (recovery >= 20f && beat != Beat.Rollers && beat != Beat.Bowl)
                     Roller(recovery - 7f, Mathf.Lerp(0.42f, 0.88f, demand));
 
                 QuietFlat(sectionEnd - cursor.x);

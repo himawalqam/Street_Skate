@@ -277,8 +277,8 @@ MonoBehaviour:
   m_ReferencePixelsPerUnit: 100
   m_ScaleFactor: 1
   m_ReferenceResolution: {x: 1280, y: 720}
-  m_ScreenMatchMode: 0
-  m_MatchWidthOrHeight: 0
+  m_ScreenMatchMode: 1
+  m_MatchWidthOrHeight: 0.5
   m_PhysicalUnit: 3
   m_FallbackScreenDPI: 96
   m_DefaultSpriteDPI: 96
@@ -315,7 +315,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   stageTitle: {fileID: 5767954220108643353}
   districtLabel: {fileID: 7421639808364272323}
-  webChineseFont: {fileID: 12800000, guid: 3f4751219d9d2fa46ad346333320af40, type: 3}
+  webChineseFont: {fileID: 12800000, guid: 5f86b493ccc064f49ad31665ed4ee65e, type: 3}
   collectionLabel: {fileID: 4774224076398871625}
   speedLabel: {fileID: 1017508321777430834}
   statusLabel: {fileID: 2777559849730602166}

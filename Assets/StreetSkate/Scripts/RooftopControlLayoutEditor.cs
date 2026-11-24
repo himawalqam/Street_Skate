@@ -8,16 +8,22 @@ namespace StreetSkate
     internal sealed class RooftopControlLayout
     {
         private const string PreferenceKey = "StreetSkate.Settings.ControlLayout.v1";
+        private const float TouchPadding = 8f;
+        internal const float MinSize = 0.75f;
+        internal const float MaxSize = 1.5f;
         private static readonly Vector2 ReferenceSize = new Vector2(1280f, 720f);
         private readonly Vector2[] defaults = new Vector2[3];
         private readonly Vector2[] sizes = new Vector2[3];
         private readonly Vector2[] positions = new Vector2[3];
+        private readonly Vector2[] resolvedPositions = new Vector2[3];
+        private readonly float[] scales = new float[3];
         private readonly RectTransform chargeMeter;
 
         [Serializable]
         private sealed class SavedLayout
         {
             public Vector2[] positions;
+            public float[] scales;
         }
 
         internal RooftopControlLayout(RooftopHoldButton[] source, RectTransform chargeMeter)
@@ -36,13 +42,21 @@ namespace StreetSkate
             if (!PlayerPrefs.HasKey(PreferenceKey)) return;
             try
             {
-                Vector2[] saved = JsonUtility.FromJson<SavedLayout>(PlayerPrefs.GetString(PreferenceKey))?.positions;
-                if (saved == null || saved.Length != positions.Length) return;
-                foreach (Vector2 point in saved)
+                SavedLayout saved = JsonUtility.FromJson<SavedLayout>(PlayerPrefs.GetString(PreferenceKey));
+                if (saved?.positions == null || saved.positions.Length != positions.Length) return;
+                foreach (Vector2 point in saved.positions)
                 {
                     if (!(point.x >= 0f && point.x <= 1f && point.y >= 0f && point.y <= 1f)) return;
                 }
-                Array.Copy(saved, positions, positions.Length);
+                Array.Copy(saved.positions, positions, positions.Length);
+
+                // 兼容旧版仅保存位置的数据，缺失或无效比例沿用默认值。
+                if (saved.scales == null || saved.scales.Length != scales.Length) return;
+                for (int i = 0; i < scales.Length; i++)
+                {
+                    if (saved.scales[i] >= MinSize && saved.scales[i] <= MaxSize)
+                        scales[i] = saved.scales[i];
+                }
             }
             catch (ArgumentException)
             {
@@ -50,77 +64,106 @@ namespace StreetSkate
             }
         }
 
-        internal void RestoreDefaults() => Array.Copy(defaults, positions, positions.Length);
+        internal void RestoreDefaults()
+        {
+            Array.Copy(defaults, positions, positions.Length);
+            for (int i = 0; i < scales.Length; i++) scales[i] = 1f;
+        }
 
         internal void Save()
         {
-            PlayerPrefs.SetString(PreferenceKey, JsonUtility.ToJson(new SavedLayout { positions = positions }));
+            PlayerPrefs.SetString(PreferenceKey, JsonUtility.ToJson(new SavedLayout { positions = positions, scales = scales }));
             PlayerPrefs.Save();
         }
 
-        internal static float Scale(Vector2 frame) => Mathf.Min(frame.x / ReferenceSize.x, frame.y / 360f);
+        internal static float Scale(Vector2 frame) => RooftopScreenLayout.FitScale(frame, ReferenceSize);
 
-        internal void Apply(RectTransform target, RooftopSkater.Control action, Vector2 frame)
+        internal float SizeOf(RooftopSkater.Control action) => scales[(int)action];
+
+        internal void Resolve(Vector2 frame)
+        {
+            for (int i = 0; i < positions.Length; i++)
+                resolvedPositions[i] = FindFreePosition(positions[i], ButtonSize(i, frame), frame, i);
+        }
+
+        internal void Apply(RectTransform target, RooftopSkater.Control action, Vector2 frame, float artworkScale = 1f)
         {
             int index = (int)action;
-            Vector2 size = sizes[index] * Scale(frame);
-            Place(target, FitSavedPosition(positions[index], size, frame), size);
+            float scale = Scale(frame);
+            PlaceButton(target, resolvedPositions[index], scale * scales[index] / artworkScale, TouchPadding * scale);
         }
 
         internal void ApplyManual(RectTransform target, Vector2 frame)
         {
-            Vector2 size = sizes[(int)RooftopSkater.Control.Jump] * Scale(frame);
-            Vector2 position = ClampToFrame(new Vector2(0.26f, 0.075f), size, frame);
-            for (int row = 0; row < 3 && OverlapsControl(position, size, frame); row++)
-                position = ClampToFrame(position + Vector2.up * (size.y + 8f) / frame.y, size, frame);
-            Place(target, position, size);
+            float scale = Scale(frame);
+            Vector2 size = target.sizeDelta * scale;
+            Vector2 position = FindFreePosition(new Vector2(0.26f, 0.075f), size, frame, positions.Length);
+            PlaceButton(target, position, scale, TouchPadding * scale);
         }
 
         internal bool Move(RooftopSkater.Control action, Vector2 position, Vector2 frame)
         {
             int index = (int)action;
-            Vector2 size = sizes[index] * Scale(frame);
+            Vector2 size = ButtonSize(index, frame);
             position = ClampToFrame(position, size, frame);
-            if (OverlapsMeter(position, size, frame) || OverlapsControl(position, size, frame, index)) return false;
+            if (!IsFree(position, size, frame, positions.Length, index)) return false;
             positions[index] = position;
+            resolvedPositions[index] = position;
             return true;
         }
 
-        private bool OverlapsControl(Vector2 position, Vector2 size, Vector2 frame, int movingIndex = -1)
+        internal void Resize(RooftopSkater.Control action, float delta, Vector2 frame)
         {
-            float scale = Scale(frame);
-            for (int i = 0; i < positions.Length; i++)
-            {
-                if (i == movingIndex) continue;
-
-                Vector2 otherSize = sizes[i] * scale;
-                Vector2 otherPosition = FitSavedPosition(positions[i], otherSize, frame);
-                Vector2 delta = Vector2.Scale(position - otherPosition, frame);
-                Vector2 extents = (size + otherSize) * 0.5f;
-                if (Mathf.Abs(delta.x) < extents.x && Mathf.Abs(delta.y) < extents.y) return true;
-            }
-            return false;
+            int index = (int)action;
+            float size = Mathf.RoundToInt((scales[index] + delta) * 100f) / 100f;
+            scales[index] = Mathf.Clamp(size, MinSize, MaxSize);
+            positions[index] = FindFreePosition(resolvedPositions[index], ButtonSize(index, frame), frame, positions.Length, index);
         }
 
-        private Vector2 FitSavedPosition(Vector2 position, Vector2 size, Vector2 frame)
+        private Vector2 ButtonSize(int index, Vector2 frame) => sizes[index] * (Scale(frame) * scales[index]);
+
+        private Vector2 FindFreePosition(Vector2 position, Vector2 size, Vector2 frame, int placedCount, int skip = -1)
         {
             position = ClampToFrame(position, size, frame);
-            if (!OverlapsMeter(position, size, frame)) return position;
+            if (IsFree(position, size, frame, placedCount, skip)) return position;
 
-            Rect meter = MeterBounds(frame);
-            const float spacing = 6f;
-            float below = meter.yMin - size.y * 0.5f - spacing;
-            float above = meter.yMax + size.y * 0.5f + spacing;
-            position.y = (below >= size.y * 0.5f + spacing ? below : above) / frame.y;
-            return ClampToFrame(position, size, frame);
+            // 比例或安全区变化后，选择离保存位置最近的空位。
+            Vector2 best = position;
+            float bestDistance = float.PositiveInfinity;
+            const int divisions = 16;
+            for (int y = 0; y <= divisions; y++)
+            {
+                for (int x = 0; x <= divisions; x++)
+                {
+                    var point = new Vector2(x / (float)divisions, y / (float)divisions);
+                    point = ClampToFrame(point, size, frame);
+                    float distance = Vector2.Scale(point - position, frame).sqrMagnitude;
+                    if (distance >= bestDistance || !IsFree(point, size, frame, placedCount, skip)) continue;
+
+                    best = point;
+                    bestDistance = distance;
+                }
+            }
+            return best;
         }
 
-        private bool OverlapsMeter(Vector2 position, Vector2 size, Vector2 frame)
+        private bool IsFree(Vector2 position, Vector2 size, Vector2 frame, int placedCount, int skip)
         {
-            if (chargeMeter == null) return false;
+            Rect bounds = ButtonBounds(position, size, frame);
+            if (chargeMeter != null && bounds.Overlaps(MeterBounds(frame))) return false;
+            for (int i = 0; i < placedCount; i++)
+            {
+                if (i != skip && bounds.Overlaps(ButtonBounds(resolvedPositions[i], ButtonSize(i, frame), frame)))
+                    return false;
+            }
+            return true;
+        }
 
+        private static Rect ButtonBounds(Vector2 position, Vector2 size, Vector2 frame)
+        {
+            size += Vector2.one * ((2f * TouchPadding + 4f) * Scale(frame));
             Vector2 center = Vector2.Scale(position, frame);
-            return new Rect(center - size * 0.5f, size).Overlaps(MeterBounds(frame));
+            return new Rect(center - size * 0.5f, size);
         }
 
         private Rect MeterBounds(Vector2 frame)
@@ -134,24 +177,32 @@ namespace StreetSkate
 
         private static Vector2 ClampToFrame(Vector2 position, Vector2 size, Vector2 frame)
         {
-            const float padding = 6f;
+            float padding = (TouchPadding + 6f) * Scale(frame);
             float x = (size.x * 0.5f + padding) / frame.x;
             float y = (size.y * 0.5f + padding) / frame.y;
             // The top of the safe area belongs to the HUD and the platform overlay.
             return new Vector2(Mathf.Clamp(position.x, x, 1f - x), Mathf.Clamp(position.y, y, 0.78f - y));
         }
 
-        internal static void Place(RectTransform target, Vector2 position, Vector2 size)
+        private static void PlaceButton(RectTransform target, Vector2 position, float scale, float touchPadding)
         {
             target.anchorMin = target.anchorMax = position;
             target.pivot = Vector2.one * 0.5f;
             target.anchoredPosition = Vector2.zero;
-            target.sizeDelta = size;
+            target.localScale = Vector3.one * scale;
+            if (target.TryGetComponent(out Image image))
+            {
+                // 视觉边缘外留少量触控余量，布局避让也按同样的范围计算。
+                float inset = -touchPadding / scale;
+                image.raycastPadding = new Vector4(inset, inset, inset, inset);
+            }
         }
     }
 
     public sealed class RooftopControlLayoutEditor : MonoBehaviour
     {
+        private const float PreviewArtworkScale = 1.5f;
+
         [SerializeField] private RectTransform frame;
         [SerializeField] private RectTransform header;
         [SerializeField] private RectTransform[] handles;
@@ -167,6 +218,11 @@ namespace StreetSkate
         private Action resetDrags;
         private Vector2 lastSize;
         private Rect lastSafeArea;
+        private RooftopSkater.Control selectedAction = RooftopSkater.Control.Jump;
+        private Text sizeLabel;
+        private Button smaller;
+        private Button larger;
+        private readonly Outline[] selectionOutlines = new Outline[3];
 
         internal bool IsOpen => gameObject.activeSelf;
 
@@ -187,8 +243,17 @@ namespace StreetSkate
                 Close();
             });
 
+            CreateSizeControls();
             foreach (RooftopHoldButton control in controls)
-                AddDrag(handles[(int)control.Action].GetComponent<Image>(), control.Action);
+            {
+                Image handle = handles[(int)control.Action].GetComponent<Image>();
+                var outline = handle.gameObject.AddComponent<Outline>();
+                outline.effectColor = new Color32(255, 219, 135, 255);
+                outline.effectDistance = new Vector2(3f, -3f);
+                outline.enabled = false;
+                selectionOutlines[(int)control.Action] = outline;
+                AddDrag(handle, control.Action);
+            }
         }
 
         internal void Open()
@@ -198,6 +263,7 @@ namespace StreetSkate
             gameObject.SetActive(true);
             Canvas.ForceUpdateCanvases();
             UpdateFrame();
+            SelectAction(selectedAction);
             EventSystem.current?.SetSelectedGameObject(save.gameObject);
         }
 
@@ -211,11 +277,11 @@ namespace StreetSkate
 
         private void UpdateFrame()
         {
-            Rect safeArea = Screen.safeArea;
-            if (Screen.width > 0 && Screen.height > 0 && safeArea.width > 0 && safeArea.height > 0)
+            Rect safeArea = RooftopScreenLayout.SafeArea();
+            if (safeArea != lastSafeArea)
             {
-                frame.anchorMin = new Vector2(safeArea.xMin / Screen.width, safeArea.yMin / Screen.height);
-                frame.anchorMax = new Vector2(safeArea.xMax / Screen.width, safeArea.yMax / Screen.height);
+                frame.anchorMin = safeArea.min;
+                frame.anchorMax = safeArea.max;
             }
 
             Vector2 size = frame.rect.size;
@@ -224,7 +290,7 @@ namespace StreetSkate
             lastSize = size;
             lastSafeArea = safeArea;
             float scale = RooftopControlLayout.Scale(size);
-            float previewScale = scale / 1.5f;
+            float previewScale = scale / PreviewArtworkScale;
             header.localScale = Vector3.one * previewScale;
             if (previewMeter != null) previewMeter.localScale = Vector3.one * previewScale;
             RefreshHandles();
@@ -234,8 +300,69 @@ namespace StreetSkate
         {
             if (lastSize.x <= 0f || lastSize.y <= 0f) return;
 
+            layout.Resolve(lastSize);
             foreach (RooftopHoldButton control in source)
-                layout.Apply(handles[(int)control.Action], control.Action, lastSize);
+                layout.Apply(handles[(int)control.Action], control.Action, lastSize, PreviewArtworkScale);
+            UpdateSizeControls();
+        }
+
+        private void CreateSizeControls()
+        {
+            Text template = reset.GetComponentInChildren<Text>(true);
+            sizeLabel = Instantiate(template, header, false);
+            sizeLabel.name = "Button size label";
+            sizeLabel.raycastTarget = false;
+            sizeLabel.alignment = TextAnchor.MiddleCenter;
+            PlaceSizeControl(sizeLabel.rectTransform, 120f, 244f);
+
+            smaller = CreateSizeButton("-", 28f, -0.05f);
+            larger = CreateSizeButton("+", 376f, 0.05f);
+        }
+
+        private Button CreateSizeButton(string symbol, float x, float delta)
+        {
+            Button button = Instantiate(cancel, header, false);
+            button.name = $"Button size {symbol}";
+            button.onClick = new Button.ButtonClickedEvent();
+            button.GetComponentInChildren<Text>(true).text = symbol;
+            PlaceSizeControl((RectTransform)button.transform, x, 80f);
+            button.onClick.AddListener(() =>
+            {
+                if (lastSize.x <= 0f || lastSize.y <= 0f) return;
+
+                layout.Resize(selectedAction, delta, lastSize);
+                RefreshHandles();
+            });
+            return button;
+        }
+
+        private static void PlaceSizeControl(RectTransform rect, float x, float width)
+        {
+            rect.anchorMin = rect.anchorMax = rect.pivot = new Vector2(0f, 1f);
+            rect.anchoredPosition = new Vector2(x, -133f);
+            rect.sizeDelta = new Vector2(width, 64f);
+        }
+
+        private void SelectAction(RooftopSkater.Control action)
+        {
+            selectedAction = action;
+            for (int i = 0; i < selectionOutlines.Length; i++)
+                selectionOutlines[i].enabled = i == (int)action;
+            UpdateSizeControls();
+        }
+
+        private void UpdateSizeControls()
+        {
+            float size = layout.SizeOf(selectedAction);
+            string action = selectedAction switch
+            {
+                RooftopSkater.Control.Left => "刹车",
+                RooftopSkater.Control.Right => "加速",
+                _ => "跳跃"
+            };
+            sizeLabel.text = $"{action}  {Mathf.RoundToInt(size * 100f)}%";
+            smaller.interactable = size > RooftopControlLayout.MinSize;
+            larger.interactable = size < RooftopControlLayout.MaxSize;
         }
 
         private void AddDrag(Image handle, RooftopSkater.Control action)
@@ -245,6 +372,10 @@ namespace StreetSkate
             Vector2 grabOffset = Vector2.zero;
             int? pointer = null;
 
+            AddEvent(events, EventTriggerType.PointerDown, data =>
+            {
+                if (data.button == PointerEventData.InputButton.Left) SelectAction(action);
+            });
             AddEvent(events, EventTriggerType.BeginDrag, data =>
             {
                 if (pointer.HasValue || data.button != PointerEventData.InputButton.Left || !LocalPoint(data, out Vector2 point)) return;
@@ -260,7 +391,7 @@ namespace StreetSkate
                 Vector2 nearCorner = point + grabOffset - frame.rect.min;
                 var normalized = new Vector2(nearCorner.x / lastSize.x, nearCorner.y / lastSize.y);
                 if (layout.Move(action, normalized, lastSize))
-                    layout.Apply(handle.rectTransform, action, lastSize);
+                    layout.Apply(handle.rectTransform, action, lastSize, PreviewArtworkScale);
             });
             AddEvent(events, EventTriggerType.EndDrag, data =>
             {

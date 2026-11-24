@@ -14,6 +14,7 @@ namespace StreetSkate
         private float armedAt;
 
         public bool IsArmed { get; private set; }
+        internal bool CanTeachBackflip => eligibleFlight && !IsArmed;
         protected override SpriteRenderer EffectAnchor => signal;
 
         private void OnEnable()

@@ -16,6 +16,7 @@ namespace StreetSkate
         private float timeLeft;
 
         public bool IsOpen => timeLeft > 0f;
+        internal Vector2 TutorialPadStart => transform.position - Vector3.right * padHalfWidth;
         protected override SpriteRenderer EffectAnchor => switchArt;
 
         public override void ResetCycle()
