@@ -1,6 +1,7 @@
 using System;
 using UnityEngine;
 #if UNITY_WEBGL && !UNITY_EDITOR
+using System.Collections.Generic;
 using TapTapMiniGame;
 #endif
 
@@ -46,7 +47,7 @@ namespace StreetSkate
             get
             {
                 if (!string.IsNullOrWhiteSpace(AdUnitIdOverride)) return AdUnitIdOverride.Trim();
-                if (useTestAdUnitInDebug && Debug.isDebugBuild && !string.IsNullOrWhiteSpace(testAdUnitId))
+                if (useTestAdUnitInDebug && IsTestEnvironment && !string.IsNullOrWhiteSpace(testAdUnitId))
                     return testAdUnitId.Trim();
                 return string.IsNullOrWhiteSpace(adUnitId) ? string.Empty : adUnitId.Trim();
             }
@@ -54,6 +55,7 @@ namespace StreetSkate
 
         /// <summary>最近一次失败原因（含阶段），供 UI / 调试面板读取。</summary>
         public string LastError { get; private set; } = string.Empty;
+        public int LastErrorCode { get; private set; }
 
         /// <summary>宿主是否提供 createRewardedVideoAd 能力。</summary>
         public bool HostAdApiAvailable { get; private set; }
@@ -62,10 +64,26 @@ namespace StreetSkate
         public string LastStage { get; private set; } = "Idle";
 
 #if UNITY_WEBGL && !UNITY_EDITOR
+        private const int DiagnosticLogCapacity = 24;
+        private readonly Queue<string> diagnosticLog = new Queue<string>(DiagnosticLogCapacity);
         private TapRewardedVideoAd ad;
         private Request activeRequest;
         private bool adLoaded;
+        private bool initialLoadPending;
+        private string createdAdUnitId;
+        private string hostEnvironment;
 #endif
+
+        private bool IsTestEnvironment
+        {
+            get
+            {
+#if UNITY_WEBGL && !UNITY_EDITOR
+                if (!string.IsNullOrEmpty(hostEnvironment)) return hostEnvironment == "develop" || hostEnvironment == "trial";
+#endif
+                return Debug.isDebugBuild;
+            }
+        }
 
         private void Awake()
         {
@@ -108,36 +126,29 @@ namespace StreetSkate
             Log("Show", "收到检查点广告请求");
             try
             {
+                if (ad != null && createdAdUnitId != ActiveAdUnitId) DestroyAd();
                 if (ad == null && !CreateAd())
                 {
-                    Fail(request, HostAdApiAvailable
-                        ? "宿主未返回有效的广告实例（广告位未生效 / 未开启 / 未填充）。"
-                        : "当前宿主不支持 tap.createRewardedVideoAd：请在 TapTap App 内扫码打开测试包，勿用浏览器或普通 WebGL 包。");
+                    Fail(request, LastError);
                     return;
                 }
 
-                var requestedAd = ad;
-                request.ErrorHandler = error => FailSdk(request, request.ShowRequested ? "展示" : "加载", error);
                 request.CloseHandler = result => OnAdClosed(request, result);
-                requestedAd.OnClose(request.CloseHandler);
-                // 宿主主动发出的错误事件可能早于 Load 或 Show 的失败回调。
-                requestedAd.OnError(request.ErrorHandler);
-                if (activeRequest != request) return;
+                ad.OnClose(request.CloseHandler);
 
                 if (adLoaded)
                 {
                     Log("Load", "复用启动时预加载的广告素材");
                     ShowLoadedAd(request);
                 }
+                else if (initialLoadPending)
+                {
+                    request.AwaitingInitialLoad = true;
+                    Log("Load", "等待宿主正在进行的首次自动加载");
+                }
                 else
                 {
-                    requestedAd.Load(_ =>
-                    {
-                        if (activeRequest != request) return;
-                        adLoaded = true;
-                        Log("Load", "素材加载成功");
-                        ShowLoadedAd(request);
-                    }, error => FailSdk(request, "加载", error));
+                    LoadForRequest(request);
                 }
             }
             catch (Exception exception)
@@ -156,6 +167,7 @@ namespace StreetSkate
         private void FailNow(string message, Action<string> onFailure)
         {
             LastError = message;
+            LastErrorCode = 0;
             Log("Fail", message);
             onFailure?.Invoke(message);
         }
@@ -163,7 +175,16 @@ namespace StreetSkate
         private void Log(string stage, string message)
         {
             LastStage = stage;
-            Debug.Log($"[TapTap][Ad] stage={stage} unit={ActiveAdUnitId} platform={Application.platform} {message}", this);
+            string unit = ActiveAdUnitId;
+#if UNITY_WEBGL && !UNITY_EDITOR
+            unit = createdAdUnitId ?? unit;
+#endif
+            string entry = $"[TapTap][Ad] stage={stage} unit={unit} platform={Application.platform} {message}";
+            Debug.Log(entry, this);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (diagnosticLog.Count == DiagnosticLogCapacity) diagnosticLog.Dequeue();
+            diagnosticLog.Enqueue($"{Time.realtimeSinceStartup:0.000}s {entry}");
+#endif
         }
 
 #if UNITY_EDITOR
@@ -195,28 +216,30 @@ namespace StreetSkate
 #if UNITY_WEBGL && !UNITY_EDITOR
         private void Preload()
         {
+            if (ad != null) return;
+
             try
             {
-                if (ad == null && !CreateAd())
+                if (CreateAd())
                 {
-                    Log("Preload", "宿主不支持或广告位无效，跳过预热（点击时仍会重试）");
-                    return;
+                    Log("Preload", "等待宿主自动加载素材");
                 }
-
-                ad.Load(_ =>
+                else
                 {
-                    adLoaded = true;
-                    Log("Preload", "素材预加载成功");
-                }, error => Log("Preload", $"素材预加载失败（点击时重试）：{FormatError(error)}"));
+                    Log("Preload", LastError);
+                }
             }
             catch (Exception exception)
             {
+                DestroyAd();
                 Log("Preload", $"预加载异常（点击时重试）：{exception.Message}");
             }
         }
 
         private bool CreateAd()
         {
+            ReadHostEnvironment();
+
             bool supported;
             try
             {
@@ -230,12 +253,17 @@ namespace StreetSkate
 
             HostAdApiAvailable = supported;
             Log("CanIUse", $"createRewardedVideoAd={supported}");
-            if (!supported) return false;
+            if (!supported)
+            {
+                LastError = "当前宿主不支持激励视频广告，请在 TapTap App 内打开小游戏。";
+                return false;
+            }
 
             string unit = ActiveAdUnitId;
+            Log("Host", $"envVersion={hostEnvironment ?? "unknown"} 测试位已配置={!string.IsNullOrWhiteSpace(testAdUnitId)}");
             if (string.IsNullOrWhiteSpace(unit))
             {
-                Log("Create", "广告位 ID 为空，跳过创建");
+                LastError = "广告位 ID 为空。";
                 return false;
             }
 
@@ -246,26 +274,106 @@ namespace StreetSkate
             });
             if (createdAd == null || string.IsNullOrEmpty(createdAd.instanceId))
             {
-                Log("Create", "宿主返回空实例（instanceId 为空），广告位可能未生效");
+                LastError = "宿主未返回有效广告实例（instanceId 为空）。";
                 return false;
             }
 
             ad = createdAd;
+            createdAdUnitId = unit;
             adLoaded = false;
+            initialLoadPending = true;
+            createdAd.OnLoad(OnAdLoaded);
+            createdAd.OnError(OnAdError);
             Log("Create", $"实例创建成功 instanceId={createdAd.instanceId}");
             return true;
         }
 
-        private static string FormatError(TapADErrorResponse error)
+        private void ReadHostEnvironment()
         {
-            if (error == null) return "宿主未返回错误说明";
-            string code = error.errCode != 0 ? $"({error.errCode}) " : string.Empty;
-            return code + (string.IsNullOrEmpty(error.errMsg) ? "宿主未返回错误说明" : error.errMsg);
+            if (!string.IsNullOrEmpty(hostEnvironment)) return;
+
+            try
+            {
+                if (Tap.CanIUse("getAccountInfoSync"))
+                {
+                    hostEnvironment = Tap.GetAccountInfoSync()?.miniProgram?.envVersion;
+                }
+            }
+            catch (Exception exception)
+            {
+                Log("Host", $"读取小游戏版本类型失败：{exception.Message}");
+            }
         }
 
-        private void FailSdk(Request request, string phase, TapADErrorResponse error)
+        private void OnAdLoaded(TapADLoadResponse _)
         {
-            Fail(request, $"激励视频{phase}失败：{FormatError(error)}");
+            initialLoadPending = false;
+            adLoaded = true;
+            Log("OnLoad", "宿主素材已就绪");
+
+            var request = activeRequest;
+            if (request?.AwaitingInitialLoad == true)
+            {
+                request.AwaitingInitialLoad = false;
+                ShowLoadedAd(request);
+            }
+        }
+
+        private void OnAdError(TapADErrorResponse error)
+        {
+            initialLoadPending = false;
+            adLoaded = false;
+            LogSdkError("OnError", error?.errCode ?? 0, error?.errMsg);
+
+            var request = activeRequest;
+            if (request == null) return;
+
+            request.EventError = error;
+            if (request.AwaitingInitialLoad) FailSdk(request, "首次自动加载");
+        }
+
+        private static string FormatError(int errorCode, string errorMessage)
+        {
+            string code = errorCode != 0 ? $"({errorCode}) " : string.Empty;
+            return code + (string.IsNullOrEmpty(errorMessage) ? "宿主未返回错误说明" : errorMessage);
+        }
+
+        private void FailSdk(Request request, string phase, int errorCode = 0, string errorMessage = null)
+        {
+            if (errorCode == 0) errorCode = request.EventError?.errCode ?? 0;
+            if (string.IsNullOrEmpty(errorMessage)) errorMessage = request.EventError?.errMsg;
+            Fail(request, $"激励视频{phase}失败：{FormatError(errorCode, errorMessage)}", errorCode);
+        }
+
+        private void LogSdkError(string stage, int errorCode, string errorMessage)
+        {
+            Log(stage, $"errCode={errorCode} errMsg={errorMessage ?? "(空)"}");
+        }
+
+        private void LoadForRequest(Request request)
+        {
+            request.EventError = null;
+            request.Deadline = Time.realtimeSinceStartup + requestTimeoutSeconds;
+            try
+            {
+                Log("Load", "调用 Load()");
+                ad.Load(_ =>
+                {
+                    if (activeRequest != request) return;
+                    Log("Load", "素材加载成功");
+                    ShowLoadedAd(request);
+                }, error =>
+                {
+                    if (activeRequest != request) return;
+
+                    LogSdkError("LoadFail", error?.errCode ?? 0, error?.errMsg);
+                    FailSdk(request, "加载", error?.errCode ?? 0, error?.errMsg);
+                });
+            }
+            catch (Exception exception)
+            {
+                FailSdk(request, "加载", errorMessage: exception.Message);
+            }
         }
 
         private void Update()
@@ -273,7 +381,9 @@ namespace StreetSkate
             var request = activeRequest;
             if (request == null || request.ShowConfirmed || Time.realtimeSinceStartup < request.Deadline) return;
 
-            Fail(request, request.ShowRequested ? "激励视频展示超时（宿主未回调 onClose）。" : "激励视频加载超时（无填充或宿主未回调）。");
+            string phase = request.ShowRequested ? "展示" : "加载";
+            if (request.EventError == null) Fail(request, $"激励视频{phase}超时（宿主未回调）。");
+            else FailSdk(request, phase);
         }
 
         private void OnDisable() => ReleaseAd();
@@ -283,6 +393,8 @@ namespace StreetSkate
             if (activeRequest != request || request.ShowRequested) return;
 
             request.ShowRequested = true;
+            request.EventError = null;
+            adLoaded = false;
             request.Deadline = Time.realtimeSinceStartup + requestTimeoutSeconds;
             try
             {
@@ -296,14 +408,34 @@ namespace StreetSkate
                 Log("Show", "素材就绪，调用 Show()");
                 target.Show(_ =>
                 {
+                    if (activeRequest != request) return;
                     request.ShowConfirmed = true;
                     Log("Show", "宿主确认展示");
-                }, error => Fail(request, $"激励视频展示失败：{FormatError(error)}"));
+                }, error => OnAdShowFailed(request, error));
             }
             catch (Exception exception)
             {
                 Fail(request, $"展示激励视频异常：{exception.Message}");
             }
+        }
+
+        private void OnAdShowFailed(Request request, TapTextResponse error)
+        {
+            if (activeRequest != request) return;
+
+            LogSdkError("ShowFail", error?.errCode ?? 0, error?.errMsg);
+            int errorCode = error?.errCode ?? 0;
+            if (errorCode == 0) errorCode = request.EventError?.errCode ?? 0;
+            if (request.RetriedShow || errorCode != 0)
+            {
+                FailSdk(request, "展示", errorCode, error?.errMsg);
+                return;
+            }
+
+            Log("Show", $"首次展示失败，重新加载一次：{FormatError(error?.errCode ?? 0, error?.errMsg)}");
+            request.RetriedShow = true;
+            request.ShowRequested = false;
+            LoadForRequest(request);
         }
 
         private void OnAdClosed(Request request, TapRewardedVideoAdOnCloseResponse result)
@@ -314,7 +446,7 @@ namespace StreetSkate
             activeRequest = null;
             adLoaded = false;
             var closedAd = ad;
-            if (closedAd != null) DetachHandlers(closedAd, request);
+            if (closedAd != null) DetachCloseHandler(closedAd, request);
 
             bool completed = result != null && result.isEnded;
             Log("Close", $"isEnded={completed}（仅完整观看才发奖）");
@@ -322,32 +454,82 @@ namespace StreetSkate
             request.OnClosed?.Invoke(completed);
         }
 
-        private void Fail(Request request, string message)
+        private void Fail(Request request, string message, int errorCode = 0)
         {
             if (activeRequest != request) return;
 
-            string text = $"[推广位 {ActiveAdUnitId}] {message}";
+            string text = $"[推广位 {createdAdUnitId ?? ActiveAdUnitId}] {message}";
             LastError = text;
+            LastErrorCode = errorCode;
             Log("Fail", text);
 
             // 先使旧回调失效，再释放失败的实例，让下一次点击重新创建广告。
+            string report = IsTestEnvironment
+                ? $"[TapTap][Ad] envVersion={hostEnvironment ?? "unknown"} code={errorCode}\n{string.Join("\n", diagnosticLog)}"
+                : null;
             ReleaseAd();
             request.OnFailure?.Invoke(text);
+            if (report != null) ShowFailureDiagnostics(text, report);
+        }
+
+        private void ShowFailureDiagnostics(string message, string report)
+        {
+            try
+            {
+                Tap.ShowModal(new ShowModalOption
+                {
+                    title = "TapTap 广告诊断",
+                    content = message,
+                    showCancel = true,
+                    cancelText = "关闭",
+                    confirmText = "复制日志",
+                    success = result =>
+                    {
+                        if (!result.confirm) return;
+
+                        Tap.SetClipboardData(new SetClipboardDataOption
+                        {
+                            data = report,
+                            fail = error => Debug.LogWarning($"[TapTap][Ad] 复制诊断失败：{error.errMsg}", this)
+                        });
+                    },
+                    fail = error => Debug.LogWarning($"[TapTap][Ad] 诊断弹窗失败：{error.errMsg}", this)
+                });
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[TapTap][Ad] 打开诊断弹窗异常：{exception.Message}", this);
+            }
         }
 
         private void ReleaseAd()
         {
             var releasedRequest = activeRequest;
             activeRequest = null;
+            if (ad != null && releasedRequest != null) DetachCloseHandler(ad, releasedRequest);
+            DestroyAd();
+        }
+
+        private void DestroyAd()
+        {
             adLoaded = false;
+            initialLoadPending = false;
+            createdAdUnitId = null;
             var releasedAd = ad;
             ad = null;
             if (releasedAd == null) return;
 
             try
             {
-                if (releasedRequest != null) DetachHandlers(releasedAd, releasedRequest);
-                releasedAd.Destroy();
+                try
+                {
+                    releasedAd.OffLoad(OnAdLoaded);
+                    releasedAd.OffError(OnAdError);
+                }
+                finally
+                {
+                    releasedAd.Destroy();
+                }
             }
             catch (Exception exception)
             {
@@ -355,10 +537,18 @@ namespace StreetSkate
             }
         }
 
-        private static void DetachHandlers(TapRewardedVideoAd instance, Request request)
+        private void DetachCloseHandler(TapRewardedVideoAd instance, Request request)
         {
-            if (request.ErrorHandler != null) instance.OffError(request.ErrorHandler);
-            if (request.CloseHandler != null) instance.OffClose(request.CloseHandler);
+            if (request.CloseHandler == null) return;
+
+            try
+            {
+                instance.OffClose(request.CloseHandler);
+            }
+            catch (Exception exception)
+            {
+                Debug.LogWarning($"[TapTap][Ad] stage=Release 移除广告关闭回调失败：{exception.Message}", this);
+            }
         }
 
         private sealed class Request
@@ -366,11 +556,13 @@ namespace StreetSkate
             public readonly Action OnReward;
             public readonly Action<string> OnFailure;
             public readonly Action<bool> OnClosed;
-            public Action<TapADErrorResponse> ErrorHandler;
             public Action<TapRewardedVideoAdOnCloseResponse> CloseHandler;
-            public readonly float Deadline;
+            public TapADErrorResponse EventError;
+            public float Deadline;
+            public bool AwaitingInitialLoad;
             public bool ShowRequested;
             public bool ShowConfirmed;
+            public bool RetriedShow;
 
             public Request(Action onReward, Action<string> onFailure, Action<bool> onClosed, float timeoutSeconds)
             {

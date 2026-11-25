@@ -15,6 +15,8 @@ namespace StreetSkate
         internal const float MinSupportedAspect = 4f / 3f;   // 偏方屏 / 老设备
         internal const float MaxSupportedAspect = 2.4f;      // 20:9 以上的长屏
 
+        internal static bool UseLargerControls => Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
+
         internal static Rect SafeArea(Rect area, Vector2 screen)
         {
             if (!(screen.x > 0f && screen.y > 0f)) return new Rect(0f, 0f, 1f, 1f);
@@ -37,6 +39,43 @@ namespace StreetSkate
         {
             if (design.x <= 0f || design.y <= 0f) return 1f;
             return Mathf.Max(available.x / design.x, available.y / design.y);
+        }
+
+        internal static void Stretch(RectTransform rect)
+        {
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        internal static void StretchOverSafeFrame(RectTransform rect, Rect safeArea)
+        {
+            Vector2 inverseSize = new Vector2(1f / safeArea.width, 1f / safeArea.height);
+            rect.anchorMin = Vector2.Scale(-safeArea.min, inverseSize);
+            rect.anchorMax = Vector2.Scale(Vector2.one - safeArea.min, inverseSize);
+            rect.offsetMin = Vector2.zero;
+            rect.offsetMax = Vector2.zero;
+        }
+
+        internal static void FitCard(RectTransform card, Rect safeArea, Vector2 canvasSize, float preferredScale)
+        {
+            if (card == null) return;
+
+            Vector2 available = Vector2.Scale(canvasSize, safeArea.size) * 0.94f;
+            float scale = Mathf.Min(preferredScale, FitScale(available, card.rect.size));
+            card.anchorMin = safeArea.center;
+            card.anchorMax = safeArea.center;
+            card.anchoredPosition = Vector2.zero;
+            card.localScale = Vector3.one * scale;
+        }
+
+        internal static void SetWebFont(Text label, Font font)
+        {
+            label.font = font;
+            // 该中文字体本身笔画较粗，合成粗体会让小字号的笔画粘连。
+            if (label.fontStyle == FontStyle.Bold) label.fontStyle = FontStyle.Normal;
+            if (label.fontStyle == FontStyle.BoldAndItalic) label.fontStyle = FontStyle.Italic;
         }
 
         /// <summary>

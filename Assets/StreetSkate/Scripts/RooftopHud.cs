@@ -57,6 +57,7 @@ namespace StreetSkate
         private int displayedScore = -1;
         private int displayedChain = -1;
         private Rect lastSafeArea;
+        private Vector2 lastCanvasSize;
         private int guardWidth = -1;
         private int guardHeight = -1;
         private RooftopCampaign campaign;
@@ -79,7 +80,7 @@ namespace StreetSkate
             if (Application.platform != RuntimePlatform.WebGLPlayer || webChineseFont == null) return;
 
             foreach (Text label in GetComponentsInChildren<Text>(true))
-                label.font = webChineseFont;
+                RooftopScreenLayout.SetWebFont(label, webChineseFont);
         }
 
         public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index)
@@ -142,11 +143,25 @@ namespace StreetSkate
             if (safeFrame == null) return;
 
             Rect area = RooftopScreenLayout.SafeArea();
-            if (area != lastSafeArea)
+            bool areaChanged = area != lastSafeArea;
+            if (areaChanged)
             {
                 lastSafeArea = area;
                 safeFrame.anchorMin = area.min;
                 safeFrame.anchorMax = area.max;
+
+                // 遮罩覆盖整个画布，卡片和触控区域仍服从安全区。
+                if (mapPanel != null) RooftopScreenLayout.StretchOverSafeFrame((RectTransform)mapPanel.transform, area);
+                if (resultPanel != null) RooftopScreenLayout.StretchOverSafeFrame((RectTransform)resultPanel.transform, area);
+            }
+
+            Vector2 canvasSize = ((RectTransform)safeFrame.parent).rect.size;
+            if (canvasSize.x > 0f && canvasSize.y > 0f && (areaChanged || canvasSize != lastCanvasSize))
+            {
+                lastCanvasSize = canvasSize;
+                bool largerControls = RooftopScreenLayout.UseLargerControls;
+                RooftopScreenLayout.FitCard(mapCard, area, canvasSize, largerControls ? 1.16f : 1f);
+                RooftopScreenLayout.FitCard(resultCard, area, canvasSize, largerControls ? 1.28f : 1f);
             }
 
             if (safeFrame.rect.size != gameplayFrameSize) RefreshGameplayLayout();
@@ -343,7 +358,7 @@ namespace StreetSkate
 
             mapPanel.SetActive(open);
             mapMotion?.Kill();
-            if (open) mapMotion = RooftopUiMotion.Reveal(mapPanel, mapCard);
+            if (open) mapMotion = RooftopUiMotion.Reveal(mapPanel);
             bool showGameplay = !open && !resultPanel.activeSelf;
             SetGameplayPanelsVisible(showGameplay);
             if (touchControls != null) touchControls.SetActive(showGameplay);
@@ -400,7 +415,7 @@ namespace StreetSkate
             UpdateCharge(false, 0f);
             resultPanel.SetActive(true);
             resultMotion?.Kill();
-            resultMotion = RooftopUiMotion.Reveal(resultPanel, resultCard);
+            resultMotion = RooftopUiMotion.Reveal(resultPanel);
         }
 
         internal void SetRetryLabel(string text, bool interactable = true)

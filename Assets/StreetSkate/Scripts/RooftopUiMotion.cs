@@ -5,7 +5,7 @@ namespace StreetSkate
 {
     internal static class RooftopUiMotion
     {
-        internal static Sequence Reveal(GameObject overlay, RectTransform card)
+        internal static Sequence Reveal(GameObject overlay)
         {
             if (!Application.isPlaying) return null;
 
@@ -13,16 +13,9 @@ namespace StreetSkate
             group.alpha = 0.65f;
             Sequence reveal = DOTween.Sequence().SetUpdate(true);
             reveal.Join(group.DOFade(1f, 0.22f).SetEase(Ease.OutQuad));
-            if (card != null)
-            {
-                card.localScale = Vector3.one * 0.965f;
-                reveal.Join(card.DOScale(1f, 0.32f).SetEase(Ease.OutCubic));
-            }
-
             reveal.OnKill(() =>
             {
                 if (group != null) group.alpha = 1f;
-                if (card != null) card.localScale = Vector3.one;
             });
             return reveal;
         }

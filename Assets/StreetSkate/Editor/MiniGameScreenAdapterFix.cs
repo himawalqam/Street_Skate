@@ -1,6 +1,7 @@
 #if UNITY_EDITOR
-using System;
 using System.IO;
+using System.Reflection;
+using minihost.editor;
 using UnityEditor;
 using UnityEngine;
 
@@ -14,136 +15,102 @@ namespace StreetSkate.Editor
     /// 宿主插件随后又把 canvas.style 设成竖屏物理尺寸，导致横屏游戏的整帧被
     /// 非等比拉伸 —— 表现就是「UI 全部被压扁、分辨率异常」。
     ///
-    /// 本工具在每次打开编辑器时检查产物并自动写回修复版，重新构建后不会失效；
-    /// 也可从菜单 Street Skate/MiniGame/Fix Screen Adapter 手动执行。
+    /// 在 TapTap 转换完成、生成 ZIP 前写入修复版。
     /// </summary>
     internal static class MiniGameScreenAdapterFix
     {
         private const string ConfigPath = "Assets/TapTapMiniGame/Editor/MiniGameConfig.asset";
-        private const string FallbackDst = "E:/PrivateFile/OutPutFile/Sreet_Skate";
-        private const string RelativePath = "minigame/plugins/screen-adapter.js";
         private const string Marker = "[StreetSkate][ScreenAdapter]";
         private const string MenuPath = "Street Skate/MiniGame/Fix Screen Adapter";
+        // SDK 的后处理回调没有参数，从转换器读取本次导出的配置（含自定义输出目录）。
+        private static readonly FieldInfo ExportConfig = typeof(TJConvertCore).GetField("config", BindingFlags.Static | BindingFlags.NonPublic);
 
         [MenuItem(MenuPath)]
-        private static void ApplyFromMenu() => Apply(true);
+        private static void ApplyFromMenu()
+        {
+            var config = AssetDatabase.LoadAssetAtPath<TJEditorScriptObject>(ConfigPath);
+            if (config == null || string.IsNullOrWhiteSpace(config.ProjectConf.DST)) return;
+            Apply(config.ProjectConf.DST);
+            Debug.Log("[StreetSkate][UI] 此菜单仅检查解包目录。要更新 ZIP，请重新生成 TapTap 小游戏。");
+        }
 
         [InitializeOnLoadMethod]
-        private static void AutoApply()
+        private static void RegisterExportHook()
         {
-            EditorApplication.delayCall += () => { Apply(false); };
+            TJConvertCore.RegisterPostProcessHandler(ApplyToExport);
         }
 
-        private static bool Apply(bool verbose)
+        private static void ApplyToExport()
         {
-            string path = Path.Combine(ResolveDst(), RelativePath);
+            if (!(ExportConfig?.GetValue(null) is TJEditorScriptObject config))
+            {
+                Debug.LogWarning("[StreetSkate][UI] TapTap 转换器未提供当前导出配置，无法更新屏幕适配脚本。");
+                return;
+            }
+
+            if (config.CompileOptions.autoAdaptScreen) Apply(config.ProjectConf.DST);
+        }
+
+        private static void Apply(string outputDirectory)
+        {
+            string path = Path.Combine(outputDirectory, TJConvertCore.miniGameDir, "plugins", "screen-adapter.js");
             if (!File.Exists(path))
             {
-                if (verbose)
-                {
-                    Debug.LogWarning($"[StreetSkate][UI] 未找到小游戏产物 {path}；请先用 TapTap 小游戏工具构建一次。");
-                }
-                return false;
+                Debug.LogWarning($"[StreetSkate][UI] 未找到小游戏屏幕适配脚本：{path}");
+                return;
             }
 
-            string current = File.ReadAllText(path);
-            if (current.Contains(Marker))
-            {
-                if (verbose) Debug.Log($"[StreetSkate][UI] 屏幕适配产物已是修复版：{path}");
-                return true;
-            }
-
-            string backup = path + ".bak";
-            if (!File.Exists(backup)) File.Copy(path, backup);
+            if (File.ReadAllText(path) == AdaptedScript) return;
             File.WriteAllText(path, AdaptedScript);
-            Debug.Log($"[StreetSkate][UI] 已修复小游戏屏幕适配产物：{path}（原文件备份为 {Path.GetFileName(backup)}）");
-            return true;
+            Debug.Log($"{Marker} 已修复导出的屏幕适配脚本：{path}");
         }
 
-        private static string ResolveDst()
-        {
-            try
-            {
-                ScriptableObject config = AssetDatabase.LoadAssetAtPath<ScriptableObject>(ConfigPath);
-                if (config != null)
-                {
-                    var serialized = new SerializedObject(config);
-                    string dst = serialized.FindProperty("ProjectConf")?.FindPropertyRelative("DST")?.stringValue;
-                    if (!string.IsNullOrWhiteSpace(dst)) return dst.Replace('\\', '/');
-                }
-            }
-            catch (Exception exception)
-            {
-                Debug.LogWarning($"[StreetSkate][UI] 读取 MiniGameConfig 失败，使用默认输出目录：{exception.Message}");
-            }
-
-            return FallbackDst;
-        }
-
-        private const string AdaptedScript = @"/* [StreetSkate][ScreenAdapter]
-   横屏 16:9 画布守卫：统一窗口逻辑尺寸、修正 canvas CSS 宽高比。
-   由 MiniGameScreenAdapterFix 自动写入，请勿手工删除本标记。 */
+        private const string AdaptedScript = @"/* [StreetSkate][ScreenAdapter] TapTap 横屏窗口尺寸适配 */
 (function () {
-  var TAG = ""[StreetSkate][ScreenAdapter]"";
+  if (typeof tj === ""undefined"") return;
 
-  function pickCanvas() {
-    try { if (typeof canvas !== ""undefined"" && canvas) return canvas; } catch (e) {}
-    try { if (typeof GameGlobal !== ""undefined"" && GameGlobal.canvas) return GameGlobal.canvas; } catch (e) {}
-    return null;
+  function sync(info) {
+    if (!info || typeof window === ""undefined"") return;
+    var w = info.windowWidth;
+    var h = info.windowHeight;
+    if (!(w > 0 && h > 0)) {
+      w = info.screenWidth;
+      h = info.screenHeight;
+    }
+    if (!(w > 0 && h > 0)) return;
+    // 旧宿主可能在横屏时暂时返回竖屏尺寸。
+    var width = Math.max(w, h);
+    var height = Math.min(w, h);
+    window.innerWidth = width;
+    window.innerHeight = height;
+
+    var c = typeof canvas !== ""undefined"" ? canvas : null;
+    if (!c || !c.style || !(c.width > 0 && c.height > 0)) return;
+    // 等渲染缓冲区匹配后再更新显示尺寸，避免把未完成 resize 的帧拉伸。
+    if (Math.abs(c.width / c.height / (width / height) - 1) > 0.01) return;
+    c.style.width = width + ""px"";
+    c.style.height = height + ""px"";
   }
 
-  function windowSize() {
+  function syncWindow() {
     try {
-      if (typeof tj === ""undefined"") return null;
       var info = tj.getWindowInfo ? tj.getWindowInfo() : tj.getSystemInfoSync();
-      var w = info.windowWidth || info.screenWidth;
-      var h = info.windowHeight || info.screenHeight;
-      var dpr = info.pixelRatio || info.devicePixelRatio || 1;
-      if (!(w > 0 && h > 0)) return null;
-      // game.json 为 landscape；宿主若仍返回竖屏物理尺寸则交换，避免整帧被压扁。
-      if (w < h) { var t = w; w = h; h = t; }
-      return { w: w, h: h, dpr: dpr };
-    } catch (e) { return null; }
+      sync(info);
+    } catch (error) {
+      console.warn(""[StreetSkate][ScreenAdapter] "" + error);
+    }
   }
 
-  var lastLog = """";
-  function sync(reason) {
-    var s = windowSize();
-    if (!s) return;
-    try { window.innerWidth = s.w; window.innerHeight = s.h; } catch (e) {}
-    var c = pickCanvas();
-    var styleW = s.w + ""px"", styleH = s.h + ""px"";
-    // 宿主 UnityPlugin 之后可能重设 style；这里以低频守卫把 CSS 尺寸拉回窗口真实比例。
-    if (c && c.style && (c.style.width !== styleW || c.style.height !== styleH)) {
-      c.style.width = styleW;
-      c.style.height = styleH;
-    }
-    var msg = TAG + "" "" + reason + "" window="" + s.w + ""x"" + s.h + "" dpr="" + s.dpr +
-      "" buffer="" + (c ? c.width + ""x"" + c.height : ""n/a"") +
-      "" css="" + (c && c.style ? c.style.width + ""x"" + c.style.height : ""n/a"");
-    if (msg !== lastLog) { console.log(msg); lastLog = msg; }
-  }
-
-  try {
-    if (typeof tj !== ""undefined"") {
-      tj.onWindowResize && tj.onWindowResize(function (res) {
-        if (res && res.windowWidth > 0 && res.windowHeight > 0) {
-          var w = res.windowWidth, h = res.windowHeight;
-          if (w < h) { var t = w; w = h; h = t; }
-          try { window.innerWidth = w; window.innerHeight = h; } catch (e) {}
-        }
-        sync(""resize"");
-      });
-      tj.onDeviceOrientationChange && tj.onDeviceOrientationChange(function () { sync(""orientation""); });
-    }
-  } catch (e) { console.warn(TAG + "" register failed: "" + e); }
-
-  sync(""boot"");
-  // weapp-adapter / UnityPlugin 在 game.js 中随后加载，会覆盖 innerWidth / canvas.style。
-  [0, 50, 200, 500, 1500].forEach(function (delay) {
-    setTimeout(function () { sync(""boot+"" + delay); }, delay);
+  if (tj.onWindowResize) tj.onWindowResize(function (size) {
+    sync(size);
+    setTimeout(function () { sync(size); }, 0);
   });
-  setInterval(function () { sync(""guard""); }, 1000);
+  if (tj.onDeviceOrientationChange) tj.onDeviceOrientationChange(function () {
+    syncWindow();
+    setTimeout(syncWindow, 100);
+  });
+  // 先让随后加载的 weapp-adapter 建好窗口对象。
+  setTimeout(syncWindow, 0);
 })();
 ";
     }

@@ -76,7 +76,11 @@ namespace StreetSkate
             PlayerPrefs.Save();
         }
 
-        internal static float Scale(Vector2 frame) => RooftopScreenLayout.FitScale(frame, ReferenceSize);
+        internal static float Scale(Vector2 frame)
+        {
+            float scale = RooftopScreenLayout.FitScale(frame, ReferenceSize);
+            return RooftopScreenLayout.UseLargerControls ? scale * 1.16f : scale;
+        }
 
         internal float SizeOf(RooftopSkater.Control action) => scales[(int)action];
 
@@ -259,6 +263,7 @@ namespace StreetSkate
         internal void Open()
         {
             layout = new RooftopControlLayout(source, sourceMeter);
+            lastSize = Vector2.zero;
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
             Canvas.ForceUpdateCanvases();

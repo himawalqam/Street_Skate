@@ -45,6 +45,10 @@ namespace StreetSkate
         private Sequence screenMotion;
         private RectTransform designFrame;
         private RectTransform canvasFrame;
+        private RectTransform levelsCard;
+        private RectTransform settingsCard;
+        private RectTransform exitCard;
+        private RectTransform confirmationCard;
         private Vector2 lastCanvasSize;
         private Rect lastSafeArea;
         private int guardWidth = -1;
@@ -59,7 +63,7 @@ namespace StreetSkate
             if (Application.platform == RuntimePlatform.WebGLPlayer && webChineseFont != null)
             {
                 foreach (Text label in GetComponentsInChildren<Text>(true))
-                    label.font = webChineseFont;
+                    RooftopScreenLayout.SetWebFont(label, webChineseFont);
             }
 
             designFrame = home.transform.parent as RectTransform;
@@ -73,9 +77,33 @@ namespace StreetSkate
                 if (screenBackdrop.TryGetComponent(out Image backdrop)) backdrop.raycastTarget = false;
             }
 
+            levelsCard = PrepareOverlay(levels, canvasFrame);
+            settingsCard = PrepareOverlay(settings, canvasFrame);
+            exitCard = PrepareOverlay(exitScreen, canvasFrame);
+            confirmationCard = PrepareOverlay(levelConfirmation, (RectTransform)levels.transform);
+            if (RooftopScreenLayout.UseLargerControls && menuStack != null)
+            {
+                Vector2 pivot = Vector2.one * 0.5f;
+                menuStack.anchoredPosition += Vector2.Scale(menuStack.rect.size, pivot - menuStack.pivot);
+                menuStack.pivot = pivot;
+                menuStack.localScale = Vector3.one * 1.10f;
+            }
+
             BuildLevelList();
             RefreshAudio();
             BindControlLayoutSettings();
+        }
+
+        private static RectTransform PrepareOverlay(GameObject overlay, RectTransform parent)
+        {
+            var rect = (RectTransform)overlay.transform;
+            if (rect.parent != parent) rect.SetParent(parent, false);
+            RooftopScreenLayout.Stretch(rect);
+
+            // 场景里第一项是卡片，其余是列表模板或二级遮罩。
+            var card = (RectTransform)rect.GetChild(0);
+            card.pivot = Vector2.one * 0.5f;
+            return card;
         }
 
         private void Start()
@@ -98,6 +126,7 @@ namespace StreetSkate
             }
 
             Vector2 canvasSize = canvasFrame.rect.size;
+            if (canvasSize.x <= 0f || canvasSize.y <= 0f) return;
             Rect safeArea = RooftopScreenLayout.SafeArea();
             if (canvasSize == lastCanvasSize && safeArea == lastSafeArea) return;
 
@@ -109,11 +138,16 @@ namespace StreetSkate
                 screenBackdrop.localScale = Vector3.one * RooftopScreenLayout.CoverScale(canvasSize, screenBackdrop.rect.size);
 
             Vector2 safeSize = Vector2.Scale(canvasSize, safeArea.size);
-            // CanvasScaler(Expand) 已完成等比缩放；这里只针对安全区做额外收缩，
-            // 且禁止放大，避免两层缩放叠加把首页 UI 缩得过小。
             float safetyScale = Mathf.Min(1f, RooftopScreenLayout.FitScale(safeSize, designFrame.rect.size));
             designFrame.localScale = Vector3.one * safetyScale;
             designFrame.anchoredPosition = Vector2.Scale(canvasSize, safeArea.center - Vector2.one * 0.5f);
+
+            bool largerControls = RooftopScreenLayout.UseLargerControls;
+            float dialogScale = largerControls ? 1.25f : 1f;
+            RooftopScreenLayout.FitCard(levelsCard, safeArea, canvasSize, largerControls ? 1.15f : 1f);
+            RooftopScreenLayout.FitCard(settingsCard, safeArea, canvasSize, dialogScale);
+            RooftopScreenLayout.FitCard(exitCard, safeArea, canvasSize, dialogScale);
+            RooftopScreenLayout.FitCard(confirmationCard, safeArea, canvasSize, dialogScale);
         }
 
         private void Update()
@@ -309,7 +343,7 @@ namespace StreetSkate
             if (active == home)
                 AnimateHome();
             else
-                screenMotion = RooftopUiMotion.Reveal(active, active.transform.GetChild(0) as RectTransform);
+                screenMotion = RooftopUiMotion.Reveal(active);
         }
 
         private void AnimateHome()

@@ -414,8 +414,8 @@ namespace StreetSkate
                     if (!FinishCheckpointAdRequest(requestId)) return;
 
                     Debug.LogWarning($"[TapTap][Ad] 检查点广告失败：{error}", this);
-                    // 真机扫码时 HUD 直接给出失败类别，完整错误留在 vConsole / DevTools 日志里。
-                    hud.SetRetryLabel(ShortAdFailure(error));
+                    int errorCode = RewardedVideoManager.Instance?.LastErrorCode ?? 0;
+                    hud.SetRetryLabel(ShortAdFailure(error, errorCode));
                 },
                 completed =>
                 {
@@ -426,11 +426,24 @@ namespace StreetSkate
                 });
         }
 
-        /// <summary>把冗长的宿主错误压缩成 HUD 可显示的短原因，完整信息仍写日志。</summary>
-        private static string ShortAdFailure(string error)
+        private static string ShortAdFailure(string error, int errorCode)
         {
+            switch (errorCode)
+            {
+                case 1000: return "广告服务异常 · 重试";
+                case 1001: return "广告参数有误 · 重试";
+                case 1002: return "广告位无效 · 重试";
+                case 1003: return "广告服务异常 · 重试";
+                case 1004: return "暂无广告 · 重试";
+                case 1005: return "广告位审核中 · 重试";
+                case 1006: return "广告位审核未通过";
+                case 1007: return "广告能力受限";
+                case 1008: return "广告位已关闭";
+            }
+
+            if (errorCode != 0) return $"广告错误 {errorCode} · 重试";
             if (string.IsNullOrEmpty(error)) return "广告不可用 · 重试";
-            if (error.Contains("宿主不支持") || error.Contains("不是 TapTap") || error.Contains("无法创建"))
+            if (error.Contains("宿主不支持") || error.Contains("不是 TapTap"))
                 return "宿主不支持 · 重试";
             if (error.Contains("广告位未生效") || error.Contains("instanceId") || error.Contains("广告位 ID"))
                 return "广告位未生效 · 重试";
@@ -438,6 +451,8 @@ namespace StreetSkate
             if (error.Contains("网络")) return "网络异常 · 重试";
             if (error.Contains("填充") || error.Contains("库存") || error.Contains("暂无"))
                 return "暂无填充 · 重试";
+            if (error.Contains("展示失败") || error.Contains("展示激励视频异常")) return "广告展示失败 · 重试";
+            if (error.Contains("加载失败") || error.Contains("加载激励视频异常")) return "广告加载失败 · 重试";
             return "广告不可用 · 重试";
         }
 
