@@ -37,6 +37,7 @@ namespace StreetSkate
         [SerializeField] private Button controlLayoutButton;
         [SerializeField] private RooftopControlLayoutEditor controlLayoutEditor;
         [SerializeField] private RectTransform screenBackdrop;
+        [SerializeField] private RectTransform foregroundBase;
         [SerializeField] private Font webChineseFont;
 
         private bool loading;
@@ -45,21 +46,16 @@ namespace StreetSkate
         private Sequence screenMotion;
         private RectTransform designFrame;
         private RectTransform canvasFrame;
+        private Vector2 backdropArtworkSize;
         private RectTransform levelsCard;
         private RectTransform settingsCard;
         private RectTransform exitCard;
         private RectTransform confirmationCard;
         private Vector2 lastCanvasSize;
         private Rect lastSafeArea;
-        private int guardWidth = -1;
-        private int guardHeight = -1;
 
         private void Awake()
         {
-            // 首页 Canvas 是 ScreenSpaceCamera，与局内 HUD 走同一套等比缩放口径。
-            RooftopScreenLayout.ConfigureAllScalers();
-            RooftopScreenLayout.LogDiagnostics("RooftopHome.Awake");
-
             if (Application.platform == RuntimePlatform.WebGLPlayer && webChineseFont != null)
             {
                 foreach (Text label in GetComponentsInChildren<Text>(true))
@@ -70,25 +66,16 @@ namespace StreetSkate
             canvasFrame = designFrame.parent as RectTransform;
             if (screenBackdrop != null)
             {
+                if (screenBackdrop.TryGetComponent(out Image image) && image.sprite != null)
+                    backdropArtworkSize = image.sprite.rect.size;
                 screenBackdrop.SetParent(canvasFrame, false);
                 screenBackdrop.SetAsFirstSibling();
-                screenBackdrop.anchorMin = screenBackdrop.anchorMax = screenBackdrop.pivot = Vector2.one * 0.5f;
-                screenBackdrop.anchoredPosition = Vector2.zero;
-                if (screenBackdrop.TryGetComponent(out Image backdrop)) backdrop.raycastTarget = false;
             }
 
             levelsCard = PrepareOverlay(levels, canvasFrame);
             settingsCard = PrepareOverlay(settings, canvasFrame);
             exitCard = PrepareOverlay(exitScreen, canvasFrame);
             confirmationCard = PrepareOverlay(levelConfirmation, (RectTransform)levels.transform);
-            if (RooftopScreenLayout.UseLargerControls && menuStack != null)
-            {
-                Vector2 pivot = Vector2.one * 0.5f;
-                menuStack.anchoredPosition += Vector2.Scale(menuStack.rect.size, pivot - menuStack.pivot);
-                menuStack.pivot = pivot;
-                menuStack.localScale = Vector3.one * 1.10f;
-            }
-
             BuildLevelList();
             RefreshAudio();
             BindControlLayoutSettings();
@@ -117,14 +104,6 @@ namespace StreetSkate
 
         private void LateUpdate()
         {
-            if (Screen.width != guardWidth || Screen.height != guardHeight)
-            {
-                guardWidth = Screen.width;
-                guardHeight = Screen.height;
-                RooftopScreenLayout.ConfigureAllScalers();
-                RooftopScreenLayout.LogDiagnostics("RooftopHome.LateUpdate");
-            }
-
             Vector2 canvasSize = canvasFrame.rect.size;
             if (canvasSize.x <= 0f || canvasSize.y <= 0f) return;
             Rect safeArea = RooftopScreenLayout.SafeArea();
@@ -132,22 +111,39 @@ namespace StreetSkate
 
             lastCanvasSize = canvasSize;
             lastSafeArea = safeArea;
+            ApplyLayout(canvasSize, safeArea, RooftopScreenLayout.UseLargerControls);
+        }
 
-            // 背景铺满 Canvas，菜单保留原比例并置于安全区。
+        private void ApplyLayout(Vector2 canvasSize, Rect safeArea, bool largerControls)
+        {
             if (screenBackdrop != null)
-                screenBackdrop.localScale = Vector3.one * RooftopScreenLayout.CoverScale(canvasSize, screenBackdrop.rect.size);
+                RooftopScreenLayout.CoverArtwork(screenBackdrop, backdropArtworkSize, canvasSize);
 
             Vector2 safeSize = Vector2.Scale(canvasSize, safeArea.size);
             float safetyScale = Mathf.Min(1f, RooftopScreenLayout.FitScale(safeSize, designFrame.rect.size));
             designFrame.localScale = Vector3.one * safetyScale;
             designFrame.anchoredPosition = Vector2.Scale(canvasSize, safeArea.center - Vector2.one * 0.5f);
+            FitForegroundBase();
 
-            bool largerControls = RooftopScreenLayout.UseLargerControls;
             float dialogScale = largerControls ? 1.25f : 1f;
             RooftopScreenLayout.FitCard(levelsCard, safeArea, canvasSize, largerControls ? 1.15f : 1f);
             RooftopScreenLayout.FitCard(settingsCard, safeArea, canvasSize, dialogScale);
             RooftopScreenLayout.FitCard(exitCard, safeArea, canvasSize, dialogScale);
             RooftopScreenLayout.FitCard(confirmationCard, safeArea, canvasSize, dialogScale);
+        }
+
+        private void FitForegroundBase()
+        {
+            if (foregroundBase == null) return;
+
+            var menu = (RectTransform)foregroundBase.parent;
+            Rect viewport = canvasFrame.rect;
+            Vector3 bottomLeft = menu.InverseTransformPoint(canvasFrame.TransformPoint(viewport.min));
+            Vector3 bottomRight = menu.InverseTransformPoint(canvasFrame.TransformPoint(new Vector2(viewport.xMax, viewport.yMin)));
+            // 延伸栏杆下方的纯色底座，栏杆和人物仍跟随首页设计框。
+            Vector2 top = foregroundBase.offsetMax;
+            foregroundBase.offsetMin = (Vector2)bottomLeft - menu.rect.min;
+            foregroundBase.offsetMax = new Vector2(bottomRight.x - menu.rect.xMax, top.y);
         }
 
         private void Update()

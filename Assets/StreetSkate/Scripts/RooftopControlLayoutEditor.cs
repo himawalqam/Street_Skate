@@ -209,6 +209,7 @@ namespace StreetSkate
 
         [SerializeField] private RectTransform frame;
         [SerializeField] private RectTransform header;
+        [SerializeField] private Image backdrop;
         [SerializeField] private RectTransform[] handles;
         [SerializeField] private RectTransform previewMeter;
         [SerializeField] private Button reset;
@@ -221,6 +222,7 @@ namespace StreetSkate
         private Action onClosed;
         private Action resetDrags;
         private Vector2 lastSize;
+        private Vector2 lastViewportSize;
         private Rect lastSafeArea;
         private RooftopSkater.Control selectedAction = RooftopSkater.Control.Jump;
         private Text sizeLabel;
@@ -251,6 +253,12 @@ namespace StreetSkate
             foreach (RooftopHoldButton control in controls)
             {
                 Image handle = handles[(int)control.Action].GetComponent<Image>();
+                Image artwork = control.GetComponent<Image>();
+                handle.sprite = artwork.sprite;
+                handle.type = artwork.type;
+                handle.preserveAspect = artwork.preserveAspect;
+                handle.pixelsPerUnitMultiplier = artwork.pixelsPerUnitMultiplier / PreviewArtworkScale;
+
                 var outline = handle.gameObject.AddComponent<Outline>();
                 outline.effectColor = new Color32(255, 219, 135, 255);
                 outline.effectDistance = new Vector2(3f, -3f);
@@ -267,7 +275,7 @@ namespace StreetSkate
             transform.SetAsLastSibling();
             gameObject.SetActive(true);
             Canvas.ForceUpdateCanvases();
-            UpdateFrame();
+            UpdateFrame(RooftopScreenLayout.SafeArea());
             SelectAction(selectedAction);
             EventSystem.current?.SetSelectedGameObject(save.gameObject);
         }
@@ -278,11 +286,18 @@ namespace StreetSkate
             onClosed?.Invoke();
         }
 
-        private void LateUpdate() => UpdateFrame();
+        private void LateUpdate() => UpdateFrame(RooftopScreenLayout.SafeArea());
 
-        private void UpdateFrame()
+        private void UpdateFrame(Rect safeArea)
         {
-            Rect safeArea = RooftopScreenLayout.SafeArea();
+            Vector2 viewportSize = ((RectTransform)transform).rect.size;
+            if (viewportSize != lastViewportSize)
+            {
+                lastViewportSize = viewportSize;
+                if (backdrop != null && backdrop.sprite != null)
+                    RooftopScreenLayout.CoverArtwork(backdrop.rectTransform, backdrop.sprite.rect.size, viewportSize);
+            }
+
             if (safeArea != lastSafeArea)
             {
                 frame.anchorMin = safeArea.min;

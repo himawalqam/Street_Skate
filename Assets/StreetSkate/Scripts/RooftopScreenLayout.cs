@@ -1,5 +1,4 @@
 using UnityEngine;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
 
 namespace StreetSkate
@@ -35,10 +34,14 @@ namespace StreetSkate
             return Mathf.Min(available.x / design.x, available.y / design.y);
         }
 
-        internal static float CoverScale(Vector2 available, Vector2 design)
+        internal static void CoverArtwork(RectTransform rect, Vector2 artworkSize, Vector2 available)
         {
-            if (design.x <= 0f || design.y <= 0f) return 1f;
-            return Mathf.Max(available.x / design.x, available.y / design.y);
+            if (artworkSize.x <= 0f || artworkSize.y <= 0f || available.x <= 0f || available.y <= 0f) return;
+
+            float scale = Mathf.Max(available.x / artworkSize.x, available.y / artworkSize.y);
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.one * 0.5f;
+            rect.anchoredPosition = Vector2.zero;
+            rect.sizeDelta = artworkSize * scale;
         }
 
         internal static void Stretch(RectTransform rect)
@@ -91,29 +94,6 @@ namespace StreetSkate
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             // Expand 下该值不参与计算，但统一为 0.5 可避免序列化里残留「纯宽度匹配」的误导值。
             scaler.matchWidthOrHeight = 0.5f;
-        }
-
-        /// <summary>扫描当前已加载场景里的所有 CanvasScaler 并统一配置（幂等，可重复调用）。</summary>
-        internal static void ConfigureAllScalers()
-        {
-            foreach (CanvasScaler scaler in Resources.FindObjectsOfTypeAll<CanvasScaler>())
-            {
-                if (scaler == null || !scaler.gameObject.scene.IsValid()) continue;
-                ConfigureScaler(scaler);
-            }
-        }
-
-        internal static void LogDiagnostics(string source)
-        {
-            float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 0f;
-            string message = $"[StreetSkate][UI] {source} · {Describe()} " +
-                             $"referenceAspect={ReferenceAspect:F3} scaler=ScaleWithScreenSize/Expand(uniform)";
-            if (!IsAspectSupported(aspect))
-            {
-                message += " [WARN] 宽高比超出 4:3~2.4，按等比缩放 + 安全区留白处理（不应拉伸）";
-            }
-
-            Debug.Log(message);
         }
 
         internal static string Describe()

@@ -17,7 +17,7 @@ namespace StreetSkate
         private Rect lastSafeArea = new Rect(0f, 0f, 1f, 1f);
         private ScreenOrientation lastOrientation = (ScreenOrientation)(-1);
 
-        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
         private static void Bootstrap()
         {
             if (instance != null) return;
@@ -31,19 +31,17 @@ namespace StreetSkate
 
         private void OnDisable() => SceneManager.sceneLoaded -= OnSceneLoaded;
 
-        private void Start() => Refresh(true);
-
-        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Refresh(true);
+        private void OnSceneLoaded(Scene scene, LoadSceneMode mode) => Refresh();
 
         private void LateUpdate()
         {
             if (Screen.width == lastWidth && Screen.height == lastHeight &&
                 Screen.orientation == lastOrientation && Screen.safeArea == lastSafeArea) return;
 
-            Refresh(true);
+            Refresh();
         }
 
-        private void Refresh(bool log)
+        private void Refresh()
         {
             lastWidth = Screen.width;
             lastHeight = Screen.height;
@@ -64,8 +62,6 @@ namespace StreetSkate
                         canvas);
                 }
             }
-
-            if (!log) return;
 
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 0f;
             string message = $"[StreetSkate][UI] {RooftopScreenLayout.Describe()} " +

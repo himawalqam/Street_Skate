@@ -58,8 +58,6 @@ namespace StreetSkate
         private int displayedChain = -1;
         private Rect lastSafeArea;
         private Vector2 lastCanvasSize;
-        private int guardWidth = -1;
-        private int guardHeight = -1;
         private RooftopCampaign campaign;
         private int stageIndex;
         private static readonly Color ChargeGold = new Color32(255, 212, 74, 255);
@@ -71,11 +69,6 @@ namespace StreetSkate
 
         private void Awake()
         {
-            // 统一走全项目画布适配口径（等比 Expand），不再在运行时静默改写单个 scaler。
-            // 这里同时扫描整个场景，首页 / 关卡 / 动态加载的 Canvas 都会被覆盖，不依赖额外组件。
-            RooftopScreenLayout.ConfigureAllScalers();
-            RooftopScreenLayout.LogDiagnostics("RooftopHud.Awake");
-
             if (speedLabel != null) normalSpeedColor = speedLabel.color;
             if (Application.platform != RuntimePlatform.WebGLPlayer || webChineseFont == null) return;
 
@@ -129,20 +122,12 @@ namespace StreetSkate
             }
         }
 
-        private void LateUpdate()
-        {
-            // 分辨率 / 方向变化后重新统一缩放策略，避免宿主重置 CanvasScaler。
-            if (Screen.width != guardWidth || Screen.height != guardHeight)
-            {
-                guardWidth = Screen.width;
-                guardHeight = Screen.height;
-                RooftopScreenLayout.ConfigureAllScalers();
-                RooftopScreenLayout.LogDiagnostics("RooftopHud.LateUpdate");
-            }
+        private void LateUpdate() => ApplySafeArea(RooftopScreenLayout.SafeArea(), RooftopScreenLayout.UseLargerControls);
 
+        private void ApplySafeArea(Rect area, bool largerControls)
+        {
             if (safeFrame == null) return;
 
-            Rect area = RooftopScreenLayout.SafeArea();
             bool areaChanged = area != lastSafeArea;
             if (areaChanged)
             {
@@ -159,7 +144,6 @@ namespace StreetSkate
             if (canvasSize.x > 0f && canvasSize.y > 0f && (areaChanged || canvasSize != lastCanvasSize))
             {
                 lastCanvasSize = canvasSize;
-                bool largerControls = RooftopScreenLayout.UseLargerControls;
                 RooftopScreenLayout.FitCard(mapCard, area, canvasSize, largerControls ? 1.16f : 1f);
                 RooftopScreenLayout.FitCard(resultCard, area, canvasSize, largerControls ? 1.28f : 1f);
             }
