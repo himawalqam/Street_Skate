@@ -311,7 +311,7 @@ namespace StreetSkate.Editor
             ResumeDeck(start, exitX - start.x, 0f);
         }
 
-        private RooftopStuntBeacon StuntBeacon(Vector2 floor, Vector2 takeoffWindow, Vector2 landingWindow, float safetyLine)
+        private RooftopStuntBeacon StuntBeacon(Vector2 floor, Vector2 takeoffWindow, Vector2 landingWindow, float endMarker)
         {
             GameObject holder = Child("Somersault launch beacon");
             holder.transform.localPosition = floor;
@@ -323,9 +323,8 @@ namespace StreetSkate.Editor
             data.FindProperty("signal").objectReferenceValue = signal;
             data.FindProperty("takeoffWindow").vector2Value = takeoffWindow;
             data.FindProperty("landingWindow").vector2Value = landingWindow;
-            data.FindProperty("safetyLine").floatValue = safetyLine;
             data.ApplyModifiedPropertiesWithoutUndo();
-            Vector2 stripe = new Vector2(safetyLine, floor.y);
+            Vector2 stripe = new Vector2(endMarker, floor.y);
             Plate(stripe - Vector2.right * 1.45f);
             Plate(stripe);
             return beacon;

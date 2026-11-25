@@ -20,16 +20,15 @@ namespace StreetSkate
         protected override void Step(float step)
         {
             Vector2 position = Rider.TrackPosition;
-            Vector2 entrance = transform.position;
-            float distance = position.x - entrance.x;
-            if (distance < 0f || distance > length)
+            float distance = position.x - transform.position.x;
+            if (distance < 0f || distance > length || !Rider.IntersectsOverhead(indicator.bounds))
             {
                 occupied = clear = false;
                 indicator.color = Color.white;
                 return;
             }
 
-            bool crouched = Rider.IsOnDeck && Rider.IsCharging;
+            bool crouched = Rider.IsOnDeck && Rider.IsCharging && position.y < indicator.bounds.min.y;
             occupied = true;
             clear = crouched;
             indicator.color = crouched ? new Color(0.73f, 1f, 0.87f) : new Color(1f, 0.54f, 0.36f);

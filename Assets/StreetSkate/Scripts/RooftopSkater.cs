@@ -175,6 +175,16 @@ namespace StreetSkate
         {
             HitBarrier = true;
         }
+
+        internal bool IntersectsOverhead(Bounds obstacle)
+        {
+            // The standing collider is disabled while rolling on the track hull.
+            Vector2 center = body.GetRelativePoint(footprint.offset);
+            Vector2 halfSize = footprint.size * 0.5f;
+            float verticalExtent = Mathf.Abs(body.GetRelativeVector(Vector2.right * halfSize.x).y) +
+                Mathf.Abs(body.GetRelativeVector(Vector2.up * halfSize.y).y);
+            return center.y + verticalExtent > obstacle.min.y && center.y - verticalExtent < obstacle.max.y;
+        }
         public bool WantsToRide => ReadDirection() != 0 || trackControls && ReadNoseLift() ||
             IsCharging || jump.HasBufferedJump || Input.GetKey(KeyCode.Space);
 

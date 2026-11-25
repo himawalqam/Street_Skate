@@ -771,14 +771,14 @@ namespace StreetSkate.Editor
             Vector2 lip = rampStart + new Vector2(ramp, rampRise);
             float landingX = lip.x + gap;
             const float landingInset = 0.15f;
-            float safetyLine = landingX + scoringWidth + 4.5f;
-            ArcLaunch(ramp, rampRise, gap, drop, safetyLine + 3.5f, 7.9f,
+            float endMarker = landingX + scoringWidth + 4.5f;
+            ArcLaunch(ramp, rampRise, gap, drop, endMarker + 3.5f, 7.9f,
                 "Rideable deck - Stunt landing", releaseLead: 0.65f);
             Plate(new Vector2(landingX + 0.35f, cursor.y));
             Plate(new Vector2(landingX + scoringWidth, cursor.y));
             return StuntBeacon(rampStart + Vector2.right * 1.8f,
                 new Vector2(lip.x - takeoffWidth, lip.x + 0.75f),
-                new Vector2(landingX - landingInset, landingX + scoringWidth), safetyLine);
+                new Vector2(landingX - landingInset, landingX + scoringWidth), endMarker);
         }
 
         private int suspendedLiftCount;

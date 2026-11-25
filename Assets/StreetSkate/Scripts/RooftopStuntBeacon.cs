@@ -8,7 +8,6 @@ namespace StreetSkate
         [SerializeField] private SpriteRenderer signal;
         [SerializeField] private Vector2 takeoffWindow;
         [SerializeField] private Vector2 landingWindow;
-        [SerializeField] private float safetyLine;
 
         private bool eligibleFlight;
         private float armedAt;
@@ -39,12 +38,6 @@ namespace StreetSkate
             IsArmed = false;
             armedAt = 0f;
             signal.color = new Color(1f, 0.57f, 0.33f);
-        }
-
-        protected override void Step(float step)
-        {
-            float x = Rider.TrackPosition.x;
-            if (!IsArmed && x >= safetyLine && x <= safetyLine + 2.5f) Rider.TripHazard();
         }
 
         private void OnOllie()

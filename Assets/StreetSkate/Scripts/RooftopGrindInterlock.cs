@@ -43,9 +43,6 @@ namespace StreetSkate
                 return;
             }
 
-            float x = Rider.TrackPosition.x - transform.position.x;
-            if (x >= 0f && x <= 2.5f) Rider.TripHazard();
-
             grindTime = Rider.GrindingRail == contacts[next] ? grindTime + step : 0f;
             contactLights[next].color = Color.Lerp(WaitingColor, Color.white, grindTime / contactSeconds);
             if (grindTime < contactSeconds) return;

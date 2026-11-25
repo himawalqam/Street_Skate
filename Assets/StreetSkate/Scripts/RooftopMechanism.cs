@@ -52,7 +52,9 @@ namespace StreetSkate
 
         protected abstract SpriteRenderer EffectAnchor { get; }
         private protected abstract void DrawEffects(RooftopMechanismEffects layer);
-        protected abstract void Step(float step);
+        protected virtual void Step(float step)
+        {
+        }
     }
 
     internal sealed class RooftopMechanismEffects
