@@ -590,7 +590,6 @@ namespace StreetSkate.Editor
             GantryExitRail = exit.Collider;
             Arrow(entry.End - new Vector2(0.75f, 0.14f), RailPitch(entry));
             Arrow(exit.End - new Vector2(0.7f, 0.14f), RailPitch(exit));
-            jumpCues.Add((351f, "顺着青色检修灯越过脊背，出坡后蓄力跨过出口断口。"));
             FrameTerrain(330f, 402f, floor - 2f, lip.y + 7.8f, 8.9f, 0.26f);
             BuildGantrySilhouette(entry, exit, floor);
         }

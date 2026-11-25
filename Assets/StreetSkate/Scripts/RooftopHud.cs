@@ -258,14 +258,14 @@ namespace StreetSkate
             chargeWasSweet = false;
         }
 
-        public void ShowReady(int total, string hint)
+        public void ShowReady(int total)
         {
             resultMotion?.Kill();
             resultPanel.SetActive(false);
             SetGameplayPanelsVisible(!MapOpen);
             if (touchControls != null) touchControls.SetActive(!MapOpen);
             SetCollection(0, total);
-            SetTelemetry(0f, 0f, false, false, 0f, hint);
+            SetTelemetry(0f, 0f, false, false, 0f);
         }
 
         public void SetCollection(int count, int total)
@@ -289,8 +289,8 @@ namespace StreetSkate
             }
         }
 
-        public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge, string routeHint,
-            string actionHint = null, bool relayBoost = false, bool swinging = false)
+        public void SetTelemetry(float speed, float progress, bool grinding, bool charging, float charge,
+            string actionStatus = null, bool relayBoost = false, bool swinging = false)
         {
             int rounded = Mathf.RoundToInt(speed * 3.6f);
             if (rounded != displayedSpeed)
@@ -302,11 +302,14 @@ namespace StreetSkate
             if (speedLabel.color != speedColor) speedLabel.color = speedColor;
 
             SetRouteProgress(progress);
-            string status = actionHint ?? (grinding ? "滑杆中，按住跳跃准备接下一段" : routeHint);
+            string status = actionStatus ?? (grinding ? "滑杆中" : string.Empty);
             if (statusLabel.text != status) statusLabel.text = status;
+            GameObject statusPanel = statusLabel.transform.parent.gameObject;
+            bool showStatus = status.Length > 0;
+            if (statusPanel.activeSelf != showStatus) statusPanel.SetActive(showStatus);
             if (swinging)
             {
-                pushLabel.text = "松手甩出";
+                pushLabel.text = "挂线中";
                 pushFill.color = SweetSpot;
                 pushFill.rectTransform.anchorMax = Vector2.one;
                 chargeWasSweet = false;
@@ -353,8 +356,8 @@ namespace StreetSkate
             if (!charging) charge = 0f;
             float peakEnd = RooftopSkater.ChargePeak + RooftopSkater.ChargePeakTolerance;
             bool sweet = RooftopSkater.IsPeakCharge(charge);
-            string label = "按住跳跃";
-            if (charging) label = sweet ? "现在松开" : charge > peakEnd ? "力度下降" : "蓄力中";
+            string label = "跳跃蓄力";
+            if (charging) label = sweet ? "蓄力完成" : charge > peakEnd ? "力度下降" : "蓄力中";
             if (pushLabel.text != label) pushLabel.text = label;
             pushFill.color = sweet ? SweetSpot : charge > peakEnd ? OverchargeOrange : ChargeGold;
             pushFill.rectTransform.anchorMax = new Vector2(charge, 1f);

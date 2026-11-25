@@ -12,8 +12,6 @@ namespace StreetSkate
         private Vector3 rest;
         private float elapsed;
         private bool cracking;
-        internal bool CanTeachExit => Rider.SupportedDeck == floor;
-        internal Vector2 TutorialDeckEnd => new Vector2(floor.bounds.max.x, floor.bounds.max.y);
         protected override SpriteRenderer EffectAnchor => deckArt;
 
         private void Awake()

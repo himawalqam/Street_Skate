@@ -36,8 +36,6 @@ namespace StreetSkate
         internal event System.Action<RooftopStampBridge> Cleared;
         internal Vector2 LandingPosition => transform.TransformPoint(landing);
         internal Vector2 StampPosition => target.transform.position;
-        internal Vector2 TutorialTakeoff => transform.TransformPoint(entry);
-        internal bool CanTeachStamp => Rider.CanAirStamp && InStampWindow(Rider.TrackPosition, Rider.HorizontalSpeed);
 
         public override void ResetCycle()
         {
@@ -76,25 +74,6 @@ namespace StreetSkate
 
             float along = Mathf.InverseLerp(entry.x, exit.x, board.x);
             return board.y >= Mathf.Lerp(entry.y, exit.y, along) + 0.25f;
-        }
-
-        internal string Hint(Vector2 position)
-        {
-            Vector2 local = transform.InverseTransformPoint(position);
-            if (local.x < -14f || local.x > landing.x - 0.25f || local.y < -5f || local.y > 5f || cleared)
-                return null;
-
-            if (stamped)
-            {
-                if (first == PanelCount) return null;
-
-                if (local.x > exit.x - 3.8f && needsExitJump) return "板尾短跳 · 接右侧屋顶";
-                return first > 0 ? "滑道正在卷起 · 向前推蹬" : "街贴滑道 · 落上粉色板面";
-            }
-
-            if (Rider.CanAirStamp && InStampWindow(position, Rider.HorizontalSpeed))
-                return "现在再按跳跃键 · 盖印铺路";
-            return local.x <= PastLip ? "短跳离地 · 脚印亮起再按跳跃" : null;
         }
 
         protected override void Step(float step)

@@ -135,7 +135,7 @@ namespace StreetSkate
 
         internal bool IsHoldingBrake => braking;
         internal bool CanAirStamp => trackControls && IsRiding && !paused && !IsGuided && !OnStreetLine &&
-            !HitBarrier && !FlipBailed && jump.LaunchedOllie && jump.IsAirborne;
+            !HitBarrier && !FlipBailed && IsOllieAirborne;
 
         internal void PressBoardForStamp()
         {
@@ -331,7 +331,7 @@ namespace StreetSkate
             ReadControls();
         }
 
-        internal void ReadControls()
+        internal void ReadControls(bool freshJumpPress = false)
         {
             if (!acceptingInput || paused || HitBarrier) return;
             driveDirection = ReadDirection();
@@ -339,19 +339,12 @@ namespace StreetSkate
             crouching = Input.GetKey(KeyCode.S) || Input.GetKey(KeyCode.DownArrow);
             keyboardJump = Input.GetKey(KeyCode.Space);
             if (ManualSurface != null) SetManualInput(Input.GetKey(KeyCode.E), touch: false);
+            // While the tutorial is paused, SetJumpInput does not see releases or presses.
+            if (freshJumpPress) jumpButtonHeld = false;
             SetJumpInput();
         }
 
-        internal bool TutorialControlHeld(Control control)
-        {
-            return control switch
-            {
-                Control.Left => ReadBrake(),
-                Control.Jump => touchJump || Input.GetKey(KeyCode.Space),
-                Control.Manual => manualTouchHeld || Input.GetKey(KeyCode.E),
-                _ => false
-            };
-        }
+        internal bool TutorialJumpHeld => touchJump || Input.GetKey(KeyCode.Space);
 
         private void SetJumpInput()
         {

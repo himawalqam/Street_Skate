@@ -61,11 +61,6 @@ namespace StreetSkate.Editor
             ShiftRoutePoints(hazardEdges);
             ShiftRoutePoints(landings);
             ShiftRoutePoints(mainJumpEdges);
-            for (int i = 0; i < jumpCues.Count; i++)
-            {
-                var cue = jumpCues[i];
-                jumpCues[i] = (RouteX(cue.x), cue.text);
-            }
             for (int i = 0; i < cameraZones.Count; i++)
             {
                 var zone = cameraZones[i];

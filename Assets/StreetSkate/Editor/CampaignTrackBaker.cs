@@ -354,7 +354,7 @@ namespace StreetSkate.Editor
                 if (span < targetSpan - 0.02f || (!authoredRooftop && span > targetSpan + 0.02f))
                     throw new InvalidOperationException($"{scene.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
 
-                CampaignRouteArt.Decorate(root.transform, course.Branches, course.HazardEdges, course.Landings, course.DeckHeightAt);
+                CampaignRouteArt.Decorate(root.transform, course.Branches, course.DeckHeightAt);
                 mesh = SaveMesh(scene.name, generated);
                 art = cityArt.Build(root.transform, run, course, index, Spawn.x);
                 if (index == 2) CampaignStampBridges.AddToCourse(root.transform, rider);
@@ -513,22 +513,7 @@ namespace StreetSkate.Editor
             data.FindProperty("gantryBridge").objectReferenceValue = course.GantryBridge;
             data.FindProperty("gantryExitRail").objectReferenceValue = course.GantryExitRail;
             data.FindProperty("gantryLanding").objectReferenceValue = course.GantryLanding;
-            var routeCues = course.Starts.Select((x, i) => (x, text: course.Cues[i]))
-                .Concat(course.JumpCues).OrderBy(cue => cue.x).ToArray();
-            SerializedProperty cues = data.FindProperty("cues");
-            cues.arraySize = routeCues.Length;
-            for (int i = 0; i < routeCues.Length; i++)
-            {
-                SetCue(cues.GetArrayElementAtIndex(i), routeCues[i].x, routeCues[i].text);
-            }
-
             data.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetCue(SerializedProperty cue, float x, string text)
-        {
-            cue.FindPropertyRelative("x").floatValue = x;
-            cue.FindPropertyRelative("text").stringValue = text;
         }
 
         private static void BindRider(RooftopSkater rider, CampaignTrackCourse course, Vector2 spawn)

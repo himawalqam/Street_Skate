@@ -7,19 +7,11 @@ namespace StreetSkate
 {
     public sealed partial class RooftopRun : MonoBehaviour
     {
-        [Serializable]
-        private struct Cue
-        {
-            public float x;
-            public string text;
-        }
-
         [SerializeField] private RooftopSkater rider;
         [SerializeField] private Transform spawn;
         [SerializeField] private Transform finish;
         [SerializeField] private Transform[] pickups = Array.Empty<Transform>();
         [SerializeField] private Transform[] checkpoints = Array.Empty<Transform>();
-        [SerializeField] private Cue[] cues = Array.Empty<Cue>();
         [SerializeField] private Camera routeCamera;
         [SerializeField] private RooftopCamera shotCamera;
         [SerializeField] private RooftopGate[] gates = Array.Empty<RooftopGate>();
@@ -230,23 +222,9 @@ namespace StreetSkate
                 trackProgress = Mathf.Max(trackProgress, progress);
                 progress = trackProgress;
             }
-            string gantryHint = GantryHint(position);
-            string actionHint = StreetLineHint(position) ?? StampBridgeHint(position) ?? gantryHint ??
-                (trickTimer > 0f ? trickText : null);
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
-                RouteHint(position.x), actionHint ?? SurfaceHint(rider.CurrentSurface) ?? RelayHint(position),
-                rider.RelayBoost, rider.OnStreetLine);
+                trickTimer > 0f ? trickText : null, rider.RelayBoost, rider.OnStreetLine);
             hud.SetScore(Score, ChainPoints + GantryPendingPoints);
-        }
-
-        private static string SurfaceHint(RooftopSurface surface)
-        {
-            return surface switch
-            {
-                RooftopSurface.Ice => "冰面 · 刹车距离更长",
-                RooftopSurface.Water => "浅水 · 滑行减速",
-                _ => null
-            };
         }
 
         private void SampleRoute(Vector2 position)
@@ -557,16 +535,6 @@ namespace StreetSkate
             }
         }
 
-        private string RouteHint(float x)
-        {
-            for (int i = cues.Length - 1; i >= 0; i--)
-            {
-                if (x >= cues[i].x) return cues[i].text;
-            }
-
-            return "按住再松开跳跃键起跳，起跳时自动选择花式";
-        }
-
         private void ResetRun()
         {
             checkpointAdPending = false;
@@ -629,16 +597,7 @@ namespace StreetSkate
                 Vector3 position = routeCamera.transform.position;
                 FrameParallax(position.x, position.y);
             }
-            string readyHint = campaign != null && stageIndex == 0 && checkpointIndex < 0
-                ? "黄昏出发，沿屋顶穿过全城"
-                : RouteHint(restart.x);
-            if (checkpointIndex < 0 && stampBridges.Count > 0)
-                readyHint = "街贴滑道 · 起跳后看准脚印，再按一次跳跃";
-            if (relayEnabled && stageIndex == 1 && checkpointIndex < 0)
-                readyHint = "磨杆、花式、飞越或圆环 · 接上两种动作点亮信标";
-            if (checkpointIndex < 0 && FindStreetLine(restart, 22f) >= 0)
-                readyHint = "屋檐前起跳 · 离地后再次长按跳跃键挂线";
-            hud.ShowReady(pickups.Length, readyHint);
+            hud.ShowReady(pickups.Length);
             hud.TrickSummary = "未完成花式";
             hud.SetCollection(collected, pickups.Length);
             hud.SetScore(Score, 0);

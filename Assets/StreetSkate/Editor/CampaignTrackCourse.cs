@@ -43,7 +43,6 @@ namespace StreetSkate.Editor
         public IReadOnlyList<Vector2> HazardEdges => hazardEdges;
         public IReadOnlyList<Vector2> Landings => landings;
         public IReadOnlyList<Vector2> MainJumpEdges => mainJumpEdges;
-        public IReadOnlyList<(float x, string text)> JumpCues => jumpCues;
         public IReadOnlyList<(float from, float to, float height, float size, float lead)> CameraZones => cameraZones;
         internal IReadOnlyList<Vector2[]> MainDecks => mainDecks;
         internal int? RemovedLoadingApronIndex { get; private set; }
@@ -61,7 +60,6 @@ namespace StreetSkate.Editor
         private readonly List<Vector2> landings = new List<Vector2>();
         private readonly List<Vector2> mainJumpEdges = new List<Vector2>();
         private readonly List<Vector2> checkpointCandidates = new List<Vector2>();
-        private readonly List<(float x, string text)> jumpCues = new List<(float x, string text)>();
         private readonly List<(float from, float to, float height, float size, float lead)> cameraZones =
             new List<(float from, float to, float height, float size, float lead)>();
 
@@ -396,13 +394,7 @@ namespace StreetSkate.Editor
         {
             bool alternateTiming = stageIndex >= 12;
             bool charged = alternateTiming && mainJumpEdges.Count % 2 == 0;
-            if (alternateTiming)
-            {
-                float hintX = Mathf.Max(cursor.x - (charged ? 8.8f : 7.5f), deck[0].x + 0.4f);
-                jumpCues.Add((hintX, charged ? "长跳。到第一组箭头开始蓄力，蓄力条变绿后在边缘前松手。"
-                    : "贴边跳。蓄到中段，滑到紧挨边缘的箭头再松手。"));
-                tallShots[tallShots.Count - 1] = true;
-            }
+            if (alternateTiming) tallShots[tallShots.Count - 1] = true;
 
             MarkGapTakeoff(alternateTiming, charged);
             float width = GapWidth(distance, drop, alternateTiming, charged);

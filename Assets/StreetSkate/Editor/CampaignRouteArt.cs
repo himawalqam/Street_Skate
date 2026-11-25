@@ -11,11 +11,8 @@ namespace StreetSkate.Editor
     {
         private const string Atlas = "Assets/StreetSkate/Art/Campaign Route Art.png";
         private const string Branch = "High and low route sign";
-        private const string Hazard = "Gap edge hatching";
-        private const string Landing = "Landing bracket";
         private const int AtlasSize = 1024;
         private const int SignOrder = 0;
-        private const int PaintOrder = 4;
 
         // The four columns in each row follow the campaign's stage order within the district.
         private static readonly string[] Landmarks =
@@ -32,9 +29,7 @@ namespace StreetSkate.Editor
             "Dayline vent and planter", "Worksite tool rack", "Harbor cable bollards", "Amber intake duct", "Night service panel"
         };
 
-        public static void Decorate(Transform root, IReadOnlyList<Vector2> branches,
-            IReadOnlyList<Vector2> hazardEdges, IReadOnlyList<Vector2> landings,
-            Func<float, float, float> deckHeightAt)
+        public static void Decorate(Transform root, IReadOnlyList<Vector2> branches, Func<float, float, float> deckHeightAt)
         {
             Dictionary<string, Sprite> sprites = LoadSprites();
             Transform art = CreateChild(root, "Route art", Vector2.zero);
@@ -42,16 +37,6 @@ namespace StreetSkate.Editor
             {
                 Vector2 point = DeckAnchor(branch, -3f, -0.08f, deckHeightAt);
                 Place(art, sprites[Branch], point, 1f, SignOrder);
-            }
-
-            foreach (Vector2 edge in hazardEdges)
-            {
-                Place(art, sprites[Hazard], edge + new Vector2(-0.65f, -0.07f), 0.54f, PaintOrder);
-            }
-
-            foreach (Vector2 landing in landings)
-            {
-                Place(art, sprites[Landing], landing + new Vector2(0.7f, -0.07f), 0.55f, PaintOrder);
             }
         }
 
@@ -143,31 +128,29 @@ namespace StreetSkate.Editor
 
         private static SpriteRect[] AtlasFrames()
         {
-            var frames = new List<SpriteRect>(Landmarks.Length + DistrictProps.Length + 3);
+            var frames = new List<SpriteRect>(Landmarks.Length + DistrictProps.Length + 1);
             for (int i = 0; i < Landmarks.Length; i++)
             {
-                frames.Add(Frame(Landmarks[i], i % 4 * 256, i / 4 * 144, 256, 144, SpriteAlignment.BottomCenter));
+                frames.Add(Frame(Landmarks[i], i % 4 * 256, i / 4 * 144, 256, 144));
             }
 
             for (int i = 0; i < DistrictProps.Length; i++)
             {
-                frames.Add(Frame(DistrictProps[i], i * 128, 720, 128, 96, SpriteAlignment.BottomCenter));
+                frames.Add(Frame(DistrictProps[i], i * 128, 720, 128, 96));
             }
 
-            frames.Add(Frame(Branch, 0, 832, 192, 112, SpriteAlignment.BottomCenter));
-            frames.Add(Frame(Hazard, 192, 832, 144, 40, SpriteAlignment.TopCenter));
-            frames.Add(Frame(Landing, 336, 832, 144, 40, SpriteAlignment.TopCenter));
+            frames.Add(Frame(Branch, 0, 832, 192, 112));
             return frames.ToArray();
         }
 
-        private static SpriteRect Frame(string name, int left, int top, int width, int height, SpriteAlignment alignment)
+        private static SpriteRect Frame(string name, int left, int top, int width, int height)
         {
             return new SpriteRect
             {
                 name = name,
                 rect = new Rect(left, AtlasSize - top - height, width, height),
-                alignment = alignment,
-                pivot = new Vector2(0.5f, alignment == SpriteAlignment.TopCenter ? 1f : 0f),
+                alignment = SpriteAlignment.BottomCenter,
+                pivot = new Vector2(0.5f, 0f),
                 spriteID = new GUID(Hash128.Compute(Atlas + "/" + name).ToString())
             };
         }

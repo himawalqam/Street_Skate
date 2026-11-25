@@ -19,22 +19,15 @@ namespace StreetSkate
         private Text tutorialKey;
         private Image tutorialFill;
 
-        internal bool ShowTutorial(string title, string instruction, Control control)
+        internal bool ShowTutorial(string title, string instruction)
         {
             if (tutorialOverlay == null && !BuildTutorialOverlay()) return false;
 
-            RooftopHoldButton button = control == Control.Manual
-                ? manualButton
-                : Array.Find(holdButtons, hold => hold != null && hold.Action == control);
+            RooftopHoldButton button = Array.Find(holdButtons, hold => hold != null && hold.Action == Control.Jump);
             tutorialTarget = button != null && button.gameObject.activeInHierarchy ? (RectTransform)button.transform : null;
             tutorialTitle.text = title;
             tutorialInstruction.text = instruction;
-            tutorialKey.text = control switch
-            {
-                Control.Left => "刹车   ·   A / ← / Shift",
-                Control.Manual => "平衡   ·   E",
-                _ => "跳跃   ·   Space"
-            };
+            tutorialKey.text = "跳跃   ·   Space";
             tutorialOverlay.gameObject.SetActive(true);
             tutorialOverlay.SetAsLastSibling();
             SetTutorialProgress(0f);
@@ -99,7 +92,7 @@ namespace StreetSkate
             for (int i = 0; i < 4; i++)
                 tutorialOutline[i] = TutorialImage(tutorialOverlay, "Button highlight", TutorialMint, false);
 
-            Image card = TutorialImage(tutorialOverlay, "Instruction card", new Color32(17, 29, 44, 245), true);
+            Image card = TutorialImage(tutorialOverlay, "Instruction card", new Color32(17, 29, 44, 245), false);
             tutorialCard = card.rectTransform;
             tutorialCard.anchorMin = new Vector2(0.5f, 0.77f);
             tutorialCard.anchorMax = tutorialCard.anchorMin;

@@ -69,7 +69,7 @@ namespace StreetSkate
             }
             else if (relay.Charge > before)
             {
-                trickText = relay.Charge == 2 ? "信标充满 · 滑到下一根信标兑现" : "信标 1/2 · 再接一种不同动作";
+                trickText = relay.Charge == 2 ? "信标充满" : "信标 1/2";
                 trickTimer = 1.4f;
             }
         }
@@ -83,18 +83,6 @@ namespace StreetSkate
             if (!atFinish) surfaceFeedback?.PlayRelayBurst(RelayLightPosition(marker, false), 0f);
             trickText = $"信标点亮   +{RelaySealPoints}";
             trickTimer = 1.8f;
-        }
-
-        private string RelayHint(Vector2 position)
-        {
-            if (!relayEnabled || NextRelayMarker.position.x - position.x > 14f) return null;
-
-            return relay.Charge switch
-            {
-                2 => "信标已充满 · 滑过领取 +350",
-                1 => "信标 1/2 · 再接一种不同动作",
-                _ => "信标 0/2 · 接上两种动作"
-            };
         }
 
         private void DrawRelayMarker(bool visible)

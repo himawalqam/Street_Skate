@@ -48,16 +48,5 @@ namespace StreetSkate
             trickTimer = 1.65f;
             surfaceFeedback?.PlayStampBurst(bridge.LandingPosition, rider.HorizontalSpeed);
         }
-
-        private string StampBridgeHint(Vector2 position)
-        {
-            foreach (RooftopStampBridge bridge in stampBridges)
-            {
-                string hint = bridge.Hint(position);
-                if (hint != null) return hint;
-            }
-
-            return null;
-        }
     }
 }

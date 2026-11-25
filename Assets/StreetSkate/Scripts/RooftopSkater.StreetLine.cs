@@ -26,6 +26,11 @@ namespace StreetSkate
             Mathf.InverseLerp(streetLineStartLength, streetLineTargetLength, streetLineJoint.distance);
         internal bool CanCatchStreetLine => streetLineJoint != null && IsRiding && !paused && !IsGuided &&
             !OnStreetLine && !IsOnDeck && !IsGrinding && jump.IsAirborne && !HitBarrier && !FlipBailed;
+        internal bool IsOllieAirborne => jump.LaunchedOllie && jump.IsAirborne;
+
+        internal bool CanAttachStreetLine(Vector2 pivot) =>
+            CanCatchStreetLine && pendingSpringLaunch.y <= 0f && body.velocity.x >= 2.6f &&
+            pivot.x - body.position.x >= 0.65f && pivot.y - body.position.y >= 1f;
 
         internal void EnableStreetLine()
         {
@@ -46,8 +51,7 @@ namespace StreetSkate
 
         internal bool TryBeginStreetLine(Vector2 pivot)
         {
-            if (!CanCatchStreetLine || !streetLineArmed || pendingSpringLaunch.y > 0f || body.velocity.x < 2.6f ||
-                pivot.x - body.position.x < 0.65f || pivot.y - body.position.y < 1f) return false;
+            if (!streetLineArmed || !CanAttachStreetLine(pivot)) return false;
 
             SetLoopHull(false);
             SetRailSchoolGroundHull(false);

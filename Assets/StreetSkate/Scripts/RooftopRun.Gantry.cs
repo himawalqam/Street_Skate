@@ -22,20 +22,7 @@ namespace StreetSkate
         private int GantryPendingPoints => gantryProgress >= GantryProgress.Balance ? GantryChallengePoints : 0;
 
         private string GantryResult => !HasGantryChallenge ? null :
-            gantryComplete ? "吊梁接力   /   完成" : "吊梁接力   /   磨杆、平衡、再磨杆";
-
-        private string GantryHint(Vector2 position)
-        {
-            if (!HasGantryChallenge || gantryComplete || position.x < gantryEntryRail.bounds.min.x ||
-                position.x > gantryLanding.bounds.max.x || position.y < gantryBridge.bounds.min.y - 0.7f) return null;
-
-            if (position.x < gantryBridge.bounds.max.x - 2f && gantryProgress < GantryProgress.Balance)
-                return rider.IsManual ? "平衡滑行 · 保持到分数亮起" : "金线 · 落上平桥时按住 E 或平衡键";
-            if (position.x >= gantryExitRail.bounds.min.x) return "金线 · 杆尾轻跳，顺反坡回主线";
-            if (gantryProgress == GantryProgress.Balance && position.x < gantryBridge.bounds.max.x)
-                return $"连招 ×{Mathf.Max(1, combo.Count(elapsed))} · 松开平衡，从桥尾轻跳";
-            return "金线 · 从边缘轻跳接上吊梁";
-        }
+            gantryComplete ? "吊梁接力   /   完成" : "吊梁接力   /   未完成";
 
         private void UpdateGantry(Vector2 position)
         {

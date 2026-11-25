@@ -28,7 +28,6 @@ namespace StreetSkate
         private float streetLineLandingDeadline;
         private float streetLineWideUntil;
         private bool streetLineLandingEligible;
-        private bool streetLineReleaseReady;
 
         private void InitializeStreetLines()
         {
@@ -60,7 +59,6 @@ namespace StreetSkate
             streetLineLandings = checkpointIndex >= 0 ? savedStreetLineLandings : 0;
             ridingStreetLine = -1;
             landingStreetLine = -1;
-            streetLineReleaseReady = false;
             streetLineWideUntil = float.NegativeInfinity;
         }
 
@@ -118,19 +116,29 @@ namespace StreetSkate
             if (!CanRegisterHighlight) return;
 
             Vector2 board = rider.TrackPosition;
-            int index = FindStreetLine(board, 3.1f);
+            int index = FindCatchableStreetLine(board);
             if (index < 0) return;
 
             RooftopStreetLineCrossing anchor = streetLines[index];
-            if (!anchor.InReach(board) || !HasClearStreetLine(anchor.Pivot) || !rider.TryBeginStreetLine(anchor.Pivot))
-                return;
+            if (!rider.TryBeginStreetLine(anchor.Pivot)) return;
 
+            RememberTutorial(Lesson.StreetLineCatch);
             streetLineThrows++;
             lastStreetLine = index;
             ridingStreetLine = index;
             landingStreetLine = -1;
-            streetLineReleaseReady = false;
             surfaceFeedback?.PlayStampBurst(anchor.Pivot, 0f);
+        }
+
+        private int FindCatchableStreetLine(Vector2 board)
+        {
+            int index = FindStreetLine(board, 3.1f);
+            if (index < 0) return -1;
+
+            RooftopStreetLineCrossing anchor = streetLines[index];
+            return anchor.InReach(board) && rider.CanAttachStreetLine(anchor.Pivot) && HasClearStreetLine(anchor.Pivot)
+                ? index
+                : -1;
         }
 
         private bool HasClearStreetLine(Vector2 pivot)
@@ -153,7 +161,6 @@ namespace StreetSkate
             streetLineLandingEligible = landingEligible;
             streetLineLandingDeadline = elapsed + 2.1f;
             ridingStreetLine = -1;
-            streetLineReleaseReady = false;
         }
 
         private void ResolveStreetLineLanding(Vector2 position)
@@ -173,24 +180,6 @@ namespace StreetSkate
             trickText = $"接线落地 · +{StreetLinePoints}";
             trickTimer = 1.65f;
             surfaceFeedback?.PlayRelayBurst(position, rider.HorizontalSpeed);
-        }
-
-        private string StreetLineHint(Vector2 position)
-        {
-            if (ridingStreetLine >= 0)
-            {
-                streetLineReleaseReady = rider.CanReleaseInto(streetLines[ridingStreetLine]);
-                if (streetLineReleaseReady) return "现在松手 · 飞向接板区";
-                if (rider.IsHoldingBrake) return "正在放长绳线 · 松开刹车收线";
-                return "继续按住跳跃 · 等挂点亮绿";
-            }
-
-            int index = FindStreetLine(position, 12f);
-            if (index < 0) return null;
-
-            RooftopStreetLineCrossing anchor = streetLines[index];
-            if (anchor.InReach(position) && rider.CanCatchStreetLine) return "现在长按跳跃 · 挂线";
-            return anchor.Climbs ? "前方高台 · 离地后再长按跳跃" : "前方大断口 · 离地后再长按跳跃";
         }
 
         private Vector2? StreetLineCameraFocus()
@@ -232,7 +221,7 @@ namespace StreetSkate
 
                 if (live || ready)
                     streetLineEffects.Ring(anchor.Pivot, Vector2.one * 0.78f, 0.072f,
-                        live && !streetLineReleaseReady ? StreetLinePink : Mint);
+                        live && !rider.CanReleaseInto(anchor) ? StreetLinePink : Mint);
                 if (i == next)
                     streetLineEffects.Chevron(anchor.Takeoff + Vector2.up * 0.82f, new Vector2(0.68f, 0.73f),
                         0.55f, 0.1f, StreetLinePink);

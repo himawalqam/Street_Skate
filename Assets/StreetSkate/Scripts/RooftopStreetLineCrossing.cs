@@ -14,7 +14,6 @@ namespace StreetSkate
         public Vector2 Pivot => transform.position;
         internal float LastCatchX => Mathf.Min(takeoff.x + 6.8f, Pivot.x - 1.5f);
         public float LandingEndX => landing.x + usableLanding;
-        internal bool Climbs => landing.y - takeoff.y >= 5f;
 
         internal bool InReach(Vector2 board)
         {
