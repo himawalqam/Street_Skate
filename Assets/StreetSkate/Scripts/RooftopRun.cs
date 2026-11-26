@@ -528,7 +528,7 @@ namespace StreetSkate
                 float lookAhead = rider.FacingDirection * LegacyCameraLead;
                 float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
                 float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.12f);
-                float targetY = CameraHeight + Mathf.Clamp(rider.TrackPosition.y - 0.8f, 0f, 4.3f);
+                float targetY = LegacyFollowY(rider.TrackPosition.y);
                 if (wide || pivot.HasValue) targetY = Mathf.Max(targetY, rider.TrackPosition.y + 0.9f);
                 float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.32f);
                 FrameRoute(x, y);
@@ -587,7 +587,8 @@ namespace StreetSkate
             {
                 routeCamera.orthographicSize = legacyCameraSize;
                 legacyZoomVelocity = 0f;
-                FrameRoute(restart.x + LegacyCameraLead, CameraHeight + Mathf.Max(0f, restart.y - 0.8f));
+                float cameraY = stageIndex == 0 ? LegacyFollowY(restart.y) : CameraHeight + Mathf.Max(0f, restart.y - 0.8f);
+                FrameRoute(restart.x + LegacyCameraLead, cameraY);
             }
             else
             {
@@ -651,8 +652,19 @@ namespace StreetSkate
         private float LegacyCameraLead => (0.5f - legacyRiderScreenX) *
             2f * routeCamera.orthographicSize * routeCamera.aspect;
 
+        private float LegacyFollowY(float boardY) => CameraHeight + Mathf.Clamp(boardY - 0.8f, stageIndex == 0 ? -12f : 0f, 4.3f);
+
+        private bool UsesSimpleCity => stageIndex >= 0 && stageIndex < 3 && distanceLayer != null &&
+            distanceLayer.sprite != null && distanceLayer.drawMode == SpriteDrawMode.Tiled;
+
         private void InitializeParallax()
         {
+            if (UsesSimpleCity)
+            {
+                cityHorizon = distanceLayer.bounds.max.y;
+                return;
+            }
+
             if (distanceLayer != null && distanceLayer.sprite != null && distanceLayer.drawMode == SpriteDrawMode.Tiled)
             {
                 cityHorizon = distanceLayer.bounds.max.y;
@@ -716,6 +728,13 @@ namespace StreetSkate
         {
             float halfWidth = routeCamera.orthographicSize * routeCamera.aspect;
             float travel = x - spawn.position.x;
+            if (UsesSimpleCity)
+            {
+                float roofline = y + Mathf.Clamp(cityHorizon - y, 0.8f, 3.8f);
+                FrameCityLayer(distanceLayer, x, roofline, halfWidth, travel * middleCityScroll);
+                return;
+            }
+
             if (farCity != null)
             {
                 // Keep the city in view through tall route sections, with stronger vertical travel up close.

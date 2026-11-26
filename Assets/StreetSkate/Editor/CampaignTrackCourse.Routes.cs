@@ -5,25 +5,7 @@ namespace StreetSkate.Editor
 {
     internal sealed partial class CampaignTrackCourse
     {
-        private void FirstPush()
-        {
-            Segment("踩上滚轮加速，掠过矮台。看到箭头就在坡背起跳，越过第一道黄栏。", false,
-                new Vector2(8f, 1.3f));
-            UpperDeck("Practice curb", cursor + new Vector2(6f, 0.42f), cursor + new Vector2(9.4f, 0.42f));
-            Flat(10.2f);
-            Roller(7.8f, 0.31f);
-            FinaleHurdle(0.55f);
-            Roller(15f, 0.85f);
-            Flat(8f);
-            BuildFirstPushCounterweight();
-
-            Segment("低滑杆是练习支线。到断口前保持速度，按住跳跃键蓄力，在条纹前松手。", false, new Vector2(13f, 1.15f), 6f);
-            Rail("Low practice rail", cursor + new Vector2(6f, 0.7f), cursor + new Vector2(20f, 0.72f), cursor.y);
-            Flat(21.15f);
-            Gap(3.2f, 0.32f, 15.9f);
-        }
-
-        private void RailSchool()
+        private void RailSchool(float runoutStart)
         {
             Segment("短跳越过黄色路障，沿坡道滑上屋顶。", false, new Vector2(10f, 0.5f), checkpoint: false);
             Flat(10f);
@@ -58,7 +40,7 @@ namespace StreetSkate.Editor
 
             Segment("黄灯减速。过闸后持续推板过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
             Flat(107.6f - cursor.x);
-            RailSchoolGate(cursor);
+            TimingGate(cursor, 17f, 1.35f, covered: true, crashOnImpact: false);
             QuietFlat(110.0f - cursor.x);
             RailSchoolBowl(new Vector2(128.882324f, -9.593859f), 1.2f, 147.72f);
             BoostLoop(2.65f, false);
@@ -69,18 +51,21 @@ namespace StreetSkate.Editor
             Slope(188.02739f - cursor.x, -1.94810855f - cursor.y);
             MarkGapTakeoff(true, true);
             GapTo(new Vector2(195.37813f, -1.3700001f), 16f);
+            ExtendRailSchool(runoutStart);
         }
 
         private void RailSchoolBowl(Vector2 bottom, float floorWidth, float exitX)
         {
+            Vector2 entry = cursor;
             float rim = cursor.y;
             ArcSlope(bottom.x - floorWidth * 0.5f - cursor.x, bottom.y - rim);
             Flat(floorWidth, track: true);
             ArcSlope(exitX - cursor.x, rim - bottom.y);
             Plate(cursor);
+            FrameTerrain(entry.x - 4f, exitX + 3f, bottom.y, rim + 1.4f, 7.65f, 0.23f);
         }
 
-        private void RooftopSteps()
+        private void RooftopSteps(float runoutStart)
         {
             Segment("沿长坡加速。看到第一组箭头就蓄力，到断口前松手。", true, new Vector2(19f, -1.1f));
             ArcSlope(20.85f - cursor.x, -1.657f);
@@ -146,17 +131,17 @@ namespace StreetSkate.Editor
             ArcSlope(566.081f - cursor.x, -1.509f - cursor.y);
             Flat(567.55f - cursor.x);
             RooftopStepsGap("Rideable deck13", new Vector2(577.029f, -2.289f), 590.373f, charged: true);
-            Flat(595.820f - cursor.x);
+            QuietFlat(595.820f - cursor.x);
+            ExtendRooftopSteps(runoutStart, CampaignStageTuning.For(3).Demand);
         }
 
         private void ExtendRooftopSteps(float runoutStart, float demand)
         {
-            Segment("红灯先刹车，闸门抬起后再全速通过。出闸准备跳上高屋顶。", true,
+            Segment("按住跳跃蹲过矮棚，到出口前继续按住，在屋檐边缘松手。", true,
                 new Vector2(16f, 2.5f));
-            QuietFlat(601.820f - cursor.x);
-            Flat(611.820f - cursor.x);
-            TimingGate(cursor, 17.5f, 0.25f, covered: true);
-            Flat(625f - cursor.x);
+            QuietFlat(604f - cursor.x);
+            CrouchDuct(cursor, 12f);
+            QuietFlat(625f - cursor.x);
             RooftopStepsGap("Rideable deck14", new Vector2(633.2f, -1.739f), 635.8f, charged: true);
             Segment("先落稳，再沿上坡推板进入下一跳。过断口后缩短蓄力，落到金杆上。", true,
                 new Vector2(14f, 1.1f), checkpoint: false);
@@ -183,15 +168,12 @@ namespace StreetSkate.Editor
             FinaleHurdle(0.76f);
             Flat(824f - cursor.x);
 
-            Segment("最后三跳。坡口的落点有高有低，落稳后再准备下一跳。", true, new Vector2(20f, 1.2f),
-                checkpoint: false);
+            Segment("先落到低屋面，再从青色箭头处起跳借风。落稳后顺屋顶滑到终点。", true,
+                new Vector2(26f, 5f));
+            earlyCombinationCheckpoint = cursor;
             RooftopStepsGap("Rideable deck - Rail relay exit", new Vector2(833.15f, 1.603f), 841.3f, charged: true);
-            ArcSlope(848.6f - cursor.x, -0.60f);
-            QuietFlat(851f - cursor.x);
-            RooftopStepsGap("Rideable deck - High parapet", new Vector2(859.45f, 0.903f), 866.5f, charged: true);
-            ArcSlope(877.4f - cursor.x, 0.48f);
-            QuietFlat(880f - cursor.x);
-            RooftopStepsGap("Rideable deck - Final crossing", new Vector2(889.45f, 1.053f), runoutStart, charged: true);
+            ArcSlope(849f - cursor.x, -0.35f);
+            WindCrossing(runoutStart, 20.5f, 1.1f, 0f, 0f);
         }
 
         private void BuildRooftopStepsRailRelay()

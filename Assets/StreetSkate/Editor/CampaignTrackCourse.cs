@@ -89,9 +89,9 @@ namespace StreetSkate.Editor
             float finalRunoutStart = spawnX + plan.TargetSpan - finishOffset - finishRunout;
             Action buildRoute = stageIndex switch
             {
-                0 => FirstPush,
-                1 => RailSchool,
-                2 => RooftopSteps,
+                0 => () => FirstPush(finalRunoutStart),
+                1 => () => RailSchool(finalRunoutStart),
+                2 => () => RooftopSteps(finalRunoutStart),
                 3 => () => MorningCircuit(finalRunoutStart),
                 4 => () => LoadingDocks(finalRunoutStart),
                 5 => () => CraneYard(finalRunoutStart),
@@ -108,15 +108,6 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
-            if (stageIndex == 2)
-            {
-                ExtendRooftopSteps(finalRunoutStart, plan.Demand);
-            }
-            else if (stageIndex < 3)
-            {
-                BuildFinale(plan);
-                BuildExtension(plan, finalRunoutStart);
-            }
             BuildFinishRhythm();
             QuietFlat(finishRunout);
 
@@ -178,6 +169,7 @@ namespace StreetSkate.Editor
             float span = Finish.x - spawnX;
             int legs = Mathf.Max(2, Mathf.RoundToInt(span / 190f));
             int next = 0;
+            var selected = new List<Vector2>();
             for (int leg = 1; leg < legs && next < checkpointCandidates.Count; leg++)
             {
                 float target = spawnX + span * leg / legs;
@@ -187,8 +179,14 @@ namespace StreetSkate.Editor
                     next++;
                 }
 
-                AddCheckpoint(checkpointCandidates[next++]);
+                selected.Add(checkpointCandidates[next++]);
             }
+
+            if (earlyCombinationCheckpoint.HasValue && !selected.Contains(earlyCombinationCheckpoint.Value))
+                selected.Add(earlyCombinationCheckpoint.Value);
+
+            selected.Sort((left, right) => left.x.CompareTo(right.x));
+            foreach (Vector2 point in selected) AddCheckpoint(point);
         }
 
         private void AddCheckpoint(Vector2 point)
@@ -410,7 +408,8 @@ namespace StreetSkate.Editor
         }
 
         private Crossing GapTo(Vector2 landing, float landingWidth, float exitRise = 0f, bool slopedLanding = false,
-            float tagHeight = 1.9f, Vector2? boostStart = null, float boostSpeed = 0f, string deckName = "Rideable deck")
+            float tagHeight = 1.9f, Vector2? boostStart = null, float boostSpeed = 0f, string deckName = "Rideable deck",
+            bool addTagArc = true)
         {
             Vector2 lip = cursor;
             if (landing.x <= lip.x || landingWidth <= 0f)
@@ -425,7 +424,7 @@ namespace StreetSkate.Editor
             if (!boosted)
             {
                 mainJumpEdges.Add(lip);
-                AddCrossingTags(lip, landing, tagHeight);
+                if (addTagArc) AddCrossingTags(lip, landing, tagHeight);
             }
 
             if (landing.y > lip.y) AddRoofFace(landing, lip.y - 0.65f);
@@ -801,44 +800,9 @@ namespace StreetSkate.Editor
             Plate(floor - Vector2.right * 1.4f);
         }
 
-        private void RailSchoolGate(Vector2 floor)
-        {
-            GameObject frame = Child("Signal gate");
-            frame.transform.localPosition = floor;
-            GameObject panel = Child("Signal shutter");
-            panel.transform.SetParent(frame.transform, false);
-            panel.transform.localPosition = Vector2.up * 1.16f;
-            var blocker = panel.AddComponent<BoxCollider2D>();
-            blocker.size = new Vector2(0.65f, 2.32f);
-            blocker.sharedMaterial = contact;
-            Barriers.Add(blocker);
-            RailSchoolSprite(panel, "Signal shutter", new Vector2(1.68f, 2.32f));
-
-            Vector2 top = floor + Vector2.up * 4.2f;
-            var steel = new Color32(84, 119, 140, 255);
-            structure.Beam(floor - Vector2.right * 0.95f, top - Vector2.right * 0.95f, 0.22f, steel);
-            structure.Beam(floor + Vector2.right * 0.95f, top + Vector2.right * 0.95f, 0.22f, steel);
-            structure.Beam(top - Vector2.right, top + Vector2.right, 0.22f, steel);
-            Plate(floor - Vector2.right * 6.5f);
-
-            GameObject lamp = Child("Gate signal");
-            lamp.transform.SetParent(frame.transform, false);
-            lamp.transform.localPosition = new Vector2(-1.02f, 2.48f);
-            SpriteRenderer signal = RailSchoolSprite(lamp, "Low yellow hurdle", new Vector2(0.65f, 0.43f));
-            signal.color = new Color32(246, 93, 69, 255);
-            var gate = frame.AddComponent<RooftopGate>();
-            var data = new SerializedObject(gate);
-            data.FindProperty("panel").objectReferenceValue = panel.transform;
-            data.FindProperty("blocker").objectReferenceValue = blocker;
-            data.FindProperty("signal").objectReferenceValue = signal;
-            data.FindProperty("startDistance").floatValue = 17f;
-            data.FindProperty("phaseOffset").floatValue = 1.35f;
-            data.ApplyModifiedPropertiesWithoutUndo();
-            Gates.Add(gate);
-        }
-
         /// <summary>通用节奏闸门：startDistance 控制起振距离，phaseOffset 控制开合相位。</summary>
-        private void TimingGate(Vector2 floor, float startDistance, float phaseOffset, bool covered = false)
+        private void TimingGate(Vector2 floor, float startDistance, float phaseOffset, bool covered = false,
+            bool crashOnImpact = true)
         {
             // 第 8 关起闸门周期收紧 14%：从“等一整轮再冲”变成“看准下一次开合”。
             if (stageIndex >= 7) startDistance *= 0.86f;
@@ -850,7 +814,7 @@ namespace StreetSkate.Editor
             var blocker = panel.AddComponent<BoxCollider2D>();
             blocker.size = new Vector2(0.72f, 2.32f);
             blocker.sharedMaterial = contact;
-            Barriers.Add(blocker);
+            if (crashOnImpact) Barriers.Add(blocker);
             FitArtwork(panel.transform, gateShutter, new Vector2(1.68f, 2.32f), 5);
             if (covered)
             {
@@ -861,7 +825,7 @@ namespace StreetSkate.Editor
                 canopy.transform.localPosition = bottom + Vector2.up * (beamHeight * 0.5f);
                 canopy.size = new Vector2(0.9f, beamHeight);
                 canopy.sharedMaterial = contact;
-                Barriers.Add(canopy);
+                if (crashOnImpact) Barriers.Add(canopy);
                 structure.Beam(bottom, bottom + Vector2.up * beamHeight, 1.66f, new Color32(91, 124, 147, 255));
             }
 
@@ -917,15 +881,22 @@ namespace StreetSkate.Editor
             return lift;
         }
 
-        private static void FitArtwork(Transform parent, Sprite sprite, Vector2 size, int order)
+        private SpriteRenderer FitArtwork(Transform parent, Sprite sprite, Vector2 size, int order, bool tileX = false)
         {
             var art = new GameObject(sprite.name);
             art.transform.SetParent(parent, false);
             var renderer = art.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = order;
+            if (stageIndex < 3)
+            {
+                CampaignNativeArtwork.Fit(renderer, size, tileX);
+                return renderer;
+            }
+
             Vector3 bounds = sprite.bounds.size;
             art.transform.localScale = new Vector3(size.x / bounds.x, size.y / bounds.y, 1f);
+            return renderer;
         }
 
         private void RailSchoolTakeoff(Vector2 lip, float angle = 0f)
@@ -937,7 +908,7 @@ namespace StreetSkate.Editor
             }
         }
 
-        private static SpriteRenderer RailSchoolSprite(GameObject target, string spriteName, Vector2 size)
+        private SpriteRenderer RailSchoolSprite(GameObject target, string spriteName, Vector2 size)
         {
             const string atlas = "Assets/StreetSkate/Art/RailSchoolHazards.png";
             foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(atlas))
@@ -948,6 +919,12 @@ namespace StreetSkate.Editor
                 art.transform.SetParent(target.transform, false);
                 var renderer = art.AddComponent<SpriteRenderer>();
                 renderer.sprite = sprite;
+                if (stageIndex < 3)
+                {
+                    CampaignNativeArtwork.Fit(renderer, size);
+                    return renderer;
+                }
+
                 Vector3 bounds = sprite.bounds.size;
                 art.transform.localScale = new Vector3(size.x / bounds.x, size.y / bounds.y, 1f);
                 renderer.sortingOrder = 5;
@@ -979,6 +956,11 @@ namespace StreetSkate.Editor
             renderer.sortingOrder = 3;
             renderer.transform.localPosition = point;
             renderer.transform.localRotation = Quaternion.Euler(0f, 0f, angle);
+            if (stageIndex < 3)
+            {
+                float factor = Mathf.Min(1f, scale.x, scale.y);
+                scale = Vector2.one * factor;
+            }
             renderer.transform.localScale = new Vector3(scale.x, scale.y, 1f);
         }
 

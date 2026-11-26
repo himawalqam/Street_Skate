@@ -64,6 +64,13 @@ namespace StreetSkate
             }
 
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 0f;
+            Rect safe = RooftopScreenLayout.SafeArea();
+            if (safe.xMin > 0.001f || safe.yMin > 0.001f || safe.xMax < 0.999f || safe.yMax < 0.999f)
+            {
+                // 真机排查用：确认刘海/挖孔/宿主可用区是否被正确上报。
+                Debug.Log($"[StreetSkate][UI] safeArea x={safe.xMin:F3}..{safe.xMax:F3} y={safe.yMin:F3}..{safe.yMax:F3}");
+            }
+
             string message = $"[StreetSkate][UI] {RooftopScreenLayout.Describe()} " +
                              $"referenceAspect={RooftopScreenLayout.ReferenceAspect:F3} scaler=ScaleWithScreenSize/Expand(uniform)";
             if (!RooftopScreenLayout.IsAspectSupported(aspect))

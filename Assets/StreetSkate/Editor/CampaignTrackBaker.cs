@@ -174,6 +174,7 @@ namespace StreetSkate.Editor
             BackUp(MeshFolder + "/" + name + ".asset");
             BackUp(MeshFolder + "/" + name + " Masonry.asset");
             BackUp(MeshFolder + "/" + name + " Street Line.asset");
+            BackUp(MeshFolder + "/" + name + " Sky.asset");
 
             Scene scene = SceneManager.GetSceneByPath(path);
             bool alreadyOpen = scene.isLoaded;
@@ -573,12 +574,6 @@ namespace StreetSkate.Editor
             confiner.SetPath(0, new[] { new Vector2(-18f, bottom), new Vector2(finish + 20f, bottom),
                 new Vector2(finish + 20f, top), new Vector2(-18f, top) });
 
-            if (stageIndex == 1)
-            {
-                BindRailSchoolCamera(camera, finish, course.RouteX);
-                return;
-            }
-
             float[] cueStarts = course.Starts.Select((x, i) => i == 0 ? -16f : x - 4f).ToArray();
             float[] transitions = cueStarts.Concat(course.CameraZones.SelectMany(zone => new[] { zone.from, zone.to }))
                 .Where(x => x >= cueStarts[0] && x < finish).Distinct().OrderBy(x => x).ToArray();
@@ -602,33 +597,6 @@ namespace StreetSkate.Editor
                 shots[i] = (x, size, 0.44f, cue == 0 ? 0.28f : 0.21f, 0.46f, 0.56f, 0f, 0f);
             }
 
-            WriteCameraShots(camera, finish, shots);
-        }
-
-        internal static void BindRailSchoolCamera(RooftopCamera camera, float finish, Func<float, float> routeX = null)
-        {
-            // Switch before each terrain change to give the camera room to settle at riding speed.
-            (float x, float size, float screenY, float lead, float zoom, float damping, float focusY, float weight)[] shots =
-            {
-                (-16f, 6.5f, 0.44f, 0.29f, 0.45f, 0.55f, 0f, 0f),        // Opening roof
-                (29f, 6.0f, 0.42f, 0.23f, 0.55f, 0.56f, 0f, 0f),         // Stairs and alley
-                (78f, 5.55f, 0.46f, 0.20f, 0.45f, 0.60f, 0f, 0f),
-                (93f, 8.20f, 0.46f, 0.24f, 0.35f, 0.48f, -3.35f, 1f),    // Gate and deep bowl
-                (143f, 6.85f, 0.52f, 0.17f, 0.55f, 0.56f, 1.55f, 0.78f), // First loop
-                (170f, 5.90f, 0.43f, 0.23f, 0.50f, 0.56f, 0f, 0f),
-                (210f, 6.50f, 0.44f, 0.21f, 0.48f, 0.60f, -2.6f, 0.36f),
-                (285f, 5.50f, 0.44f, 0.21f, 0.45f, 0.58f, 0f, 0f),
-                (345f, 6.15f, 0.47f, 0.21f, 0.45f, 0.58f, 0f, 0f),       // High rail
-                (455f, 6.0f, 0.42f, 0.22f, 0.50f, 0.60f, 0f, 0f),
-                (516f, 6.8f, 0.49f, 0.18f, 0.60f, 0.60f, 0.9f, 0.55f),   // Second loop
-                (571f, 7.85f, 0.44f, 0.23f, 0.45f, 0.48f, -2.55f, 1f),  // Freight bowl
-                (619f, 5.65f, 0.44f, 0.21f, 0.50f, 0.60f, 0f, 0f),
-                (697f, 6.2f, 0.45f, 0.22f, 0.55f, 0.58f, 0f, 0f),
-                (728f, 10.95f, 0.46f, 0.34f, 0.45f, 0.46f, 3.78f, 1f),   // Launch and landing
-                (787f, 6.35f, 0.43f, 0.21f, 0.45f, 0.55f, 0.74f, 0.50f)
-            };
-            if (routeX != null)
-                for (int i = 0; i < shots.Length; i++) shots[i].x = routeX(shots[i].x);
             WriteCameraShots(camera, finish, shots);
         }
 

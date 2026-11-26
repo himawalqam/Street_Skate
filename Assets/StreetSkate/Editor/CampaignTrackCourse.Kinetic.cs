@@ -15,9 +15,9 @@ namespace StreetSkate.Editor
         // Target positions follow the route's existing progression. Each strip snaps to a clear rooftop.
         private static readonly float[][] KineticProgress =
         {
-            new[] { 0.47f, 0.75f },
-            new[] { 0.22f },
-            new[] { 0.32f },
+            System.Array.Empty<float>(),
+            System.Array.Empty<float>(),
+            System.Array.Empty<float>(),
             new[] { 0.31f, 0.65f },
             new[] { 0.27f, 0.57f },
             new[] { 0.36f, 0.78f },
@@ -55,7 +55,8 @@ namespace StreetSkate.Editor
 
         private void BuildKineticSections(float spawnX)
         {
-            if (stageIndex == 0) PlaceKineticStrip(new Vector2(5.4f, 0f), false);
+            float[] progression = KineticProgress[stageIndex];
+            if (progression.Length == 0) return;
 
             var blockers = KineticBlockers();
             var flatRoofs = new List<(Vector2 start, float end)>();
@@ -72,7 +73,6 @@ namespace StreetSkate.Editor
             }
 
             var chosen = new List<Vector2>();
-            float[] progression = KineticProgress[stageIndex];
             for (int i = 0; i < progression.Length; i++)
             {
                 bool charge = stageIndex >= 3 && i % 2 == 1;

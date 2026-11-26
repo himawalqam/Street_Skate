@@ -60,6 +60,7 @@ namespace StreetSkate.Editor
         private readonly Dictionary<string, Sprite> fixtures;
         private readonly Sprite truss;
         private readonly Material wallMaterial;
+        private bool nativeArtwork;
 
         public CampaignCityArt()
         {
@@ -104,6 +105,7 @@ namespace StreetSkate.Editor
 
         public RooftopDistrictArt Build(Transform route, RooftopRun run, CampaignTrackCourse course, int stage, float start)
         {
+            nativeArtwork = stage < 3;
             int district = stage / 4;
             TilemapRenderer.Mode facadeMode = stage >= 2 && stage <= 4 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
             Transform art = Child(route, "Rooftop buildings and surfaces", Vector2.zero);
@@ -152,11 +154,13 @@ namespace StreetSkate.Editor
             SaveBackingMesh(blocks, masonry.Build(), route.gameObject.scene.name);
             float skyCeiling = stage == 5 || stage >= 7 ?
                 course.CameraZones.Max(zone => zone.height + zone.size + 2f) : 0f;
-            LayoutBackdrop(run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
+            LayoutBackdrop(art, run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
             var districtArt = art.gameObject.AddComponent<RooftopDistrictArt>();
-            float? firstPuddleX = stage == 1 ? course.Gates[0].transform.position.x - 8f : (float?)null;
-            districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x, firstPuddleX,
-                course.RemovedLoadingApronIndex.HasValue));
+            if (!nativeArtwork)
+            {
+                districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x,
+                    course.RemovedLoadingApronIndex.HasValue));
+            }
             return districtArt;
         }
 
@@ -202,11 +206,18 @@ namespace StreetSkate.Editor
 
                     var cell = new Vector3Int(column, row, 0);
                     map.SetTile(cell, tile);
-                    map.SetTransformMatrix(cell, scale);
+                    Matrix4x4 cellScale = scale;
+                    if (nativeArtwork)
+                    {
+                        Vector2 size = tile.sprite.bounds.size;
+                        float factor = Mathf.Min(1f, bay / size.x, Storey / size.y);
+                        cellScale = Matrix4x4.Scale(new Vector3(factor, factor, 1f));
+                    }
+                    map.SetTransformMatrix(cell, cellScale);
                 }
             }
 
-            if (rear == null || (index + district) % 3 != 0 || right - left < 15f) return;
+            if (nativeArtwork || rear == null || (index + district) % 3 != 0 || right - left < 15f) return;
 
             float x = Mathf.Lerp(left, right, index % 2 == 0 ? 0.40f : 0.62f);
             float y = HeightAt(profile, x);
@@ -226,6 +237,7 @@ namespace StreetSkate.Editor
 
         internal void ExtendFacadeCoverage(Transform route, float viewportBottom, int stage)
         {
+            nativeArtwork = stage < 3;
             Transform blocks = route.Find("Rooftop buildings and surfaces/Masonry facades");
             Transform crossings = route.Find("Street line crossings");
             if (blocks.Find(StreetLineFacades) != null)
@@ -301,7 +313,7 @@ namespace StreetSkate.Editor
         }
 
         private RooftopDistrictArt.SurfaceZone[] AddPuddles(Transform art, List<Vector3> flats, Bounds[] objects,
-            float start, float finish, float? firstPuddleX, bool removedLoadingApron)
+            float start, float finish, bool removedLoadingApron)
         {
             Transform surfaces = Child(art, "Puddles and ice patches", Vector2.zero);
             var zones = new List<RooftopDistrictArt.SurfaceZone>(4);
@@ -313,7 +325,6 @@ namespace StreetSkate.Editor
                 bool isWater = i % 2 == 0;
                 float width = isWater ? PuddleWidth : IceWidth;
                 float target = Mathf.Lerp(start, finish, 0.17f + 0.22f * i);
-                if (i == 0 && firstPuddleX.HasValue) target = firstPuddleX.Value;
                 float best = float.PositiveInfinity;
                 Vector2 center = default;
                 foreach (Vector3 flat in flats)
@@ -408,8 +419,8 @@ namespace StreetSkate.Editor
             AssetDatabase.SaveAssetIfDirty(mesh);
         }
 
-        private static void LayoutBackdrop(RooftopRun run, int districtIndex, int chapterAct, float start, float finish, float minY,
-            float maxY, float skyCeiling)
+        private void LayoutBackdrop(Transform art, RooftopRun run, int districtIndex, int chapterAct, float start, float finish,
+            float minY, float maxY, float skyCeiling)
         {
             var serialized = new SerializedObject(run);
             var sky = (SpriteRenderer)serialized.FindProperty("skyline").objectReferenceValue;
@@ -423,16 +434,35 @@ namespace StreetSkate.Editor
             float y = (minY + maxY) * 0.5f - 0.8f;
             Color skyTint = Color.Lerp(SkyTints[districtIndex], LightTints[districtIndex], chapterAct * 0.12f);
             float skyExtension = skyCeiling > 0f ? Mathf.Max(0f, skyCeiling - (y + height * 0.5f)) : 0f;
-            ConfigureSprite(sky, LoadSprite(district + " sky"), new Vector2(x, y + skyExtension * 0.5f),
-                width, height + skyExtension, -50, skyTint);
+            Sprite skySource = LoadSprite(district + " sky");
+            if (nativeArtwork)
+            {
+                sky.enabled = false;
+                sky.sprite = null;
+                sky.transform.localScale = Vector3.one;
+                CampaignNativeArtwork.AddSkyGradient(art, run.gameObject.scene.name, skySource, skyTint,
+                    new Vector2(start - 60f, minY - 30f), new Vector2(finish + 60f, maxY + 28f));
+            }
+            else
+            {
+                ConfigureSprite(sky, skySource, new Vector2(x, y + skyExtension * 0.5f), width, height + skyExtension,
+                    -50, skyTint);
+            }
 
             Sprite city = LoadSprite(district + " skyline", fullRect: true);
             float horizon = Mathf.Lerp(minY, maxY, 0.28f) + 3.7f;
             ConfigureSprite(skyline, city, new Vector2(x + chapterAct * 3.7f, horizon), city.bounds.size.x, city.bounds.size.y,
                 -40, SkylineTints[districtIndex]);
+            if (nativeArtwork)
+            {
+                Color tint = skyline.color;
+                tint.a *= 0.40f;
+                skyline.color = tint;
+            }
             skyline.drawMode = SpriteDrawMode.Tiled;
             float cityHeight = Mathf.Clamp(height * 0.74f, 20f, 30f);
             float scale = cityHeight / city.bounds.size.y;
+            if (nativeArtwork) scale = Mathf.Min(1f, scale);
             skyline.transform.localScale = new Vector3(scale, scale, 1f);
             skyline.size = new Vector2(width / scale, city.bounds.size.y);
             skyline.name = district + " city blocks";
@@ -507,7 +537,7 @@ namespace StreetSkate.Editor
             return AssetDatabase.LoadAllAssetsAtPath(ReferenceFolder + sheet + ".png").OfType<Sprite>().ToDictionary(sprite => sprite.name);
         }
 
-        private static void PutSprite(Transform parent, string name, Sprite sprite, Vector2 position, float width, float height,
+        private void PutSprite(Transform parent, string name, Sprite sprite, Vector2 position, float width, float height,
             int order, Color tint)
         {
             var renderer = Child(parent, name, position).gameObject.AddComponent<SpriteRenderer>();
@@ -515,6 +545,13 @@ namespace StreetSkate.Editor
             Vector2 offset = new Vector2(sprite.bounds.center.x * width / sprite.bounds.size.x,
                 sprite.bounds.center.y * height / sprite.bounds.size.y);
             ConfigureSprite(renderer, sprite, (Vector2)parent.TransformPoint(position - offset), width, height, order, tint);
+            if (!nativeArtwork) return;
+
+            bool repeat = sprite == brick.sprite || sprite == cornice.sprite || sprite == truss ||
+                sprite == water || sprite == ice;
+            CampaignNativeArtwork.Fit(renderer, new Vector2(width, height), repeat);
+            Vector3 offsetFromPivot = renderer.bounds.center - renderer.transform.position;
+            renderer.transform.position = parent.TransformPoint(position) - offsetFromPivot;
         }
 
         private static void ConfigureSprite(SpriteRenderer renderer, Sprite sprite, Vector2 position, float width, float height,

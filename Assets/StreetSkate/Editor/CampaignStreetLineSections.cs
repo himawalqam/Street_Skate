@@ -271,19 +271,23 @@ namespace StreetSkate.Editor
         {
             var sky = (SpriteRenderer)settings.FindProperty("skyline").objectReferenceValue;
             var city = (SpriteRenderer)settings.FindProperty("distanceLayer").objectReferenceValue;
-            if (sky == null || city == null || sky.sprite == null || city.sprite == null) return;
+            if (sky == null || city == null || city.sprite == null) return;
 
             float left = anchors[0].Takeoff.x - Approach - 42f;
             float right = anchors[anchors.Count - 1].LandingEndX + 42f;
             float bottom = anchors.Min(anchor => Mathf.Min(anchor.Takeoff.y, anchor.Landing.y)) - 16f;
             float top = anchors.Max(anchor => anchor.transform.position.y) + 12f;
-            Bounds bounds = sky.bounds;
-            Vector2 minimum = Vector2.Min(bounds.min, new Vector2(left, bottom));
-            Vector2 maximum = Vector2.Max(bounds.max, new Vector2(right, top));
-            Vector2 extent = maximum - minimum;
-            Vector3 scale = sky.transform.localScale;
-            sky.transform.localScale = new Vector3(scale.x * extent.x / bounds.size.x, scale.y * extent.y / bounds.size.y, scale.z);
-            sky.transform.position += (Vector3)((minimum + maximum) * 0.5f - (Vector2)sky.bounds.center);
+            if (sky.sprite != null)
+            {
+                Bounds bounds = sky.bounds;
+                Vector2 minimum = Vector2.Min(bounds.min, new Vector2(left, bottom));
+                Vector2 maximum = Vector2.Max(bounds.max, new Vector2(right, top));
+                Vector2 extent = maximum - minimum;
+                Vector3 scale = sky.transform.localScale;
+                sky.transform.localScale = new Vector3(scale.x * extent.x / bounds.size.x,
+                    scale.y * extent.y / bounds.size.y, scale.z);
+                sky.transform.position += (Vector3)((minimum + maximum) * 0.5f - (Vector2)sky.bounds.center);
+            }
 
             if (city.drawMode != SpriteDrawMode.Tiled) return;
             float cityScale = Mathf.Abs(city.transform.lossyScale.x);

@@ -16,7 +16,6 @@ namespace StreetSkate.Editor
         private static readonly (string deck, float exitGap, float exitHeight, float hold)[] Crossings =
         {
             ("Rideable deck1", 1.05f, 0.42f, 2.2f),
-            ("Rideable deck2", 2.6f, 0.55f, 1.75f),
             ("Rideable deck6", 3.2f, 0.65f, 1.48f)
         };
 

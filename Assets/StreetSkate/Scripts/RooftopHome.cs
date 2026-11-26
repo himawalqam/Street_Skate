@@ -46,6 +46,9 @@ namespace StreetSkate
         private Sequence screenMotion;
         private RectTransform designFrame;
         private RectTransform canvasFrame;
+        private Vector2 designSize = new Vector2(1920f, 1080f);
+        private RectTransform keyArtwork;
+        private Vector2 keyArtworkSize;
         private Vector2 backdropArtworkSize;
         private RectTransform levelsCard;
         private RectTransform settingsCard;
@@ -64,6 +67,14 @@ namespace StreetSkate
 
             designFrame = home.transform.parent as RectTransform;
             canvasFrame = designFrame.parent as RectTransform;
+            // 设计基准固定为 1920x1080；之后 designFrame 宽度会随安全区宽度生长，
+            // 因此基准尺寸必须在首次布局前缓存，避免被自身宽高影响缩放系数。
+            Vector2 currentDesign = designFrame.rect.size;
+            designSize = currentDesign.x > 0f && currentDesign.y > 0f ? currentDesign : new Vector2(1920f, 1080f);
+
+            keyArtwork = designFrame.Find("Harbor key art") as RectTransform;
+            if (keyArtwork != null && keyArtwork.TryGetComponent(out Image keyImage) && keyImage.sprite != null)
+                keyArtworkSize = keyImage.sprite.rect.size;
             if (screenBackdrop != null)
             {
                 if (screenBackdrop.TryGetComponent(out Image image) && image.sprite != null)
@@ -120,9 +131,24 @@ namespace StreetSkate
                 RooftopScreenLayout.CoverArtwork(screenBackdrop, backdropArtworkSize, canvasSize);
 
             Vector2 safeSize = Vector2.Scale(canvasSize, safeArea.size);
-            float safetyScale = Mathf.Min(1f, RooftopScreenLayout.FitScale(safeSize, designFrame.rect.size));
+            // 高度/宽度双向取小，保证 4:3 等窄屏时整体等比缩小、不溢出。
+            float safetyScale = Mathf.Min(1f, RooftopScreenLayout.FitScale(safeSize, designSize));
+
+            // 关键：设计框宽度跟随可用宽度生长（宽屏不再两侧留白），
+            // 左侧元素贴左、右侧面板贴右，从而获得真正的响应式布局；
+            // 16:9 下 designWidth == 1920，与原有构图完全一致。
+            float designWidth = safetyScale > 0.0001f ? safeSize.x / safetyScale : designSize.x;
+            designWidth = Mathf.Max(designSize.x, designWidth);
+
+            screenMotion?.Kill();
+            screenMotion = null;
             designFrame.localScale = Vector3.one * safetyScale;
+            designFrame.sizeDelta = new Vector2(designWidth, designSize.y);
             designFrame.anchoredPosition = Vector2.Scale(canvasSize, safeArea.center - Vector2.one * 0.5f);
+
+            // 主视觉背景按 Cover 等比铺满设计框（允许裁切），宽屏下与全屏背景无接缝。
+            if (keyArtwork != null)
+                RooftopScreenLayout.CoverArtwork(keyArtwork, keyArtworkSize, new Vector2(designWidth, designSize.y));
             FitForegroundBase();
 
             float dialogScale = largerControls ? 1.25f : 1f;

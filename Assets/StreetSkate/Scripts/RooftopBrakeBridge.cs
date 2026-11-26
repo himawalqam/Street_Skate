@@ -11,17 +11,23 @@ namespace StreetSkate
         [SerializeField, Min(0.5f)] private float padHalfWidth = 4f;
         [SerializeField, Min(0.1f)] private float brakeSeconds = 0.35f;
         [SerializeField, Min(1f)] private float openSeconds = 6f;
+        [SerializeField] private BoxCollider2D waitingBlocker;
+        [SerializeField] private SpriteRenderer waitingPanel;
+        [SerializeField] private float entryDistance;
+        [SerializeField] private float safeExitDistance;
 
         private float held;
         private float timeLeft;
+        private bool crossing;
 
-        public bool IsOpen => timeLeft > 0f;
+        public bool IsOpen => timeLeft > 0f || crossing;
         protected override SpriteRenderer EffectAnchor => switchArt;
 
         public override void ResetCycle()
         {
             held = 0f;
             timeLeft = 0f;
+            crossing = false;
             UpdateState();
         }
 
@@ -32,6 +38,18 @@ namespace StreetSkate
             bool holdingBrake = onPad && Rider.IsHoldingBrake && Mathf.Abs(Rider.HorizontalSpeed) < 1.45f;
             held = holdingBrake ? Mathf.Min(held + step, brakeSeconds) : 0f;
             timeLeft = held >= brakeSeconds ? openSeconds : Mathf.Max(0f, timeLeft - step);
+            if (waitingBlocker != null)
+            {
+                if (crossing)
+                {
+                    if (Rider.IsOnDeck && (delta.x >= safeExitDistance || delta.x < entryDistance - 0.5f))
+                        crossing = false;
+                }
+                else if (bridge.enabled && delta.x >= entryDistance && delta.x < safeExitDistance)
+                {
+                    crossing = true;
+                }
+            }
             UpdateState();
         }
 
@@ -39,6 +57,11 @@ namespace StreetSkate
         {
             bridge.enabled = IsOpen;
             bridgeArt.color = IsOpen ? Color.white : new Color(0.52f, 0.65f, 0.74f, 0.25f);
+            if (waitingBlocker != null)
+            {
+                waitingBlocker.enabled = !IsOpen;
+                waitingPanel.enabled = !IsOpen;
+            }
             switchArt.color = IsOpen ? new Color(0.58f, 1f, 0.69f) :
                 Color.Lerp(Color.white, new Color(1f, 0.64f, 0.33f), held / brakeSeconds);
         }
@@ -46,7 +69,7 @@ namespace StreetSkate
         private protected override void DrawEffects(RooftopMechanismEffects layer)
         {
             float charge = held / brakeSeconds;
-            float timer = timeLeft / openSeconds;
+            float timer = crossing ? 1f : timeLeft / openSeconds;
             Color status = IsOpen ? Mint : Amber;
             Vector2 pad = (Vector2)transform.position + Vector2.up * 0.08f;
             const int segments = 12;

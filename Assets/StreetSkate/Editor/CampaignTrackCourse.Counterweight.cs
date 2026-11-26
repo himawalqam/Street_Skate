@@ -5,13 +5,6 @@ namespace StreetSkate.Editor
 {
     internal sealed partial class CampaignTrackCourse
     {
-        private void BuildFirstPushCounterweight()
-        {
-            Segment("越过矮箱，落在配重踏板上。踩得越靠右，前面的坡抬得越高。", true,
-                new Vector2(18f, 2f), branchOffset: 16f, checkpoint: false);
-            BuildCounterweightLane(0.43f, 0.57f, 4.2f);
-        }
-
         private void BuildCounterweightLane(float entryObstacle, float exitObstacle, float pedalLength)
         {
             Vector2 start = cursor;
@@ -42,10 +35,10 @@ namespace StreetSkate.Editor
             effector.useOneWay = true;
             effector.surfaceArc = 165f;
 
-            FitArtwork(pivot, platformPanel, new Vector2(rampLength, 0.4f), 5);
+            FitArtwork(pivot, platformPanel, new Vector2(rampLength, 0.4f), 5, tileX: true);
             SpriteRenderer rampArt = pivot.GetComponentInChildren<SpriteRenderer>();
             rampArt.transform.localPosition = new Vector2(rampLength * 0.5f, -0.16f);
-            FitArtwork(holder.transform, platformPanel, new Vector2(pedalLength, 0.27f), 5);
+            FitArtwork(holder.transform, platformPanel, new Vector2(pedalLength, 0.27f), 5, tileX: true);
             SpriteRenderer pedal = holder.transform.GetChild(holder.transform.childCount - 1).GetComponent<SpriteRenderer>();
             pedal.transform.localPosition = new Vector2(pedalLength * 0.5f, -0.105f);
             pedal.color = new Color32(209, 154, 89, 255);

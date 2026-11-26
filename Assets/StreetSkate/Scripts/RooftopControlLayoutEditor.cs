@@ -84,10 +84,11 @@ namespace StreetSkate
 
         internal float SizeOf(RooftopSkater.Control action) => scales[(int)action];
 
-        internal void Resolve(Vector2 frame)
+        internal void Resolve(Vector2 frame, float artworkScale = 1f)
         {
             for (int i = 0; i < positions.Length; i++)
-                resolvedPositions[i] = FindFreePosition(positions[i], ButtonSize(i, frame), frame, i);
+                resolvedPositions[i] = FindFreePosition(positions[i], ButtonSize(i, frame, artworkScale), frame, i,
+                    -1, artworkScale);
         }
 
         internal void Apply(RectTransform target, RooftopSkater.Control action, Vector2 frame, float artworkScale = 1f)
@@ -105,31 +106,33 @@ namespace StreetSkate
             PlaceButton(target, position, scale, TouchPadding * scale);
         }
 
-        internal bool Move(RooftopSkater.Control action, Vector2 position, Vector2 frame)
+        internal bool Move(RooftopSkater.Control action, Vector2 position, Vector2 frame, float artworkScale = 1f)
         {
             int index = (int)action;
-            Vector2 size = ButtonSize(index, frame);
-            position = ClampToFrame(position, size, frame);
-            if (!IsFree(position, size, frame, positions.Length, index)) return false;
+            Vector2 size = ButtonSize(index, frame, artworkScale);
+            position = ClampToFrame(position, size, frame, artworkScale);
+            if (!IsFree(position, size, frame, positions.Length, index, artworkScale)) return false;
             positions[index] = position;
             resolvedPositions[index] = position;
             return true;
         }
 
-        internal void Resize(RooftopSkater.Control action, float delta, Vector2 frame)
+        internal void Resize(RooftopSkater.Control action, float delta, Vector2 frame, float artworkScale = 1f)
         {
             int index = (int)action;
             float size = Mathf.RoundToInt((scales[index] + delta) * 100f) / 100f;
             scales[index] = Mathf.Clamp(size, MinSize, MaxSize);
-            positions[index] = FindFreePosition(resolvedPositions[index], ButtonSize(index, frame), frame, positions.Length, index);
+            positions[index] = FindFreePosition(resolvedPositions[index], ButtonSize(index, frame, artworkScale), frame, positions.Length, index, artworkScale);
         }
 
-        private Vector2 ButtonSize(int index, Vector2 frame) => sizes[index] * (Scale(frame) * scales[index]);
+        private Vector2 ButtonSize(int index, Vector2 frame, float artworkScale = 1f) =>
+            sizes[index] * (Scale(frame) * scales[index] / Mathf.Max(0.01f, artworkScale));
 
-        private Vector2 FindFreePosition(Vector2 position, Vector2 size, Vector2 frame, int placedCount, int skip = -1)
+        private Vector2 FindFreePosition(Vector2 position, Vector2 size, Vector2 frame, int placedCount, int skip = -1,
+            float artworkScale = 1f)
         {
-            position = ClampToFrame(position, size, frame);
-            if (IsFree(position, size, frame, placedCount, skip)) return position;
+            position = ClampToFrame(position, size, frame, artworkScale);
+            if (IsFree(position, size, frame, placedCount, skip, artworkScale)) return position;
 
             // 比例或安全区变化后，选择离保存位置最近的空位。
             Vector2 best = position;
@@ -140,9 +143,9 @@ namespace StreetSkate
                 for (int x = 0; x <= divisions; x++)
                 {
                     var point = new Vector2(x / (float)divisions, y / (float)divisions);
-                    point = ClampToFrame(point, size, frame);
+                    point = ClampToFrame(point, size, frame, artworkScale);
                     float distance = Vector2.Scale(point - position, frame).sqrMagnitude;
-                    if (distance >= bestDistance || !IsFree(point, size, frame, placedCount, skip)) continue;
+                    if (distance >= bestDistance || !IsFree(point, size, frame, placedCount, skip, artworkScale)) continue;
 
                     best = point;
                     bestDistance = distance;
@@ -151,37 +154,38 @@ namespace StreetSkate
             return best;
         }
 
-        private bool IsFree(Vector2 position, Vector2 size, Vector2 frame, int placedCount, int skip)
+        private bool IsFree(Vector2 position, Vector2 size, Vector2 frame, int placedCount, int skip,
+            float artworkScale = 1f)
         {
-            Rect bounds = ButtonBounds(position, size, frame);
-            if (chargeMeter != null && bounds.Overlaps(MeterBounds(frame))) return false;
+            Rect bounds = ButtonBounds(position, size, frame, artworkScale);
+            if (chargeMeter != null && bounds.Overlaps(MeterBounds(frame, artworkScale))) return false;
             for (int i = 0; i < placedCount; i++)
             {
-                if (i != skip && bounds.Overlaps(ButtonBounds(resolvedPositions[i], ButtonSize(i, frame), frame)))
+                if (i != skip && bounds.Overlaps(ButtonBounds(resolvedPositions[i], ButtonSize(i, frame, artworkScale), frame, artworkScale)))
                     return false;
             }
             return true;
         }
 
-        private static Rect ButtonBounds(Vector2 position, Vector2 size, Vector2 frame)
+        private static Rect ButtonBounds(Vector2 position, Vector2 size, Vector2 frame, float artworkScale = 1f)
         {
-            size += Vector2.one * ((2f * TouchPadding + 4f) * Scale(frame));
+            size += Vector2.one * ((2f * TouchPadding + 4f) * Scale(frame) / Mathf.Max(0.01f, artworkScale));
             Vector2 center = Vector2.Scale(position, frame);
             return new Rect(center - size * 0.5f, size);
         }
 
-        private Rect MeterBounds(Vector2 frame)
+        private Rect MeterBounds(Vector2 frame, float artworkScale = 1f)
         {
-            float scale = Scale(frame);
+            float scale = Scale(frame) / Mathf.Max(0.01f, artworkScale);
             Vector2 size = chargeMeter.sizeDelta * scale;
             Vector2 corner = Vector2.Scale(chargeMeter.anchorMin, frame) +
                 chargeMeter.anchoredPosition * scale - Vector2.Scale(size, chargeMeter.pivot);
             return new Rect(corner, size);
         }
 
-        private static Vector2 ClampToFrame(Vector2 position, Vector2 size, Vector2 frame)
+        private static Vector2 ClampToFrame(Vector2 position, Vector2 size, Vector2 frame, float artworkScale = 1f)
         {
-            float padding = (TouchPadding + 6f) * Scale(frame);
+            float padding = (TouchPadding + 6f) * Scale(frame) / Mathf.Max(0.01f, artworkScale);
             float x = (size.x * 0.5f + padding) / frame.x;
             float y = (size.y * 0.5f + padding) / frame.y;
             // The top of the safe area belongs to the HUD and the platform overlay.
@@ -320,7 +324,7 @@ namespace StreetSkate
         {
             if (lastSize.x <= 0f || lastSize.y <= 0f) return;
 
-            layout.Resolve(lastSize);
+            layout.Resolve(lastSize, PreviewArtworkScale);
             foreach (RooftopHoldButton control in source)
                 layout.Apply(handles[(int)control.Action], control.Action, lastSize, PreviewArtworkScale);
             UpdateSizeControls();
@@ -350,7 +354,7 @@ namespace StreetSkate
             {
                 if (lastSize.x <= 0f || lastSize.y <= 0f) return;
 
-                layout.Resize(selectedAction, delta, lastSize);
+                layout.Resize(selectedAction, delta, lastSize, PreviewArtworkScale);
                 RefreshHandles();
             });
             return button;
@@ -410,7 +414,7 @@ namespace StreetSkate
 
                 Vector2 nearCorner = point + grabOffset - frame.rect.min;
                 var normalized = new Vector2(nearCorner.x / lastSize.x, nearCorner.y / lastSize.y);
-                if (layout.Move(action, normalized, lastSize))
+                if (layout.Move(action, normalized, lastSize, PreviewArtworkScale))
                     layout.Apply(handle.rectTransform, action, lastSize, PreviewArtworkScale);
             });
             AddEvent(events, EventTriggerType.EndDrag, data =>

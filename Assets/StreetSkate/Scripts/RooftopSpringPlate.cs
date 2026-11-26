@@ -8,7 +8,9 @@ namespace StreetSkate
         [SerializeField] private Collider2D plate;
         [SerializeField] private SpriteRenderer springArt;
         [SerializeField] private Vector2 launchVelocity = new Vector2(20f, 15f);
+        [SerializeField, Min(0f)] private float upperLandingOffset;
 
+        private const float AimStart = 0.42f;
         private Vector3 rest;
         private float compression;
 
@@ -30,10 +32,11 @@ namespace StreetSkate
 
         protected override void Step(float step)
         {
-            if (compression <= 0f && Rider.SupportedDeck == plate)
+            bool aimedLaunch = upperLandingOffset > 0f;
+            if (compression <= 0f && Rider.SupportedDeck == plate && (!aimedLaunch || Bounces == 0))
             {
                 compression = 1f;
-                Rider.QueueSpringLaunch(launchVelocity);
+                Rider.QueueSpringLaunch(aimedLaunch ? AimedVelocity() : launchVelocity);
                 Bounces++;
             }
             else
@@ -42,6 +45,17 @@ namespace StreetSkate
             }
 
             UpdateAppearance();
+        }
+
+        private Vector2 AimedVelocity()
+        {
+            Bounds surface = plate.bounds;
+            float boardX = Rider.TrackPosition.x;
+            bool front = boardX < Mathf.Lerp(surface.min.x, surface.max.x, AimStart);
+            float targetX = surface.max.x + (front ? 1.85f : upperLandingOffset);
+            float flightSeconds = front ? 0.78f : 0.73f;
+            float forwardSpeed = Mathf.Clamp((targetX - boardX) / flightSeconds, 6f, launchVelocity.x);
+            return new Vector2(forwardSpeed, front ? launchVelocity.y * 0.77f : launchVelocity.y);
         }
 
         private void UpdateAppearance()
@@ -55,6 +69,13 @@ namespace StreetSkate
             if (!layer.TryGetSpan(plate, out Vector2 left, out Vector2 right)) return;
 
             layer.DeckLine(left, right, Color.Lerp(Opacity(Amber, 0.72f), Pale, compression));
+            if (upperLandingOffset > 0f)
+            {
+                Vector2 aimStart = Vector2.Lerp(left, right, AimStart);
+                layer.DeckLine(aimStart, right, Mint);
+                layer.Chevron(aimStart + Vector2.up * 0.24f, Vector2.right, 0.32f, 0.045f, Mint);
+            }
+
             if (compression <= 0f) return;
 
             float released = 1f - compression;

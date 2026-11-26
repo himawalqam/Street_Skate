@@ -16,18 +16,18 @@ MonoBehaviour:
   - sceneName: 01_FIRSTPUSH
     title: "\u521D\u6B21\u6ED1\u884C"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 2000
-    threeStars: 3600
+    twoStars: 800
+    threeStars: 1400
   - sceneName: 02_RAILSCHOOL
     title: "\u6ED1\u6746\u8BAD\u7EC3"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 3400
-    threeStars: 5900
+    twoStars: 2800
+    threeStars: 4900
   - sceneName: 03_ROOFTOPSTEPS
     title: "\u5C4B\u9876\u9636\u68AF"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 5300
-    threeStars: 9200
+    twoStars: 5000
+    threeStars: 8600
   - sceneName: 04_MORNINGCIRCUIT
     title: "\u6668\u95F4\u56DE\u8DEF"
     district: "\u6668\u5149\u8857\u533A"

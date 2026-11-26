@@ -14,7 +14,30 @@ namespace StreetSkate
         internal const float MinSupportedAspect = 4f / 3f;   // 偏方屏 / 老设备
         internal const float MaxSupportedAspect = 2.4f;      // 20:9 以上的长屏
 
-        internal static bool UseLargerControls => Application.isMobilePlatform || Application.platform == RuntimePlatform.WebGLPlayer;
+        private static bool? cachedLargerControls;
+
+        /// <summary>
+        /// 是否需要放大交互控件（按钮、HUD 信息块）。
+        /// 桌面浏览器不应被当成移动端，因此 WebGL 下按触摸能力判断；
+        /// 判断结果不可靠时退化为「掌机/移动端」再判定，保证触屏设备仍能放大。
+        /// </summary>
+        internal static bool UseLargerControls
+        {
+            get
+            {
+                if (Application.isMobilePlatform) return true;
+                if (cachedLargerControls.HasValue) return cachedLargerControls.Value;
+
+                bool larger;
+                if (Application.platform == RuntimePlatform.WebGLPlayer)
+                    larger = Input.touchSupported || SystemInfo.deviceType == DeviceType.Handheld;
+                else
+                    larger = Input.touchSupported && SystemInfo.deviceType != DeviceType.Desktop;
+
+                cachedLargerControls = larger;
+                return larger;
+            }
+        }
 
         internal static Rect SafeArea(Rect area, Vector2 screen)
         {
@@ -76,7 +99,7 @@ namespace StreetSkate
         internal static void SetWebFont(Text label, Font font)
         {
             label.font = font;
-            // 该中文字体本身笔画较粗，合成粗体会让小字号的笔画粘连。
+            // 单字重中文字体没有独立粗体面，避免请求 Bold 时字库额外栅格化。
             if (label.fontStyle == FontStyle.Bold) label.fontStyle = FontStyle.Normal;
             if (label.fontStyle == FontStyle.BoldAndItalic) label.fontStyle = FontStyle.Italic;
         }
@@ -89,6 +112,9 @@ namespace StreetSkate
         internal static void ConfigureScaler(CanvasScaler scaler)
         {
             if (scaler == null) return;
+            // 已经是目标配置时不再写入，避免每帧/每次刷新都弄脏组件。
+            if (scaler.uiScaleMode == CanvasScaler.ScaleMode.ScaleWithScreenSize &&
+                scaler.screenMatchMode == CanvasScaler.ScreenMatchMode.Expand) return;
 
             scaler.uiScaleMode = CanvasScaler.ScaleMode.ScaleWithScreenSize;
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
