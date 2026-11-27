@@ -268,54 +268,65 @@ Console (error/warning) : 0 条
 
 ---
 
-## 8. 追加修复：WebGL / 小游戏里「文字被压扁」
+## 8. 追加修复：WebGL / 小游戏文字「压扁」与「缺字」
 
-### 8.1 现象
+### 8.1 两次现象与一次误判
 
-- 编辑器（Game 视图 / Play）文字正常；
-- 打出的 TapTap 小游戏 / WebGL 包里，**所有中文字形横向被压窄、字距挤在一起**，美术素材正常。
-
-### 8.2 定位过程
-
-1. 先排除几何原因：当前主页 45 个 Text、HUD 55 个 Text，**祖先 localScale 乘积全部 1:1**，无任何非等比缩放；排版需求尺寸 vs 框体，主页 0 处不合格、HUD 仅 1 处（`Key hint`，有 BestFit 兜底）。
-2. 主页 16:9 Game 视图截图确认文字正常 → 排除序列化配置。
-3. 定位到「只在 WebGL 生效、只作用于文字」的路径：`RooftopHome.Awake` / `RooftopHud.Awake` 调用 `RooftopScreenLayout.SetWebFont`，把**每个 Text** 换成 `webChineseFont`。
-4. 用 Unity 直接量字体度量（`Font.GetCharacterInfo`，size 64）：
-
-| 字体 | 「禁」advance | glyphWidth × glyphHeight | 宽高比 |
+| 阶段 | 现象 | 当时结论 | 是否成立 |
 |---|---|---|---|
-| `ZCOOL QingKe HuangYou.ttf`（原引用） | **49** | **45 × 62** | **0.726** |
-| `Street Skate CJK.ttf`（工程内已有，未引用） | **64** | 66 × 64 | **1.000** |
+| 第一次 | 包内中文被横向压窄、挤在一起 | 字体 `ZCOOL QingKe HuangYou` 为窄体 | **成立** |
+| 第二次 | 换字体后大量汉字空白（设置、关卡选择…） | 以为新字体不支持 | **成立但选错了字体** |
 
-### 8.3 根因
+第一次修复把 `webChineseFont` 换成工程内已有的 `Street Skate CJK.ttf`，解决了"压扁"，却引入了"缺字"——因为那个文件只是**530 字的子集**。
 
-`ZCOOL QingKe HuangYou`（站酷庆科黄油体）是**窄体展示字**：满字号 64 时单字只有 45 宽、62 高，advance 仅 49。
-编辑器里 Text 用内置 Arial，中文由操作系统字体（Windows 雅黑）回退，字形是**方正**的 1:1；一旦进 WebGL/小游戏换成本字体，**每个字横向被压窄 27%、字距缩到 0.77 倍**——观感就是"字被压扁、挤在一起"。
+### 8.2 关键教训：`Font.HasCharacter` 对动态字体不可信
 
-与锚点、CanvasScaler、分辨率都无关，所以调布局怎么都治不好。
+排查时曾用 `Font.HasCharacter` 校验 616 个汉字，返回 **616/616 全覆盖**，据此误判"字体没问题"。
+实际该 API 对 Dynamic 字体几乎恒返回 true（它只表示"可以尝试栅格化"）。
 
-### 8.4 修复
+**可靠做法：直接解析 TTF 的 `cmap` 表**（本次用 `fontTools` 读取 format 4/12 分段并校验 glyphID），结果：
 
-| 文件 | 字段 | 修改前 | 修改后 |
+| 字体 | cmap 总字符 | 中文字数 | 工程 616 字缺口 |
 |---|---|---|---|
-| `Campaign HUD.prefab:318` | `RooftopHud.webChineseFont` | `ZCOOL QingKe HuangYou`（5f86b493…） | **`Street Skate CJK`（3f475121…）** |
-| `ForbiddenMechanicsHome.unity:3907` | `RooftopHome.webChineseFont` | 同上 | 同上 |
-| `RooftopScreenLayout.cs:76-82` | `SetWebFont` | WebGL 下强制去掉粗体 | 保留原字重（新字体度量与编辑器基准一致；若字体无粗体面，Unity 会自动退回常规） |
+| `Street Skate CJK.ttf` | 530 | 426 | **249** |
+| `Street Skate Layout.ttf` | 37 | 28 | 593 |
+| `ZCOOL QingKe HuangYou.ttf` | 9429 | 9176 | 0（完整，但字形窄：字宽/字高 = 0.726） |
+| **`NotoSansSC-UI.ttf`（本次生成）** | **914** | 742 | **0** |
 
-`ZCOOL QingKe HuangYou.ttf` 仍保留在工程中（未引用、不会打进包），需要恢复只需把 guid 改回 `5f86b493ccc064f49ad31665ed4ee65e`。
+即：**ZCOOL 完整但压扁，Street Skate CJK 方正但缺字**，两者都不能单用。
+
+### 8.3 修复方案：生成一个"方正 + 完整"的子集字体
+
+- 源字体：`C:/Windows/Fonts/NotoSansSC-VF.ttf`（Noto Sans SC，**SIL Open Font License 1.1**，可随游戏分发）
+- 用 `fontTools.varLib.instancer` 把可变字体实例化为 **wght=400**（Regular）
+- 用 `fontTools.subset` 只保留：工程内出现过的 616 个汉字 + ASCII 可打印字符 + 通用标点（U+2000–206F）+ CJK 标点（U+3000–303F）+ 全角字符（U+FF01–FF5E）+ 常用符号
+- 产物：`Assets/StreetSkate/Art/NotoSansSC-UI.ttf`，**992 请求字符 → 914 字形，267 KB**，advance = 1000/1000（方正）
+
+### 8.4 落地改动
+
+| 文件 | 改动 |
+|---|---|
+| `Assets/StreetSkate/Art/NotoSansSC-UI.ttf` | 新增字体资产（guid `b7845daa1779be544ac5d96c0bdba164`） |
+| `Campaign HUD.prefab` | **55 个 Text 的 `m_Font` 全部指向新字体**；`webChineseFont` 同 |
+| `ForbiddenMechanicsHome.unity` | **45 个 Text 的 `m_Font` 全部指向新字体**；`webChineseFont` 同；设置卡标题高度 62 → 72（容纳 Noto 行高） |
+
+> 之前 Home 里 30 个 Text 绑的是 530 字子集、7 个绑 37 字的 `Street Skate Layout`、8 个是 Arial；HUD 55 个全是 Arial。
+> 也就是说**编辑器所见与包内所见本来就不一致**。本次把 100 个 Text 统一到同一字体，做到所见即所得。
 
 ### 8.5 验证
 
 | 项目 | 结果 |
 |---|---|
-| 新字体在 Unity 中解析 | **实测**：`RooftopHud.webChineseFont = Street Skate CJK` |
-| 字符覆盖 | **实测**：从 prefab / scene / 脚本 / 关卡数据中抽出 616 个不重复汉字，新字体 **616/616 全部命中，无缺字** |
-| 换字体后是否挤爆文本框 | **实测**：HUD 55 个 Text 全部改用新字体后重排，**0 处超宽**、1 处超高（`Key hint`，BestFit 自动缩小） |
-| 旧字体残留引用 | **实测**：Assets 内已无 `5f86b493…` 引用 |
-| 编译 | **实测**：0 error / 0 warning |
-| 小游戏实机观感 | **未验证**（`Builds/` 最新产物为 11-25 10:33，不含本次修改，需重新构建后确认） |
+| cmap 覆盖 | **实测**：字体 914 字形，覆盖工程 **714 个 UI 字符，缺失 0**（含 `–` 等标点） |
+| Home 排版 | **实测**：45 个 Text 换字体后重排，仅 `Forbidden Mechanics` 高出 6px（该文字为美术图下方的装饰副本，不可见） |
+| HUD 排版 | **实测**：55 个 Text 重排，仅 `Key hint` 超高（`resizeTextForBestFit` 自动缩小） |
+| 视觉确认 | **实测**：Game 视图截图，主菜单 / 开始滑行 / 关卡选择 / 设置 / 退出游戏 全部正常显示、字形方正 |
+| 编译 | 0 error / 0 warning（Console 仅有既存的 `UNITY_MINIGAME` define 与广告 404 日志） |
+| 小游戏实机 | **未验证**（需重新构建） |
 
 ### 8.6 待确认
 
-- 新字体是常规字重，WebGL 下若 Unity 不合成粗体，观感会比编辑器（雅黑粗体）略轻；如需更接近，可换带 Bold 字面的字体或调 `FontStyle`。
-- 如果美术坚持用黄油体做**大字号标题**，可改成「标题用 ZCOOL、正文用 Street Skate CJK」的双字体方案，需要新增一个按字号或按节点的分流逻辑。
+- **字重**：本次实例化为 Regular(400)。原设计在编辑器里用 Arial Bold，若觉得包内字偏细，可把 `wght` 改为 600/700 重新生成（同一套脚本，1 分钟）。
+- **OFL 合规**：Noto Sans SC 为 SIL OFL 1.1，发布前需随包附上 OFL 许可证文本与版权声明（建议放 `Docs/` 并在致谢页标注）。
+- **大字号**：标题类文字本身是图片，不受影响；若将来用文字做 60px 以上标题，可考虑单独生成一个更大 `fontSize` 的静态图集版本。
+- **缺字兜底**：字体按工程现有文案生成，若后续新增文案含生僻字，需要重新生成子集（`make_font.py` 可复用）。
