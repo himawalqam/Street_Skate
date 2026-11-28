@@ -35,6 +35,7 @@ namespace StreetSkate
         private bool paused;
         private bool bound;
         private bool cancelled;
+        private bool waveOpen;
 
         internal RooftopRun Run { get; private set; }
 
@@ -68,10 +69,13 @@ namespace StreetSkate
         {
             if (!bound || !isActiveAndEnabled || paused || cancelled || sequence != null || needsExit ||
                 used && !allowReentry || other.attachedRigidbody != riderBody || !Run.CanUseHazards ||
+                Run.HazardHorizontalSpeed < 0.75f ||
                 attacks.Length == 0) return;
 
             needsExit = true;
             used = true;
+            waveOpen = true;
+            Run.BeginHazardWave();
             sequence = StartCoroutine(PlaySequence());
         }
 
@@ -114,6 +118,7 @@ namespace StreetSkate
             while (AnyRunning()) yield return null;
             needsExit = RiderInside();
             sequence = null;
+            CloseWave();
         }
 
         private IEnumerator Wait(float seconds)
@@ -143,6 +148,7 @@ namespace StreetSkate
         {
             if (sequence != null) StopCoroutine(sequence);
             sequence = null;
+            CloseWave();
             foreach (AttackStep step in attacks)
                 if (step.hazard != null) step.hazard.Cancel(reset);
             if (reset)
@@ -151,6 +157,14 @@ namespace StreetSkate
                 needsExit = false;
             }
             cancelled = !reset;
+        }
+
+        private void CloseWave()
+        {
+            if (!waveOpen) return;
+
+            waveOpen = false;
+            Run.EndHazardWave();
         }
 
         private void OnEnable() => cancelled = false;

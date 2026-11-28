@@ -21,7 +21,8 @@ namespace StreetSkate
 
         private enum Pose { Coast, Push, Crouch, Ollie, Land, Brake, Fall, Grind, Ollie360, Frontflip, Backflip, Kickflip }
 
-        public const float TopSpeed = 11.28f;
+        internal const float SkatePace = 1.3f;
+        public const float TopSpeed = 11.28f * SkatePace;
         [Header("Jump")]
         [SerializeField, Min(0f)] private float jumpSpeedTransfer = 0.06f;
         [SerializeField, Min(0f)] private float jumpSpeedTransferMax = 1.4f;
@@ -77,8 +78,8 @@ namespace StreetSkate
         [SerializeField, Min(0.1f)] private float apexGravity = 0.8f;
         [SerializeField, Min(0.1f)] private float fallGravity = 1.2f;
         [SerializeField, Min(0.1f)] private float fastFallGravity = 1.45f;
-        private const float TuckEnterSpeed = 8.25f;
-        private const float TuckExitSpeed = 7.4f;
+        private const float TuckEnterSpeed = 8.25f * SkatePace;
+        private const float TuckExitSpeed = 7.4f * SkatePace;
         private static readonly int PoseParameter = Animator.StringToHash("Pose");
         private static readonly int CoastState = Animator.StringToHash("Base Layer.Coast");
 

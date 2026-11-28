@@ -14,22 +14,26 @@ namespace StreetSkate
         [SerializeField] private BoxCollider2D hitZone;
 
         private Vector2 previous;
+        private Vector2 spriteOffset;
+        private SpriteRenderer afterimage;
 
+        private Vector2 LoadSize => loadSize * AttackScale;
         private Vector2 LoadStart => Origin - AttackDirection * (travel * 0.5f);
         private Vector2 LoadEnd => Origin + AttackDirection * (travel * 0.5f);
         protected override string HitLabel => "被起重机吊载扫中";
         protected override Vector2 AttackDirection => swingLeft ? Vector2.left : Vector2.right;
         protected override Vector2 WarningSource => LoadStart;
-        protected override Rect DangerArea(int index) => SweptArea(LoadStart, LoadEnd, loadSize);
+        protected override Rect DangerArea(int index) => SweptArea(LoadStart, LoadEnd, LoadSize);
 
         protected override void BeginWarning()
         {
-            HazardWarning.SetSpriteRect(load, new Rect(LoadStart - loadSize * 0.5f, loadSize));
+            HazardWarning.SetSpriteRect(load, new Rect(LoadStart - LoadSize * 0.5f, LoadSize));
+            spriteOffset = LoadStart - (Vector2)load.transform.position;
             load.enabled = true;
             cable.enabled = true;
             if (hoist != null)
             {
-                hoist.position = Origin + Vector2.up * cableHeight;
+                hoist.position = LoadStart + Vector2.up * cableHeight;
                 hoist.gameObject.SetActive(true);
             }
             TickWarning(0f);
@@ -43,9 +47,19 @@ namespace StreetSkate
 
         protected override void BeginAttack()
         {
-            hitZone.size = loadSize;
+            hitZone.size = LoadSize;
             hitZone.enabled = true;
             previous = LoadStart;
+            if (afterimage == null)
+            {
+                afterimage = new GameObject("Cargo motion afterimage").AddComponent<SpriteRenderer>();
+                afterimage.transform.SetParent(load.transform.parent, false);
+                afterimage.sharedMaterial = load.sharedMaterial;
+                afterimage.sortingOrder = load.sortingOrder - 1;
+            }
+            afterimage.sprite = load.sprite;
+            afterimage.transform.localScale = load.transform.localScale;
+            afterimage.enabled = true;
         }
 
         protected override void TickAttack(float elapsed)
@@ -53,7 +67,10 @@ namespace StreetSkate
             float phase = elapsed / ActiveTime;
             float sway = 0.5f - 0.5f * Mathf.Cos(phase * Mathf.PI);
             Vector2 position = Vector2.Lerp(LoadStart, LoadEnd, sway);
-            CheckHit(previous, position, loadSize);
+            CheckHit(previous, position, LoadSize * 0.95f);
+            afterimage.transform.position = Vector2.Lerp(LoadStart, LoadEnd, 0.5f - 0.5f *
+                Mathf.Cos(Mathf.Max(0f, phase - 0.11f) * Mathf.PI)) - spriteOffset;
+            afterimage.color = new Color(1f, 0.74f, 0.42f, 0.31f * Mathf.Sin(phase * Mathf.PI));
             previous = position;
             Pose(position);
         }
@@ -61,15 +78,18 @@ namespace StreetSkate
         private void Pose(Vector2 position)
         {
             hitZone.transform.position = position;
-            load.transform.position = position;
-            cable.SetPosition(0, Origin + Vector2.up * cableHeight);
-            cable.SetPosition(1, position + Vector2.up * (loadSize.y * 0.5f));
+            load.transform.position = position - spriteOffset;
+            Vector2 anchor = new Vector2(position.x, Origin.y + cableHeight);
+            if (hoist != null) hoist.position = anchor;
+            cable.SetPosition(0, anchor);
+            cable.SetPosition(1, position + Vector2.up * (LoadSize.y * 0.5f));
         }
 
         protected override void EndAttack()
         {
             hitZone.enabled = false;
             load.enabled = false;
+            if (afterimage != null) afterimage.enabled = false;
             cable.enabled = false;
             if (hoist != null) hoist.gameObject.SetActive(false);
         }
@@ -77,9 +97,10 @@ namespace StreetSkate
         protected override void OnDrawGizmosSelected()
         {
             base.OnDrawGizmosSelected();
-            Vector2 anchor = Origin + Vector2.up * cableHeight;
-            Gizmos.DrawLine(anchor, LoadStart + Vector2.up * (loadSize.y * 0.5f));
-            Gizmos.DrawLine(anchor, LoadEnd + Vector2.up * (loadSize.y * 0.5f));
+            Vector2 cableOffset = Vector2.up * cableHeight;
+            Vector2 bodyOffset = Vector2.up * (LoadSize.y * 0.5f);
+            Gizmos.DrawLine(LoadStart + cableOffset, LoadStart + bodyOffset);
+            Gizmos.DrawLine(LoadEnd + cableOffset, LoadEnd + bodyOffset);
         }
     }
 }

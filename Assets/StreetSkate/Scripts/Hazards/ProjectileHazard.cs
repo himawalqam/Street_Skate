@@ -7,12 +7,14 @@ namespace StreetSkate
     {
         [Header("Projectile")]
         [SerializeField] private SpriteRenderer projectilePrefab;
+        [SerializeField] private Material motionMaterial;
         [SerializeField, Min(0.1f)] private float speed = 20f;
         [SerializeField] private float rotationSpeed = 720f;
 
         private static ObjectPool<SpriteRenderer> pool;
         private static SpriteRenderer poolTemplate;
         private SpriteRenderer projectile;
+        private TrailRenderer trail;
         private Vector2 previous;
         private Vector2 start;
         private Vector2 end;
@@ -20,6 +22,7 @@ namespace StreetSkate
         private Vector2 spriteOffset;
         private bool reachedTarget;
 
+        protected float ProjectileSpeed => speed;
         protected abstract Vector2 LaunchPoint { get; }
         protected abstract Vector2 TargetPoint { get; }
         protected abstract Vector2 HitSize { get; }
@@ -29,6 +32,7 @@ namespace StreetSkate
         protected override Vector2 AttackDirection => (TargetPoint - LaunchPoint).normalized;
         protected virtual float Travel(float time, float length) => time * speed;
         protected virtual Vector2 VisualSize => HitSize;
+        protected virtual Color TrailTint => new Color(1f, 0.48f, 0.25f, 0.72f);
 
         protected sealed override Rect DangerArea(int index)
         {
@@ -55,13 +59,26 @@ namespace StreetSkate
                     sprite => { if (sprite != null) Destroy(sprite.gameObject); }, true, 2, 6);
             }
 
-                rentedFrom = pool;
+            rentedFrom = pool;
             projectile = rentedFrom.Get();
             projectile.sprite = ProjectileSprite;
             HazardWarning.SetSpriteRect(projectile, new Rect(start - VisualSize * 0.5f, VisualSize));
             spriteOffset = Vector2.Scale(projectile.sprite.bounds.center, projectile.transform.localScale);
             projectile.transform.position = start - spriteOffset;
             projectile.gameObject.SetActive(true);
+            if (motionMaterial == null) return;
+
+            if (!projectile.TryGetComponent(out trail)) trail = projectile.gameObject.AddComponent<TrailRenderer>();
+            trail.sharedMaterial = motionMaterial;
+            trail.sortingOrder = projectile.sortingOrder - 1;
+            trail.time = 0.15f;
+            trail.minVertexDistance = 0.36f;
+            trail.startWidth = 0.22f;
+            trail.endWidth = 0.025f;
+            trail.startColor = TrailTint;
+            trail.endColor = Color.clear;
+            trail.Clear();
+            trail.emitting = true;
         }
 
         private ObjectPool<SpriteRenderer> rentedFrom;
@@ -107,8 +124,11 @@ namespace StreetSkate
             if (distance < length) return;
 
             reachedTarget = true;
+            OnReachedTarget(position);
             ReleaseProjectile();
         }
+
+        protected virtual void OnReachedTarget(Vector2 point) { }
 
         protected override void EndAttack() => ReleaseProjectile();
 
@@ -116,6 +136,12 @@ namespace StreetSkate
         {
             if (projectile == null) return;
 
+            if (trail != null)
+            {
+                trail.emitting = false;
+                trail.Clear();
+                trail = null;
+            }
             if (rentedFrom == pool) rentedFrom.Release(projectile);
             else Destroy(projectile.gameObject);
             projectile = null;

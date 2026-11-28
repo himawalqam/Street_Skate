@@ -20,11 +20,15 @@ namespace StreetSkate
         private bool paused;
         private bool used;
         private bool hit;
+        private bool nearMiss;
+        private float attackStartX;
         private int attackIndex;
         private Rect previousRider;
 
         public AttackState State { get; private set; }
-        protected float ActiveTime => activeTime;
+        protected const float AttackScale = 1.5f;
+        protected float WarningTime => warningTime;
+        protected virtual float ActiveTime => activeTime;
         protected HazardWarning Warning => warning;
         protected abstract string HitLabel { get; }
         protected abstract Rect DangerArea(int index);
@@ -35,12 +39,15 @@ namespace StreetSkate
 
         internal bool Activate(HazardTrigger owner)
         {
-            if (!CanStart) return false;
+            if (!CanStart || !owner.Run.HasHazardSlot) return false;
+            if (!PrepareAttack(owner, attackIndex)) return false;
 
             trigger = owner;
+            owner.Run.TrackHazard(this);
             used = true;
             paused = false;
             hit = false;
+            nearMiss = false;
             if (warning == null) warning = GetComponent<HazardWarning>();
             State = AttackState.Warning;
             Rect area = DangerArea(attackIndex);
@@ -67,20 +74,25 @@ namespace StreetSkate
             warning.Hide();
             State = AttackState.Active;
             previousRider = trigger.RiderBounds;
+            attackStartX = previousRider.center.x;
             BeginAttack();
             TickAttack(0f);
             elapsed = 0f;
-            while (elapsed < activeTime)
+            float duration = ActiveTime;
+            while (elapsed < duration)
             {
                 yield return null;
                 if (paused) continue;
 
-                elapsed = Mathf.Min(activeTime, elapsed + Time.deltaTime);
+                elapsed = Mathf.Min(duration, elapsed + Time.deltaTime);
                 TickAttack(elapsed);
                 previousRider = trigger.RiderBounds;
             }
 
             EndAttack();
+            trigger.Run.UntrackHazard(this);
+            if (nearMiss && !hit && Mathf.Abs(previousRider.center.x - attackStartX) > 0.75f)
+                trigger.Run.TryAwardHazardDodge();
             attackIndex++;
             State = AttackState.Cooldown;
             elapsed = 0f;
@@ -108,7 +120,9 @@ namespace StreetSkate
             cycle = null;
             if (warning != null) warning.Hide();
             if (State == AttackState.Active || State == AttackState.Warning) EndAttack();
+            ClearResidualEffects();
             State = AttackState.Idle;
+            if (trigger != null) trigger.Run.UntrackHazard(this);
             trigger = null;
             paused = false;
             if (!reset) return;
@@ -118,9 +132,11 @@ namespace StreetSkate
         }
 
         protected virtual void OnDisable() => Cancel(true);
+        protected virtual bool PrepareAttack(HazardTrigger owner, int index) => true;
         protected virtual void BeginWarning() { }
         protected virtual void TickWarning(float progress) { }
         protected virtual void PauseAttackEffects(bool value) { }
+        protected virtual void ClearResidualEffects() { }
         protected abstract void BeginAttack();
         protected abstract void TickAttack(float elapsed);
         protected abstract void EndAttack();
@@ -134,8 +150,12 @@ namespace StreetSkate
 
             Rect rider = trigger.RiderBounds;
             Vector2 half = (Vector2.Max(previousRider.size, rider.size) + size) * 0.5f;
-            if (Intersects(from - previousRider.center, to - rider.center, half))
+            Vector2 start = from - previousRider.center;
+            Vector2 end = to - rider.center;
+            if (Intersects(start, end, half))
                 hit = trigger.Run.TryHitHazard(HitLabel);
+            else if (!nearMiss)
+                nearMiss = Intersects(start, end, half + Vector2.one * 0.32f);
         }
 
         protected void CheckExpandingHit(Vector2 from, Vector2 to, Vector2 fromSize, Vector2 toSize)
@@ -148,13 +168,23 @@ namespace StreetSkate
             Vector2 end = to - rider.center;
             Vector2 startHalf = (riderSize + fromSize) * 0.5f;
             Vector2 endHalf = (riderSize + toSize) * 0.5f;
+            if (IntersectsGrowing(start, end, startHalf, endHalf))
+                hit = trigger.Run.TryHitHazard(HitLabel);
+            else if (!nearMiss)
+            {
+                Vector2 margin = Vector2.one * 0.32f;
+                nearMiss = IntersectsGrowing(start, end, startHalf + margin, endHalf + margin);
+            }
+        }
+
+        private static bool IntersectsGrowing(Vector2 start, Vector2 end, Vector2 startHalf, Vector2 endHalf)
+        {
             float enter = 0f;
             float exit = 1f;
-            if (ClipEdge(start.x - startHalf.x, end.x - endHalf.x, ref enter, ref exit) &&
-                ClipEdge(-start.x - startHalf.x, -end.x - endHalf.x, ref enter, ref exit) &&
-                ClipEdge(start.y - startHalf.y, end.y - endHalf.y, ref enter, ref exit) &&
-                ClipEdge(-start.y - startHalf.y, -end.y - endHalf.y, ref enter, ref exit))
-                hit = trigger.Run.TryHitHazard(HitLabel);
+            return ClipEdge(start.x - startHalf.x, end.x - endHalf.x, ref enter, ref exit) &&
+                   ClipEdge(-start.x - startHalf.x, -end.x - endHalf.x, ref enter, ref exit) &&
+                   ClipEdge(start.y - startHalf.y, end.y - endHalf.y, ref enter, ref exit) &&
+                   ClipEdge(-start.y - startHalf.y, -end.y - endHalf.y, ref enter, ref exit);
         }
 
         private static bool ClipEdge(float start, float end, ref float enter, ref float exit)

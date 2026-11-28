@@ -108,6 +108,8 @@ namespace StreetSkate.Editor
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
+            float unextendedFinish = cursor.x + AddedStreetLineLength + FinishRhythmLength + finishRunout + finishOffset;
+            ExtendChaosRoute(spawnX + CampaignStageTuning.ChaosTargetSpan(stageIndex) - unextendedFinish);
             BuildFinishRhythm();
             QuietFlat(finishRunout);
 

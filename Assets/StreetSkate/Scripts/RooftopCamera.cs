@@ -8,6 +8,7 @@ namespace StreetSkate
     {
         internal const float DefaultRiderScreenX = 0.35f;
         internal const float StreetLineLandingSize = 7.8f;
+        internal const float HighSpeedZoom = 0.12f;
 
         [Serializable]
         private struct Shot
@@ -76,7 +77,7 @@ namespace StreetSkate
             float direction = rider.FacingDirection;
             float shotLead = speedLead * Mathf.InverseLerp(0.1f, 0.3f, shot.forwardRoom);
             float targetX = 0.5f - direction * (0.5f - riderScreenX + shotLead * speed);
-            float targetSize = shot.size + shot.speedZoom * speed;
+            float targetSize = shot.size * (1f + HighSpeedZoom * speed) + shot.speedZoom * speed;
             float screenY = shot.screenY;
             float focusWeight = shot.focusWeight;
             if (StreetLineFocus.HasValue)

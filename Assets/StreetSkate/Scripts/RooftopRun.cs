@@ -526,7 +526,9 @@ namespace StreetSkate
             {
                 Vector2? pivot = moving ? StreetLineCameraFocus() : null;
                 bool wide = moving && HoldStreetLineWide;
-                float size = wide ? Mathf.Max(legacyCameraSize, RooftopCamera.StreetLineLandingSize) : legacyCameraSize;
+                float speed = Mathf.Clamp01(Mathf.Abs(rider.HorizontalSpeed) / RooftopSkater.TopSpeed);
+                float size = legacyCameraSize * (1f + RooftopCamera.HighSpeedZoom * speed);
+                if (wide) size = Mathf.Max(size, RooftopCamera.StreetLineLandingSize);
                 if (pivot.HasValue)
                     size = Mathf.Max(size, Mathf.Min(13.5f, (pivot.Value.y - rider.TrackPosition.y + 1.5f) / 1.2f));
                 routeCamera.orthographicSize = Mathf.SmoothDamp(routeCamera.orthographicSize, size, ref legacyZoomVelocity, 0.42f);

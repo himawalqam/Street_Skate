@@ -65,6 +65,7 @@ namespace StreetSkate
         private static readonly Color OverchargeOrange = new Color32(255, 130, 98, 255);
 
         public bool MapOpen => mapPanel != null && mapPanel.activeSelf;
+        internal Font HazardFont => stageTitle != null ? stageTitle.font : null;
         public string TrickSummary { get; set; } = "未完成花式";
 
         private void Awake()

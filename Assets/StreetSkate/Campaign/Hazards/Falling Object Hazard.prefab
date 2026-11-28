@@ -230,6 +230,8 @@ MonoBehaviour:
   cooldownTime: 0.4
   repeatable: 1
   projectilePrefab: {fileID: 2450886547224849153, guid: 3574e3856cc3fd44cba2ffd99e1fb55d, type: 3}
+  motionMaterial: {fileID: 2100000, guid: fc3278d03e2b82a4dabefbe03f81283c, type: 2}
+  impactMaterial: {fileID: 2100000, guid: 042e474622d6a5f42a8f56674ad37c9d, type: 2}
   speed: 13
   rotationSpeed: 0
   prop: 0

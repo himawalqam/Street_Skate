@@ -5,6 +5,18 @@ namespace StreetSkate.Editor
     internal static class CampaignStageTuning
     {
         private const float LengthMultiplier = 2.3f;
+        private const float ChaosRouteMultiplier = 1.4f;
+
+        // Start-to-finish distances from faab558. Rebaking always uses the same baseline.
+        private static readonly float[] OriginalSpans =
+        {
+            527.390f, 1004.926f, 1000.180f, 1045.880f, 1087.180f,
+            1003.130f, 1386.250f, 1321.850f, 1523.950f, 1650.762f,
+            1791.600f, 1824.824f, 1642.700f, 2087.900f, 2004.600f,
+            3893.714f, 3830.037f, 3928.536f, 3899.010f, 3893.273f
+        };
+
+        internal static float ChaosTargetSpan(int index) => OriginalSpans[index] * ChaosRouteMultiplier;
 
         internal readonly struct Plan
         {

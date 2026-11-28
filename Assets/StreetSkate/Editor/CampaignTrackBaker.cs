@@ -345,17 +345,16 @@ namespace StreetSkate.Editor
             {
                 Mesh generated = course.Build(spawnPoint.x);
                 ValidateCourse(course, scene.name);
-                float targetSpan = CampaignStageTuning.For(index + 1).TargetSpan + course.AddedStreetLineLength +
-                    course.FinishRhythmLength;
+                float targetSpan = CampaignStageTuning.ChaosTargetSpan(index);
                 float span = course.Finish.x - spawnPoint.x;
                 if (span < previousSpan - 0.02f)
                     throw new InvalidOperationException($"{scene.name} would shrink from {previousSpan:0.00} to {span:0.00} m.");
 
-                bool authoredRooftop = index >= 6;
-                if (span < targetSpan - 0.02f || (!authoredRooftop && span > targetSpan + 0.02f))
+                if (Mathf.Abs(span - targetSpan) > 0.06f)
                     throw new InvalidOperationException($"{scene.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
 
                 CampaignRouteArt.Decorate(root.transform, course.Branches, course.DeckHeightAt);
+                CampaignHazardWaves.Bind(run, root.transform, course, index, spawnPoint.x);
                 mesh = SaveMesh(scene.name, generated);
                 art = cityArt.Build(root.transform, run, course, index, Spawn.x);
                 if (index == 2) CampaignStampBridges.AddToCourse(root.transform, rider);
@@ -397,7 +396,8 @@ namespace StreetSkate.Editor
             GameObject previousCourse = roots.SingleOrDefault(previous => previous.name == RouteName);
             foreach (GameObject previous in roots)
             {
-                if (previousCourse != null ? previous == previousCourse : IsOldRouteRoot(previous))
+                if (previous.name == "Urban Physics Chaos" ||
+                    (previousCourse != null ? previous == previousCourse : IsOldRouteRoot(previous)))
                 {
                     UnityEngine.Object.DestroyImmediate(previous);
                 }
@@ -544,7 +544,7 @@ namespace StreetSkate.Editor
         private static void BindFirstPushCamera(RooftopRun run, float spawnX)
         {
             const float openingSize = 6.3f;
-            const float riderScreenX = 0.425f;
+            const float riderScreenX = 0.35f;
             const float previewAspect = 16f / 9f;
             var settings = new SerializedObject(run);
             settings.FindProperty("legacyRiderScreenX").floatValue = riderScreenX;

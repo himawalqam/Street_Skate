@@ -19,6 +19,8 @@ namespace StreetSkate
         [SerializeField, Min(1f)] private float flickerSpeed = 32f;
 
         private Rect area;
+        private LineRenderer core;
+        private LineRenderer branch;
 
         protected override string HitLabel => "触碰故障电缆电弧";
         protected override Vector2 AttackDirection => arcLeft ? Vector2.left : Vector2.right;
@@ -27,7 +29,7 @@ namespace StreetSkate
         protected override Rect DangerArea(int index)
         {
             bool high = startsHigh ^ (alternateHeights && (index & 1) != 0);
-            Vector2 size = new Vector2(length, thickness);
+            Vector2 size = new Vector2(length, thickness) * AttackScale;
             Vector2 center = Origin + Vector2.up * (high ? highHeight : lowHeight);
             return new Rect(center - size * 0.5f, size);
         }
@@ -41,6 +43,32 @@ namespace StreetSkate
             HazardWarning.SetSpriteRect(glow, area);
             glow.enabled = true;
             bolt.enabled = true;
+            EnsureArcLayers();
+            core.enabled = true;
+            branch.enabled = true;
+        }
+
+        private void EnsureArcLayers()
+        {
+            if (core != null) return;
+
+            Color cyan = new Color(0.13f, 0.74f, 1f, 0.82f);
+            bolt.startColor = bolt.endColor = cyan;
+            bolt.widthMultiplier = 0.19f;
+            core = AddLine("White arc core", bolt.positionCount, 0.064f, Color.white, bolt.sortingOrder + 1);
+            branch = AddLine("Arc branches", 5, 0.045f, cyan, bolt.sortingOrder);
+        }
+
+        private LineRenderer AddLine(string label, int points, float width, Color tint, int order)
+        {
+            var line = new GameObject(label).AddComponent<LineRenderer>();
+            line.transform.SetParent(transform, false);
+            line.sharedMaterial = bolt.sharedMaterial;
+            line.positionCount = points;
+            line.widthMultiplier = width;
+            line.startColor = line.endColor = tint;
+            line.sortingOrder = order;
+            return line;
         }
 
         protected override void TickAttack(float elapsed)
@@ -52,7 +80,18 @@ namespace StreetSkate
                 float t = n / (float)(bolt.positionCount - 1);
                 float offset = n == 0 || n == bolt.positionCount - 1 ? 0f :
                     Mathf.Sin(n * 2.73f + frame * 10.87f) * area.height * 0.36f;
-                bolt.SetPosition(n, new Vector3(Mathf.Lerp(area.xMin, area.xMax, t), area.center.y + offset));
+                var point = new Vector3(Mathf.Lerp(area.xMin, area.xMax, t), area.center.y + offset);
+                bolt.SetPosition(n, point);
+                core.SetPosition(n, point);
+            }
+
+            Vector3 fork = bolt.GetPosition(1 + (int)frame % (bolt.positionCount - 2));
+            float sign = Mathf.Repeat(frame, 2f) == 0f ? -1f : 1f;
+            for (int i = 0; i < branch.positionCount; i++)
+            {
+                float t = i / (float)(branch.positionCount - 1);
+                branch.SetPosition(i, fork + new Vector3(t * area.width * 0.16f,
+                    sign * area.height * (t * 0.7f + Mathf.Sin(i * 6.8f + frame) * t * 0.25f)));
             }
         }
 
@@ -61,6 +100,8 @@ namespace StreetSkate
             hitZone.enabled = false;
             glow.enabled = false;
             bolt.enabled = false;
+            if (core != null) core.enabled = false;
+            if (branch != null) branch.enabled = false;
         }
 
         protected override void OnDrawGizmosSelected()

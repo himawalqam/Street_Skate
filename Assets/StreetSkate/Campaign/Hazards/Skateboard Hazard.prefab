@@ -722,9 +722,10 @@ MonoBehaviour:
   cooldownTime: 0.4
   repeatable: 1
   projectilePrefab: {fileID: 2450886547224849153, guid: 3574e3856cc3fd44cba2ffd99e1fb55d, type: 3}
+  motionMaterial: {fileID: 2100000, guid: fc3278d03e2b82a4dabefbe03f81283c, type: 2}
   speed: 24
   rotationSpeed: 1030
-  board: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+  board: {fileID: 21300000, guid: 92d48b6cfb535ba18483945fd02b1811, type: 3}
   distance: 13
   diameter: 0.92
   flyLeft: 1

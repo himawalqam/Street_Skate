@@ -112,7 +112,7 @@ namespace StreetSkate.Editor
             return site;
         }
 
-        private Bounds[] KineticBlockers()
+        internal Bounds[] KineticBlockers()
         {
             Physics2D.SyncTransforms();
             var bounds = Barriers.Concat(Rails)

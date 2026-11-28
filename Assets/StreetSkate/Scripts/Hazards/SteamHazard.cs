@@ -11,53 +11,89 @@ namespace StreetSkate
         [SerializeField] private SpriteRenderer core;
         [SerializeField] private ParticleSystem plume;
 
+        private float Width => width * AttackScale;
+        private float Height => height * AttackScale;
+        private float JetSpeed => jetSpeed * AttackScale;
         protected override string HitLabel => "被高压蒸汽喷中";
         protected override Vector2 AttackDirection => Vector2.up;
         protected override Vector2 WarningSource => Origin;
-        protected override Rect DangerArea(int index) => new Rect(Origin - Vector2.right * (width * 0.5f), new Vector2(width, Mathf.Min(height, jetSpeed * ActiveTime)));
+        protected override Rect DangerArea(int index) => new Rect(Origin - Vector2.right * (Width * 0.5f), new Vector2(Width, Mathf.Min(Height, JetSpeed * ActiveTime)));
 
         private float previousHeight;
+        private ParticleSystem.MinMaxCurve fullEmission;
+        private bool emissionCached;
+
+        protected override void BeginWarning()
+        {
+            var emission = plume.emission;
+            if (!emissionCached)
+            {
+                fullEmission = emission.rateOverTime;
+                emissionCached = true;
+            }
+            plume.transform.position = Origin;
+            var particles = plume.main;
+            particles.startSpeed = 1.55f;
+            particles.startLifetime = 0.33f;
+            emission.rateOverTime = 9f;
+            plume.Play();
+        }
+
+        protected override void TickWarning(float progress)
+        {
+            var emission = plume.emission;
+            emission.rateOverTime = Mathf.Lerp(7f, 22f, progress);
+        }
 
         protected override void BeginAttack()
         {
             previousHeight = 0f;
+            plume.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             plume.transform.position = Origin;
             var particles = plume.main;
-            particles.startSpeed = jetSpeed;
-            particles.startLifetime = height / jetSpeed;
+            particles.startSpeed = JetSpeed;
+            particles.startLifetime = Height / JetSpeed;
             var shape = plume.shape;
-            shape.scale = new Vector3(width * 0.53f, 0.05f, 1f);
+            shape.scale = new Vector3(Width * 0.53f, 0.05f, 1f);
+            var emission = plume.emission;
+            emission.rateOverTime = fullEmission;
             plume.Play();
         }
 
         protected override void TickAttack(float elapsed)
         {
-            float reached = Mathf.Min(height, jetSpeed * elapsed);
+            float reached = Mathf.Min(Height, JetSpeed * elapsed);
             if (reached <= 0f) return;
 
-            Rect area = new Rect(Origin - Vector2.right * (width * 0.5f), new Vector2(width, reached));
+            Rect area = new Rect(Origin - Vector2.right * (Width * 0.5f), new Vector2(Width, reached));
             hitZone.transform.position = area.center;
             hitZone.size = area.size;
             hitZone.enabled = true;
             Vector2 previous = Origin + Vector2.up * (previousHeight * 0.5f);
-            CheckExpandingHit(previous, area.center, new Vector2(width, previousHeight), area.size);
+            CheckExpandingHit(previous, area.center, new Vector2(Width * 0.85f, previousHeight),
+                new Vector2(Width * 0.85f, reached));
             HazardWarning.SetSpriteRect(core, area);
+            core.color = new Color(1f, 1f, 1f, 0.74f + Mathf.Sin(elapsed * 29f) * 0.15f);
             core.enabled = true;
             previousHeight = reached;
         }
 
         protected override void PauseAttackEffects(bool value)
         {
-            if (State != AttackState.Active) return;
-            if (value) plume.Pause();
-            else plume.Play();
+            if (value && plume.isPlaying) plume.Pause();
+            else if (!value && plume.isPaused) plume.Play();
         }
 
         protected override void EndAttack()
         {
             hitZone.enabled = false;
             core.enabled = false;
-            plume.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+            plume.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+        }
+
+        protected override void ClearResidualEffects()
+        {
+            if (plume != null) plume.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         }
     }
 }

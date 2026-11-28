@@ -768,23 +768,24 @@ PlayerSettings:
   webGLMemoryGeometricGrowthCap: 96
   webGLPowerPreference: 2
   scriptingDefineSymbols:
-    Android: DOTWEEN
-    EmbeddedLinux: DOTWEEN
-    GameCoreScarlett: DOTWEEN
-    GameCoreXboxOne: DOTWEEN
-    LinuxHeadlessSimulation: DOTWEEN
-    Nintendo Switch: DOTWEEN
-    PS4: DOTWEEN
-    PS5: DOTWEEN
-    QNX: DOTWEEN
-    Stadia: DOTWEEN
-    Standalone: DOTWEEN
-    VisionOS: DOTWEEN
-    WebGL: DOTWEEN
-    Windows Store Apps: DOTWEEN
-    XboxOne: DOTWEEN
-    iPhone: DOTWEEN
-    tvOS: DOTWEEN
+    Android: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    EmbeddedLinux: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    GameCoreScarlett: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    GameCoreXboxOne: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    LinuxHeadlessSimulation: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    Nintendo Switch: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    PS4: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    PS5: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    QNX: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    Server: UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    Stadia: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    Standalone: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    VisionOS: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    WebGL: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    Windows Store Apps: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    XboxOne: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    iPhone: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
+    tvOS: DOTWEEN;UNITY_MCP_READY;UNITY_MCP_DEPS_53
   additionalCompilerArguments: {}
   platformArchitecture: {}
   scriptingBackend:

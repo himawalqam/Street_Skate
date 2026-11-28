@@ -26,6 +26,17 @@ namespace StreetSkate
         private Vector2 source;
         private Vector2 direction;
         private bool showing;
+        private bool indicatorMoved;
+        internal float Progress { get; private set; }
+
+        internal void UseSharedCanvas(Canvas shared)
+        {
+            if (indicatorMoved || shared == null) return;
+
+            overlay.enabled = false;
+            indicator.SetParent(shared.transform, false);
+            indicatorMoved = true;
+        }
 
         internal void Show(RooftopRun owner, Rect area, Vector2 at, Vector2 attackDirection)
         {
@@ -54,7 +65,9 @@ namespace StreetSkate
                 anticipation.Play();
             }
 
-            overlay.enabled = true;
+            if (!indicatorMoved) overlay.enabled = true;
+            indicator.gameObject.SetActive(true);
+            run.ShowHazardWarning(this);
             Canvas.willRenderCanvases += PlaceIndicator;
             PlaceIndicator();
             run.PlayHazardAlarm(this, alarm);
@@ -71,6 +84,7 @@ namespace StreetSkate
 
         internal void Tick(float progress)
         {
+            Progress = progress;
             float phase = progress * (1.5f + progress * 2.5f);
             float pulse = 0.5f + Mathf.Sin(phase * 2f * Mathf.PI) * 0.5f;
             float energy = Mathf.Lerp(0.35f, 0.86f, progress) + pulse * 0.14f;
@@ -78,7 +92,13 @@ namespace StreetSkate
             color.a = fillOpacity * energy;
             fill.color = color;
             color.a = energy;
-            foreach (LineRenderer border in borders) border.startColor = border.endColor = color;
+            foreach (LineRenderer border in borders)
+            {
+                border.startColor = color;
+                Color tail = color;
+                tail.a *= 0.55f + 0.45f * pulse;
+                border.endColor = tail;
+            }
             if (landingMark != null) landingMark.color = color;
             indicatorOpacity.alpha = 0.55f + energy * 0.45f;
         }
@@ -120,7 +140,8 @@ namespace StreetSkate
                 if (paused) anticipation.Pause();
                 else anticipation.Play();
             }
-            overlay.enabled = !paused;
+            if (!indicatorMoved) overlay.enabled = !paused;
+            indicator.gameObject.SetActive(!paused);
         }
 
         internal void Hide()
@@ -130,21 +151,32 @@ namespace StreetSkate
             showing = false;
             Canvas.willRenderCanvases -= PlaceIndicator;
             run.StopHazardAlarm(this);
+            run.HideHazardWarning(this);
             run = null;
             fill.enabled = false;
             foreach (LineRenderer border in borders) border.enabled = false;
             if (landingMark != null) landingMark.enabled = false;
             if (anticipation != null) anticipation.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             overlay.enabled = false;
+            indicator.gameObject.SetActive(false);
         }
 
         private void OnDisable() => Hide();
 
+        private void OnDestroy()
+        {
+            if (indicatorMoved && indicator != null) Destroy(indicator.gameObject);
+        }
+
         internal static void SetSpriteRect(SpriteRenderer sprite, Rect area)
         {
-            sprite.transform.position = area.center;
-            Vector2 size = sprite.sprite.bounds.size;
-            sprite.transform.localScale = new Vector3(area.width / size.x, area.height / size.y, 1f);
+            Transform pose = sprite.transform;
+            Bounds bounds = sprite.sprite.bounds;
+            Vector3 parentScale = pose.parent == null ? Vector3.one : pose.parent.lossyScale;
+            pose.localScale = new Vector3(area.width / (bounds.size.x * Mathf.Abs(parentScale.x)),
+                area.height / (bounds.size.y * Mathf.Abs(parentScale.y)), 1f);
+            pose.position = area.center;
+            pose.position -= pose.TransformVector(bounds.center);
         }
     }
 }
