@@ -28,6 +28,8 @@ namespace StreetSkate
         private AudioSource wheels;
         private AudioSource grind;
         private AudioSource voice;
+        private AudioSource hazardAlarm;
+        private HazardWarning alarmOwner;
         private AudioClip music;
         private AudioClip previousPraise;
         private int nextBasicPraise;
@@ -104,6 +106,8 @@ namespace StreetSkate
             SetMuted(wheels, !on);
             SetMuted(grind, !on);
             SetMuted(voice, !on);
+            SetMuted(hazardAlarm, !on);
+            if (!on && alarmOwner != null) StopHazardAlarm(alarmOwner);
             if (!on) StopHighlight();
         }
 
@@ -140,6 +144,35 @@ namespace StreetSkate
         internal void PlayCrash() => Play(crash, 0.68f);
         internal void PlayMenuClick() => Play(menuClick, 0.32f);
         internal void PlayClear() => Play(clear, 0.66f);
+
+        internal void PlayHazardAlarm(HazardWarning owner, AudioClip clip)
+        {
+            if (clip == null || !EffectsEnabled || (hazardAlarm != null && hazardAlarm.isPlaying)) return;
+
+            if (hazardAlarm == null) hazardAlarm = CreateSource(gameObject);
+            alarmOwner = owner;
+            hazardAlarm.clip = clip;
+            hazardAlarm.volume = 0.36f;
+            hazardAlarm.Play();
+        }
+
+        internal void PauseHazardAlarm(HazardWarning owner, bool paused)
+        {
+            if (alarmOwner != owner || hazardAlarm == null) return;
+            if (paused) hazardAlarm.Pause();
+            else hazardAlarm.UnPause();
+        }
+
+        internal void StopHazardAlarm(HazardWarning owner)
+        {
+            if (alarmOwner != owner) return;
+
+            alarmOwner = null;
+            if (hazardAlarm == null) return;
+
+            hazardAlarm.Stop();
+            hazardAlarm.clip = null;
+        }
 
         private AudioClip GetHighlightClip(RooftopHighlight highlight)
         {

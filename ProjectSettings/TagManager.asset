@@ -33,8 +33,8 @@ TagManager:
   - 
   - 
   - 
-  - 
-  - 
+  - HazardTrigger
+  - HazardAttack
   - 
   - 
   m_SortingLayers:

@@ -1,0 +1,169 @@
+using System;
+using System.Collections;
+using UnityEngine;
+
+namespace StreetSkate
+{
+    [DisallowMultipleComponent, RequireComponent(typeof(BoxCollider2D))]
+    public sealed class HazardTrigger : MonoBehaviour
+    {
+        [Serializable]
+        private struct AttackStep
+        {
+            public HazardBase hazard;
+            [Min(0f), Tooltip("Seconds before launching this warning.")]
+            public float delay;
+            [Tooltip("Wait for the previous attack and its cooldown before counting the delay.")]
+            public bool waitForPrevious;
+        }
+
+        [SerializeField] private AttackStep[] attacks = Array.Empty<AttackStep>();
+        [SerializeField, Min(1), Tooltip("Maximum number of passes through the list per activation.")]
+        private int cycles = 1;
+        [SerializeField, Min(0f)] private float cycleInterval = 0.5f;
+        [SerializeField, Tooltip("Stop repeating after the rider leaves. An attack already underway completes.")]
+        private bool repeatWhileInside = true;
+        [SerializeField, Tooltip("Require a new visit after the current sequence.")]
+        private bool allowReentry;
+
+        private Rigidbody2D riderBody;
+        private BoxCollider2D riderShape;
+        private BoxCollider2D zone;
+        private Coroutine sequence;
+        private bool used;
+        private bool needsExit;
+        private bool paused;
+        private bool bound;
+        private bool cancelled;
+
+        internal RooftopRun Run { get; private set; }
+
+        // Use the existing standing footprint even when the controller switches its support
+        // collider for ground contact. Transform it with the rigidbody's current pose.
+        internal Rect RiderBounds
+        {
+            get
+            {
+                Vector2 center = riderBody.GetRelativePoint(riderShape.offset);
+                Vector2 x = riderBody.GetRelativeVector(Vector2.right * (riderShape.size.x * 0.5f));
+                Vector2 y = riderBody.GetRelativeVector(Vector2.up * (riderShape.size.y * 0.5f));
+                Vector2 extent = new Vector2(Mathf.Abs(x.x) + Mathf.Abs(y.x), Mathf.Abs(x.y) + Mathf.Abs(y.y));
+                return Rect.MinMaxRect(center.x - extent.x, center.y - extent.y, center.x + extent.x, center.y + extent.y);
+            }
+        }
+
+        internal void Bind(RooftopRun run, RooftopSkater rider)
+        {
+            Run = run;
+            riderBody = rider.GetComponent<Rigidbody2D>();
+            riderShape = rider.GetComponent<BoxCollider2D>();
+            zone = GetComponent<BoxCollider2D>();
+            bound = true;
+        }
+
+        private void OnTriggerEnter2D(Collider2D other) => TryActivate(other);
+        private void OnTriggerStay2D(Collider2D other) => TryActivate(other);
+
+        private void TryActivate(Collider2D other)
+        {
+            if (!bound || !isActiveAndEnabled || paused || cancelled || sequence != null || needsExit ||
+                used && !allowReentry || other.attachedRigidbody != riderBody || !Run.CanUseHazards ||
+                attacks.Length == 0) return;
+
+            needsExit = true;
+            used = true;
+            sequence = StartCoroutine(PlaySequence());
+        }
+
+        private void OnTriggerExit2D(Collider2D other)
+        {
+            if (bound && other.attachedRigidbody == riderBody && !RiderInside()) needsExit = false;
+        }
+
+        private bool RiderInside()
+        {
+            Bounds bounds = zone.bounds;
+            return RiderBounds.Overlaps(Rect.MinMaxRect(bounds.min.x, bounds.min.y, bounds.max.x, bounds.max.y));
+        }
+
+        private IEnumerator PlaySequence()
+        {
+            yield return null;
+            for (int pass = 0; pass < cycles; pass++)
+            {
+                if (pass > 0)
+                {
+                    while (AnyRunning()) yield return null;
+                    yield return Wait(cycleInterval);
+                    if (repeatWhileInside && !RiderInside()) break;
+                }
+
+                HazardBase previous = null;
+                foreach (AttackStep step in attacks)
+                {
+                    if (step.hazard == null) continue;
+                    if (step.waitForPrevious && previous != null)
+                        while (previous.State != HazardBase.AttackState.Idle) yield return null;
+
+                    yield return Wait(step.delay);
+                    if (Run.CanUseHazards && step.hazard.Activate(this))
+                        previous = step.hazard;
+                }
+            }
+
+            while (AnyRunning()) yield return null;
+            needsExit = RiderInside();
+            sequence = null;
+        }
+
+        private IEnumerator Wait(float seconds)
+        {
+            while (paused || seconds > 0f)
+            {
+                yield return null;
+                if (!paused) seconds -= Time.deltaTime;
+            }
+        }
+
+        private bool AnyRunning()
+        {
+            foreach (AttackStep step in attacks)
+                if (step.hazard != null && step.hazard.State != HazardBase.AttackState.Idle) return true;
+            return false;
+        }
+
+        internal void SetPaused(bool value)
+        {
+            paused = value;
+            foreach (AttackStep step in attacks)
+                if (step.hazard != null) step.hazard.SetPaused(value);
+        }
+
+        internal void Cancel(bool reset)
+        {
+            if (sequence != null) StopCoroutine(sequence);
+            sequence = null;
+            foreach (AttackStep step in attacks)
+                if (step.hazard != null) step.hazard.Cancel(reset);
+            if (reset)
+            {
+                used = false;
+                needsExit = false;
+            }
+            cancelled = !reset;
+        }
+
+        private void OnEnable() => cancelled = false;
+        private void OnDisable() => Cancel(true);
+
+        private void OnDrawGizmosSelected()
+        {
+            if (!TryGetComponent(out BoxCollider2D box)) return;
+
+            Gizmos.color = new Color(0.2f, 0.9f, 1f, 0.9f);
+            Gizmos.matrix = transform.localToWorldMatrix;
+            Gizmos.DrawWireCube(box.offset, box.size);
+            Gizmos.matrix = Matrix4x4.identity;
+        }
+    }
+}

@@ -91,6 +91,7 @@ namespace StreetSkate
             BindStampBridges();
             InitializeStreetLines();
             InitializeTutorials();
+            InitializeHazards();
             savedPickups = new bool[pickups.Length];
             legacyCameraSize = routeCamera.orthographicSize;
             cameraStart = spawn.position.x + LegacyCameraLead;
@@ -117,6 +118,7 @@ namespace StreetSkate
         private void OnDisable()
         {
             checkpointAdPending = false;
+            CancelHazards(false);
             EndTutorial();
         }
 
@@ -210,7 +212,7 @@ namespace StreetSkate
             }
 
             Vector2 position = rider.TrackPosition;
-            if (rider.HitBarrier || rider.LoopFallImpact || rider.FlipBailed || BelowRoute(position))
+            if (hazardImpact != null || rider.HitBarrier || rider.LoopFallImpact || rider.FlipBailed || BelowRoute(position))
             {
                 FailRun();
                 return;
@@ -232,7 +234,7 @@ namespace StreetSkate
             if (state != RunState.Riding || hud.MapOpen) return;
 
             elapsed += Time.fixedDeltaTime;
-            if (rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || BelowRoute(position)) return;
+            if (hazardImpact != null || rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || BelowRoute(position)) return;
 
             RegisterRelayMove(pendingFlightMove);
             pendingFlightMove = RelayMove.None;
@@ -252,6 +254,8 @@ namespace StreetSkate
         private void FailRun()
         {
             state = RunState.Fell;
+            string impact = hazardImpact;
+            CancelHazards(false);
             StopHighlight();
             ResetHighlightRules();
             audioFeedback?.PlayCrash();
@@ -266,7 +270,7 @@ namespace StreetSkate
             hud.SetScore(Score, 0);
             hud.ShowResult(false, collected, pickups.Length, elapsed, Score, 0, rider.HitBarrier, checkpointIndex >= 0,
                 rider.LoopFallImpact, flipBailed: rider.FlipBailed,
-                challenge: lostRelay ? "本段信标充能已清空" : null);
+                challenge: lostRelay ? "本段信标充能已清空" : null, hazardImpact: impact);
         }
 
         private bool ReachedFinish(Vector2 position)
@@ -324,6 +328,7 @@ namespace StreetSkate
             BankChain();
             SealRelaySection(finish, atFinish: true);
             state = RunState.Finished;
+            CancelHazards(false);
             audioFeedback?.PlayClear();
             PauseMechanisms(true);
             ResetRelay();
@@ -540,6 +545,8 @@ namespace StreetSkate
             checkpointAdPending = false;
             EndTutorial();
             state = RunState.Ready;
+            CancelHazards(true);
+            PauseHazards(true);
             StopHighlight();
             ResetHighlightRules();
             Vector3 restart = checkpointIndex >= 0 ? checkpoints[checkpointIndex].position : spawn.position;
@@ -635,6 +642,7 @@ namespace StreetSkate
 
         private void PauseMechanisms(bool paused)
         {
+            PauseHazards(paused);
             foreach (RooftopGate gate in gates)
             {
                 gate.SetPaused(paused);

@@ -372,14 +372,14 @@ namespace StreetSkate
 
         public void ShowResult(bool finished, int count, int total, float elapsed, int score, int stars, bool hitBarrier, bool checkpoint,
             bool fellFromLoop = false, int bestScore = -1, float bestTime = -1f,
-            bool newRecord = false, bool flipBailed = false, string challenge = null)
+            bool newRecord = false, bool flipBailed = false, string challenge = null, string hazardImpact = null)
         {
             speedLabel.text = "00 公里/时";
             speedLabel.color = normalSpeedColor;
             displayedSpeed = 0;
             resultTitle.text = finished ? (newRecord ? "刷新纪录  /  赛道通过" : "赛道通过") :
-                fellFromLoop ? "跌出圆环" : flipBailed ? "翻滚落地失败" :
-                hitBarrier ? "撞上路障" : "掉出赛道";
+                hazardImpact ?? (fellFromLoop ? "跌出圆环" : flipBailed ? "翻滚落地失败" :
+                hitBarrier ? "撞上路障" : "掉出赛道");
             resultDetail.text = finished
                 ? $"{stars}/3 星   /   {elapsed:0.0} 秒   /   {score} 分"
                 : $"{count}/{total} 金标   /   {score} 分";

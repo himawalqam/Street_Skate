@@ -53,6 +53,7 @@ namespace StreetSkate
             tutorialPreviousScale = Time.timeScale;
             rider.TutorialInputPaused = true;
             Time.timeScale = 0f;
+            PauseHazards(true);
             return true;
         }
 
@@ -92,6 +93,7 @@ namespace StreetSkate
 
             activeTutorial = Lesson.None;
             Time.timeScale = tutorialPreviousScale;
+            if (state == RunState.Riding && !loading && isActiveAndEnabled && !hud.MapOpen) PauseHazards(false);
             if (rider != null) rider.TutorialInputPaused = false;
             if (hud != null) hud.HideTutorial();
         }
