@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace StreetSkate
 {
+    internal enum HazardEvent { Armed, Started, Fired, PassedWindow, Busy, NoPlacement, Ineligible }
+
     public sealed partial class RooftopRun
     {
         [Header("Urban Physics Chaos")]
@@ -11,7 +13,10 @@ namespace StreetSkate
 
         private readonly HashSet<HazardBase> runningHazards = new HashSet<HazardBase>();
         private readonly RaycastHit2D[] hazardRoofHits = new RaycastHit2D[12];
+        private readonly int[] hazardTelemetry = new int[(int)HazardEvent.Ineligible + 1];
         private HazardScreenAlert hazardScreenAlert;
+        private HazardTrigger[] routeWaves = Array.Empty<HazardTrigger>();
+        private int nextRouteWave;
         private string hazardImpact;
         private int dodgeChain;
         private float lastDodgeTime = float.NegativeInfinity;
@@ -41,7 +46,19 @@ namespace StreetSkate
             hazardScreenAlert = HazardScreenAlert.Create(transform, hud.HazardFont);
             foreach (HazardTrigger trigger in hazardTriggers)
                 if (trigger != null) trigger.Bind(this, rider);
+            routeWaves = Array.FindAll(hazardTriggers, trigger => trigger != null && trigger.UsesRouteWindows);
+            Array.Sort(routeWaves, (left, right) => left.ArmX.CompareTo(right.ArmX));
         }
+
+        private void SampleHazardRoute(float x)
+        {
+            if (HazardHorizontalSpeed < 0.75f) return;
+
+            while (nextRouteWave < routeWaves.Length && x >= routeWaves[nextRouteWave].ArmX)
+                routeWaves[nextRouteWave++].ArmRouteWave(x);
+        }
+
+        internal void RecordHazard(HazardEvent value) => hazardTelemetry[(int)value]++;
 
         private void PauseHazards(bool paused)
         {
@@ -59,6 +76,11 @@ namespace StreetSkate
             hazardImpact = null;
             dodgeChain = 0;
             lastDodgeTime = float.NegativeInfinity;
+            if (reset)
+            {
+                nextRouteWave = 0;
+                Array.Clear(hazardTelemetry, 0, hazardTelemetry.Length);
+            }
         }
 
         internal bool HasHazardSlot => runningHazards.Count < 2;
@@ -75,16 +97,21 @@ namespace StreetSkate
         }
         internal void HideHazardWarning(HazardWarning warning) => hazardScreenAlert?.Hide(warning);
 
-        internal bool TryFindHazardRoof(float targetX, out Vector2 roof)
+        internal bool TryFindHazardRoof(float targetX, out Vector2 roof,
+            float minimumX = float.NegativeInfinity, float maximumX = float.PositiveInfinity)
         {
             var filter = new ContactFilter2D { useTriggers = false };
             PhysicsScene2D physics = gameObject.scene.GetPhysicsScene2D();
             float referenceY = HazardPosition.y;
-            for (int attempt = 0; attempt < 5; attempt++)
+            minimumX = Mathf.Max(minimumX, spawn.position.x + 1f);
+            maximumX = Mathf.Min(maximumX, finish.position.x - 2f);
+            for (int attempt = 0; attempt < 7; attempt++)
             {
-                float offset = attempt == 0 ? 0f : ((attempt & 1) == 0 ? -1f : 1f) * ((attempt + 1) / 2) * 1.6f;
-                float x = Mathf.Clamp(targetX + offset, spawn.position.x + 1f, finish.position.x - 2f);
-                int count = physics.Raycast(new Vector2(x, referenceY + 4f), Vector2.down, 9f, filter, hazardRoofHits);
+                float offset = ((attempt & 1) == 0 ? -1f : 1f) * ((attempt + 1) / 2) * 1.35f;
+                float x = targetX + offset;
+                if (x < minimumX || x > maximumX) continue;
+
+                int count = physics.Raycast(new Vector2(x, referenceY + 6f), Vector2.down, 12f, filter, hazardRoofHits);
                 for (int i = 0; i < count; i++)
                 {
                     RaycastHit2D hit = hazardRoofHits[i];

@@ -236,6 +236,7 @@ namespace StreetSkate
             elapsed += Time.fixedDeltaTime;
             if (hazardImpact != null || rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || BelowRoute(position)) return;
 
+            SampleHazardRoute(position.x);
             RegisterRelayMove(pendingFlightMove);
             pendingFlightMove = RelayMove.None;
             CollectRailChain();

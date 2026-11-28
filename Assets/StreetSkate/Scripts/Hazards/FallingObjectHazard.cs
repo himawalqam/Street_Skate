@@ -47,7 +47,7 @@ namespace StreetSkate
             float offset = (index & 1) == 0 ? 0.24f : -0.16f;
             float predictedHeight = Mathf.Max(dropHeight, run.HazardView.yMax - run.HazardPosition.y);
             float encounter = run.HazardPosition.x + Mathf.Max(3f, speed * (WarningTime + FallTime(predictedHeight) + offset));
-            if (!run.TryFindHazardRoof(encounter, out Vector2 roof)) return false;
+            if (!owner.TryFindProjectileRoof(encounter, out Vector2 roof)) return false;
 
             target = roof + Vector2.up * (VisualSize.y * 0.5f);
             launch = new Vector2(roof.x, Mathf.Max(target.y + dropHeight, run.HazardView.yMax + VisualSize.y));

@@ -270,11 +270,11 @@ namespace StreetSkate.Editor
             DuctExit(13f, 10.9f, -0.4f, 21.7f);
             FinaleHurdle(0.91f, cueLead: 3.2f);
 
-            RooftopAct("钻过两条错位管道，再跳过巡检车。第三条管更长，保持低头直到青箭头。", 54f, 0f);
+            RooftopAct("通过低顶管道后留出起跳空间，接着越过巡检车和两段堤缝。", 54f, 0f);
             DuctExit(9.8f, 10.1f, 0.4f, 16.7f);
-            DuctExit(13.8f, 11.3f, -1.35f, 14.15f);
+            DuctExit(13.8f, 11.3f, -1.35f, 14.15f, openRoof: true);
             PatrolBay(5.5f, 4.25f, 0.43f, 8.6f);
-            DuctExit(19.5f, 9.95f, 0.8f, 19.25f);
+            DuctExit(19.5f, 9.95f, 0.8f, 19.25f, openRoof: true);
 
             RooftopAct("先下跳，再抬板去往高檐。连续两处短管，稍早落地才有余量重新按住。", 51f, 2.5f, checkpoint: true);
             RoofJump(9.2f, -2.05f, 14.05f, charged: false);
@@ -283,8 +283,8 @@ namespace StreetSkate.Editor
             DuctExit(10.2f, 9.5f, 1.25f, 21.55f);
             RoofJump(11.95f, -2.65f, 15.35f);
 
-            RooftopAct("管口后是裂板。跳进前半段直接接短跳，回到屋面再按住穿过长管。", 44f, 0.5f);
-            DuctExit(17.2f, 10f, 0.65f, 22.6f);
+            RooftopAct("先跨过开阔堤缝，再连续短跳过裂板。回到屋面后压低穿过长管。", 44f, 0.5f);
+            DuctExit(17.2f, 10f, 0.65f, 22.6f, openRoof: true);
             CrackedRoofs(9.1f, 11f,
                 new CrackedSpan(8.45f, 8.7f, -0.45f, 0.51f),
                 new CrackedSpan(7.7f, 10.4f, -1.05f, 0.49f));
@@ -733,12 +733,12 @@ namespace StreetSkate.Editor
             QuietFlat(travel + runout);
         }
 
-        private void DuctExit(float length, float gap, float rise, float runway)
+        private void DuctExit(float length, float gap, float rise, float runway, bool openRoof = false)
         {
             QuietFlat(9f);
-            CrouchDuct(cursor, length);
+            if (!openRoof) CrouchDuct(cursor, length);
             QuietFlat(length + 1.55f);
-            RoofJump(gap, rise, runway, readyCharged: true);
+            RoofJump(gap, rise, runway, readyCharged: !openRoof);
         }
 
         private void SwitchBridge(float entryGap, float bridge, float exitGap, float window, float runout)

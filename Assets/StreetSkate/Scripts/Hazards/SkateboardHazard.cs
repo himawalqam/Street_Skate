@@ -33,7 +33,7 @@ namespace StreetSkate
             Rect view = run.HazardView;
             float projectedShift = forwardSpeed * WarningTime;
             float encounter = run.HazardPosition.x + projectedShift + forwardSpeed * 0.26f;
-            if (!run.TryFindHazardRoof(encounter, out Vector2 roof)) return false;
+            if (!owner.TryFindProjectileRoof(encounter, out Vector2 roof)) return false;
 
             bool high = startsHigh ^ (alternateHeights && (index & 1) != 0);
             float height = roof.y + (high ? 3.05f : 0.58f);

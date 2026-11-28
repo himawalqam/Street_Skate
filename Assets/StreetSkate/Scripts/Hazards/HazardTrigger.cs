@@ -15,6 +15,9 @@ namespace StreetSkate
             public float delay;
             [Tooltip("Wait for the previous attack and its cooldown before counting the delay.")]
             public bool waitForPrevious;
+            [Tooltip("For route windows, the encounter position relative to the wave root.")]
+            public float encounterOffset;
+            public float flightLead;
         }
 
         [SerializeField] private AttackStep[] attacks = Array.Empty<AttackStep>();
@@ -25,6 +28,7 @@ namespace StreetSkate
         private bool repeatWhileInside = true;
         [SerializeField, Tooltip("Require a new visit after the current sequence.")]
         private bool allowReentry;
+        [SerializeField] private bool useRouteWindows;
 
         private Rigidbody2D riderBody;
         private BoxCollider2D riderShape;
@@ -36,8 +40,11 @@ namespace StreetSkate
         private bool bound;
         private bool cancelled;
         private bool waveOpen;
+        private float? encounterX;
 
         internal RooftopRun Run { get; private set; }
+        internal bool UsesRouteWindows => useRouteWindows;
+        internal float ArmX => transform.position.x;
 
         // Use the existing standing footprint even when the controller switches its support
         // collider for ground contact. Transform it with the rigidbody's current pose.
@@ -67,21 +74,35 @@ namespace StreetSkate
 
         private void TryActivate(Collider2D other)
         {
-            if (!bound || !isActiveAndEnabled || paused || cancelled || sequence != null || needsExit ||
+            if (!bound || useRouteWindows || !isActiveAndEnabled || paused || cancelled || sequence != null || needsExit ||
                 used && !allowReentry || other.attachedRigidbody != riderBody || !Run.CanUseHazards ||
                 Run.HazardHorizontalSpeed < 0.75f ||
                 attacks.Length == 0) return;
 
+            StartWave(PlaySequence());
+        }
+
+        internal void ArmRouteWave(float riderX)
+        {
+            if (!bound || !isActiveAndEnabled || paused || cancelled || used || attacks.Length == 0 ||
+                riderX > ArmX + attacks[attacks.Length - 1].encounterOffset) return;
+
+            Run.RecordHazard(HazardEvent.Armed);
+            StartWave(PlayRouteSequence());
+        }
+
+        private void StartWave(IEnumerator routine)
+        {
             needsExit = true;
             used = true;
             waveOpen = true;
             Run.BeginHazardWave();
-            sequence = StartCoroutine(PlaySequence());
+            sequence = StartCoroutine(routine);
         }
 
         private void OnTriggerExit2D(Collider2D other)
         {
-            if (bound && other.attachedRigidbody == riderBody && !RiderInside()) needsExit = false;
+            if (bound && !useRouteWindows && other.attachedRigidbody == riderBody && !RiderInside()) needsExit = false;
         }
 
         private bool RiderInside()
@@ -119,6 +140,78 @@ namespace StreetSkate
             needsExit = RiderInside();
             sequence = null;
             CloseWave();
+        }
+
+        private IEnumerator PlayRouteSequence()
+        {
+            yield return null;
+            HazardBase previous = null;
+            foreach (AttackStep step in attacks)
+            {
+                if (step.hazard == null) continue;
+
+                float target = ArmX + step.encounterOffset;
+                float idle = 0f;
+                float progress = Run.HazardPosition.x;
+                float nextAttempt = 0f;
+                HazardEvent reason = HazardEvent.PassedWindow;
+                while (idle < 8f)
+                {
+                    if (!paused)
+                    {
+                        float x = Run.HazardPosition.x;
+                        idle += Time.deltaTime;
+                        if (x > progress + 0.35f)
+                        {
+                            progress = x;
+                            idle = 0f;
+                        }
+                        float speed = Run.HazardHorizontalSpeed;
+                        float distance = target - x;
+                        float warning = step.hazard.TelegraphDuration + step.flightLead;
+                        float reach = Mathf.Clamp(speed, 5f, 29f) * warning;
+                        if (distance < Mathf.Max(1.5f, reach - 5f)) break;
+                        if (distance <= reach + 1.15f && speed >= 0.75f)
+                        {
+                            if (!Run.CanUseHazards || previous != null && previous.State == HazardBase.AttackState.Warning)
+                                reason = HazardEvent.Ineligible;
+                            else if (!Run.HasHazardSlot)
+                                reason = HazardEvent.Busy;
+                            else if (Time.time >= nextAttempt)
+                            {
+                                nextAttempt = Time.time + 0.09f;
+                                encounterX = target;
+                                bool activated = step.hazard.Activate(this);
+                                encounterX = null;
+                                if (activated)
+                                {
+                                    previous = step.hazard;
+                                    reason = HazardEvent.Started;
+                                    break;
+                                }
+                                reason = HazardEvent.NoPlacement;
+                            }
+                        }
+                    }
+                    yield return null;
+                }
+
+                Run.RecordHazard(reason);
+                if (idle >= 8f) break;
+            }
+
+            while (AnyRunning()) yield return null;
+            sequence = null;
+            CloseWave();
+        }
+
+        internal bool TryFindProjectileRoof(float prediction, out Vector2 roof)
+        {
+            if (!encounterX.HasValue) return Run.TryFindHazardRoof(prediction, out roof);
+
+            float center = encounterX.Value;
+            return Run.TryFindHazardRoof(Mathf.Clamp(prediction, center - 2f, center + 2f), out roof,
+                center - 4f, center + 4f);
         }
 
         private IEnumerator Wait(float seconds)

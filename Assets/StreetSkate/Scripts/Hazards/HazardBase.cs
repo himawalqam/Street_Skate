@@ -36,6 +36,7 @@ namespace StreetSkate
         protected virtual Vector2 WarningSource => DangerArea(attackIndex).center;
 
         internal bool CanStart => isActiveAndEnabled && State == AttackState.Idle && (!used || repeatable);
+        internal float TelegraphDuration => warningTime;
 
         internal bool Activate(HazardTrigger owner)
         {
@@ -73,6 +74,7 @@ namespace StreetSkate
 
             warning.Hide();
             State = AttackState.Active;
+            if (trigger.UsesRouteWindows) trigger.Run.RecordHazard(HazardEvent.Fired);
             previousRider = trigger.RiderBounds;
             attackStartX = previousRider.center.x;
             BeginAttack();

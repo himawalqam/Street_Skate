@@ -16,17 +16,17 @@ namespace StreetSkate.Editor
         private static readonly string[][] Waves =
         {
             Array.Empty<string>(),
-            new[] { "L", "D", "LH" },
+            new[] { "L", "D", "LH", "S", "DL", "SL" },
             new[] { "L", "DD", "HLD", "L" },
-            new[] { "DL", "HL", "LDH", "DD", "LH" },
+            new[] { "DL", "HL", "EL", "DD", "HE" },
             new[] { "L", "EL", "D", "EH", "LHD" },
             new[] { "DL", "C", "CH", "LD", "CLH" },
-            new[] { "LH", "S", "SD", "EH", "SHL" },
-            new[] { "DD", "ELH", "SS", "HL", "SHD", "CL" },
-            new[] { "HL", "DE", "S", "CD", "EL", "DLH" },
-            new[] { "D", "SHL", "EL", "CDH", "HL", "SE" },
-            new[] { "CL", "DHD", "SE", "HL", "CH", "ELD" },
-            new[] { "E", "C", "SHD", "LHL", "DC", "ELH", "S" },
+            new[] { "LH", "S", "SL", "EH", "SHL" },
+            new[] { "DD", "SLH", "SS", "HL", "SHD", "DL" },
+            new[] { "HL", "DE", "E", "CD", "EL", "DLH" },
+            new[] { "L", "SHL", "EL", "CLH", "HL", "SE" },
+            new[] { "CL", "DHD", "SD", "HL", "CH", "CLD" },
+            new[] { "E", "S", "SHD", "LHL", "DE", "ELH", "S" },
             new[] { "LD", "EH", "C", "SHL", "DH", "ELD", "LHL" },
             new[] { "DHL", "S", "CL", "EH", "DD", "CLH", "SLD" },
             new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" },
@@ -44,19 +44,46 @@ namespace StreetSkate.Editor
             {
                 var group = new GameObject("Urban hazard waves").transform;
                 group.SetParent(parent, false);
-                Bounds[] blockers = course.KineticBlockers().Concat(course.Loops.Select(loop =>
-                    new Bounds(loop.Center - Vector2.right * 2f,
-                        new Vector3(loop.Radius * 2f + 16f, loop.Radius * 2f + 6f, 2f)))).ToArray();
-                for (int index = 0; index < Waves[stage].Length; index++)
+                List<(Vector2 center, bool wide)> roofs = FindCandidateRoofs(course);
+                var ducts = parent.GetComponentsInChildren<RooftopCrouchDuct>()
+                    .Select(duct => (start: duct.transform.position.x, end: duct.transform.position.x +
+                        new SerializedObject(duct).FindProperty("length").floatValue)).ToArray();
+
+                float first = spawn + (stage == 1 ? 205f : 64f);
+                float last = course.Finish.x - 35f;
+                float spacing = stage < 4 ? 122f : stage < 12 ? 107f : 113f;
+                int waveCount = Mathf.CeilToInt((last - first) / spacing) + 1;
+                float previousEncounter = first - 95f;
+                var waves = new List<List<(Attack kind, Vector2 site)>>();
+                for (int index = 0; index < waveCount; index++)
                 {
-                    string recipe = Waves[stage][index];
-                    float progress = index == 0 && stage <= 3 ? 0.08f :
-                        Mathf.Lerp(0.15f, 0.94f, index / (float)(Waves[stage].Length - 1));
-                    float target = Mathf.Lerp(spawn, course.Finish.x, progress);
-                    Vector2 site = FindSite(course, blockers, triggers, target, spawn,
-                        recipe.Any(symbol => IsFixture(Parse(symbol))), recipe == "SS");
-                    triggers.Add(MakeWave(group, course, blockers, site, recipe, stage, index));
+                    string recipe = Waves[stage][index % Waves[stage].Length];
+                    float desired = Mathf.Lerp(first, last, index / (float)(waveCount - 1));
+                    float left = Mathf.Max(first, previousEncounter + 41f, desired - spacing * 0.48f);
+                    float right = Mathf.Min(last, desired + spacing * 0.42f);
+                    Attack firstKind = Parse(recipe[0]);
+                    Vector2? anchor = FindSite(roofs, ducts, firstKind, desired, left, right);
+                    if (!anchor.HasValue) continue;
+
+                    var encounters = new List<(Attack kind, Vector2 site)> { (firstKind, anchor.Value) };
+                    previousEncounter = anchor.Value.x;
+                    for (int step = 1; step < recipe.Length; step++)
+                    {
+                        float between = stage <= 3 ? 40f : 36f;
+                        float next = previousEncounter + between;
+                        Attack kind = Parse(recipe[step]);
+                        Vector2? site = FindSite(roofs, ducts, kind, next, next - 3f,
+                            Mathf.Min(next + 25f, last, desired + spacing - 33f));
+                        if (!site.HasValue) continue;
+                        encounters.Add((kind, site.Value));
+                        previousEncounter = site.Value.x;
+                    }
+
+                    waves.Add(encounters);
                 }
+
+                FillLongIntervals(waves, roofs, ducts, stage, first, last);
+                for (int i = 0; i < waves.Count; i++) triggers.Add(MakeWave(group, waves[i], stage, i));
             }
 
             var runData = new SerializedObject(run);
@@ -66,139 +93,134 @@ namespace StreetSkate.Editor
             runData.ApplyModifiedPropertiesWithoutUndo();
         }
 
-        private static Vector2 FindSite(CampaignTrackCourse course, Bounds[] blockers, List<HazardTrigger> chosen,
-            float desiredX, float spawn, bool fixture, bool pairedSteam)
+        private static void FillLongIntervals(List<List<(Attack kind, Vector2 site)>> waves,
+            List<(Vector2 center, bool wide)> roofs,
+            (float start, float end)[] ducts, int stage, float first, float last)
         {
-            Vector2? best = null;
-            float rank = float.PositiveInfinity;
-            foreach (Vector2[] roof in course.MainDecks)
+            Attack[] allowed = Waves[stage].SelectMany(recipe => recipe).Select(Parse).Distinct().ToArray();
+            float limit = stage < 4 ? 150f : 145f;
+            for (int i = 0; i <= waves.Count; i++)
             {
-                for (int i = 1; i < roof.Length; i++)
+                float from = i == 0 ? first - 41f : waves[i - 1].Last().site.x;
+                float to = i == waves.Count ? last + 41f : waves[i][0].site.x;
+                if (to - from <= limit) continue;
+
+                float middle = Mathf.Lerp(from, to, 0.5f);
+                float min = Mathf.Max(from + 41f, first);
+                float max = Mathf.Min(to - 41f, last);
+                float bestDistance = float.PositiveInfinity;
+                (Attack kind, Vector2 site)? encounter = null;
+                for (int candidate = 0; candidate < allowed.Length; candidate++)
                 {
-                    Vector2 start = roof[i - 1];
-                    while (i < roof.Length && Mathf.Abs(roof[i].y - start.y) < 0.01f) i++;
-                    float end = roof[i - 1].x;
-                    float left = Mathf.Max(start.x + (fixture ? 13f : 6f), spawn + 35f);
-                    float right = Mathf.Min(end - (fixture ? 6f : 3f), course.Finish.x - 28f);
-                    if (right < left) continue;
+                    Attack kind = allowed[(candidate + stage + i) % allowed.Length];
+                    Vector2? roof = FindSite(roofs, ducts, kind, middle, min, max);
+                    if (!roof.HasValue) continue;
 
-                    float x = Mathf.Clamp(desiredX, left, right);
-                    for (float offset = 0f; offset < end - start.x; offset += 4f)
-                    {
-                        TrySite(x + offset);
-                        if (offset > 0f) TrySite(x - offset);
-                    }
-
-                    void TrySite(float candidate)
-                    {
-                        float distance = Mathf.Abs(candidate - desiredX);
-                        if (distance >= rank || candidate < left || candidate > right) return;
-                        foreach (HazardTrigger trigger in chosen)
-                            if (Mathf.Abs(trigger.transform.position.x - candidate) < 66f) return;
-
-                        var clearance = new Bounds(new Vector3(candidate - 3f, start.y + 2.1f),
-                            new Vector3(fixture ? 18f : 9f, 4f, 2f));
-                        foreach (Bounds blocker in blockers)
-                            if (clearance.Intersects(blocker)) return;
-                        if (pairedSteam && !TryFindFixtureRoof(course, blockers, candidate + 26f, out _)) return;
-
-                        best = new Vector2(candidate, start.y);
-                        rank = distance;
-                    }
+                    float distance = Mathf.Abs(roof.Value.x - middle);
+                    if (distance >= bestDistance) continue;
+                    bestDistance = distance;
+                    encounter = (kind, roof.Value);
                 }
+
+                if (!encounter.HasValue) continue;
+                waves.Insert(i, new List<(Attack kind, Vector2 site)> { encounter.Value });
+                i--;
             }
-
-            if (best.HasValue) return best.Value;
-
-            foreach (Vector2[] roof in course.MainDecks)
-            {
-                float min = Mathf.Max(roof[0].x + 15f, spawn + 35f);
-                float max = Mathf.Min(roof[roof.Length - 1].x - 8f, course.Finish.x - 28f);
-                for (float x = min; x <= max; x += 3f)
-                {
-                    float distance = Mathf.Abs(x - desiredX);
-                    if (distance >= rank || chosen.Exists(trigger => Mathf.Abs(trigger.transform.position.x - x) < 66f)) continue;
-
-                    float y = course.DeckHeightAt(x, float.NaN);
-                    float left = course.DeckHeightAt(x - 7f, float.NaN);
-                    float right = course.DeckHeightAt(x + 5f, float.NaN);
-                    if (float.IsNaN(y + left + right) || Mathf.Abs(y - left) > 1.15f || Mathf.Abs(y - right) > 1f) continue;
-
-                    var clearance = new Bounds(new Vector3(x, y + 2.1f), new Vector3(10f, 3.5f, 2f));
-                    if (Array.Exists(blockers, blocker => blocker.Intersects(clearance))) continue;
-                    if (pairedSteam && !TryFindFixtureRoof(course, blockers, x + 26f, out _)) continue;
-
-                    rank = distance;
-                    best = new Vector2(x, y);
-                }
-            }
-
-            return best ?? throw new InvalidOperationException($"Could not place a hazard wave near {desiredX:0} m.");
         }
 
-        private static HazardTrigger MakeWave(Transform parent, CampaignTrackCourse course, Bounds[] blockers,
-            Vector2 site, string recipe, int stage, int index)
+        private static List<(Vector2 center, bool wide)> FindCandidateRoofs(CampaignTrackCourse course)
         {
-            var root = new GameObject($"Wave {index + 1:00} · {recipe}");
+            Bounds[] blockers = course.KineticBlockers().Concat(course.Loops.Select(loop =>
+                new Bounds(loop.Center - Vector2.right * 2f,
+                    new Vector3(loop.Radius * 2f + 18f, loop.Radius * 2f + 6f, 2f)))).ToArray();
+            var candidates = new List<(Vector2 center, bool wide)>();
+            foreach (Vector2[] roof in course.MainDecks)
+            {
+                float start = roof[0].x;
+                float end = roof[roof.Length - 1].x;
+                for (float x = start + 6f; x < end - 5.5f; x += 2.5f)
+                {
+                    float y = course.DeckHeightAt(x, float.NaN);
+                    float before = course.DeckHeightAt(x - 5.5f, float.NaN);
+                    float after = course.DeckHeightAt(x + 5f, float.NaN);
+                    if (float.IsNaN(y + before + after) || Mathf.Abs(y - before) > 1.25f || Mathf.Abs(y - after) > 1.15f)
+                        continue;
+
+                    Vector3 center = new Vector3(x - 0.75f, y + 1.7f);
+                    var narrowClearance = new Bounds(center, new Vector3(10f, 4.3f, 2f));
+                    if (Array.Exists(blockers, blocker => blocker.Intersects(narrowClearance))) continue;
+
+                    var wideClearance = new Bounds(center, new Vector3(16f, 4.3f, 2f));
+                    bool wide = x >= start + 10f && x <= end - 8f &&
+                        !Array.Exists(blockers, blocker => blocker.Intersects(wideClearance));
+                    candidates.Add((new Vector2(x, y), wide));
+                }
+            }
+
+            return candidates;
+        }
+
+        private static Vector2? FindSite(List<(Vector2 center, bool wide)> roofs,
+            (float start, float end)[] ducts, Attack kind,
+            float desiredX, float minimumX, float maximumX)
+        {
+            Vector2? chosen = null;
+            float bestDistance = float.PositiveInfinity;
+            bool board = kind is Attack.Low or Attack.High;
+            float before = board ? 27f : 13f;
+            float after = board ? 22f : 10f;
+            foreach (var roof in roofs)
+            {
+                if ((board || kind == Attack.Crane) && !roof.wide) continue;
+
+                float x = roof.center.x;
+                float distance = Mathf.Abs(x - desiredX) + (roof.wide ? 0f : 4f);
+                if (x < minimumX || x > maximumX || distance >= bestDistance) continue;
+                if (Array.Exists(ducts, duct => duct.start < x + after && duct.end > x - before)) continue;
+
+                chosen = roof.center;
+                bestDistance = distance;
+            }
+
+            return chosen;
+        }
+
+        private static HazardTrigger MakeWave(Transform parent, List<(Attack kind, Vector2 site)> encounters,
+            int stage, int index)
+        {
+            string[] names = encounters.Select(encounter => encounter.kind.ToString()).ToArray();
+            var root = new GameObject($"Wave {index + 1:00} · {string.Join(" → ", names)}");
             root.transform.SetParent(parent, false);
-            bool fixtureFirst = IsFixture(Parse(recipe[0]));
-            root.transform.position = site + Vector2.left * (fixtureFirst ? 8f : 3f);
+            root.transform.position = encounters[0].site + Vector2.left * 52f;
 
             var zone = root.AddComponent<BoxCollider2D>();
             zone.isTrigger = true;
-            zone.offset = new Vector2(0f, 2.1f);
-            zone.size = new Vector2(11f, 6f);
+            zone.enabled = false;
+            zone.size = new Vector2(8f, 6f);
             root.layer = LayerMask.NameToLayer("HazardTrigger");
             var trigger = root.AddComponent<HazardTrigger>();
             var data = new SerializedObject(trigger);
+            data.FindProperty("useRouteWindows").boolValue = true;
             data.FindProperty("repeatWhileInside").boolValue = false;
             SerializedProperty steps = data.FindProperty("attacks");
-            steps.arraySize = recipe.Length;
-            for (int step = 0; step < recipe.Length; step++)
+            steps.arraySize = encounters.Count;
+            for (int step = 0; step < encounters.Count; step++)
             {
-                Attack kind = Parse(recipe[step]);
-                Vector2 origin = site + Vector2.right * (step * 2f);
-                if (step > 0 && IsFixture(kind))
-                {
-                    if (!TryFindFixtureRoof(course, blockers, site.x + step * 26f, out origin))
-                    {
-                        kind = Attack.Drop;
-                        origin = site + Vector2.right * (step * 2f);
-                    }
-                }
-                HazardBase hazard = MakeAttack(root.transform, kind, origin, stage, index + step);
+                var encounter = encounters[step];
+                HazardBase hazard = MakeAttack(root.transform, encounter.kind, encounter.site, stage, index + step);
                 SerializedProperty entry = steps.GetArrayElementAtIndex(step);
                 entry.FindPropertyRelative("hazard").objectReferenceValue = hazard;
-                entry.FindPropertyRelative("waitForPrevious").boolValue = step > 0;
-                entry.FindPropertyRelative("delay").floatValue = step == 0 ? 0f : 0.08f;
+                entry.FindPropertyRelative("encounterOffset").floatValue = encounter.site.x - root.transform.position.x;
+                entry.FindPropertyRelative("flightLead").floatValue = encounter.kind switch
+                {
+                    Attack.Low or Attack.High => 0.35f, Attack.Drop => 0.43f, Attack.Crane => 0.29f, _ => 0f
+                };
             }
 
             data.ApplyModifiedPropertiesWithoutUndo();
             return trigger;
         }
 
-        private static bool TryFindFixtureRoof(CampaignTrackCourse course, Bounds[] blockers, float desiredX, out Vector2 site)
-        {
-            for (int attempt = 0; attempt < 9; attempt++)
-            {
-                float step = (attempt + 1) / 2;
-                float x = desiredX + step * ((attempt & 1) == 0 ? -2f : 2f);
-                float y = course.DeckHeightAt(x, float.NaN);
-                float left = course.DeckHeightAt(x - 5f, float.NaN);
-                float right = course.DeckHeightAt(x + 5f, float.NaN);
-                if (float.IsNaN(y + left + right) || Mathf.Abs(y - left) > 0.55f || Mathf.Abs(y - right) > 0.55f) continue;
-                var clearance = new Bounds(new Vector3(x, y + 2.1f), new Vector3(10f, 3.8f, 2f));
-                if (Array.Exists(blockers, blocker => blocker.Intersects(clearance))) continue;
-
-                site = new Vector2(x, y);
-                return true;
-            }
-
-            site = default;
-            return false;
-        }
-
-        private static bool IsFixture(Attack kind) => kind is Attack.Cable or Attack.Crane or Attack.Steam;
 
         private static Attack Parse(char symbol)
         {

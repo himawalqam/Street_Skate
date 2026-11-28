@@ -30,7 +30,8 @@ namespace StreetSkate.Editor
             QuietFlat(259f - cursor.x);
             EarlyStreetSeam(265.1f, 272f);
 
-            EarlyRoofChain(337f, "落回屋顶后顺背坡提速，跨过高低两道短巷。", (6.4f, -1.1f, -0.4f), (7.6f, 1f, -0.2f));
+            EarlyRoofChain(337f, "落回屋顶后顺背坡提速，三次跨过高低短巷。",
+                (5.2f, -0.85f, -0.35f), (5.8f, 0.8f, -0.2f), (3.7f, -0.25f, 0.05f));
             Segment("上方长杆可以磨过去。低处留给想稳住速度的滑手。", false, new Vector2(24f, 1.1f));
             QuietFlat(355f - cursor.x);
             Rail("Rooftop grind rail", new Vector2(360.142761f, cursor.y + 1.4f),
@@ -38,7 +39,8 @@ namespace StreetSkate.Editor
             GapArrow(0.8f);
             QuietFlat(389f - cursor.x);
 
-            EarlyRoofChain(470f, "沿下坡接低屋顶，上坡末端再蓄力。", (6.5f, -1.3f, -0.35f), (7.4f, 1.15f, -0.2f));
+            EarlyRoofChain(470f, "沿下坡接低屋顶，上坡末端再蓄力。",
+                (5.8f, -1.1f, -0.35f), (6.4f, 0.95f, -0.2f), (3.8f, 0.22f, -0.1f));
             Segment("先跨低檐，再短跳到中间屋面。挂钩在第二道短巷之后。", false, new Vector2(21f, 1f));
             QuietFlat(479.8817f - cursor.x);
             MarkGapTakeoff(true, true);
@@ -53,8 +55,8 @@ namespace StreetSkate.Editor
             Segment("压过碗底，再沿外侧弧面冲回屋顶。", true, new Vector2(15f, -7f));
             RailSchoolBowl(new Vector2(604.7495f, cursor.y - 8.8f), 2.4f, 619.95f);
 
-            EarlyRoofChain(691f, "出碗后留住速度。高低屋面交错，最后看清宽跳台的入口。",
-                (6.4f, -0.9f, -0.4f), (7.8f, 1.1f, -0.2f));
+            EarlyRoofChain(691f, "出碗后留住速度。先跨三个低落差短缝，再准备宽跳台。",
+                (5.6f, -0.9f, -0.4f), (6.5f, 0.9f, -0.2f), (4.15f, 0.15f, -0.05f));
             Segment("跳上加速带，沿弧形跳台向上飞，落到街对面的屋顶。", true, new Vector2(34f, 3.8f));
             QuietFlat(708.6569f - cursor.x);
             MarkGapTakeoff(true, true);

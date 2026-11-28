@@ -29,7 +29,7 @@ namespace StreetSkate.Editor
             Vector2 end = cursor + Vector2.right * width;
             while (streetLines.NextSplice > cursor.x + 0.5f && streetLines.NextSplice < end.x - 0.5f)
             {
-                Add(new Vector2(streetLines.NextSplice, cursor.y), track);
+                AddDensityRoof(new Vector2(streetLines.NextSplice, cursor.y), track);
                 FlushDeck("Rideable deck - Street line approach");
 
                 // Keep authored distances on the old grid. Move the generated suffix after the route is built.
@@ -41,7 +41,7 @@ namespace StreetSkate.Editor
                 structure.OffsetX = surfaces.OffsetX = markings.OffsetX = roofs.OffsetX = offset;
                 Add(cursor, track);
             }
-            Add(end, track);
+            AddDensityRoof(end, track);
         }
 
         private void FinishStreetLineSplices()
