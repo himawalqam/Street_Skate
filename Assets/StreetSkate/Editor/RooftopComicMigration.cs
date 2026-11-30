@@ -22,7 +22,8 @@ namespace StreetSkate.Editor
         private const string Home = "Assets/Scenes/ForbiddenMechanicsHome.unity";
         private const string CampaignHud = "Assets/StreetSkate/Campaign/Shared/Campaign HUD.prefab";
         private const string FarName = "Comic - Distant city";
-        private const string BackgroundName = "Comic - Static Background";
+        private const string BackgroundName = "Comic - Background";
+        private const string LegacyBackgroundName = "Comic - Static Background";
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
         private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
 
@@ -45,7 +46,9 @@ namespace StreetSkate.Editor
             foreach (string path in Directory.GetFiles(Art, "*.png"))
             {
                 string file = Path.GetFileNameWithoutExtension(path);
-                ConfigureImage(Art + Path.GetFileName(path), repeat: file.EndsWith(" Far") || file.EndsWith(" Mid"));
+                string assetPath = Art + Path.GetFileName(path);
+                if (file.EndsWith(" Scrolling Skyline")) ConfigureSkylineTexture(assetPath);
+                else ConfigureImage(assetPath);
             }
             foreach (string path in Directory.GetFiles(Shared, "*.png"))
             {
@@ -75,6 +78,7 @@ namespace StreetSkate.Editor
                 theme.accent = Hex(colors[2]);
                 theme.walls = colors.Skip(3).Select(Hex).ToArray();
                 theme.background = Sprite(name + " Static Background");
+                theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SkylinePath(name));
                 theme.streetFlash = Sprite(name + " Mark");
                 theme.sceneryMaterial = scenery;
                 EditorUtility.SetDirty(theme);
@@ -98,19 +102,21 @@ namespace StreetSkate.Editor
             return "Five themes, six facade modules and two shared materials.";
         }
 
-        public static string PrepareFixedBackgroundAssets()
+        public static string PrepareBackgroundAssets()
         {
             RequireCleanEditor();
             foreach (string name in Districts)
             {
                 string assetName = name + " Static Background";
                 ConfigureImage(Art + assetName + ".png");
+                ConfigureSkylineTexture(SkylinePath(name));
                 var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(Art + name + ".asset");
                 theme.background = Sprite(assetName);
+                theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SkylinePath(name));
                 EditorUtility.SetDirty(theme);
                 AssetDatabase.SaveAssetIfDirty(theme);
             }
-            return "Imported five fixed background sprites.";
+            return "Imported five sky sprites and five seamless skyline textures.";
         }
 
         private static void PrepareFacadeAtlas()
@@ -249,7 +255,7 @@ namespace StreetSkate.Editor
             }
         }
 
-        public static string ApplyFixedBackgrounds(int start, int count)
+        public static string ApplyBackgrounds(int start, int count)
         {
             string original = RequireCleanEditor();
             string[] stages = StagePaths();
@@ -276,7 +282,7 @@ namespace StreetSkate.Editor
                     camera.transform.position = old + Vector3.right * travel;
                     Capture(camera, covers + $"{index + 1:00}.png", 384, 216);
                     camera.transform.position = old;
-                    summary.Add($"{scene.name}: {theme.background.name}");
+                    summary.Add($"{scene.name}: {theme.skyline.name}");
                 }
             }
             finally
@@ -291,7 +297,8 @@ namespace StreetSkate.Editor
 
         private static void ConfigureBackdrop(RooftopRun run, SerializedObject data, RooftopComicTheme theme)
         {
-            if (theme == null || theme.background == null) throw new InvalidOperationException("Import the fixed backgrounds first.");
+            if (theme == null || theme.background == null || theme.skyline == null)
+                throw new InvalidOperationException("Import the background artwork first.");
 
             var camera = (Camera)data.FindProperty("routeCamera").objectReferenceValue;
             var sky = (SpriteRenderer)data.FindProperty("skyline").objectReferenceValue;
@@ -306,29 +313,47 @@ namespace StreetSkate.Editor
                 PrefabUtility.RecordPrefabInstancePropertyModifications(old);
             }
             Canvas canvas = backdrop.Find(BackgroundName)?.GetComponent<Canvas>();
+            if (canvas == null) canvas = backdrop.Find(LegacyBackgroundName)?.GetComponent<Canvas>();
             if (canvas == null)
             {
                 canvas = new GameObject(BackgroundName, typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
                 canvas.transform.SetParent(backdrop, false);
             }
+            canvas.name = BackgroundName;
             canvas.renderMode = RenderMode.ScreenSpaceCamera;
             canvas.worldCamera = camera;
             canvas.planeDistance = Mathf.Min(50f, camera.farClipPlane - 1f);
             canvas.overrideSorting = true;
             canvas.sortingOrder = -100;
 
-            Image image = canvas.transform.Find("Sky and skyline")?.GetComponent<Image>();
+            Image image = canvas.transform.Find("Sky")?.GetComponent<Image>();
+            if (image == null) image = canvas.transform.Find("Sky and skyline")?.GetComponent<Image>();
             if (image == null)
             {
-                image = new GameObject("Sky and skyline", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter))
+                image = new GameObject("Sky", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter))
                     .GetComponent<Image>();
                 image.transform.SetParent(canvas.transform, false);
             }
+            image.name = "Sky";
             image.sprite = theme.background;
             image.raycastTarget = false;
             var fitter = image.GetComponent<AspectRatioFitter>();
             fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
             fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+
+            RawImage skyline = canvas.transform.Find("City skyline")?.GetComponent<RawImage>();
+            if (skyline == null)
+            {
+                skyline = new GameObject("City skyline", typeof(RectTransform), typeof(RawImage), typeof(RooftopSkylineScroll))
+                    .GetComponent<RawImage>();
+                skyline.transform.SetParent(canvas.transform, false);
+            }
+            skyline.texture = theme.skyline;
+            skyline.raycastTarget = false;
+            skyline.rectTransform.anchorMin = Vector2.zero;
+            skyline.rectTransform.anchorMax = new Vector2(1f, 0.68f);
+            skyline.rectTransform.offsetMin = Vector2.zero;
+            skyline.rectTransform.offsetMax = Vector2.zero;
 
             Transform legacyDisc = backdrop.Find("Sun or moon");
             if (legacyDisc != null) legacyDisc.gameObject.SetActive(false);
@@ -624,6 +649,23 @@ namespace StreetSkate.Editor
         }
 
         private static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
+
+        private static string SkylinePath(string district) => Art + district + " Scrolling Skyline.png";
+
+        private static void ConfigureSkylineTexture(string path)
+        {
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
+                throw new InvalidOperationException("Missing skyline texture: " + path);
+
+            importer.textureType = TextureImporterType.Default;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.wrapModeU = TextureWrapMode.Repeat;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.SaveAndReimport();
+        }
 
         private static Material SharedMaterial(string path, string shader)
         {

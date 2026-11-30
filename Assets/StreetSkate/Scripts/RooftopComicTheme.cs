@@ -10,6 +10,7 @@ namespace StreetSkate
         public Color accent;
         public Color[] walls;
         public Sprite background;
+        public Texture2D skyline;
         public Sprite streetFlash;
         public Material sceneryMaterial;
     }

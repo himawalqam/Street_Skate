@@ -113,151 +113,8 @@ function noise(seed) {
     };
 }
 
-function sky(name, colors, district) {
-    const [base, cloud, sun] = colors;
-    const art = canvas(1024, 576);
-    const random = noise(40 + district);
-    art.box(0, 0, 1024, 576, base);
-    for (let y = 0; y < 576; y++) {
-        art.box(0, y, 1024, 1, mix(base, cloud, (y / 575) ** 2.3 * (district === 4 ? 0.45 : 0.5)));
-    }
-    if (district === 4) {
-        for (let index = 0; index < 42; index++) {
-            const x = 15 + random() * 984;
-            const y = 12 + random() * 280;
-            const color = mix(base, sun, 0.36 + random() * 0.44);
-            art.disc(x, y, index % 9 === 0 ? 2 : 1, color);
-            if (index % 9 === 0) {
-                art.line(x - 4, y, x + 4, y, 1, color);
-                art.line(x, y - 5, x, y + 5, 1, color);
-            }
-        }
-    }
-    const sunX = [742, 655, 783, 685, 753][district];
-    const sunY = [127, 116, 143, 210, 133][district];
-    const radius = [46, 39, 53, 70, 40][district];
-    art.disc(sunX, sunY, radius + 6, mix(base, sun, 0.37));
-    art.disc(sunX, sunY, radius, sun);
-    if (district === 4) art.disc(sunX + 13, sunY - 8, radius - 3, base);
-    if (district === 3) {
-        for (let x = -64; x < 65; x += 7) {
-            const trace = Math.sqrt(radius ** 2 - x ** 2);
-            for (let y = 13; y < trace - 2; y += 5) {
-                art.disc(sunX + x, sunY + y, 0.65 + y * 0.025, mix(sun, base, 0.55));
-            }
-        }
-    }
-    const islands = [[-58, 114, 0.83], [195, 160, 0.73], [454, 91, 0.5], [813, 176, 0.64], [967, 93, 0.71], [314, 226, 0.43]];
-    islands.forEach(([x, y, scale], index) => {
-        if (district === 4 && index % 2 === 0) return;
-        y += district === 3 ? (index % 2 === 0 ? 52 : 21) : 0;
-        const shade = mix(cloud, base, district === 4 ? 0.45 : 0.33);
-        const tint = district === 4 ? mix(base, cloud, 0.69) : cloud;
-        art.shape([[x, y + 8 * scale], [x + 36 * scale, y - 1], [x + 49 * scale, y - 12 * scale],
-            [x + 120 * scale, y - 20 * scale], [x + 204 * scale, y - 6 * scale], [x + 258 * scale, y + 1],
-            [x + 149 * scale, y + 12 * scale], [x + 47 * scale, y + 12 * scale]], shade);
-        [[49, -13, 27], [78, -29, 33], [108, -38, 44], [140, -22, 34], [165, -8, 26]].forEach(([dx, dy, size]) =>
-            art.disc(x + dx * scale, y + dy * scale, size * scale, tint, 0.55));
-        art.shape([[x + 12 * scale, y + 4], [x + 58 * scale, y - 13 * scale], [x + 179 * scale, y - 12 * scale],
-            [x + 226 * scale, y + 2], [x + 121 * scale, y + 5]], tint);
-        art.line(x + 32 * scale, y + 17 * scale, x + 149 * scale, y + 16 * scale, 2, mix(base, tint, 0.63));
-    });
-    art.save(name + ' Sky');
-}
-
-function skyline(name, colors, district, far) {
-    const [skyTint, , , farColor, midColor, warm, accent] = colors;
-    const base = far ? farColor : midColor;
-    const bright = mix(base, skyTint, far ? 0.36 : 0.29);
-    const shadow = mix(base, rgb('273B56'), far ? 0.16 : 0.34);
-    const ink = mix(shadow, base, 0.2);
-    const art = canvas(1024, 320);
-    const random = noise(900 + district * 53 + Number(far) * 126);
-    const roofline = [
-        [160, 170, 146, 190, 143, 161, 151, 196, 123, 157, 161, 158, 196, 171, 163, 150],
-        [198, 170, 160, 174, 197, 135, 157, 192, 166, 167, 132, 198, 157, 165, 181, 168],
-        [176, 173, 191, 169, 149, 188, 200, 158, 169, 184, 181, 164, 153, 197, 161, 178],
-        [146, 127, 183, 159, 163, 149, 195, 154, 188, 153, 190, 172, 147, 176, 152, 179],
-        [154, 199, 151, 113, 178, 152, 130, 167, 184, 151, 114, 174, 169, 146, 181, 147],
-    ][district];
-    const buildings = roofline.map((y, index) => ({
-        x: index * 64 - 27 + Math.floor(random() * 14),
-        y: y - (far ? 24 + Math.floor(random() * 22) : 0),
-        width: 57 + Math.floor(random() * 28),
-        style: Math.floor(random() * 5),
-    }));
-    const lowBlocks = [251, 246, 257, 238, 252, 249, 256, 243, 249, 259, 246, 255, 237, 250, 243, 251];
-    for (let index = 0; index < lowBlocks.length; index++) {
-        const x = index * 64;
-        const y = lowBlocks[(index + district) % lowBlocks.length];
-        art.box(x, y, 64, 320 - y, mix(base, shadow, far ? 0.16 : 0.22));
-        art.box(x, y, 64, 3, mix(base, bright, 0.48));
-    }
-    for (let repeat = -1; repeat <= 1; repeat++) {
-        buildings.forEach(({ x, y, width, style }, index) => {
-            x += repeat * 1024;
-            if (x + width < -60 || x > 1074) return;
-            const side = 8 + 4 * style;
-            const face = style % 3 === 0 ? bright : base;
-            art.box(x, y, width, 320 - y, shadow);
-            art.box(x + 2, y + 2, width - side - 1, 320 - y, face);
-            art.box(x + width - side, y + 8, side, 320 - y, ink);
-            art.shape([[x - 2, y + 1], [x + width - side, y + 1], [x + width, y + 9],
-                [x + width, y + 14], [x + width - side, y + 7], [x - 2, y + 7]], bright);
-            art.shape([[x, y + 9], [x + width - side, y + 9], [x + width - side, y + 26], [x, y + 14]],
-                mix(face, shadow, 0.64));
-            const tower = district === 4 || district === 3 && style === 2;
-            for (let floor = y + 28; floor < 307; floor += tower ? 18 : 24) {
-                if (!far) art.box(x + 4, floor + 13, width - side - 7, 1, mix(face, shadow, 0.35));
-                for (let slot = x + 7; slot < x + width - side - 10; slot += tower ? 11 : 15) {
-                    const lit = district === 4 && ((slot - x + floor - y + index) % 7 < 2);
-                    const glass = lit ? mix(warm, face, far ? 0.69 : 0.41) : mix(shadow, face, far ? 0.55 : 0.13);
-                    art.box(slot, floor, tower ? 5 : 7, 8, glass);
-                    if (!far) art.box(slot, floor + 7, tower ? 5 : 7, 1, mix(bright, glass, 0.26));
-                }
-            }
-            if (style === 1 || index % 7 === 2) {
-                art.box(x + 11, y - 16, 19, 17, shadow);
-                art.box(x + 13, y - 14, 12, 15, bright);
-                art.box(x + 9, y - 18, 23, 4, ink);
-            }
-            if (index % 5 === 1 && (district === 1 || district === 2)) {
-                const mastX = x + 29;
-                const cross = y - 71 - index % 3 * 8;
-                art.line(mastX, y, mastX + 9, cross, 3, shadow);
-                art.line(mastX - 7, y, mastX + 2, cross, 2, ink);
-                art.line(mastX - 19, cross + 5, mastX + 49, cross - 6, 3, bright);
-                art.line(mastX - 16, cross + 11, mastX + 50, cross, 2, shadow);
-                for (let j = -12; j < 45; j += 10) art.line(mastX + j, cross + 7 - j * 0.16, mastX + j + 7, cross + 1 - j * 0.16, 1, ink);
-                art.line(mastX + 39, cross - 1, mastX + 39, cross + 27, 1, shadow);
-            } else if (!far && index % 4 === 0) {
-                const tx = x + width * 0.46;
-                art.line(tx - 10, y, tx - 7, y - 21, 2, shadow);
-                art.line(tx + 10, y, tx + 7, y - 21, 2, shadow);
-                art.line(tx + 9, y, tx - 7, y - 13, 2, shadow);
-                art.box(tx - 11, y - 33, 22, 20, shadow);
-                art.box(tx - 10, y - 33, 14, 17, bright);
-                art.shape([[tx - 13, y - 32], [tx - 1, y - 43], [tx + 12, y - 32]], ink);
-                art.box(tx - 11, y - 17, 22, 2, ink);
-            } else if (index % 3 === 0) {
-                art.line(x + 39, y, x + 39, y - 28, 2, shadow);
-                art.line(x + 34, y - 22, x + 49, y - 22, 2, shadow);
-                art.line(x + 35, y - 27, x + 44, y - 27, 1, ink);
-            }
-            if (!far && index % 4 === 2) {
-                const sign = mix(accent, face, district === 4 ? 0.42 : 0.78);
-                art.box(x + 6, y + 20, 14, 4, sign);
-                art.box(x + 6, y + 26, 9, 2, sign);
-            }
-        });
-    }
-    // The low blocks fill the viewport bottom, and the sheet itself continues beyond it.
-    art.box(0, 307, 1024, 13, shadow);
-    art.save(name + (far ? ' Far' : ' Mid'));
-}
-
 function staticBackground(name, colors, district) {
-    const [skyTint, cloud, sun, city] = colors;
+    const [skyTint, cloud, sun] = colors;
     const art = canvas(960, 540);
     art.box(0, 0, 960, 540, skyTint);
 
@@ -274,22 +131,38 @@ function staticBackground(name, colors, district) {
         art.disc(x + width * 0.16, y - 5, width * 0.38, tint, 0.23);
     }
 
-    const blocks = [
-        [401, 374, 398, 367, 390, 405, 371, 391, 378, 399],
-        [392, 400, 371, 394, 382, 399, 362, 395, 374, 397],
-        [407, 386, 399, 376, 405, 385, 402, 365, 390, 409],
-        [402, 367, 384, 394, 366, 389, 401, 394, 379, 370],
-        [405, 378, 391, 353, 385, 400, 371, 385, 357, 399],
-    ][district];
-    const silhouette = mix(skyTint, city, district === 4 ? 0.68 : 0.74);
-    const rooftop = mix(skyTint, silhouette, 0.88);
-    blocks.forEach((y, index) => {
-        const x = 96 * index;
-        art.box(x, y, 96, 540 - y, silhouette);
-        if (index % 3 === 2) art.box(x + 18, y - 11, 38, 11, rooftop);
-        if (index % 3 === 1) art.line(x + 62, y - 16, x + 62, y, 2, rooftop);
-    });
     art.save(name + ' Static Background');
+}
+
+function scrollingSkyline(name, colors, district) {
+    const [skyTint, , , far, mid] = colors;
+    const art = canvas(1024, 256);
+    const roofHeights = [
+        [65, 82, 34, 52, 79, 38, 98, 64, 23, 67, 55, 65],
+        [71, 55, 73, 37, 95, 51, 78, 33, 66, 89, 54, 71],
+        [73, 81, 32, 68, 92, 70, 45, 31, 79, 58, 39, 73],
+        [59, 36, 71, 94, 49, 65, 30, 71, 89, 48, 68, 59],
+        [78, 48, 76, 32, 70, 88, 42, 69, 24, 56, 49, 78],
+    ][district];
+    const silhouette = mix(far, mid, district === 4 ? 0.48 : 0.27);
+    const roof = mix(silhouette, skyTint, 0.13);
+    const windows = mix(silhouette, skyTint, 0.33);
+    roofHeights.forEach((y, index) => {
+        const left = Math.floor(index * 1024 / roofHeights.length);
+        const width = Math.floor((index + 1) * 1024 / roofHeights.length) - left;
+        art.box(left, y, width, 256 - y, silhouette);
+        art.box(left, y, width, 2, roof);
+        if (index === 0 || index === roofHeights.length - 1) return;
+        if (index % 2 === 0) art.box(left + 12, y - 8, 38, 8, silhouette);
+        if (index % 3 === 0) art.box(left + 28, y - 18, 3, 18, silhouette);
+        for (let floor = 0; floor < 3; floor++) {
+            for (let bay = 0; bay < 3; bay++) {
+                if ((index + floor + bay) % 4 === 1) continue;
+                art.box(left + 13 + bay * 19, y + 19 + floor * 15, 7, 5, windows);
+            }
+        }
+    });
+    art.save(name + ' Scrolling Skyline');
 }
 
 function facade(kind) {
@@ -436,10 +309,8 @@ function extras() {
 
 palette.forEach(([name, ...colors], district) => {
     const parsed = colors.map(rgb);
-    sky(name, parsed, district);
-    skyline(name, parsed, district, true);
-    skyline(name, parsed, district, false);
     staticBackground(name, parsed, district);
+    scrollingSkyline(name, parsed, district);
     streetMark(name, parsed, district);
 });
 ['Double bay', 'Dock grille', 'Blank bay', 'End bay', 'Capped bay', 'Wide bay'].forEach(facade);

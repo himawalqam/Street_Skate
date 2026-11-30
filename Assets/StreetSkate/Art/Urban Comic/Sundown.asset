@@ -24,5 +24,6 @@ MonoBehaviour:
   - {r: 0.54901963, g: 0.5176471, b: 0.6666667, a: 1}
   - {r: 0.80784315, g: 0.49803922, b: 0.47058824, a: 1}
   background: {fileID: 21300000, guid: 2b2379816afedb14dbff2955dddb4e89, type: 3}
+  skyline: {fileID: 2800000, guid: c3715ece207b50c4da7b4144189c7530, type: 3}
   streetFlash: {fileID: 21300000, guid: 6f26df9a095d45b4d802a5b614816ac9, type: 3}
   sceneryMaterial: {fileID: 2100000, guid: 62aede31d6808384bb72341fafdd823c, type: 2}

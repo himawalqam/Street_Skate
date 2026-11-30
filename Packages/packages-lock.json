@@ -1,14 +1,14 @@
 {
   "dependencies": {
     "com.ivanmurzak.unity.mcp": {
-      "version": "file:UnityMcpOffline/com.ivanmurzak.unity.mcp-1.15.0.tgz",
+      "version": "1.17.0",
       "depth": 0,
-      "source": "local-tarball",
+      "source": "registry",
       "dependencies": {
         "com.unity.test-framework": "1.1.33",
-        "com.unity.modules.uielements": "1.0.0",
-        "extensions.unity.playerprefsex": "2.1.5"
-      }
+        "com.unity.modules.uielements": "1.0.0"
+      },
+      "url": "https://package.openupm.com"
     },
     "com.ivanmurzak.unity.mcp.animation": {
       "version": "file:UnityMcpOffline/com.ivanmurzak.unity.mcp.animation-2.1.8.tgz",
