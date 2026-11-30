@@ -52,6 +52,9 @@ namespace StreetSkate
         private Tween scoreMotion;
         private Tween chargeMotion;
         private bool chargeWasSweet;
+        private bool comicHud;
+        private Image[][] mapStars;
+        private Image[] resultStars;
         private int displayedSpeed = -1;
         private Color normalSpeedColor;
         private int displayedScore = -1;
@@ -77,7 +80,7 @@ namespace StreetSkate
                 RooftopScreenLayout.SetWebFont(label, webChineseFont);
         }
 
-        public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index)
+        public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index, RooftopComicTheme theme = null)
         {
             campaign = stages;
             stageIndex = index;
@@ -91,6 +94,7 @@ namespace StreetSkate
                 }
             }
             BindGameplayLayout(rider, run.HasGantryChallenge);
+            BindComicArtwork(theme);
             if (campaign != null)
             {
                 resultDetail.rectTransform.offsetMin -= Vector2.up * 24f;
@@ -183,8 +187,7 @@ namespace StreetSkate
             Vector2 rest = isFlip ? new Vector2(-24f, 0f) : Vector2.zero;
             rect.anchoredPosition = rest + new Vector2(-38f, -10f);
             rect.localRotation = Quaternion.Euler(0f, 0f, -9f);
-            // 入场动画只做等比缩放，避免出现非等比「压扁」帧。
-            rect.localScale = Vector3.one * 0.73f;
+            rect.localScale = Vector3.one;
             highlightImage.sprite = sticker;
             highlightCount.gameObject.SetActive(isFlip);
             if (isFlip) highlightCount.text = $"×{(int)highlight}";
@@ -195,7 +198,6 @@ namespace StreetSkate
             const float exit = 0.22f;
             highlightTween = DOTween.Sequence().SetUpdate(true);
             highlightTween.Append(rect.DOAnchorPos(rest, entrance).SetEase(Ease.OutCubic));
-            highlightTween.Join(rect.DOScale(1f, entrance).SetEase(Ease.OutBack, 1.6f));
             highlightTween.Join(rect.DOLocalRotate(Vector3.zero, entrance).SetEase(Ease.OutCubic));
             highlightTween.Join(highlightGroup.DOFade(1f, 0.09f));
             highlightTween.AppendInterval(Mathf.Max(0f, highlightDuration - entrance - exit));
@@ -271,7 +273,7 @@ namespace StreetSkate
 
         public void SetCollection(int count, int total)
         {
-            collectionLabel.text = $"{count:00} / {total:00}";
+            collectionLabel.text = comicHud ? $"◆  {count:00}/{total:00}" : $"{count:00} / {total:00}";
         }
 
         public void SetScore(int score, int chain)
@@ -339,6 +341,11 @@ namespace StreetSkate
                     levelButtons[i].interactable = unlocked;
                     string number = $"{i + 1:00}";
                     string label = unlocked ? (stars > 0 ? $"{stars}/3" : "已解锁") : "未解锁";
+                    if (comicHud)
+                    {
+                        StyleMapLevel(i, unlocked, stars);
+                        continue;
+                    }
                     levelLabels[i].text = $"{number}   {label}";
                     levelLabels[i].color = i == stageIndex ? ChargeGold : new Color32(236, 240, 226, 255);
                 }
@@ -384,6 +391,11 @@ namespace StreetSkate
             resultDetail.text = finished
                 ? $"{stars}/3 星   /   {elapsed:0.0} 秒   /   {score} 分"
                 : $"{count}/{total} 金标   /   {score} 分";
+            if (comicHud)
+            {
+                RooftopComicUi.ShowStars(resultStars, finished, stars);
+                if (finished) resultDetail.text = $"{elapsed:0.0} 秒   /   {score} 分";
+            }
             if (finished)
             {
                 if (bestScore >= 0) resultDetail.text += $"   /   最高 {bestScore} 分";

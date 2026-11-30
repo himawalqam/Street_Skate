@@ -76,9 +76,11 @@ namespace StreetSkate
             PlayerPrefs.Save();
         }
 
+        internal static float FitArtwork(Vector2 frame) => RooftopScreenLayout.FitScale(frame, ReferenceSize);
+
         internal static float Scale(Vector2 frame)
         {
-            float scale = RooftopScreenLayout.FitScale(frame, ReferenceSize);
+            float scale = FitArtwork(frame);
             return RooftopScreenLayout.UseLargerControls ? scale * 1.16f : scale;
         }
 
@@ -209,7 +211,7 @@ namespace StreetSkate
 
     public sealed class RooftopControlLayoutEditor : MonoBehaviour
     {
-        private const float PreviewArtworkScale = 1.5f;
+        private const float HeaderReferenceScale = 1.5f;
 
         [SerializeField] private RectTransform frame;
         [SerializeField] private RectTransform header;
@@ -236,11 +238,15 @@ namespace StreetSkate
 
         internal bool IsOpen => gameObject.activeSelf;
 
-        internal void Bind(RooftopHoldButton[] controls, RectTransform meter, Action closed)
+        internal void Bind(RooftopHoldButton[] controls, RectTransform meter, Font webFont, Action closed)
         {
             source = controls;
             sourceMeter = meter;
             onClosed = closed;
+            RooftopComicUi.Plate(header.GetComponent<Image>(), RooftopComicUi.Ink);
+            RooftopComicUi.Button(reset, new Color32(52, 74, 93, 255));
+            RooftopComicUi.Button(cancel, new Color32(52, 74, 93, 255));
+            RooftopComicUi.Button(save, RooftopComicUi.Gold);
             reset.onClick.AddListener(() =>
             {
                 layout.RestoreDefaults();
@@ -256,20 +262,52 @@ namespace StreetSkate
             CreateSizeControls();
             foreach (RooftopHoldButton control in controls)
             {
-                Image handle = handles[(int)control.Action].GetComponent<Image>();
-                Image artwork = control.GetComponent<Image>();
-                handle.sprite = artwork.sprite;
-                handle.type = artwork.type;
-                handle.preserveAspect = artwork.preserveAspect;
-                handle.pixelsPerUnitMultiplier = artwork.pixelsPerUnitMultiplier / PreviewArtworkScale;
-
-                var outline = handle.gameObject.AddComponent<Outline>();
+                RectTransform handle = handles[(int)control.Action];
+                ClearPreviewArt(handle);
+                handle.sizeDelta = ((RectTransform)control.transform).sizeDelta;
+                RooftopHoldButton face = Instantiate(control, handle, false);
+                face.name = "HUD artwork";
+                face.enabled = false;
+                face.ShowPlatformFace(RooftopScreenLayout.UseLargerControls);
+                RooftopScreenLayout.Stretch((RectTransform)face.transform);
+                ConfigureArtwork(face.transform, webFont);
+                var artwork = face.GetComponent<Image>();
+                var outline = artwork.gameObject.AddComponent<Outline>();
                 outline.effectColor = new Color32(255, 219, 135, 255);
                 outline.effectDistance = new Vector2(3f, -3f);
                 outline.enabled = false;
                 selectionOutlines[(int)control.Action] = outline;
-                AddDrag(handle, control.Action);
+                AddDrag(handle, artwork, control.Action);
             }
+
+            if (previewMeter != null && meter != null)
+            {
+                ClearPreviewArt(previewMeter);
+                previewMeter.anchorMin = meter.anchorMin;
+                previewMeter.anchorMax = meter.anchorMax;
+                previewMeter.pivot = meter.pivot;
+                previewMeter.sizeDelta = meter.sizeDelta;
+                RectTransform artwork = Instantiate(meter, previewMeter, false);
+                artwork.name = "HUD artwork";
+                artwork.gameObject.SetActive(true);
+                RooftopScreenLayout.Stretch(artwork);
+                ConfigureArtwork(artwork, webFont);
+            }
+        }
+
+        private static void ClearPreviewArt(RectTransform target)
+        {
+            foreach (Transform child in target) child.gameObject.SetActive(false);
+            if (target.TryGetComponent(out Image plate)) plate.color = Color.clear;
+        }
+
+        private static void ConfigureArtwork(Transform artwork, Font webFont)
+        {
+            artwork.localScale = Vector3.one;
+            foreach (Graphic graphic in artwork.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
+            if (Application.platform != RuntimePlatform.WebGLPlayer || webFont == null) return;
+
+            foreach (Text label in artwork.GetComponentsInChildren<Text>(true)) RooftopScreenLayout.SetWebFont(label, webFont);
         }
 
         internal void Open()
@@ -313,10 +351,14 @@ namespace StreetSkate
 
             lastSize = size;
             lastSafeArea = safeArea;
-            float scale = RooftopControlLayout.Scale(size);
-            float previewScale = scale / PreviewArtworkScale;
-            header.localScale = Vector3.one * previewScale;
-            if (previewMeter != null) previewMeter.localScale = Vector3.one * previewScale;
+            header.localScale = Vector3.one * (RooftopControlLayout.Scale(size) / HeaderReferenceScale);
+            if (previewMeter != null && sourceMeter != null)
+            {
+                float artworkScale = RooftopControlLayout.FitArtwork(size);
+                float headerScale = RooftopHud.ResolveHeaderScale(size.x / artworkScale);
+                previewMeter.anchoredPosition = sourceMeter.anchoredPosition * artworkScale;
+                previewMeter.localScale = Vector3.one * (artworkScale * headerScale);
+            }
             RefreshHandles();
         }
 
@@ -324,9 +366,9 @@ namespace StreetSkate
         {
             if (lastSize.x <= 0f || lastSize.y <= 0f) return;
 
-            layout.Resolve(lastSize, PreviewArtworkScale);
+            layout.Resolve(lastSize);
             foreach (RooftopHoldButton control in source)
-                layout.Apply(handles[(int)control.Action], control.Action, lastSize, PreviewArtworkScale);
+                layout.Apply(handles[(int)control.Action], control.Action, lastSize);
             UpdateSizeControls();
         }
 
@@ -354,7 +396,7 @@ namespace StreetSkate
             {
                 if (lastSize.x <= 0f || lastSize.y <= 0f) return;
 
-                layout.Resize(selectedAction, delta, lastSize, PreviewArtworkScale);
+                layout.Resize(selectedAction, delta, lastSize);
                 RefreshHandles();
             });
             return button;
@@ -389,9 +431,9 @@ namespace StreetSkate
             larger.interactable = size < RooftopControlLayout.MaxSize;
         }
 
-        private void AddDrag(Image handle, RooftopSkater.Control action)
+        private void AddDrag(RectTransform handle, Image artwork, RooftopSkater.Control action)
         {
-            Color idle = handle.color;
+            Color idle = artwork.color;
             var events = handle.gameObject.AddComponent<EventTrigger>();
             Vector2 grabOffset = Vector2.zero;
             int? pointer = null;
@@ -405,8 +447,8 @@ namespace StreetSkate
                 if (pointer.HasValue || data.button != PointerEventData.InputButton.Left || !LocalPoint(data, out Vector2 point)) return;
 
                 pointer = data.pointerId;
-                grabOffset = (Vector2)frame.InverseTransformPoint(handle.rectTransform.position) - point;
-                handle.color = RooftopHoldButton.PressedTint(idle);
+                grabOffset = (Vector2)frame.InverseTransformPoint(handle.position) - point;
+                artwork.color = RooftopHoldButton.PressedTint(idle);
             });
             AddEvent(events, EventTriggerType.Drag, data =>
             {
@@ -414,22 +456,22 @@ namespace StreetSkate
 
                 Vector2 nearCorner = point + grabOffset - frame.rect.min;
                 var normalized = new Vector2(nearCorner.x / lastSize.x, nearCorner.y / lastSize.y);
-                if (layout.Move(action, normalized, lastSize, PreviewArtworkScale))
-                    layout.Apply(handle.rectTransform, action, lastSize, PreviewArtworkScale);
+                if (layout.Move(action, normalized, lastSize))
+                    layout.Apply(handle, action, lastSize);
             });
             AddEvent(events, EventTriggerType.EndDrag, data =>
             {
                 if (pointer != data.pointerId) return;
 
                 pointer = null;
-                handle.color = idle;
+                artwork.color = idle;
             });
 
             // Each newly opened editor starts without an in-progress gesture.
             void ClearDrag()
             {
                 pointer = null;
-                handle.color = idle;
+                artwork.color = idle;
             }
             resetDrags += ClearDrag;
         }

@@ -93,11 +93,12 @@ namespace StreetSkate
                 tutorialOutline[i] = TutorialImage(tutorialOverlay, "Button highlight", TutorialMint, false);
 
             Image card = TutorialImage(tutorialOverlay, "Instruction card", new Color32(17, 29, 44, 245), false);
+            if (comicHud) RooftopComicUi.Plate(card, RooftopComicUi.Ink);
             tutorialCard = card.rectTransform;
             tutorialCard.anchorMin = new Vector2(0.5f, 0.77f);
             tutorialCard.anchorMax = tutorialCard.anchorMin;
-            tutorialTitle = TutorialText(tutorialCard, "Mechanism name", 30, 38f, TutorialMint);
-            tutorialInstruction = TutorialText(tutorialCard, "Instruction", 23, -2f, Color.white);
+            tutorialTitle = TutorialText(tutorialCard, "Mechanism name", 30, 38f, comicHud ? RooftopComicUi.Gold : TutorialMint);
+            tutorialInstruction = TutorialText(tutorialCard, "Instruction", 23, -2f, comicHud ? RooftopComicUi.Paper : Color.white);
             tutorialKey = TutorialText(tutorialCard, "Keyboard binding", 18, -43f, TutorialMint);
             tutorialFill = TutorialImage(tutorialCard, "Hold progress", TutorialMint, false);
             RectTransform bar = tutorialFill.rectTransform;
@@ -120,6 +121,7 @@ namespace StreetSkate
             label.resizeTextMinSize = 12;
             label.resizeTextMaxSize = size;
             label.alignment = TextAnchor.MiddleCenter;
+            if (comicHud && name != "Instruction") label.fontStyle = FontStyle.Bold;
             label.color = color;
             label.raycastTarget = false;
             RectTransform rect = label.rectTransform;

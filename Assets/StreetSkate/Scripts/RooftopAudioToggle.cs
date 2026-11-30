@@ -33,6 +33,9 @@ namespace StreetSkate
 
         private static readonly Color EnabledTint = Color.white;
         private static readonly Color DisabledTint = new Color(0.62f, 0.68f, 0.74f, 1f);
+        [SerializeField] private bool comicSkin;
+        [SerializeField] private Text onText;
+        [SerializeField] private Text offText;
 
         private bool IsOn => channel == RooftopAudioChannel.Music
             ? RooftopAudio.MusicEnabled
@@ -46,6 +49,40 @@ namespace StreetSkate
         }
 
         private void OnEnable() => Refresh();
+
+#if UNITY_EDITOR
+        internal void ApplyComicSkin(Font font)
+        {
+            comicSkin = true;
+            RooftopComicUi.Plate(frame, new Color32(49, 71, 93, 255));
+            RooftopComicUi.Plate(onBadge, RooftopComicUi.Gold);
+            RooftopComicUi.Plate(offBadge, RooftopComicUi.Ink);
+            onText = BadgeText(onBadge, font, "开");
+            offText = BadgeText(offBadge, font, "关");
+            Refresh();
+        }
+
+        private static Text BadgeText(Image badge, Font font, string value)
+        {
+            if (badge == null) return null;
+
+            string name = "Audio " + value;
+            Text label = badge.transform.Find(name)?.GetComponent<Text>();
+            if (label == null)
+            {
+                label = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                label.transform.SetParent(badge.transform, false);
+            }
+            label.text = value;
+            label.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            label.fontSize = 18;
+            label.fontStyle = FontStyle.Bold;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.raycastTarget = false;
+            RooftopScreenLayout.Stretch(label.rectTransform);
+            return label;
+        }
+#endif
 
         /// <summary>点击整组按钮：切换当前通道的开关并立刻刷新视觉与声音。</summary>
         public void Toggle() => SetState(!IsOn);
@@ -64,8 +101,18 @@ namespace StreetSkate
             bool on = IsOn;
 
             // 黄色 = 当前生效的状态，深蓝 = 未生效的状态。
-            if (onBadge != null) onBadge.sprite = on ? onActive : onIdle;
-            if (offBadge != null) offBadge.sprite = on ? offIdle : offActive;
+            if (comicSkin)
+            {
+                if (onBadge != null) onBadge.color = on ? RooftopComicUi.Gold : RooftopComicUi.Ink;
+                if (offBadge != null) offBadge.color = on ? RooftopComicUi.Ink : RooftopComicUi.Gold;
+                if (onText != null) onText.color = on ? RooftopComicUi.Ink : RooftopComicUi.Paper;
+                if (offText != null) offText.color = on ? RooftopComicUi.Paper : RooftopComicUi.Ink;
+            }
+            else
+            {
+                if (onBadge != null) onBadge.sprite = on ? onActive : onIdle;
+                if (offBadge != null) offBadge.sprite = on ? offIdle : offActive;
+            }
             if (header != null) header.color = on ? EnabledTint : DisabledTint;
 
             if (button != null)

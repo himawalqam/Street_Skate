@@ -33,6 +33,7 @@ namespace StreetSkate
 
         internal RooftopHoldButton[] LayoutControls => holdButtons;
         internal RectTransform LayoutMeter => chargePanel != null ? (RectTransform)chargePanel.transform : null;
+        internal Font LayoutWebFont => webChineseFont;
 
         private void BindGameplayLayout(RooftopSkater rider, bool enableManual)
         {
@@ -98,7 +99,7 @@ namespace StreetSkate
         /// 常规情况使用 1.16（触屏设备放大），宽度不足时整体等比缩小，
         /// 保证左簇与居中的 Route 不重叠。
         /// </summary>
-        private static float ResolveHeaderScale(float width)
+        internal static float ResolveHeaderScale(float width)
         {
             float preferred = RooftopScreenLayout.UseLargerControls ? HeaderBaseScale : 1f;
             float capacity = (width * 0.5f - HeaderGap) / (HeaderLeftExtent + HeaderRouteHalf);

@@ -22,6 +22,7 @@ namespace StreetSkate
         private Sprite ice;
         private Sprite wind;
         private Texture2D windTexture;
+        private Sprite shard;
         private int next;
         private float cooldown;
         private float windCooldown;
@@ -32,6 +33,7 @@ namespace StreetSkate
         {
             water = Resources.Load<Sprite>(RooftopDistrictArt.ArtFolder + "Spray");
             ice = Resources.Load<Sprite>(RooftopDistrictArt.ArtFolder + "IceSpark");
+            shard = Resources.Load<Sprite>("Urban Comic/Motion Shard");
             const int width = 24;
             windTexture = new Texture2D(width, 1, TextureFormat.RGBA32, false);
             windTexture.wrapMode = TextureWrapMode.Clamp;
@@ -148,13 +150,14 @@ namespace StreetSkate
         private void EmitRailSparks(Vector2 board, float speed, float direction, float opacity)
         {
             sparkCooldown = Mathf.Lerp(0.13f, 0.055f, speed / RooftopSkater.TopSpeed);
-            for (int index = 0; index < 2; index++)
+            int count = speed >= 6f ? 3 : 2;
+            for (int index = 0; index < count; index++)
             {
                 Vector2 position = board + new Vector2(-direction * (0.14f + 0.16f * Sample()), 0.025f);
                 Vector2 velocity = new Vector2(-direction * (1.7f + 2.7f * Sample()), 0.4f + 1.4f * Sample());
-                Vector2 size = new Vector2(0.15f + 0.12f * Sample(), 0.075f);
-                Color tint = new Color(1f, 0.54f + 0.36f * Sample(), 0.18f, opacity);
-                ref Fleck fleck = ref Emit(ice, position, velocity, size, tint, 0.16f + Sample() * 0.12f);
+                Vector2 size = new Vector2(0.22f + 0.21f * Sample(), 0.075f);
+                Color tint = index == 0 ? new Color(1f, 0.88f, 0.29f, opacity) : new Color(1f, 0.54f, 0.19f, opacity);
+                ref Fleck fleck = ref Emit(shard != null ? shard : ice, position, velocity, size, tint, 0.16f + Sample() * 0.12f);
                 fleck.Gravity = 8f;
                 fleck.Spin = direction * 150f;
                 fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, -direction * 23f);
@@ -165,14 +168,49 @@ namespace StreetSkate
         {
             float intensity = Mathf.InverseLerp(threshold, threshold + 2.5f, speed);
             windCooldown = relayBoost ? 0.047f : Mathf.Lerp(0.2f, 0.07f, intensity);
-            Vector2 position = board + new Vector2(direction * (2f + 4f * Sample()), 0.45f + 3f * Sample());
+            Vector2 position = board + new Vector2(-direction * (0.55f + 1.65f * Sample()), 0.18f + 1.25f * Sample());
             Vector2 velocity = Vector2.left * (direction * (2f + 3f * intensity));
-            Vector2 size = new Vector2(0.5f + intensity * 0.62f + 0.3f * Sample(), 0.028f);
+            Vector2 size = new Vector2(0.45f + intensity * 0.85f + 0.3f * Sample(), 0.052f);
             Color tint = relayBoost
                 ? new Color(0.45f, 1f, 0.88f, Mathf.Lerp(0.33f, 0.76f, intensity))
-                : new Color(0.84f, 0.92f, 1f, intensity * opacity);
-            ref Fleck fleck = ref Emit(wind, position, velocity, size, tint, 0.24f + 0.14f * Sample());
+                : new Color(0.42f, 0.94f, 0.97f, intensity * opacity);
+            ref Fleck fleck = ref Emit(shard != null ? shard : wind, position, velocity, size, tint, 0.19f + 0.12f * Sample());
             fleck.Renderer.flipX = direction < 0f;
+        }
+
+        internal void PlayMotionArc(Vector2 board, float direction, bool wide)
+        {
+            if (shard == null) return;
+
+            Color cream = new Color32(255, 239, 197, 228);
+            Color cyan = new Color32(65, 229, 235, 210);
+            int segments = wide ? 5 : 4;
+            for (int index = 0; index < segments; index++)
+            {
+                float angle = Mathf.Lerp(-0.12f, 1.23f, index / (segments - 1f));
+                Vector2 ray = new Vector2(-direction * Mathf.Cos(angle), Mathf.Sin(angle));
+                Vector2 position = board + ray * (wide ? 0.92f : 0.66f);
+                float length = wide ? 0.61f : 0.44f;
+                ref Fleck fleck = ref Emit(shard, position, ray * 1.4f, new Vector2(length, 0.11f),
+                    index % 2 == 0 ? cyan : cream, 0.18f + index * 0.022f);
+                fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, direction * (angle * Mathf.Rad2Deg + 64f));
+            }
+        }
+
+        internal void PlayLandingInk(Vector2 board, float impact)
+        {
+            if (impact < 1.5f || shard == null) return;
+
+            float spread = Mathf.Lerp(1.5f, 4.3f, Mathf.InverseLerp(1.5f, 9f, impact));
+            for (int index = 0; index < 6; index++)
+            {
+                float direction = index < 3 ? -1f : 1f;
+                Vector2 velocity = new Vector2(direction * spread * (0.6f + Sample() * 0.55f), 0.38f + Sample() * 0.9f);
+                ref Fleck fleck = ref Emit(shard, board + new Vector2(direction * 0.28f, 0.03f), velocity,
+                    new Vector2(0.24f + 0.28f * Sample(), 0.065f), new Color32(255, 237, 195, 192), 0.19f);
+                fleck.Gravity = 2.7f;
+                fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, direction * (8f + 21f * Sample()));
+            }
         }
 
         private ref Fleck Emit(Sprite sprite, Vector2 position, Vector2 velocity, Vector2 size, Color tint, float duration)

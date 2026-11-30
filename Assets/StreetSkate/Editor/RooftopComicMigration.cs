@@ -1,0 +1,643 @@
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEditor.U2D;
+using UnityEngine;
+using UnityEngine.Rendering.Universal;
+using UnityEngine.SceneManagement;
+using UnityEngine.Tilemaps;
+using UnityEngine.UI;
+using UnityEngine.U2D;
+using Object = UnityEngine.Object;
+
+namespace StreetSkate.Editor
+{
+    public static class RooftopComicMigration
+    {
+        private const string Art = "Assets/StreetSkate/Art/Urban Comic/";
+        private const string Shared = "Assets/StreetSkate/Resources/Urban Comic/";
+        private const string Home = "Assets/Scenes/ForbiddenMechanicsHome.unity";
+        private const string CampaignHud = "Assets/StreetSkate/Campaign/Shared/Campaign HUD.prefab";
+        private const string FarName = "Comic - Distant city";
+        private const string BackgroundName = "Comic - Static Background";
+        private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
+        private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
+
+        // Sky, shadow, highlight, and complete facade color families. Runtime values live in the five theme assets.
+        private static readonly string[][] Colors =
+        {
+            new[] { "71C5EE", "344A70", "F5CE48", "F5D99B", "F3A38B", "8BCAC4", "FFEBCB", "A4B6D7", "CE897F" },
+            new[] { "85BFE0", "344A70", "F5CE48", "DCA75C", "D6846D", "78AFB6", "E7C8A4", "829DAD", "BF715F" },
+            new[] { "77D5DD", "284E70", "F07A60", "F6E2B9", "F29F8B", "75BFC0", "DCE8C9", "80A8C6", "C58A7D" },
+            new[] { "F8AC79", "403656", "F8D197", "F7B17B", "DE8490", "BAA4C5", "F1C7A6", "8C84AA", "CE7F78" },
+            new[] { "202B50", "19243B", "63E1DF", "718CA7", "A57597", "68A3A8", "A8AFC4", "627B9F", "8F799D" }
+        };
+
+        public static string PrepareAssets()
+        {
+            Directory.CreateDirectory(Shared);
+            MakeHomeArt();
+            AssetDatabase.Refresh();
+
+            foreach (string path in Directory.GetFiles(Art, "*.png"))
+            {
+                string file = Path.GetFileNameWithoutExtension(path);
+                ConfigureImage(Art + Path.GetFileName(path), repeat: file.EndsWith(" Far") || file.EndsWith(" Mid"));
+            }
+            foreach (string path in Directory.GetFiles(Shared, "*.png"))
+            {
+                string file = Path.GetFileNameWithoutExtension(path);
+                ConfigureImage(Shared + Path.GetFileName(path), repeat: file == "Hazard Stripe", plate: file == "Cut Plate");
+            }
+
+            Material scenery = SharedMaterial(Art + "Comic Scenery.mat", "Sprites/Default");
+            Material stripes = SharedMaterial(Shared + "Warning Stripe.mat", "Sprites/Default");
+            stripes.mainTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(Shared + "Hazard Stripe.png");
+            EditorUtility.SetDirty(stripes);
+
+            for (int district = 0; district < Districts.Length; district++)
+            {
+                string name = Districts[district];
+                string path = Art + name + ".asset";
+                var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(path);
+                if (theme == null)
+                {
+                    theme = ScriptableObject.CreateInstance<RooftopComicTheme>();
+                    AssetDatabase.CreateAsset(theme, path);
+                }
+                string[] colors = Colors[district];
+                theme.district = name;
+                theme.skyColor = Hex(colors[0]);
+                theme.shadow = Hex(colors[1]);
+                theme.accent = Hex(colors[2]);
+                theme.walls = colors.Skip(3).Select(Hex).ToArray();
+                theme.background = Sprite(name + " Static Background");
+                theme.streetFlash = Sprite(name + " Mark");
+                theme.sceneryMaterial = scenery;
+                EditorUtility.SetDirty(theme);
+            }
+            foreach (string name in ModuleNames)
+            {
+                string path = Art + "Facade " + name + ".asset";
+                var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
+                if (tile == null)
+                {
+                    tile = ScriptableObject.CreateInstance<Tile>();
+                    AssetDatabase.CreateAsset(tile, path);
+                }
+                tile.sprite = Sprite(name);
+                tile.flags = TileFlags.None;
+                tile.colliderType = Tile.ColliderType.None;
+                EditorUtility.SetDirty(tile);
+            }
+            PrepareFacadeAtlas();
+            AssetDatabase.SaveAssets();
+            return "Five themes, six facade modules and two shared materials.";
+        }
+
+        public static string PrepareFixedBackgroundAssets()
+        {
+            RequireCleanEditor();
+            foreach (string name in Districts)
+            {
+                string assetName = name + " Static Background";
+                ConfigureImage(Art + assetName + ".png");
+                var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(Art + name + ".asset");
+                theme.background = Sprite(assetName);
+                EditorUtility.SetDirty(theme);
+                AssetDatabase.SaveAssetIfDirty(theme);
+            }
+            return "Imported five fixed background sprites.";
+        }
+
+        private static void PrepareFacadeAtlas()
+        {
+            string path = Art + "Facade Comics.spriteatlas";
+            if (AssetDatabase.LoadAssetAtPath<SpriteAtlas>(path) != null) return;
+            var atlas = new SpriteAtlas();
+            atlas.SetPackingSettings(new SpriteAtlasPackingSettings { padding = 4, enableRotation = false, enableTightPacking = false });
+            atlas.SetTextureSettings(new SpriteAtlasTextureSettings { readable = false, generateMipMaps = false, sRGB = true, filterMode = FilterMode.Bilinear });
+            atlas.Add(ModuleNames.Concat(Districts.Select(name => name + " Mark")).Select(name => (Object)Sprite(name)).ToArray());
+            AssetDatabase.CreateAsset(atlas, path);
+        }
+
+        public static string ApplyArtwork(int start, int count)
+        {
+            string[] stages = StagePaths();
+            string original = RequireCleanEditor();
+            var summary = new List<string>();
+            try
+            {
+                for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
+                {
+                    Scene scene = EditorSceneManager.OpenScene(stages[index], OpenSceneMode.Single);
+                    var run = Object.FindObjectOfType<RooftopRun>();
+                    var data = new SerializedObject(run);
+                    int district = data.FindProperty("stageIndex").intValue / 4;
+                    var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(Art + Districts[district] + ".asset");
+                    if (theme == null) throw new InvalidOperationException("Prepare the comic theme assets first.");
+
+                    var colliders = Object.FindObjectsOfType<Collider2D>(true);
+                    string[] snapshot = colliders.Select(EditorJsonUtility.ToJson).ToArray();
+                    ConfigureBackdrop(run, data, theme);
+                    int maps = StyleFacades(data, theme, district);
+                    StyleWorld(data, theme);
+                    for (int collider = 0; collider < colliders.Length; collider++)
+                    {
+                        if (snapshot[collider] != EditorJsonUtility.ToJson(colliders[collider]))
+                            throw new InvalidOperationException("Collider data changed in " + scene.name);
+                    }
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + scene.path);
+                    summary.Add($"{scene.name}: {theme.district}, {maps} facades, {colliders.Length} stable colliders");
+                }
+            }
+            finally
+            {
+                EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+            }
+            return string.Join("\n", summary);
+        }
+
+        public static string ApplyHome()
+        {
+            string original = RequireCleanEditor();
+            try
+            {
+                Scene scene = EditorSceneManager.OpenScene(Home, OpenSceneMode.Single);
+                var home = Object.FindObjectOfType<RooftopHome>();
+                var data = new SerializedObject(home);
+                var menu = (GameObject)data.FindProperty("home").objectReferenceValue;
+                var backdrop = (RectTransform)data.FindProperty("screenBackdrop").objectReferenceValue;
+                backdrop.GetComponent<Image>().sprite = Sprite("Home Poster");
+                backdrop.GetComponent<Image>().color = Color.white;
+                var layoutEditor = data.FindProperty("controlLayoutEditor").objectReferenceValue;
+                if (layoutEditor != null)
+                {
+                    var layoutData = new SerializedObject(layoutEditor);
+                    var layoutBackdrop = (Image)layoutData.FindProperty("backdrop").objectReferenceValue;
+                    var routeShot = AssetDatabase.LoadAssetAtPath<Sprite>(Shared + "Covers/05.png");
+                    if (layoutBackdrop != null && routeShot != null) layoutBackdrop.sprite = routeShot;
+                }
+
+                var menuPlate = (RectTransform)menu.transform.Find("Canva menu panel");
+                menuPlate.GetComponent<Image>().enabled = false;
+                menuPlate.anchorMin = new Vector2(0f, 0.5f);
+                menuPlate.anchorMax = menuPlate.anchorMin;
+                menuPlate.anchoredPosition = new Vector2(288f, 236f);
+                var menuStack = (RectTransform)data.FindProperty("menuStack").objectReferenceValue;
+                menuStack.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 391f);
+                foreach (Text label in menu.GetComponentsInChildren<Text>(true))
+                {
+                    if (label.text.Trim() == "主菜单") label.enabled = false;
+                    if (label.name != "Tagline") continue;
+                    label.text = "都市屋顶 · 极限滑板";
+                    label.gameObject.SetActive(true);
+                    label.enabled = true;
+                    label.color = Hex("FFF0CD");
+                    label.rectTransform.anchoredPosition = new Vector2(16f, -226f);
+                }
+                var logo = menu.GetComponentsInChildren<Image>(true).First(item => item.name == "Canva title artwork");
+                logo.sprite = Sprite("Home Logo");
+                foreach (string item in new[] { "Foreground base", "Canva foreground railing" })
+                    menu.transform.Find(item).GetComponent<Image>().enabled = false;
+
+                var hero = (RectTransform)menu.transform.Find("Canva roof and skater");
+                hero.GetComponent<Image>().sprite = Sprite("Home Skater");
+                hero.anchorMin = new Vector2(1f, 0.5f);
+                hero.anchorMax = hero.anchorMin;
+                hero.pivot = Vector2.one * 0.5f;
+                hero.anchoredPosition = new Vector2(-515f, 56f);
+                hero.sizeDelta = new Vector2(244f, 232f);
+                var browser = (GameObject)data.FindProperty("levels").objectReferenceValue;
+                foreach (Text label in browser.GetComponentsInChildren<Text>(true))
+                {
+                    string text = label.text.Trim();
+                    if (text == "关卡" || text == "区域" || text == "通关星级") label.enabled = false;
+                }
+                ConfigureHomeButton(data, "startButton", 391f, 108f, Hex("F5CE48"), Hex("172B38"));
+                ConfigureHomeButton(data, "levelsButton", 326f, 82f, Hex("FFF0CD"), Hex("172B38"));
+                ConfigureHomeButton(data, "settingsButton", 226f, 66f, Hex("243B54"), Hex("FFF0CD"));
+                ConfigureHomeButton(data, "exitButton", 198f, 66f, Hex("243B54"), Hex("FFF0CD"));
+                EditorSceneManager.MarkSceneDirty(scene);
+                if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save home artwork");
+                return "Home poster, four action buttons and restored key-art hierarchy.";
+            }
+            finally
+            {
+                EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+            }
+        }
+
+        public static string ApplyHudPrefab()
+        {
+            var contents = PrefabUtility.LoadPrefabContents(CampaignHud);
+            try
+            {
+                var hud = contents.GetComponent<RooftopHud>();
+                hud.BakeComicArtwork();
+                PrefabUtility.SaveAsPrefabAsset(contents, CampaignHud, out bool saved);
+                if (!saved) throw new IOException("Could not save " + CampaignHud);
+                return CampaignHud;
+            }
+            finally
+            {
+                PrefabUtility.UnloadPrefabContents(contents);
+            }
+        }
+
+        public static string ApplyFixedBackgrounds(int start, int count)
+        {
+            string original = RequireCleanEditor();
+            string[] stages = StagePaths();
+            string proof = Path.GetFullPath("artifacts/urban-comic/after");
+            string covers = Shared + "Covers/";
+            Directory.CreateDirectory(proof);
+            Directory.CreateDirectory(covers);
+            var summary = new List<string>();
+            try
+            {
+                for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
+                {
+                    Scene scene = EditorSceneManager.OpenScene(stages[index], OpenSceneMode.Single);
+                    var run = Object.FindObjectOfType<RooftopRun>();
+                    var data = new SerializedObject(run);
+                    var theme = (RooftopComicTheme)data.FindProperty("comicTheme").objectReferenceValue;
+                    var camera = (Camera)data.FindProperty("routeCamera").objectReferenceValue;
+                    ConfigureBackdrop(run, data, theme);
+                    EditorSceneManager.MarkSceneDirty(scene);
+                    if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + scene.path);
+                    if (index % 4 == 0) Capture(camera, Path.Combine(proof, scene.name + ".png"), 960, 540);
+                    float travel = index % 4 == 0 ? 12f : 19f + index % 4 * 6f;
+                    Vector3 old = camera.transform.position;
+                    camera.transform.position = old + Vector3.right * travel;
+                    Capture(camera, covers + $"{index + 1:00}.png", 384, 216);
+                    camera.transform.position = old;
+                    summary.Add($"{scene.name}: {theme.background.name}");
+                }
+            }
+            finally
+            {
+                EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+            }
+            AssetDatabase.Refresh();
+            for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
+                ConfigureImage(covers + $"{index + 1:00}.png", cover: true);
+            return string.Join("\n", summary);
+        }
+
+        private static void ConfigureBackdrop(RooftopRun run, SerializedObject data, RooftopComicTheme theme)
+        {
+            if (theme == null || theme.background == null) throw new InvalidOperationException("Import the fixed backgrounds first.");
+
+            var camera = (Camera)data.FindProperty("routeCamera").objectReferenceValue;
+            var sky = (SpriteRenderer)data.FindProperty("skyline").objectReferenceValue;
+            var mid = (SpriteRenderer)data.FindProperty("distanceLayer").objectReferenceValue;
+            Transform backdrop = mid.transform.parent;
+            var far = backdrop.Find(FarName)?.GetComponent<SpriteRenderer>();
+            foreach (SpriteRenderer old in new[] { sky, mid, far })
+            {
+                if (old == null) continue;
+                old.enabled = false;
+                old.sprite = null;
+                PrefabUtility.RecordPrefabInstancePropertyModifications(old);
+            }
+            Canvas canvas = backdrop.Find(BackgroundName)?.GetComponent<Canvas>();
+            if (canvas == null)
+            {
+                canvas = new GameObject(BackgroundName, typeof(RectTransform), typeof(Canvas)).GetComponent<Canvas>();
+                canvas.transform.SetParent(backdrop, false);
+            }
+            canvas.renderMode = RenderMode.ScreenSpaceCamera;
+            canvas.worldCamera = camera;
+            canvas.planeDistance = Mathf.Min(50f, camera.farClipPlane - 1f);
+            canvas.overrideSorting = true;
+            canvas.sortingOrder = -100;
+
+            Image image = canvas.transform.Find("Sky and skyline")?.GetComponent<Image>();
+            if (image == null)
+            {
+                image = new GameObject("Sky and skyline", typeof(RectTransform), typeof(Image), typeof(AspectRatioFitter))
+                    .GetComponent<Image>();
+                image.transform.SetParent(canvas.transform, false);
+            }
+            image.sprite = theme.background;
+            image.raycastTarget = false;
+            var fitter = image.GetComponent<AspectRatioFitter>();
+            fitter.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
+            fitter.aspectRatio = image.sprite.rect.width / image.sprite.rect.height;
+
+            Transform legacyDisc = backdrop.Find("Sun or moon");
+            if (legacyDisc != null) legacyDisc.gameObject.SetActive(false);
+
+            foreach (MeshRenderer mesh in run.gameObject.scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<MeshRenderer>(true)))
+            {
+                if (mesh.sharedMaterial != null && mesh.sharedMaterial.name == "Sky Gradient") mesh.enabled = false;
+            }
+            data.FindProperty("comicTheme").objectReferenceValue = theme;
+            data.ApplyModifiedPropertiesWithoutUndo();
+            PrefabUtility.RecordPrefabInstancePropertyModifications(run);
+        }
+
+        private static int StyleFacades(SerializedObject data, RooftopComicTheme theme, int district)
+        {
+            var art = (RooftopDistrictArt)data.FindProperty("districtArt").objectReferenceValue;
+            if (art == null) return 0;
+
+            Tilemap[] facades = art.GetComponentsInChildren<Tilemap>(true)
+                .Where(map => !map.TryGetComponent(out TilemapCollider2D _) && map.name == "Window bays and cornices")
+                .OrderBy(map => map.transform.position.x).ThenBy(map => map.transform.position.y).ToArray();
+            var modules = ModuleNames.Select(name => AssetDatabase.LoadAssetAtPath<Tile>(Art + "Facade " + name + ".asset")).ToArray();
+            bool nativeInsets = data.FindProperty("stageIndex").intValue < 3;
+            for (int index = 0; index < facades.Length; index++)
+            {
+                Tilemap map = facades[index];
+                int slot = (index * 5 + index / 4 + district) % theme.walls.Length;
+                map.color = theme.walls[slot];
+                var renderer = map.GetComponent<TilemapRenderer>();
+                renderer.sharedMaterial = theme.sceneryMaterial;
+                TileBase[] oldTiles = new TileBase[map.GetUsedTilesCount()];
+                int used = map.GetUsedTilesNonAlloc(oldTiles);
+                for (int tile = 0; tile < used; tile++)
+                {
+                    if (!(oldTiles[tile] is Tile source) || source.colliderType != Tile.ColliderType.None || source.sprite == null) continue;
+                    if (source.name.StartsWith("Facade ", StringComparison.Ordinal)) continue;
+                    int replacement = ModuleFor(source.name, index, district);
+                    if (replacement < 0 || Vector2.Distance(source.sprite.bounds.size, modules[replacement].sprite.bounds.size) > 0.03f) continue;
+                    map.SwapTile(source, modules[replacement]);
+                }
+                if (nativeInsets) FillNativeFacade(map);
+                if (index % 6 == district % 3 && map.layoutGrid.cellSize.x >= 1.7f)
+                    AddStreetFlash(map, renderer.sortingOrder, theme, district, index);
+            }
+            var equipment = art.transform.Find("Recessed roof equipment");
+            if (equipment != null)
+            {
+                int index = 0;
+                foreach (SpriteRenderer renderer in equipment.GetComponentsInChildren<SpriteRenderer>(true))
+                {
+                    renderer.color = Color.Lerp(theme.walls[index++ % theme.walls.Length], theme.shadow, 0.33f);
+                    renderer.sharedMaterial = theme.sceneryMaterial;
+                }
+            }
+            MeshRenderer masonry = art.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(r => r.name == "Walls fitted to the roof contours");
+            if (masonry != null)
+            {
+                var wall = SharedMaterial(Art + theme.district + " Masonry.mat", "Sprites/Default");
+                if (wall.mainTexture == null && masonry.sharedMaterial != null) wall.mainTexture = masonry.sharedMaterial.mainTexture;
+                wall.color = Color.Lerp(new Color(1.24f, 1.2f, 1.16f), theme.walls[0] * 1.35f, 0.31f);
+                wall.color = new Color(wall.color.r, wall.color.g, wall.color.b, 1f);
+                EditorUtility.SetDirty(wall);
+                masonry.sharedMaterial = wall;
+            }
+            return facades.Length;
+        }
+
+        private static void FillNativeFacade(Tilemap map)
+        {
+            Vector3 cellSize = map.layoutGrid.cellSize;
+            foreach (Vector3Int location in map.cellBounds.allPositionsWithin)
+            {
+                if (!(map.GetTile(location) is Tile tile) || !tile.name.StartsWith("Facade ", StringComparison.Ordinal)) continue;
+                Vector3 bounds = tile.sprite.bounds.size;
+                map.SetTransformMatrix(location, Matrix4x4.Scale(new Vector3(cellSize.x / bounds.x, cellSize.y / bounds.y, 1f)));
+            }
+        }
+
+        private static int ModuleFor(string name, int building, int district)
+        {
+            switch (name)
+            {
+                case "Window bay": return (building + district) % 4 == 1 ? 1 : 0;
+                case "Service bay": return 2;
+                case "Brick bay": return 3;
+                case "Capped bay": return 4;
+                case "End bay": return 5;
+                default: return -1;
+            }
+        }
+
+        private static void AddStreetFlash(Tilemap map, int order, RooftopComicTheme theme, int district, int index)
+        {
+            string name = "Comic - Wall marking";
+            Transform sign = map.transform.Find(name);
+            if (sign == null)
+            {
+                sign = new GameObject(name).transform;
+                sign.SetParent(map.transform, false);
+                sign.gameObject.AddComponent<SpriteRenderer>();
+            }
+            BoundsInt cells = map.cellBounds;
+            int column = Mathf.Clamp(cells.xMin + 2 + index % 3, cells.xMin, cells.xMax - 1);
+            var cell = new Vector3Int(column, cells.yMax - 2, 0);
+            while (cell.y >= cells.yMin && !map.HasTile(cell)) cell.y--;
+            if (cell.y < cells.yMin)
+            {
+                sign.gameObject.SetActive(false);
+                return;
+            }
+
+            sign.gameObject.SetActive(true);
+            sign.position = map.GetCellCenterWorld(cell) + Vector3.down * 0.12f;
+            sign.localScale = Vector3.one * (district == 1 || district == 2 ? 0.8f : 1.05f);
+            var renderer = sign.GetComponent<SpriteRenderer>();
+            renderer.sprite = theme.streetFlash;
+            renderer.color = district == 4 ? Hex("97D7E5") : district == 1 ? Hex("FFE3A6") : Color.white;
+            renderer.sortingOrder = order + 1;
+            renderer.sharedMaterial = theme.sceneryMaterial;
+        }
+
+        private static void StyleWorld(SerializedObject data, RooftopComicTheme theme)
+        {
+            var camera = (Camera)data.FindProperty("routeCamera").objectReferenceValue;
+            camera.backgroundColor = theme.skyColor;
+            foreach (Light2D light in Object.FindObjectsOfType<Light2D>(true))
+            {
+                if (light.lightType != Light2D.LightType.Global) continue;
+                light.color = Color.white;
+                light.intensity = 1f;
+            }
+            var rider = (RooftopSkater)data.FindProperty("rider").objectReferenceValue;
+            foreach (SpriteRenderer sprite in rider.GetComponentsInChildren<SpriteRenderer>(true))
+            {
+                sprite.sharedMaterial = theme.sceneryMaterial;
+                string part = sprite.name.ToLowerInvariant();
+                if (part.Contains("shoe")) sprite.color = Hex("FFF3CE");
+                if (part == "deck") sprite.color = Hex("FFD856");
+                if (part == "shirt" || part.Contains("upper")) sprite.color = Hex("FFF1DF");
+                PrefabUtility.RecordPrefabInstancePropertyModifications(sprite);
+            }
+            SerializedProperty pickups = data.FindProperty("pickups");
+            for (int index = 0; index < pickups.arraySize; index++)
+            {
+                var pickup = pickups.GetArrayElementAtIndex(index).objectReferenceValue as Transform;
+                if (pickup != null && pickup.TryGetComponent(out SpriteRenderer renderer))
+                {
+                    renderer.sharedMaterial = theme.sceneryMaterial;
+                    renderer.color = Hex("FFE286");
+                    PrefabUtility.RecordPrefabInstancePropertyModifications(renderer);
+                }
+            }
+            AssetDatabase.SaveAssets();
+        }
+
+        private static void ConfigureHomeButton(SerializedObject data, string field, float width, float height,
+            Color background, Color foreground)
+        {
+            var button = (Button)data.FindProperty(field).objectReferenceValue;
+            button.image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Shared + "Cut Plate.png");
+            button.image.type = Image.Type.Sliced;
+            button.image.color = background;
+            var rect = (RectTransform)button.transform;
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
+            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            if (!button.TryGetComponent(out LayoutElement layout)) layout = button.gameObject.AddComponent<LayoutElement>();
+            layout.preferredWidth = width;
+            layout.flexibleWidth = 0f;
+            layout.preferredHeight = height;
+            layout.flexibleHeight = 0f;
+            if (button.transform.parent.TryGetComponent(out VerticalLayoutGroup stack))
+            {
+                stack.childControlWidth = true;
+                stack.childControlHeight = true;
+                stack.childForceExpandWidth = false;
+                stack.childForceExpandHeight = false;
+                stack.childAlignment = TextAnchor.UpperLeft;
+                stack.spacing = 10f;
+            }
+            Text label = button.GetComponentInChildren<Text>(true);
+            label.color = foreground;
+            label.fontStyle = FontStyle.BoldAndItalic;
+            label.fontSize = field == "startButton" ? 41 : field == "levelsButton" ? 34 : 28;
+            label.rectTransform.anchorMin = Vector2.zero;
+            label.rectTransform.anchorMax = Vector2.one;
+            label.rectTransform.offsetMin = new Vector2(8f, 0f);
+            label.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            Transform stripe = button.transform.Find("Signal stripe");
+            if (stripe != null) stripe.gameObject.SetActive(false);
+        }
+
+        private static void MakeHomeArt()
+        {
+            const string homeArt = "Assets/StreetSkate/Art/Home/";
+            var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            source.LoadImage(File.ReadAllBytes(homeArt + "Title.png"));
+            Color[] title = source.GetPixels();
+            for (int y = 0; y < 37; y++)
+            for (int x = 0; x < source.width; x++) title[y * source.width + x] = Color.clear;
+            source.SetPixels(title);
+            File.WriteAllBytes(Art + "Home Logo.png", source.EncodeToPNG());
+
+            source.LoadImage(File.ReadAllBytes(homeArt + "Hero.png"));
+            const int width = 142;
+            const int height = 134;
+            Color[] hero = source.GetPixels(249, source.height - height, width, height);
+            var cut = new Texture2D(width, height, TextureFormat.RGBA32, false);
+            var outline = (Color[])hero.Clone();
+            for (int y = 0; y < height; y++)
+            for (int x = 0; x < width; x++)
+            {
+                int slot = y * width + x;
+                if (hero[slot].a > 0.08f)
+                {
+                    Color value = hero[slot];
+                    outline[slot] = new Color(value.r * 1.18f, value.g * 1.16f, value.b * 1.19f, value.a);
+                    continue;
+                }
+                bool edge = false;
+                for (int dy = -2; dy <= 2 && !edge; dy++)
+                for (int dx = -2; dx <= 2 && !edge; dx++)
+                {
+                    int sampleX = x + dx;
+                    int sampleY = y + dy;
+                    edge = sampleX >= 0 && sampleX < width && sampleY >= 0 && sampleY < height &&
+                        hero[sampleY * width + sampleX].a > 0.5f;
+                }
+                if (edge) outline[slot] = Hex("FFF0CD");
+            }
+            cut.SetPixels(outline);
+            File.WriteAllBytes(Art + "Home Skater.png", cut.EncodeToPNG());
+            Object.DestroyImmediate(source);
+            Object.DestroyImmediate(cut);
+        }
+
+        private static string[] StagePaths() => AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes/Stages" })
+            .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path).ToArray();
+
+        private static string RequireCleanEditor()
+        {
+            Scene current = SceneManager.GetActiveScene();
+            if (EditorApplication.isPlayingOrWillChangePlaymode || current.isDirty || string.IsNullOrEmpty(current.path))
+                throw new InvalidOperationException("The active scene must be saved and outside Play Mode.");
+            return current.path;
+        }
+
+        private static void Capture(Camera camera, string path, int width, int height)
+        {
+            RenderTexture target = RenderTexture.GetTemporary(width, height, 24);
+            RenderTexture previous = RenderTexture.active;
+            RenderTexture previousTarget = camera.targetTexture;
+            var pixels = new Texture2D(width, height, TextureFormat.RGB24, false);
+            try
+            {
+                camera.targetTexture = target;
+                Canvas.ForceUpdateCanvases();
+                camera.Render();
+                RenderTexture.active = target;
+                pixels.ReadPixels(new Rect(0, 0, width, height), 0, 0);
+                File.WriteAllBytes(path, pixels.EncodeToPNG());
+            }
+            finally
+            {
+                camera.targetTexture = previousTarget;
+                RenderTexture.active = previous;
+                RenderTexture.ReleaseTemporary(target);
+                Object.DestroyImmediate(pixels);
+            }
+        }
+
+        private static void ConfigureImage(string path, bool repeat = false, bool plate = false, bool cover = false)
+        {
+            if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
+                throw new InvalidOperationException("Missing comic asset: " + path);
+
+            importer.textureType = TextureImporterType.Sprite;
+            importer.spriteImportMode = SpriteImportMode.Single;
+            importer.spritePixelsPerUnit = 100f;
+            var settings = new TextureImporterSettings();
+            importer.ReadTextureSettings(settings);
+            settings.spriteMeshType = SpriteMeshType.FullRect;
+            importer.SetTextureSettings(settings);
+            importer.spriteBorder = plate ? new Vector4(11f, 11f, 11f, 11f) : Vector4.zero;
+            importer.mipmapEnabled = false;
+            importer.alphaIsTransparency = true;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            if (repeat) importer.wrapModeU = TextureWrapMode.Repeat;
+            importer.npotScale = TextureImporterNPOTScale.None;
+            importer.textureCompression = cover || path.EndsWith("Home Poster.png") || path.EndsWith("Static Background.png")
+                ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;
+            importer.maxTextureSize = path.EndsWith("Home Poster.png") ? 2048 : 1024;
+            importer.SaveAndReimport();
+        }
+
+        private static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
+
+        private static Material SharedMaterial(string path, string shader)
+        {
+            var material = AssetDatabase.LoadAssetAtPath<Material>(path);
+            if (material != null) return material;
+            material = new Material(Shader.Find(shader));
+            AssetDatabase.CreateAsset(material, path);
+            return material;
+        }
+
+        private static Color Hex(string value)
+        {
+            ColorUtility.TryParseHtmlString("#" + value, out Color color);
+            return color;
+        }
+    }
+}

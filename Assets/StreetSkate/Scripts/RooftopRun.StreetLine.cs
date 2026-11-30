@@ -257,7 +257,7 @@ namespace StreetSkate
                 Vector2 point = hand + span * t + (Vector2.down * sag + normal * (sideBend + wave)) * bend;
                 float segmentStart = (i - 1) / (float)StreetLineRopeSegments;
                 bool pulse = !payingOut && takeUp < 0.98f && t >= takeUp && segmentStart < takeUp + 0.13f;
-                streetLineEffects.Stroke(previous, point, outerWidth, Steel);
+                streetLineEffects.Stroke(previous, point, outerWidth, comicTheme != null ? RooftopComicUi.Ink : Steel);
                 streetLineEffects.Stroke(previous, point, innerWidth, pulse ? Pale : tint);
                 previous = point;
             }

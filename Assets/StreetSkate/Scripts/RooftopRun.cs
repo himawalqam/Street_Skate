@@ -23,6 +23,7 @@ namespace StreetSkate
         [SerializeField] private RooftopHud hud;
         [SerializeField] private RooftopCampaign campaign;
         [SerializeField] private int stageIndex;
+        [SerializeField] private RooftopComicTheme comicTheme;
         [SerializeField] private float fallHeight = -4f;
         [SerializeField, Range(0.2f, 0.5f)] private float legacyRiderScreenX = RooftopCamera.DefaultRiderScreenX;
 
@@ -85,6 +86,13 @@ namespace StreetSkate
             }
             surfaceFeedback = gameObject.AddComponent<RooftopSurfaceFeedback>();
             surfaceFeedback.Initialize();
+            if (comicTheme != null)
+            {
+                rider.OllieLaunched += ShowOllieInk;
+                rider.BoardTrickCaught += ShowTrickInk;
+                rider.BoardLanded += ShowLandingInk;
+                rider.StreetLineReleased += ShowReleaseInk;
+            }
             InitializeParallax();
             FindHighlightCrossings();
             InitializeRelay();
@@ -105,7 +113,7 @@ namespace StreetSkate
                 rider.BoardLanded += audioFeedback.PlayLanding;
             }
             rider.ManualSurface = HasGantryChallenge ? gantryBridge : null;
-            hud.Bind(this, rider, campaign, stageIndex);
+            hud.Bind(this, rider, campaign, stageIndex, comicTheme);
             rider.BoardTrickLanded += OnBoardTrickLanded;
             rider.BoardTrickCaught += OnBoardTrickCaught;
             rider.LoopCompleted += OnLoopCompleted;
@@ -131,6 +139,10 @@ namespace StreetSkate
             if (rider == null) return;
 
             UnbindStampBridges();
+            rider.OllieLaunched -= ShowOllieInk;
+            rider.BoardTrickCaught -= ShowTrickInk;
+            rider.BoardLanded -= ShowLandingInk;
+            rider.StreetLineReleased -= ShowReleaseInk;
             rider.BoardTrickLanded -= OnBoardTrickLanded;
             rider.BoardTrickCaught -= OnBoardTrickCaught;
             rider.LoopCompleted -= OnLoopCompleted;
@@ -670,6 +682,8 @@ namespace StreetSkate
 
         private void InitializeParallax()
         {
+            if (comicTheme != null) return;
+
             if (UsesSimpleCity)
             {
                 cityHorizon = distanceLayer.bounds.max.y;
@@ -737,8 +751,11 @@ namespace StreetSkate
 
         private void FrameParallax(float x, float y)
         {
+            if (comicTheme != null) return;
+
             float halfWidth = routeCamera.orthographicSize * routeCamera.aspect;
             float travel = x - spawn.position.x;
+
             if (UsesSimpleCity)
             {
                 float roofline = y + Mathf.Clamp(cityHorizon - y, 0.8f, 3.8f);
@@ -795,6 +812,18 @@ namespace StreetSkate
             layer.transform.localScale = new Vector3(scale, scale, 1f);
             float margin = layer.sprite.bounds.size.x * scale * 0.5f - halfWidth;
             layer.transform.position = new Vector3(x + Mathf.Lerp(margin, -margin, scroll), y, 0f);
+        }
+
+        private void ShowOllieInk() => surfaceFeedback.PlayMotionArc(rider.TrackPosition, rider.FacingDirection, false);
+
+        private void ShowTrickInk(string trick, int points) =>
+            surfaceFeedback.PlayMotionArc(rider.TrackPosition, rider.FacingDirection, true);
+
+        private void ShowLandingInk(float impact) => surfaceFeedback.PlayLandingInk(rider.TrackPosition, impact);
+
+        private void ShowReleaseInk(bool boosted)
+        {
+            if (boosted) surfaceFeedback.PlayMotionArc(rider.TrackPosition, rider.FacingDirection, true);
         }
     }
 }

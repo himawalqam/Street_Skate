@@ -40,7 +40,7 @@ namespace StreetSkate
             label.transform.SetParent(root.transform, false);
             alert.banner = label.GetComponent<Text>();
             alert.banner.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            alert.banner.fontStyle = FontStyle.Bold;
+            alert.banner.fontStyle = FontStyle.BoldAndItalic;
             alert.banner.alignment = TextAnchor.MiddleCenter;
             alert.banner.raycastTarget = false;
             alert.banner.horizontalOverflow = HorizontalWrapMode.Overflow;

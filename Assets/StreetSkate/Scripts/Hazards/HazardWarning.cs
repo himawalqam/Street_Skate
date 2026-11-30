@@ -27,6 +27,7 @@ namespace StreetSkate
         private Vector2 direction;
         private bool showing;
         private bool indicatorMoved;
+        private static Material comicStripe;
         internal float Progress { get; private set; }
 
         internal void UseSharedCanvas(Canvas shared)
@@ -44,6 +45,11 @@ namespace StreetSkate
             source = at;
             direction = attackDirection;
             showing = true;
+            if (comicStripe == null) comicStripe = Resources.Load<Material>("Urban Comic/Warning Stripe");
+            if (comicStripe != null)
+            {
+                foreach (LineRenderer border in borders) border.sharedMaterial = comicStripe;
+            }
             SetSpriteRect(fill, area);
             fill.enabled = true;
             var bottomLeft = new Vector2(area.xMin, area.yMin);
@@ -88,14 +94,16 @@ namespace StreetSkate
             float phase = progress * (1.5f + progress * 2.5f);
             float pulse = 0.5f + Mathf.Sin(phase * 2f * Mathf.PI) * 0.5f;
             float energy = Mathf.Lerp(0.35f, 0.86f, progress) + pulse * 0.14f;
-            Color color = Color.Lerp(tint, new Color(1f, 0.53f, 0.41f), progress * 0.5f);
+            Color baseTint = comicStripe != null ? new Color32(255, 73, 61, 255) : tint;
+            Color color = Color.Lerp(baseTint, new Color(1f, 0.53f, 0.41f), progress * 0.5f);
             color.a = fillOpacity * energy;
             fill.color = color;
             color.a = energy;
             foreach (LineRenderer border in borders)
             {
-                border.startColor = color;
-                Color tail = color;
+                Color stripeTint = comicStripe != null ? new Color(1f, 1f, 1f, energy) : color;
+                border.startColor = stripeTint;
+                Color tail = stripeTint;
                 tail.a *= 0.55f + 0.45f * pulse;
                 border.endColor = tail;
             }
