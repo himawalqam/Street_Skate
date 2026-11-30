@@ -122,7 +122,6 @@ namespace StreetSkate
             RooftopStreetLineCrossing anchor = streetLines[index];
             if (!rider.TryBeginStreetLine(anchor.Pivot)) return;
 
-            RememberTutorial(Lesson.StreetLineCatch);
             streetLineThrows++;
             lastStreetLine = index;
             ridingStreetLine = index;

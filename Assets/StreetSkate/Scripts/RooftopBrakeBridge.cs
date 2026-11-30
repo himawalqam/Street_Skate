@@ -23,6 +23,15 @@ namespace StreetSkate
         public bool IsOpen => timeLeft > 0f || crossing;
         protected override SpriteRenderer EffectAnchor => switchArt;
 
+        internal bool IsOnBrakePad
+        {
+            get
+            {
+                Vector2 delta = Rider.TrackPosition - (Vector2)transform.position;
+                return Rider.IsOnDeck && Mathf.Abs(delta.x) <= padHalfWidth && Mathf.Abs(delta.y) < 0.6f;
+            }
+        }
+
         public override void ResetCycle()
         {
             held = 0f;
@@ -34,8 +43,7 @@ namespace StreetSkate
         protected override void Step(float step)
         {
             Vector2 delta = Rider.TrackPosition - (Vector2)transform.position;
-            bool onPad = Mathf.Abs(delta.x) <= padHalfWidth && Mathf.Abs(delta.y) < 0.6f && Rider.IsOnDeck;
-            bool holdingBrake = onPad && Rider.IsHoldingBrake && Mathf.Abs(Rider.HorizontalSpeed) < 1.45f;
+            bool holdingBrake = IsOnBrakePad && Rider.IsHoldingBrake && Mathf.Abs(Rider.HorizontalSpeed) < 1.45f;
             held = holdingBrake ? Mathf.Min(held + step, brakeSeconds) : 0f;
             timeLeft = held >= brakeSeconds ? openSeconds : Mathf.Max(0f, timeLeft - step);
             if (waitingBlocker != null)

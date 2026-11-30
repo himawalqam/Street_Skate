@@ -1,23 +1,38 @@
+using System;
 using UnityEngine;
+using Control = StreetSkate.RooftopSkater.Control;
 
 namespace StreetSkate
 {
     public sealed partial class RooftopRun
     {
-        // Keep the existing PlayerPrefs bit positions for the two remaining lessons.
-        private enum Lesson { None, Duct = 5, StreetLineCatch = 10 }
+        private enum Lesson { None, StreetLineCatch, Duct, BrakeBridge }
 
-        private const string TutorialProgressKey = "StreetSkate.MechanismTutorials.1";
         private const float TutorialHoldSeconds = 0.22f;
-        private int seenTutorials;
+        private Lesson pendingTutorial;
         private Lesson activeTutorial;
+        private RooftopCrouchDuct tutorialDuct;
+        private RooftopBrakeBridge tutorialBridge;
         private float tutorialHold;
         private float tutorialPreviousScale;
         private bool tutorialNeedsRelease;
 
-        private void InitializeTutorials()
+        private void PrepareFirstPlayTutorial()
         {
-            seenTutorials = PlayerPrefs.GetInt(TutorialProgressKey, 0);
+            Lesson lesson = stageIndex switch
+            {
+                0 when streetLines.Length > 0 => Lesson.StreetLineCatch,
+                2 => Lesson.Duct,
+                10 => Lesson.BrakeBridge,
+                _ => Lesson.None
+            };
+            if (lesson == Lesson.None || campaign == null || !campaign.TryRecordFirstPlay(stageIndex)) return;
+
+            if (lesson == Lesson.Duct)
+                tutorialDuct = (RooftopCrouchDuct)Array.Find(routeMechanisms, mechanism => mechanism is RooftopCrouchDuct);
+            if (lesson == Lesson.BrakeBridge)
+                tutorialBridge = (RooftopBrakeBridge)Array.Find(routeMechanisms, mechanism => mechanism is RooftopBrakeBridge);
+            pendingTutorial = lesson;
         }
 
         private bool UpdateTutorial()
@@ -34,22 +49,22 @@ namespace StreetSkate
                 return true;
             }
 
-            if (state != RunState.Riding || hud.MapOpen || Time.timeScale <= 0f || !Application.isFocused ||
-                rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || rider.HorizontalSpeed < 1.5f) return false;
+            if (pendingTutorial == Lesson.None || state != RunState.Riding || hud.MapOpen || Time.timeScale <= 0f ||
+                !Application.isFocused || rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact ||
+                !ReachedTutorial()) return false;
 
-            Lesson lesson = FindTutorial(rider.TrackPosition);
-            if (lesson == Lesson.None) return false;
+            var (title, instruction, control) = pendingTutorial switch
+            {
+                Lesson.StreetLineCatch => ("空中挂钩", "再次按住跳跃键挂钩。", Control.Jump),
+                Lesson.Duct => ("低顶管道", "按住跳跃键蹲下，滑出管道后再松手。", Control.Jump),
+                _ => ("刹车桥", "按住刹车停在橙色感应条上。绿灯亮起后加速，跳上桥再跳到对面。", Control.Left)
+            };
+            if (!hud.ShowTutorial(title, instruction, control)) return false;
 
-            bool catching = lesson == Lesson.StreetLineCatch;
-            string title = catching ? "空中挂钩" : "低顶管道";
-            string instruction = catching
-                ? "再次按住跳跃键挂钩。"
-                : "按住跳跃键蹲下，滑出管道后再松手。";
-            if (!hud.ShowTutorial(title, instruction)) return false;
-
-            activeTutorial = lesson;
+            activeTutorial = pendingTutorial;
+            pendingTutorial = Lesson.None;
             tutorialHold = 0f;
-            tutorialNeedsRelease = catching && rider.TutorialJumpHeld;
+            tutorialNeedsRelease = activeTutorial == Lesson.StreetLineCatch && rider.TutorialJumpHeld;
             tutorialPreviousScale = Time.timeScale;
             rider.TutorialInputPaused = true;
             Time.timeScale = 0f;
@@ -65,17 +80,17 @@ namespace StreetSkate
                 return;
             }
 
-            bool complete = HoldTutorialJump(rider.TutorialJumpHeld, Time.unscaledDeltaTime);
+            bool held = activeTutorial == Lesson.BrakeBridge ? rider.TutorialBrakeHeld : rider.TutorialJumpHeld;
+            bool complete = HoldTutorialInput(held, Time.unscaledDeltaTime);
             hud.SetTutorialProgress(tutorialHold / TutorialHoldSeconds);
             if (!complete) return;
 
             Lesson completed = activeTutorial;
-            RememberTutorial(completed);
             EndTutorial();
             rider.ReadControls(freshJumpPress: completed == Lesson.StreetLineCatch);
         }
 
-        private bool HoldTutorialJump(bool held, float deltaTime)
+        private bool HoldTutorialInput(bool held, float deltaTime)
         {
             if (tutorialNeedsRelease)
             {
@@ -98,39 +113,19 @@ namespace StreetSkate
             if (hud != null) hud.HideTutorial();
         }
 
-        private bool NeedsTutorial(Lesson lesson) => (seenTutorials & (1 << (int)lesson)) == 0;
-
-        private void RememberTutorial(Lesson lesson)
+        private bool ReachedTutorial()
         {
-            if (!NeedsTutorial(lesson)) return;
+            if (rider.OnStreetLine || rider.IsGuided) return false;
+            if (pendingTutorial == Lesson.BrakeBridge) return tutorialBridge != null && tutorialBridge.IsOnBrakePad;
+            if (rider.HorizontalSpeed < 1.5f) return false;
 
-            seenTutorials |= 1 << (int)lesson;
-            PlayerPrefs.SetInt(TutorialProgressKey, seenTutorials);
-            PlayerPrefs.Save();
-        }
+            Vector2 board = rider.TrackPosition;
+            if (pendingTutorial == Lesson.StreetLineCatch)
+                return rider.IsOllieAirborne && FindCatchableStreetLine(board) == 0;
 
-        private Lesson FindTutorial(Vector2 board)
-        {
-            if (rider.OnStreetLine || rider.IsGuided) return Lesson.None;
-
-            if (NeedsTutorial(Lesson.StreetLineCatch) && rider.IsOllieAirborne && FindCatchableStreetLine(board) >= 0)
-                return Lesson.StreetLineCatch;
-
-            if (!rider.IsOnDeck || !NeedsTutorial(Lesson.Duct)) return Lesson.None;
-
-            foreach (RooftopMechanism mechanism in routeMechanisms)
-            {
-                if (mechanism is RooftopCrouchDuct duct && duct != null &&
-                    ApproachingDuct(board, duct.transform.position)) return Lesson.Duct;
-            }
-
-            return Lesson.None;
-        }
-
-        private static bool ApproachingDuct(Vector2 board, Vector2 target)
-        {
-            float distance = target.x - board.x;
-            return distance >= 1.2f && distance <= 4.8f && Mathf.Abs(target.y - board.y) <= 1.7f;
+            if (!rider.IsOnDeck || tutorialDuct == null) return false;
+            Vector2 delta = (Vector2)tutorialDuct.transform.position - board;
+            return delta.x >= 1.2f && delta.x <= 4.8f && Mathf.Abs(delta.y) <= 1.7f;
         }
     }
 }

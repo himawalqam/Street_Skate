@@ -356,6 +356,7 @@ namespace StreetSkate
         }
 
         internal bool TutorialJumpHeld => touchJump || Input.GetKey(KeyCode.Space);
+        internal bool TutorialBrakeHeld => ReadBrake();
 
         private void SetJumpInput()
         {

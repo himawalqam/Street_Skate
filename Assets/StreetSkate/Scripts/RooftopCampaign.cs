@@ -49,6 +49,18 @@ namespace StreetSkate
             return index >= 0 && index < levels.Length && (unlockAllLevels || index == 0 || GetStars(index - 1) > 0);
         }
 
+        internal bool TryRecordFirstPlay(int index)
+        {
+            if (!IsUnlocked(index) || GetStars(index) > 0) return false;
+
+            string playedKey = Key(index, "played");
+            if (PlayerPrefs.HasKey(playedKey)) return false;
+
+            PlayerPrefs.SetInt(playedKey, 1);
+            PlayerPrefs.Save();
+            return true;
+        }
+
         public int EarnedStars(int index, int score)
         {
             Level level = levels[index];

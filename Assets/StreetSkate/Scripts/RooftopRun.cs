@@ -98,7 +98,6 @@ namespace StreetSkate
             InitializeRelay();
             BindStampBridges();
             InitializeStreetLines();
-            InitializeTutorials();
             InitializeHazards();
             savedPickups = new bool[pickups.Length];
             legacyCameraSize = routeCamera.orthographicSize;
@@ -208,6 +207,7 @@ namespace StreetSkate
                     audioFeedback?.StartMusic();
                     state = RunState.Riding;
                     rider.BeginRide();
+                    PrepareFirstPlayTutorial();
                     PauseMechanisms(false);
                 }
                 return;
@@ -559,6 +559,7 @@ namespace StreetSkate
         {
             checkpointAdPending = false;
             EndTutorial();
+            pendingTutorial = Lesson.None;
             state = RunState.Ready;
             CancelHazards(true);
             PauseHazards(true);
