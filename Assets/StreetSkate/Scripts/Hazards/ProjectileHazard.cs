@@ -23,6 +23,9 @@ namespace StreetSkate
         private bool reachedTarget;
 
         protected float ProjectileSpeed => speed;
+        protected float RotationSpeed => rotationSpeed;
+        /// <summary>瞬时伤害尺寸：可按飞行中的实际姿态调整，绝不使用整段轨迹包围盒。</summary>
+        protected virtual Vector2 HitSizeAt(float elapsed) => size;
         protected abstract Vector2 LaunchPoint { get; }
         protected abstract Vector2 TargetPoint { get; }
         protected abstract Vector2 HitSize { get; }
@@ -114,7 +117,7 @@ namespace StreetSkate
             float length = path.magnitude;
             float distance = Travel(elapsed, length);
             Vector2 position = start + path.normalized * Mathf.Min(distance, length);
-            CheckHit(previous, position, size);
+            CheckHit(previous, position, HitSizeAt(elapsed));
             previous = position;
             if (projectile != null)
             {
@@ -147,6 +150,18 @@ namespace StreetSkate
             projectile = null;
             rentedFrom = null;
         }
+
+#if UNITY_EDITOR
+        public override Rect DebugDamageArea
+        {
+            get
+            {
+                Vector2 hit = HitSize;
+                Vector2 point = LaunchPoint;
+                return new Rect(point - hit * 0.5f, hit);
+            }
+        }
+#endif
 
         protected override void OnDrawGizmosSelected()
         {

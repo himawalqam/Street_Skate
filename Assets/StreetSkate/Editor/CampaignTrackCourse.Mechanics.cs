@@ -119,8 +119,11 @@ namespace StreetSkate.Editor
             GameObject root = Child("Low clearance duct");
             root.transform.localPosition = entrance;
             const float artHeight = 1.72f;
+            // 通道下沿 1.39m：站立 Hurtbox 2.04 会撞、下蹲 1.22 可通过。
+            // 与 HazardFairnessAudit 的场景修复保持一致，避免重新生成时恢复旧净空。
+            const float clearance = 1.39f;
             SpriteRenderer sprite = MechanismArt(root.transform, "Crouch duct", new Vector2(length, artHeight), 6,
-                new Vector2(length * 0.5f, 0.87f + artHeight * 0.5f), -1f, tileX: true);
+                new Vector2(length * 0.5f, clearance + artHeight * 0.5f), -1f, tileX: true);
             var data = new SerializedObject(root.AddComponent<RooftopCrouchDuct>());
             data.FindProperty("length").floatValue = length;
             data.FindProperty("indicator").objectReferenceValue = sprite;

@@ -12,6 +12,12 @@ namespace StreetSkate
         [SerializeField] private bool alternateHeights;
         [SerializeField] private bool arcLeft = true;
 
+        [Header("Damage core (separate from warning / arc visual)")]
+        [SerializeField, Range(0.5f, 1f), Tooltip("伤害核心长度 / 电弧视觉长度")]
+        private float hitLengthRatio = 0.90f;
+        [SerializeField, Range(0.3f, 1f), Tooltip("伤害核心厚度 / 电弧视觉厚度")]
+        private float hitThicknessRatio = 0.60f;
+
         [Header("Attack")]
         [SerializeField] private BoxCollider2D hitZone;
         [SerializeField] private SpriteRenderer glow;
@@ -34,11 +40,25 @@ namespace StreetSkate
             return new Rect(center - size * 0.5f, size);
         }
 
+        /// <summary>
+        /// 预警范围 = 电弧视觉范围 = DangerArea；伤害核心同心收缩，随高度切换一起重算。
+        /// </summary>
+        private Rect HitAreaFrom(Rect visual)
+        {
+            Vector2 size = new Vector2(visual.width * hitLengthRatio, visual.height * hitThicknessRatio);
+            return new Rect(visual.center - size * 0.5f, size);
+        }
+
+#if UNITY_EDITOR
+        public override Rect DebugDamageArea => HitAreaFrom(DangerArea(0));
+#endif
+
         protected override void BeginAttack()
         {
             area = CurrentArea;
-            hitZone.transform.position = area.center;
-            hitZone.size = area.size;
+            Rect damageCore = HitAreaFrom(area);
+            hitZone.transform.position = damageCore.center;
+            hitZone.size = damageCore.size;
             hitZone.enabled = true;
             HazardWarning.SetSpriteRect(glow, area);
             glow.enabled = true;
@@ -107,10 +127,16 @@ namespace StreetSkate
         protected override void OnDrawGizmosSelected()
         {
             base.OnDrawGizmosSelected();
+            Rect damageCore = HitAreaFrom(DangerArea(0));
+            Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.95f);
+            Gizmos.DrawWireCube(damageCore.center, damageCore.size);
             if (!alternateHeights) return;
 
             Rect alternate = DangerArea(1);
             Gizmos.DrawWireCube(alternate.center, alternate.size);
+            Rect alternateCore = HitAreaFrom(alternate);
+            Gizmos.color = new Color(1f, 0.85f, 0.2f, 0.95f);
+            Gizmos.DrawWireCube(alternateCore.center, alternateCore.size);
         }
     }
 }

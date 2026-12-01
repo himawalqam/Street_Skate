@@ -18,6 +18,8 @@ namespace StreetSkate
         private SpriteRenderer afterimage;
 
         private Vector2 LoadSize => loadSize * AttackScale;
+        // 吊载视觉保持放大；钢索、吊臂、拖影均不参与判定。
+        private Vector2 HitSize => LoadSize * 0.82f;
         private Vector2 LoadStart => Origin - AttackDirection * (travel * 0.5f);
         private Vector2 LoadEnd => Origin + AttackDirection * (travel * 0.5f);
         protected override string HitLabel => "被起重机吊载扫中";
@@ -45,9 +47,13 @@ namespace StreetSkate
             Pose(LoadStart + Vector2.up * twitch);
         }
 
+#if UNITY_EDITOR
+        public override Rect DebugDamageArea => new Rect(LoadStart - HitSize * 0.5f, HitSize);
+#endif
+
         protected override void BeginAttack()
         {
-            hitZone.size = LoadSize;
+            hitZone.size = HitSize;
             hitZone.enabled = true;
             previous = LoadStart;
             if (afterimage == null)
@@ -67,7 +73,7 @@ namespace StreetSkate
             float phase = elapsed / ActiveTime;
             float sway = 0.5f - 0.5f * Mathf.Cos(phase * Mathf.PI);
             Vector2 position = Vector2.Lerp(LoadStart, LoadEnd, sway);
-            CheckHit(previous, position, LoadSize * 0.95f);
+            CheckHit(previous, position, HitSize);
             afterimage.transform.position = Vector2.Lerp(LoadStart, LoadEnd, 0.5f - 0.5f *
                 Mathf.Cos(Mathf.Max(0f, phase - 0.11f) * Mathf.PI)) - spriteOffset;
             afterimage.color = new Color(1f, 0.74f, 0.42f, 0.31f * Mathf.Sin(phase * Mathf.PI));

@@ -733,11 +733,14 @@ namespace StreetSkate.Editor
             QuietFlat(travel + runout);
         }
 
+        // 通道出口必须留出起跳跑道：旧值 1.55m 会让玩家刚出低空通道就撞上必须起跳的断口。
+        private const float DuctExitRunway = 9.5f;
+
         private void DuctExit(float length, float gap, float rise, float runway, bool openRoof = false)
         {
             QuietFlat(9f);
             if (!openRoof) CrouchDuct(cursor, length);
-            QuietFlat(length + 1.55f);
+            QuietFlat(length + DuctExitRunway);
             RoofJump(gap, rise, runway, readyCharged: !openRoof);
         }
 

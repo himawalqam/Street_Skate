@@ -13,6 +13,8 @@ namespace StreetSkate
         [SerializeField, Min(0.05f)] private float activeTime = 0.7f;
         [SerializeField, Min(0f)] private float cooldownTime = 0.4f;
         [SerializeField] private bool repeatable = true;
+        [SerializeField, Range(0f, 0.2f), Tooltip("仅对擦边生效的边缘容错；真正进入伤害核心仍会失败")]
+        private float edgeForgiveness = 0.06f;
 
         private HazardWarning warning;
         private HazardTrigger trigger;
@@ -146,18 +148,38 @@ namespace StreetSkate
         protected Rect CurrentArea => DangerArea(attackIndex);
         protected Vector2 Origin => transform.position;
 
+#if UNITY_EDITOR
+        /// <summary>预警 / 视觉范围（Editor 调试叠加层专用，不进入 WebGL 构建）。</summary>
+        public virtual Rect DebugWarningArea => DangerArea(0);
+        /// <summary>实际伤害核心范围，与预警范围分离。</summary>
+        public virtual Rect DebugDamageArea => DangerArea(0);
+        public float DebugEdgeForgiveness => edgeForgiveness;
+        public float DebugWarningTime => warningTime;
+        public float DebugActiveTime => ActiveTime;
+        public string DebugHitLabel => HitLabel;
+#endif
+
+        /// <summary>
+        /// 相对运动扫掠 + 逐帧插值受击尺寸。站→蹲切换时上一帧的站立高度只作用于起点，
+        /// 不再整段沿用；near miss 仍用未收缩的尺寸判定，闪避奖励阈值保持不变。
+        /// </summary>
         protected void CheckHit(Vector2 from, Vector2 to, Vector2 size)
         {
             if (hit || !trigger.Run.CanUseHazards) return;
 
             Rect rider = trigger.RiderBounds;
-            Vector2 half = (Vector2.Max(previousRider.size, rider.size) + size) * 0.5f;
             Vector2 start = from - previousRider.center;
             Vector2 end = to - rider.center;
-            if (Intersects(start, end, half))
+            Vector2 startHalf = (previousRider.size + size) * 0.5f;
+            Vector2 endHalf = (rider.size + size) * 0.5f;
+            Vector2 margin = Vector2.one * edgeForgiveness;
+            if (IntersectsGrowing(start, end, startHalf - margin, endHalf - margin))
                 hit = trigger.Run.TryHitHazard(HitLabel);
             else if (!nearMiss)
-                nearMiss = Intersects(start, end, half + Vector2.one * 0.32f);
+            {
+                Vector2 dodge = Vector2.one * (0.32f + edgeForgiveness);
+                nearMiss = IntersectsGrowing(start, end, startHalf + dodge, endHalf + dodge);
+            }
         }
 
         protected void CheckExpandingHit(Vector2 from, Vector2 to, Vector2 fromSize, Vector2 toSize)
@@ -165,17 +187,17 @@ namespace StreetSkate
             if (hit || !trigger.Run.CanUseHazards) return;
 
             Rect rider = trigger.RiderBounds;
-            Vector2 riderSize = Vector2.Max(previousRider.size, rider.size);
             Vector2 start = from - previousRider.center;
             Vector2 end = to - rider.center;
-            Vector2 startHalf = (riderSize + fromSize) * 0.5f;
-            Vector2 endHalf = (riderSize + toSize) * 0.5f;
-            if (IntersectsGrowing(start, end, startHalf, endHalf))
+            Vector2 startHalf = (previousRider.size + fromSize) * 0.5f;
+            Vector2 endHalf = (rider.size + toSize) * 0.5f;
+            Vector2 margin = Vector2.one * edgeForgiveness;
+            if (IntersectsGrowing(start, end, startHalf - margin, endHalf - margin))
                 hit = trigger.Run.TryHitHazard(HitLabel);
             else if (!nearMiss)
             {
-                Vector2 margin = Vector2.one * 0.32f;
-                nearMiss = IntersectsGrowing(start, end, startHalf + margin, endHalf + margin);
+                Vector2 dodge = Vector2.one * (0.32f + edgeForgiveness);
+                nearMiss = IntersectsGrowing(start, end, startHalf + dodge, endHalf + dodge);
             }
         }
 

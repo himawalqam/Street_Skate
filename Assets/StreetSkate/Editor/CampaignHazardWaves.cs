@@ -11,7 +11,56 @@ namespace StreetSkate.Editor
         private const string Prefabs = "Assets/StreetSkate/Campaign/Hazards/";
         private const string Art = "Assets/StreetSkate/Art/Urban Physics Chaos/";
 
+        // 机关布置不再使用固定距离，而是按玩家实际运动包络计算。
+        private const float CruiseSpeed = 14.66f;      // RooftopSkater.TopSpeed
+        private const float ChargeSeconds = 0.7f;      // RooftopSkater.chargeDuration
+        private const float AirSeconds = 0.908f;       // 峰值跳滞空
+        private const float StanceSeconds = 0.42f;     // 下蹲↔起跳姿态切换 + 落地恢复
+        private const float WarningSeconds = 1.2f;     // 生成时使用的最长预警
+        private const float MaxJumpSpan = 11.2f;       // 满蓄水平跨距
+
         private enum Attack { Low, High, Drop, Cable, Crane, Steam }
+        private enum Stance { Neutral, Crouch, Jump }
+
+        private static Stance StanceOf(Attack kind) => kind switch
+        {
+            Attack.High => Stance.Crouch,
+            Attack.Cable => Stance.Crouch,   // 高度可能切换，按最保守的低姿态需求处理
+            Attack.Low => Stance.Jump,
+            _ => Stance.Neutral
+        };
+
+        private static float FlightLead(Attack kind) => kind switch
+        {
+            Attack.Low or Attack.High => 0.35f,
+            Attack.Drop => 0.43f,
+            Attack.Crane => 0.29f,
+            _ => 0f
+        };
+
+        private static float ActiveSeconds(Attack kind) => kind switch
+        {
+            Attack.Crane => 0.92f,
+            Attack.Steam => 0.76f,
+            _ => 0.8f
+        };
+
+        private static bool IsExclusivePair(Attack a, Attack b)
+        {
+            Stance first = StanceOf(a), second = StanceOf(b);
+            return first != Stance.Neutral && second != Stance.Neutral && first != second;
+        }
+
+        private static float MinSwitchDistance => CruiseSpeed * (AirSeconds + StanceSeconds);
+
+        private static float ActionClearance(Attack kind, bool forward)
+        {
+            float lead = FlightLead(kind);
+            float time = forward
+                ? ActiveSeconds(kind) + StanceSeconds
+                : WarningSeconds + lead + StanceSeconds + ChargeSeconds * 0.5f;
+            return CruiseSpeed * time;
+        }
 
         private static readonly string[][] Waves =
         {
@@ -54,6 +103,7 @@ namespace StreetSkate.Editor
                 float spacing = stage < 4 ? 122f : stage < 12 ? 107f : 113f;
                 int waveCount = Mathf.CeilToInt((last - first) / spacing) + 1;
                 float previousEncounter = first - 95f;
+                Attack previousKind = Attack.Drop;
                 var waves = new List<List<(Attack kind, Vector2 site)>>();
                 for (int index = 0; index < waveCount; index++)
                 {
@@ -62,21 +112,36 @@ namespace StreetSkate.Editor
                     float left = Mathf.Max(first, previousEncounter + 41f, desired - spacing * 0.48f);
                     float right = Mathf.Min(last, desired + spacing * 0.42f);
                     Attack firstKind = Parse(recipe[0]);
-                    Vector2? anchor = FindSite(roofs, ducts, firstKind, desired, left, right);
+                    Vector2? anchor = FindSite(roofs, ducts, firstKind, desired, left, right,
+                        previousEncounter, previousKind);
                     if (!anchor.HasValue) continue;
 
                     var encounters = new List<(Attack kind, Vector2 site)> { (firstKind, anchor.Value) };
                     previousEncounter = anchor.Value.x;
+                    previousKind = firstKind;
                     for (int step = 1; step < recipe.Length; step++)
                     {
                         float between = stage <= 3 ? 40f : 36f;
                         float next = previousEncounter + between;
                         Attack kind = Parse(recipe[step]);
+                        float maximum = Mathf.Min(next + 25f, last, desired + spacing - 33f);
                         Vector2? site = FindSite(roofs, ducts, kind, next, next - 3f,
-                            Mathf.Min(next + 25f, last, desired + spacing - 33f));
-                        if (!site.HasValue) continue;
+                            maximum, previousEncounter, previousKind);
+                        if (!site.HasValue || (IsExclusivePair(previousKind, kind) &&
+                            site.Value.x - previousEncounter < MinSwitchDistance))
+                        {
+                            // 无解组合：优先换成不要求互斥姿态的兼容机关，而不是硬塞进去。
+                            Attack replacement = kind is Attack.Low or Attack.High or Attack.Cable
+                                ? Attack.Drop : Attack.Steam;
+                            Vector2? alternative = FindSite(roofs, ducts, replacement, next, next - 3f,
+                                maximum, previousEncounter, previousKind);
+                            if (!alternative.HasValue) continue;
+                            kind = replacement;
+                            site = alternative;
+                        }
                         encounters.Add((kind, site.Value));
                         previousEncounter = site.Value.x;
+                        previousKind = kind;
                     }
 
                     waves.Add(encounters);
@@ -110,11 +175,15 @@ namespace StreetSkate.Editor
                 float max = Mathf.Min(to - 41f, last);
                 float bestDistance = float.PositiveInfinity;
                 (Attack kind, Vector2 site)? encounter = null;
+                Attack previousKind = i == 0 ? Attack.Drop : waves[i - 1].Last().kind;
+                float previousX = i == 0 ? min : waves[i - 1].Last().site.x;
                 for (int candidate = 0; candidate < allowed.Length; candidate++)
                 {
                     Attack kind = allowed[(candidate + stage + i) % allowed.Length];
-                    Vector2? roof = FindSite(roofs, ducts, kind, middle, min, max);
+                    Vector2? roof = FindSite(roofs, ducts, kind, middle, min, max, previousX, previousKind);
                     if (!roof.HasValue) continue;
+                    if (i < waves.Count && IsExclusivePair(kind, waves[i][0].kind) &&
+                        waves[i][0].site.x - roof.Value.x < MinSwitchDistance) continue;
 
                     float distance = Mathf.Abs(roof.Value.x - middle);
                     if (distance >= bestDistance) continue;
@@ -160,15 +229,21 @@ namespace StreetSkate.Editor
             return candidates;
         }
 
+        /// <summary>
+        /// 用玩家实际速度、预警/飞行提前量、蓄力时间、姿态切换与安全落地距离
+        /// 计算机关的动作窗口，替代旧的固定 27/22m 检查。
+        /// previousX / previousKind 用于排除"一次跳跃未落地就必须下蹲"之类的互斥组合。
+        /// </summary>
         private static Vector2? FindSite(List<(Vector2 center, bool wide)> roofs,
             (float start, float end)[] ducts, Attack kind,
-            float desiredX, float minimumX, float maximumX)
+            float desiredX, float minimumX, float maximumX,
+            float previousX = float.NaN, Attack previous = Attack.Drop)
         {
             Vector2? chosen = null;
             float bestDistance = float.PositiveInfinity;
             bool board = kind is Attack.Low or Attack.High;
-            float before = board ? 27f : 13f;
-            float after = board ? 22f : 10f;
+            float before = ActionClearance(kind, false);
+            float after = ActionClearance(kind, true) + MaxJumpSpan * 0.5f;
             foreach (var roof in roofs)
             {
                 if ((board || kind == Attack.Crane) && !roof.wide) continue;
@@ -176,7 +251,11 @@ namespace StreetSkate.Editor
                 float x = roof.center.x;
                 float distance = Mathf.Abs(x - desiredX) + (roof.wide ? 0f : 4f);
                 if (x < minimumX || x > maximumX || distance >= bestDistance) continue;
+                // 低空通道内的动作窗口不能被要求跳跃 / 切换姿态的机关占用。
                 if (Array.Exists(ducts, duct => duct.start < x + after && duct.end > x - before)) continue;
+                // 相邻机关若要求互斥动作，必须留够一次完整滞空 + 姿态切换的距离。
+                if (!float.IsNaN(previousX) && IsExclusivePair(previous, kind) &&
+                    x - previousX < MinSwitchDistance) continue;
 
                 chosen = roof.center;
                 bestDistance = distance;
@@ -266,7 +345,9 @@ namespace StreetSkate.Editor
                 bool high = (variation & 1) != 0;
                 data.FindProperty("startsHigh").boolValue = high;
                 data.FindProperty("lowHeight").floatValue = 0.58f;
-                data.FindProperty("highHeight").floatValue = 2.44f;
+                // 2.44 高于站立受击范围（2.04），高位电弧永远打不到站立角色；
+                // 1.85 使站立命中、下蹲（1.22）可安全通过。
+                data.FindProperty("highHeight").floatValue = 1.85f;
                 data.FindProperty("length").floatValue = stage >= 8 ? 6.1f : 5.2f;
                 float half = data.FindProperty("length").floatValue * 0.75f;
                 AddArt(parent, "Cable terminal", origin + new Vector2(-half, 1.35f), new Vector2(1.3f, 2.7f), 4);

@@ -8,7 +8,9 @@ namespace StreetSkate
     {
         internal enum Phase { Grounded, Takeoff, Rising, Falling, Trick, Landing }
 
-        private const float GroundGraceDuration = 0.16f;
+        // Coyote time / jump buffer already existed here. Only the coyote window is nudged into
+        // the requested 0.10-0.15s band; the 0.18s buffer stays at the upper suggested bound.
+        private const float GroundGraceDuration = 0.15f;
         private const float JumpBufferDuration = 0.18f;
 
         private readonly List<AirTrick> completedTricks = new List<AirTrick>(2);
@@ -53,7 +55,20 @@ namespace StreetSkate
             jumpHeld = held;
             if (held)
             {
-                if (guided || IsAirborne || (HasBufferedJump && groundGrace > 0f)) return;
+                if (guided) return;
+                if (IsAirborne)
+                {
+                    // 高速滑出平台边缘后再按/松开蓄力键：只要仍在 coyote 窗口内，
+                    // 就登记一次短蓄力起跳缓冲，避免"稍晚操作直接坠落"。
+                    // groundGrace 用尽后不再登记，空中操作规则保持不变。
+                    if (groundGrace > 0f && !HasBufferedJump)
+                    {
+                        bufferedCharge = 0f;
+                        jumpBuffer = JumpBufferDuration;
+                    }
+                    return;
+                }
+                if (HasBufferedJump && groundGrace > 0f) return;
 
                 stabilizedCharge = null;
                 chargeStart = now;

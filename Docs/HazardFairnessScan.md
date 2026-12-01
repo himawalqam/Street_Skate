@@ -1,0 +1,801 @@
+# 《禁忌力学》机关判定静态扫描
+
+- 扫描时间：2026-12-01 13:38:39
+- 正式关卡数：20
+- 估算巡航速度：14.66 m/s（TopSpeed，未修改游戏速度）
+- 姿态切换估算：0.42 s ≈ 6.2 m
+- 满蓄跳跃跨距上限：11.2 m
+- 说明：encounterX = Wave 根物体 X + encounterOffset；动作窗口由预警时间、flightLead、持续时间与速度估算，属静态推断，不等于实际命中点。
+
+| 关卡 | 波次 | 攻击 | 低空通道 | 断口 | 疑似冲突 |
+|---|---:|---:|---:|---:|---:|
+| 01_FIRSTPUSH | 0 | 0 | 0 | 10 | 0 |
+
+### 01_FIRSTPUSH 明细
+- 需起跳断口 x=109.13..114.33 宽=5.20m
+- 需起跳断口 x=129.47..135.87 宽=6.40m
+- 异常断口 x=180.60..204.60 宽=24.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=267.37..272.47 宽=5.10m
+- 小间隔 x=563.48..566.33 宽=2.85m（高速可直接滑过，不要求起跳）
+- 小间隔 x=618.67..621.87 宽=3.20m（高速可直接滑过，不要求起跳）
+- 小间隔 x=649.86..652.96 宽=3.10m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=447.80..454.00 宽=6.20m
+- 需起跳断口 x=467.80..475.30 宽=7.50m
+- 需起跳断口 x=489.09..494.49 宽=5.40m
+| 02_RAILSCHOOL | 10 | 13 | 0 | 19 | 0 |
+
+### 02_RAILSCHOOL 明细
+- 攻击 Wave 01 · Low#1 SkateboardHazard x=208.88 动作=Jump 执行窗口=202.48..218.71 预警起点=186.16 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Drop#1 FallingObjectHazard x=356.60 动作=Timing 执行窗口=350.20..366.43 预警起点=332.70 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 03 · Low → High#1 SkateboardHazard x=435.93 动作=Jump 执行窗口=429.53..445.76 预警起点=413.20 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 03 · Low → High#2 SkateboardHazard x=480.93 动作=Crouch 执行窗口=474.53..490.76 预警起点=458.20 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 04 · Steam#1 SteamHazard x=555.25 动作=Timing 执行窗口=548.85..565.08 预警起点=537.66 预警=1.20s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 05 · Drop → Low#1 FallingObjectHazard x=716.43 动作=Timing 执行窗口=710.04..726.26 预警起点=692.54 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop → Low#2 SkateboardHazard x=756.43 动作=Jump 执行窗口=750.04..766.26 预警起点=733.71 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 06 · Low#1 SkateboardHazard x=908.20 动作=Jump 执行窗口=901.81..918.03 预警起点=885.48 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 07 · Drop#1 FallingObjectHazard x=1023.98 动作=Timing 执行窗口=1017.58..1033.81 预警起点=1000.08 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 08 · Low → High#1 SkateboardHazard x=1153.92 动作=Jump 执行窗口=1147.52..1163.75 预警起点=1131.19 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 08 · Low → High#2 SkateboardHazard x=1196.08 动作=Crouch 执行窗口=1189.68..1205.91 预警起点=1173.36 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 09 · Steam#1 SteamHazard x=1246.84 动作=Timing 执行窗口=1240.45..1256.67 预警起点=1229.25 预警=1.20s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 10 · Drop#1 FallingObjectHazard x=1373.78 动作=Timing 执行窗口=1367.39..1383.61 预警起点=1349.89 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 需起跳断口 x=970.81..976.11 宽=5.30m
+- 需起跳断口 x=993.83..997.93 宽=4.10m
+- 异常断口 x=1004.63..1046.09 宽=41.46m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1088.15..1091.00 宽=2.85m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1134.82..1137.92 宽=3.10m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1181.48..1185.08 宽=3.60m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1235.14..1238.34 宽=3.20m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=1264.81..1269.41 宽=4.60m
+- 小间隔 x=1311.47..1314.32 宽=2.85m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=1351.13..1355.23 宽=4.10m
+- 小间隔 x=1361.93..1365.28 宽=3.35m（高速可直接滑过，不要求起跳）
+- 异常断口 x=286.10..311.60 宽=25.50m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=370.08..375.28 宽=5.20m
+- 需起跳断口 x=387.85..393.65 宽=5.80m
+- 小间隔 x=406.23..409.93 宽=3.70m（高速可直接滑过，不要求起跳）
+- 异常断口 x=490.75..519.20 宽=28.45m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=535.45..539.25 宽=3.80m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=565.38..573.17 宽=7.79m
+- 需起跳断口 x=822.25..828.75 宽=6.50m
+| 03_ROOFTOPSTEPS | 11 | 16 | 1 | 13 | 0 |
+
+### 03_ROOFTOPSTEPS 明细
+- 低空通道 Low clearance duct x=687.80..699.80 长=12.00 安全高度=1.45
+- 攻击 Wave 01 · Low#1 SkateboardHazard x=69.73 动作=Jump 执行窗口=63.33..79.56 预警起点=47.01 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Drop → Drop#1 FallingObjectHazard x=176.22 动作=Timing 执行窗口=169.82..186.05 预警起点=152.32 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 02 · Drop → Drop#2 FallingObjectHazard x=226.97 动作=Timing 执行窗口=220.57..236.80 预警起点=203.08 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 03 · High → Low#1 SkateboardHazard x=303.79 动作=Crouch 执行窗口=297.40..313.62 预警起点=281.07 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 03 · High → Low#2 SkateboardHazard x=357.98 动作=Jump 执行窗口=351.58..367.81 预警起点=335.26 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 04 · Low#1 SkateboardHazard x=467.98 动作=Jump 执行窗口=461.58..477.81 预警起点=445.26 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 05 · Low#1 SkateboardHazard x=576.90 动作=Jump 执行窗口=570.50..586.73 预警起点=554.18 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 06 · Drop#1 FallingObjectHazard x=669.33 动作=Timing 执行窗口=662.93..679.16 预警起点=645.43 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 07 · High#1 SkateboardHazard x=788.36 动作=Crouch 执行窗口=781.96..798.19 预警起点=765.64 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 08 · Drop#1 FallingObjectHazard x=889.60 动作=Timing 执行窗口=883.20..899.43 预警起点=865.70 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · Low#1 SkateboardHazard x=1012.68 动作=Jump 执行窗口=1006.28..1022.51 预警起点=989.96 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 10 · Drop → Drop#1 FallingObjectHazard x=1116.59 动作=Timing 执行窗口=1110.19..1126.42 预警起点=1092.69 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 10 · Drop → Drop#2 FallingObjectHazard x=1156.04 动作=Timing 执行窗口=1149.64..1165.87 预警起点=1132.14 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 11 · High → Low → Drop#1 SkateboardHazard x=1249.94 动作=Crouch 执行窗口=1243.54..1259.77 预警起点=1227.22 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 11 · High → Low → Drop#2 SkateboardHazard x=1290.50 动作=Jump 执行窗口=1284.10..1300.33 预警起点=1267.77 预警=1.20s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 11 · High → Low → Drop#3 FallingObjectHazard x=1331.35 动作=Timing 执行窗口=1324.95..1341.18 预警起点=1307.45 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 断口 x=24.35..25.65 宽=1.30m 由 RooftopStampBridge 衔接（不按裸跳跃跨度判定）
+- 需起跳断口 x=728.80..737.70 宽=8.90m
+- 小间隔 x=998.08..1001.68 宽=3.60m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=1033.53..1037.63 宽=4.10m
+- 小间隔 x=1044.33..1047.68 宽=3.35m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1362.70..1365.90 宽=3.20m（高速可直接滑过，不要求起跳）
+- 断口 x=192.77..195.97 宽=3.20m 由 RooftopStampBridge 衔接（不按裸跳跃跨度判定）
+- 需起跳断口 x=590.80..599.01 宽=8.21m
+- 异常断口 x=634.64..660.83 宽=26.19m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1129.44..1132.54 宽=3.10m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1171.89..1174.74 宽=2.85m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1218.34..1221.44 宽=3.10m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1273.80..1277.00 宽=3.20m（高速可直接滑过，不要求起跳）
+| 04_MORNINGCIRCUIT | 12 | 14 | 0 | 13 | 0 |
+
+### 04_MORNINGCIRCUIT 明细
+- 攻击 Wave 01 · Drop#1 FallingObjectHazard x=86.50 动作=Timing 执行窗口=80.10..96.33 预警起点=62.60 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 02 · High#1 SkateboardHazard x=165.00 动作=Crouch 执行窗口=158.60..174.83 预警起点=142.28 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 03 · Cable#1 ElectricArcHazard x=295.54 动作=Jump 执行窗口=289.15..305.08 预警起点=277.95 预警=1.20s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 04 · Drop#1 FallingObjectHazard x=406.15 动作=Timing 执行窗口=399.75..415.98 预警起点=382.25 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop#1 FallingObjectHazard x=682.10 动作=Timing 执行窗口=675.70..691.93 预警起点=658.20 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · High#1 SkateboardHazard x=762.10 动作=Crouch 执行窗口=755.70..771.93 预警起点=739.38 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 07 · Cable#1 ElectricArcHazard x=841.65 动作=Jump 执行窗口=835.25..851.19 预警起点=824.06 预警=1.20s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 08 · Drop → Drop#1 FallingObjectHazard x=1001.32 动作=Timing 执行窗口=994.92..1011.15 预警起点=977.42 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 08 · Drop → Drop#2 FallingObjectHazard x=1058.98 动作=Timing 执行窗口=1052.58..1068.81 预警起点=1035.08 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · High → Cable#1 SkateboardHazard x=1100.47 动作=Crouch 执行窗口=1094.07..1110.30 预警起点=1077.74 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 09 · High → Cable#2 ElectricArcHazard x=1139.55 动作=Crouch 执行窗口=1133.15..1149.09 预警起点=1121.96 预警=1.20s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 10 · Drop#1 FallingObjectHazard x=1206.39 动作=Timing 执行窗口=1199.99..1216.22 预警起点=1182.49 预警=1.20s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 11 · High#1 SkateboardHazard x=1309.39 动作=Crouch 执行窗口=1302.99..1319.22 预警起点=1286.67 预警=1.20s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 12 · Cable#1 ElectricArcHazard x=1410.81 动作=Crouch 执行窗口=1404.41..1420.35 预警起点=1393.22 预警=1.20s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 小间隔 x=188.60..190.85 宽=2.25m（高速可直接滑过，不要求起跳）
+- 异常断口 x=444.00..457.30 宽=13.30m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=499.80..523.80 宽=24.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=543.80..569.30 宽=25.50m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1034.78..1038.88 宽=4.10m
+- 需起跳断口 x=1045.58..1050.48 宽=4.90m
+- 异常断口 x=1081.62..1126.05 宽=44.44m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1167.29..1170.39 宽=3.10m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1220.12..1223.32 宽=3.20m（高速可直接滑过，不要求起跳）
+- 异常断口 x=1252.96..1293.39 宽=40.44m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1327.63..1331.73 宽=4.10m
+- 需起跳断口 x=1338.43..1343.33 宽=4.90m
+- 小间隔 x=1374.46..1377.31 宽=2.85m（高速可直接滑过，不要求起跳）
+| 05_LOADINGDOCKS | 12 | 14 | 0 | 14 | 0 |
+
+### 05_LOADINGDOCKS 明细
+- 攻击 Wave 01 · Low#1 SkateboardHazard x=66.50 动作=Jump 执行窗口=60.10..76.33 预警起点=46.42 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Cable#1 ElectricArcHazard x=142.90 动作=Crouch 执行窗口=136.50..152.44 预警起点=127.95 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 03 · Drop#1 FallingObjectHazard x=281.80 动作=Timing 执行窗口=275.40..291.63 预警起点=260.54 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 04 · Cable#1 ElectricArcHazard x=516.20 动作=Crouch 执行窗口=509.80..525.74 预警起点=501.25 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 05 · Cable#1 ElectricArcHazard x=619.90 动作=Jump 执行窗口=613.50..629.44 预警起点=604.95 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 06 · Drop#1 FallingObjectHazard x=776.60 动作=Timing 执行窗口=770.20..786.43 预警起点=755.34 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 07 · Cable#1 ElectricArcHazard x=902.15 动作=Jump 执行窗口=895.75..911.69 预警起点=887.20 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 08 · Low → High#1 SkateboardHazard x=964.65 动作=Jump 执行窗口=958.25..974.48 预警起点=944.57 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 08 · Low → High#2 SkateboardHazard x=1024.55 动作=Crouch 执行窗口=1018.15..1034.38 预警起点=1004.47 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 09 · Low#1 SkateboardHazard x=1101.18 动作=Jump 执行窗口=1094.78..1111.01 预警起点=1081.10 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1181.60 动作=Crouch 执行窗口=1175.20..1191.14 预警起点=1166.65 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 11 · Drop#1 FallingObjectHazard x=1287.96 动作=Timing 执行窗口=1281.56..1297.79 预警起点=1266.70 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 12 · Cable → High#1 ElectricArcHazard x=1396.65 动作=Crouch 执行窗口=1390.25..1406.18 预警起点=1381.69 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 12 · Cable → High#2 SkateboardHazard x=1441.01 动作=Crouch 执行窗口=1434.62..1450.84 预警起点=1420.93 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 异常断口 x=401.70..428.70 宽=27.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=524.00..535.30 宽=11.30m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=573.00..611.40 宽=38.40m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=627.00..637.50 宽=10.50m
+- 需起跳断口 x=867.80..876.30 宽=8.50m
+- 需起跳断口 x=1085.08..1090.18 宽=5.10m
+- 小间隔 x=1129.40..1133.10 宽=3.70m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=1190.72..1194.87 宽=4.15m
+- 小间隔 x=1228.04..1231.94 宽=3.90m（高速可直接滑过，不要求起跳）
+- 异常断口 x=1272.36..1331.78 宽=59.42m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1384.00..1388.15 宽=4.15m
+- 需起跳断口 x=1414.31..1418.41 宽=4.10m
+- 需起跳断口 x=1425.11..1430.01 宽=4.90m
+- 小间隔 x=1469.63..1473.53 宽=3.90m（高速可直接滑过，不要求起跳）
+| 06_CRANEYARD | 11 | 14 | 0 | 15 | 0 |
+
+### 06_CRANEYARD 明细
+- 攻击 Wave 01 · Drop → Low#1 FallingObjectHazard x=86.50 动作=Timing 执行窗口=80.10..96.33 预警起点=65.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 01 · Drop → Low#2 SkateboardHazard x=126.55 动作=Jump 执行窗口=120.15..136.38 预警起点=106.47 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Crane#1 CraneHazard x=169.05 动作=Timing 执行窗口=162.65..178.88 预警起点=149.85 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 03 · Crane#1 CraneHazard x=268.40 动作=Timing 执行窗口=262.00..278.23 预警起点=249.20 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 04 · Drop#1 FallingObjectHazard x=412.90 动作=Timing 执行窗口=406.50..422.73 预警起点=391.64 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop#1 FallingObjectHazard x=582.25 动作=Timing 执行窗口=575.85..592.08 预警起点=560.99 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · Crane#1 CraneHazard x=664.25 动作=Timing 执行窗口=657.85..674.08 预警起点=645.05 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 07 · Crane#1 CraneHazard x=788.50 动作=Timing 执行窗口=782.10..798.33 预警起点=769.30 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 08 · Crane#1 CraneHazard x=954.35 动作=Timing 执行窗口=947.95..964.18 预警起点=935.15 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 09 · Drop → Low#1 FallingObjectHazard x=1062.71 动作=Timing 执行窗口=1056.32..1072.54 预警起点=1041.46 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · Drop → Low#2 SkateboardHazard x=1105.90 动作=Jump 执行窗口=1099.50..1115.73 预警起点=1085.81 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 10 · Crane#1 CraneHazard x=1152.68 动作=Timing 执行窗口=1146.28..1162.51 预警起点=1133.48 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 11 · Crane → High#1 CraneHazard x=1278.13 动作=Timing 执行窗口=1271.73..1287.96 预警起点=1258.93 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 11 · Crane → High#2 SkateboardHazard x=1328.82 动作=Crouch 执行窗口=1322.42..1338.65 预警起点=1308.73 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 异常断口 x=296.00..310.20 宽=14.20m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=339.00..346.00 宽=7.00m
+- 需起跳断口 x=389.00..399.40 宽=10.40m
+- 异常断口 x=421.00..458.90 宽=37.90m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=748.75..757.50 宽=8.75m
+- 小间隔 x=589.75..592.15 宽=2.40m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=992.03..996.13 宽=4.10m
+- 异常断口 x=1002.83..1044.21 宽=41.38m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1086.20..1089.90 宽=3.70m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1132.78..1136.68 宽=3.90m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=1179.36..1184.46 宽=5.10m
+- 需起跳断口 x=1232.95..1237.10 宽=4.15m
+- 异常断口 x=1262.53..1312.82 宽=50.28m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1348.70..1352.80 宽=4.10m
+- 需起跳断口 x=1359.50..1364.40 宽=4.90m
+| 07_SCAFFOLDLINE | 17 | 22 | 0 | 18 | 0 |
+
+### 07_SCAFFOLDLINE 明细
+- 攻击 Wave 01 · Low#1 SkateboardHazard x=94.95 动作=Jump 执行窗口=88.55..104.78 预警起点=74.87 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Steam#1 SteamHazard x=194.00 动作=Timing 执行窗口=187.60..203.83 预警起点=179.05 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Steam#1 SteamHazard x=262.20 动作=Timing 执行窗口=255.80..272.03 预警起点=247.25 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · Cable#1 ElectricArcHazard x=399.35 动作=Crouch 执行窗口=392.95..408.89 预警起点=384.40 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 05 · Low#1 SkateboardHazard x=533.90 动作=Jump 执行窗口=527.50..543.73 预警起点=513.82 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 06 · Steam#1 SteamHazard x=673.40 动作=Timing 执行窗口=667.00..683.23 预警起点=658.45 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 07 · Steam#1 SteamHazard x=782.65 动作=Timing 执行窗口=776.25..792.48 预警起点=767.70 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Steam#1 SteamHazard x=1001.45 动作=Timing 执行窗口=995.05..1011.28 预警起点=986.50 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 09 · Low → High#1 SkateboardHazard x=1082.90 动作=Jump 执行窗口=1076.50..1092.73 预警起点=1062.82 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 09 · Low → High#2 SkateboardHazard x=1127.40 动作=Crouch 执行窗口=1121.00..1137.23 预警起点=1107.32 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 10 · Steam#1 SteamHazard x=1171.70 动作=Timing 执行窗口=1165.30..1181.53 预警起点=1156.75 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 11 · Steam#1 SteamHazard x=1291.95 动作=Timing 执行窗口=1285.55..1301.78 预警起点=1277.00 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 12 · Cable → High#1 ElectricArcHazard x=1396.25 动作=Crouch 执行窗口=1389.85..1405.79 预警起点=1381.30 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 攻击 Wave 12 · Cable → High#2 SkateboardHazard x=1444.06 动作=Crouch 执行窗口=1437.66..1453.89 预警起点=1423.97 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 13 · Steam → High#1 SteamHazard x=1491.17 动作=Timing 执行窗口=1484.77..1501.00 预警起点=1476.21 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 13 · Steam → High#2 SkateboardHazard x=1536.68 动作=Crouch 执行窗口=1530.28..1546.51 预警起点=1516.59 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 14 · Low → High#1 SkateboardHazard x=1583.18 动作=Jump 执行窗口=1576.79..1593.01 预警起点=1563.10 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 14 · Low → High#2 SkateboardHazard x=1629.09 动作=Crouch 执行窗口=1622.69..1638.92 预警起点=1609.01 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 15 · Steam#1 SteamHazard x=1713.21 动作=Timing 执行窗口=1706.81..1723.04 预警起点=1698.26 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Steam → Low#1 SteamHazard x=1812.13 动作=Timing 执行窗口=1805.73..1821.96 预警起点=1797.17 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Steam → Low#2 SkateboardHazard x=1859.93 动作=Jump 执行窗口=1853.54..1869.76 预警起点=1839.85 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 17 · Cable#1 ElectricArcHazard x=1907.04 动作=Jump 执行窗口=1900.64..1916.58 预警起点=1892.09 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(7.02, 0.41)
+- 需起跳断口 x=762.10..769.15 宽=7.05m
+- 需起跳断口 x=1190.80..1196.90 宽=6.10m
+- 需起跳断口 x=1309.30..1316.55 宽=7.25m
+- 异常断口 x=457.40..481.40 宽=24.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1380.15..1385.25 宽=5.10m
+- 需起跳断口 x=1417.36..1421.46 宽=4.10m
+- 需起跳断口 x=1428.16..1433.06 宽=4.90m
+- 需起跳断口 x=1472.57..1477.67 宽=5.10m
+- 小间隔 x=1516.78..1520.68 宽=3.90m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1560.98..1564.68 宽=3.70m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1609.19..1613.09 宽=3.90m（高速可直接滑过，不要求起跳）
+- 异常断口 x=1666.40..1702.21 宽=35.81m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1758.82..1762.97 宽=4.15m
+- 需起跳断口 x=1796.03..1801.13 宽=5.10m
+- 需起跳断口 x=1833.23..1837.33 宽=4.10m
+- 需起跳断口 x=1844.03..1848.93 宽=4.90m
+- 需起跳断口 x=696.45..706.65 宽=10.20m
+- 异常断口 x=1013.45..1025.65 宽=12.20m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+| 08_SHIFTCHANGE | 15 | 19 | 0 | 34 | 0 |
+
+### 08_SHIFTCHANGE 明细
+- 攻击 Wave 01 · Drop#1 FallingObjectHazard x=97.85 动作=Timing 执行窗口=91.45..107.68 预警起点=76.59 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 02 · Steam#1 SteamHazard x=194.95 动作=Timing 执行窗口=188.55..204.78 预警起点=180.00 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Steam#1 SteamHazard x=274.75 动作=Timing 执行窗口=268.35..284.58 预警起点=259.80 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · High#1 SkateboardHazard x=397.90 动作=Crouch 执行窗口=391.50..407.73 预警起点=377.82 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 05 · Drop → Drop#1 FallingObjectHazard x=682.70 动作=Timing 执行窗口=676.30..692.53 预警起点=661.44 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop → Drop#2 FallingObjectHazard x=730.75 动作=Timing 执行窗口=724.35..740.58 预警起点=709.49 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · Steam#1 SteamHazard x=819.15 动作=Timing 执行窗口=812.75..828.98 预警起点=804.20 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 07 · Steam#1 SteamHazard x=946.40 动作=Timing 执行窗口=940.00..956.23 预警起点=931.45 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · High#1 SkateboardHazard x=995.35 动作=Crouch 执行窗口=988.95..1005.18 预警起点=975.27 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 09 · Drop#1 FallingObjectHazard x=1201.25 动作=Timing 执行窗口=1194.85..1211.08 预警起点=1179.99 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 10 · Drop → Drop#1 FallingObjectHazard x=1292.60 动作=Timing 执行窗口=1286.20..1302.43 预警起点=1271.34 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 10 · Drop → Drop#2 FallingObjectHazard x=1333.45 动作=Timing 执行窗口=1327.05..1343.28 预警起点=1312.19 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 11 · Steam#1 SteamHazard x=1421.49 动作=Timing 执行窗口=1415.09..1431.32 预警起点=1406.53 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 12 · Steam#1 SteamHazard x=1507.85 动作=Timing 执行窗口=1501.45..1517.68 预警起点=1492.90 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 13 · High → Low#1 SkateboardHazard x=1613.75 动作=Crouch 执行窗口=1607.36..1623.58 预警起点=1593.67 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 13 · High → Low#2 SkateboardHazard x=1669.92 动作=Jump 执行窗口=1663.52..1679.75 预警起点=1649.84 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 14 · Steam → High#1 SteamHazard x=1715.99 动作=Timing 执行窗口=1709.59..1725.82 预警起点=1701.04 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 14 · Steam → High#2 SkateboardHazard x=1764.46 动作=Crouch 执行窗口=1758.06..1774.29 预警起点=1744.37 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 15 · Drop#1 FallingObjectHazard x=1816.82 动作=Timing 执行窗口=1810.43..1826.65 预警起点=1795.57 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 需起跳断口 x=24.00..31.85 宽=7.85m
+- 异常断口 x=39.45..64.65 宽=25.20m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1043.25..1054.20 宽=10.95m
+- 异常断口 x=1062.45..1086.70 宽=24.25m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1208.85..1219.45 宽=10.60m
+- 需起跳断口 x=1227.25..1236.25 宽=9.00m
+- 需起跳断口 x=1243.85..1254.30 宽=10.45m
+- 需起跳断口 x=130.80..139.95 宽=9.15m
+- 需起跳断口 x=147.45..155.15 宽=7.70m
+- 需起跳断口 x=162.30..170.50 宽=8.20m
+- 异常断口 x=177.80..211.00 宽=33.20m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=336.75..386.90 宽=50.15m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=443.65..468.00 宽=24.35m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=844.50..853.90 宽=9.40m
+- 异常断口 x=861.65..917.50 宽=55.85m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=1078.15..1105.45 宽=27.30m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1118.45..1128.05 宽=9.60m
+- 异常断口 x=1306.75..1322.45 宽=15.70m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1359.82..1363.52 宽=3.70m（高速可直接滑过，不要求起跳）
+- 异常断口 x=1696.29..1753.46 宽=57.17m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=353.75..363.90 宽=10.15m
+- …另有 13 条，见 Console 摘要
+| 09_WATERFRONT | 19 | 30 | 0 | 22 | 0 |
+
+### 09_WATERFRONT 明细
+- 攻击 Wave 01 · High#1 SkateboardHazard x=74.75 动作=Crouch 执行窗口=68.35..84.58 预警起点=54.67 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 02 · Drop → Cable#1 FallingObjectHazard x=170.55 动作=Timing 执行窗口=164.15..180.38 预警起点=149.29 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 02 · Drop → Cable#2 ElectricArcHazard x=205.55 动作=Jump 执行窗口=199.15..215.09 预警起点=190.60 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 03 · Cable#1 ElectricArcHazard x=262.10 动作=Jump 执行窗口=255.70..271.64 预警起点=247.15 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 04 · Crane → Drop#1 CraneHazard x=370.20 动作=Timing 执行窗口=363.80..380.03 预警起点=351.00 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 04 · Crane → Drop#2 FallingObjectHazard x=417.70 动作=Timing 执行窗口=411.30..427.53 预警起点=396.44 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop → Low → High#1 FallingObjectHazard x=559.70 动作=Timing 执行窗口=553.30..569.53 预警起点=538.44 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop → Low → High#2 SkateboardHazard x=599.20 动作=Jump 执行窗口=592.80..609.03 预警起点=579.12 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 05 · Drop → Low → High#3 SkateboardHazard x=641.70 动作=Crouch 执行窗口=635.30..651.53 预警起点=621.62 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 06 · High → Low#1 SkateboardHazard x=689.20 动作=Crouch 执行窗口=682.80..699.03 预警起点=669.12 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 06 · High → Low#2 SkateboardHazard x=735.20 动作=Jump 执行窗口=728.80..745.03 预警起点=715.12 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 07 · Drop#1 FallingObjectHazard x=786.70 动作=Timing 执行窗口=780.30..796.53 预警起点=765.44 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 08 · Cable#1 ElectricArcHazard x=866.45 动作=Crouch 执行窗口=860.05..875.99 预警起点=851.50 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 09 · Crane#1 CraneHazard x=945.55 动作=Timing 执行窗口=939.15..955.38 预警起点=926.35 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1099.00 动作=Crouch 执行窗口=1092.60..1108.54 预警起点=1084.05 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Drop → Low#1 FallingObjectHazard x=1179.80 动作=Timing 执行窗口=1173.40..1189.63 预警起点=1158.54 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 11 · Drop → Low#2 SkateboardHazard x=1228.90 动作=Jump 执行窗口=1222.50..1238.73 预警起点=1208.82 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 12 · High → Low#1 SkateboardHazard x=1294.25 动作=Crouch 执行窗口=1287.85..1304.08 预警起点=1274.17 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 12 · High → Low#2 SkateboardHazard x=1329.25 动作=Jump 执行窗口=1322.85..1339.08 预警起点=1309.17 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 13 · Drop → Cable#1 FallingObjectHazard x=1385.00 动作=Timing 执行窗口=1378.60..1394.83 预警起点=1363.74 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Drop → Cable#2 ElectricArcHazard x=1427.70 动作=Crouch 执行窗口=1421.30..1437.24 预警起点=1412.75 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 14 · Cable#1 ElectricArcHazard x=1481.25 动作=Crouch 执行窗口=1474.85..1490.79 预警起点=1466.30 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 15 · Crane#1 CraneHazard x=1605.44 动作=Timing 执行窗口=1599.04..1615.27 预警起点=1586.24 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 16 · Cable → Low#1 ElectricArcHazard x=1678.92 动作=Crouch 执行窗口=1672.52..1688.46 预警起点=1663.97 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 16 · Cable → Low#2 SkateboardHazard x=1715.01 动作=Jump 执行窗口=1708.62..1724.84 预警起点=1694.93 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 17 · Drop#1 FallingObjectHazard x=1795.90 动作=Timing 执行窗口=1789.51..1805.73 预警起点=1774.65 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 18 · High → Low#1 SkateboardHazard x=1910.88 动作=Crouch 执行窗口=1904.48..1920.71 预警起点=1890.79 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 18 · High → Low#2 SkateboardHazard x=1955.97 动作=Jump 执行窗口=1949.57..1965.80 预警起点=1935.88 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 19 · Drop → Cable#1 FallingObjectHazard x=2002.46 动作=Timing 执行窗口=1996.06..2012.29 预警起点=1981.20 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 19 · Drop → Cable#2 ElectricArcHazard x=2057.80 动作=Crouch 执行窗口=2051.40..2067.34 预警起点=2042.85 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 需起跳断口 x=30.20..38.75 宽=8.55m
+- 异常断口 x=270.00..298.80 宽=28.80m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1187.65..1195.55 宽=7.90m
+- 需起跳断口 x=1208.45..1217.90 宽=9.45m
+- 需起跳断口 x=915.00..924.55 宽=9.55m
+- 异常断口 x=975.50..1002.50 宽=27.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=1022.50..1046.50 宽=24.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=445.50..456.95 宽=11.45m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1456.05..1465.25 宽=9.20m
+- 需起跳断口 x=1517.85..1522.95 宽=5.10m
+- …另有 12 条，见 Console 摘要
+| 10_BREAKWATER | 20 | 28 | 15 | 23 | 0 |
+
+### 10_BREAKWATER 明细
+- 低空通道 Low clearance duct x=15.00..33.00 长=18.00 安全高度=1.45
+- 低空通道 Low clearance duct x=71.75..74.75 长=3.00 安全高度=1.45
+- 低空通道 Low clearance duct x=163.95..176.60 长=12.65 安全高度=1.45
+- 低空通道 Low clearance duct x=214.30..225.70 长=11.40 安全高度=1.45
+- 低空通道 Low clearance duct x=264.55..274.05 长=9.50 安全高度=1.45
+- 低空通道 Low clearance duct x=380.81..397.21 长=16.40 安全高度=1.45
+- 低空通道 Low clearance duct x=461.11..475.91 长=14.80 安全高度=1.45
+- 低空通道 Low clearance duct x=538.26..551.26 长=13.00 安全高度=1.45
+- 低空通道 Low clearance duct x=691.66..694.66 长=3.00 安全高度=1.45
+- 低空通道 Low clearance duct x=925.01..928.01 长=3.00 安全高度=1.45
+- 低空通道 Low clearance duct x=974.81..985.01 长=10.20 安全高度=1.45
+- 低空通道 Low clearance duct x=1255.11..1269.01 长=13.90 安全高度=1.45
+- 低空通道 Low clearance duct x=1338.81..1356.91 长=18.10 安全高度=1.45
+- 低空通道 Low clearance duct x=1421.61..1434.61 长=13.00 安全高度=1.45
+- 低空通道 Low clearance duct x=1582.61..1594.71 长=12.10 安全高度=1.45
+- 攻击 Wave 01 · Steam#1 SteamHazard x=104.40 动作=Timing 执行窗口=98.00..114.23 预警起点=89.45 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 02 · Steam#1 SteamHazard x=199.80 动作=Timing 执行窗口=193.40..209.63 预警起点=184.85 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Cable → Low#1 ElectricArcHazard x=297.70 动作=Jump 执行窗口=291.30..307.24 预警起点=282.75 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 03 · Cable → Low#2 SkateboardHazard x=332.70 动作=Jump 执行窗口=326.30..342.53 预警起点=312.62 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 04 · Cable#1 ElectricArcHazard x=528.26 动作=Crouch 执行窗口=521.86..537.80 预警起点=513.31 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 05 · Cable#1 ElectricArcHazard x=667.60 动作=Jump 执行窗口=661.20..677.14 预警起点=652.65 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 06 · Low#1 SkateboardHazard x=729.86 动作=Jump 执行窗口=723.46..739.69 预警起点=709.78 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 07 · Steam#1 SteamHazard x=804.71 动作=Timing 执行窗口=798.31..814.54 预警起点=789.76 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Cable#1 ElectricArcHazard x=908.01 动作=Crouch 执行窗口=901.61..917.55 预警起点=893.06 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 09 · Crane → Low#1 CraneHazard x=1007.06 动作=Timing 执行窗口=1000.66..1016.89 预警起点=987.86 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 09 · Crane → Low#2 SkateboardHazard x=1043.06 动作=Jump 执行窗口=1036.66..1052.89 预警起点=1022.98 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1179.16 动作=Crouch 执行窗口=1172.76..1188.70 预警起点=1164.21 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Steam → Cable#1 SteamHazard x=1243.61 动作=Timing 执行窗口=1237.21..1253.44 预警起点=1228.66 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 11 · Steam → Cable#2 ElectricArcHazard x=1298.86 动作=Crouch 执行窗口=1292.46..1308.40 预警起点=1283.91 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 12 · Steam#1 SteamHazard x=1411.06 动作=Timing 执行窗口=1404.66..1420.89 预警起点=1396.11 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 13 · Cable#1 ElectricArcHazard x=1538.11 动作=Jump 执行窗口=1531.71..1547.65 预警起点=1523.16 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 14 · Crane → Low#1 CraneHazard x=1662.36 动作=Timing 执行窗口=1655.96..1672.19 预警起点=1643.16 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 14 · Crane → Low#2 SkateboardHazard x=1701.43 动作=Jump 执行窗口=1695.03..1711.26 预警起点=1681.34 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 15 · High → Low#1 SkateboardHazard x=1754.69 动作=Crouch 执行窗口=1748.29..1764.52 预警起点=1734.61 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 15 · High → Low#2 SkateboardHazard x=1804.06 动作=Jump 执行窗口=1797.66..1813.89 预警起点=1783.97 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 16 · Steam → Cable#1 SteamHazard x=1854.42 动作=Timing 执行窗口=1848.02..1864.25 预警起点=1839.47 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Steam → Cable#2 ElectricArcHazard x=1902.14 动作=Jump 执行窗口=1895.74..1911.67 预警起点=1887.18 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 17 · Low#1 SkateboardHazard x=1990.51 动作=Jump 执行窗口=1984.12..2000.34 预警起点=1970.43 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 18 · Steam → High#1 SteamHazard x=2059.68 动作=Timing 执行窗口=2053.28..2069.51 预警起点=2044.73 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 18 · Steam → High#2 SkateboardHazard x=2110.24 动作=Crouch 执行窗口=2103.85..2120.07 预警起点=2090.16 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- …另有 33 条，见 Console 摘要
+| 11_CONTAINERROOFS | 20 | 25 | 0 | 20 | 0 |
+
+### 11_CONTAINERROOFS 明细
+- 攻击 Wave 01 · Crane#1 CraneHazard x=97.60 动作=Timing 执行窗口=91.20..107.43 预警起点=78.40 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 02 · Drop#1 FallingObjectHazard x=140.50 动作=Timing 执行窗口=134.10..150.33 预警起点=119.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 03 · Steam#1 SteamHazard x=244.90 动作=Timing 执行窗口=238.50..254.73 预警起点=229.95 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · High#1 SkateboardHazard x=316.70 动作=Crouch 执行窗口=310.30..326.53 预警起点=296.62 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 05 · High#1 SkateboardHazard x=389.95 动作=Crouch 执行窗口=383.55..399.78 预警起点=369.87 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 06 · Drop#1 FallingObjectHazard x=591.60 动作=Timing 执行窗口=585.20..601.43 预警起点=570.34 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 07 · Crane#1 CraneHazard x=715.45 动作=Timing 执行窗口=709.05..725.28 预警起点=696.25 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 08 · Drop#1 FallingObjectHazard x=799.30 动作=Timing 执行窗口=792.90..809.13 预警起点=778.04 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · Crane#1 CraneHazard x=1176.50 动作=Timing 执行窗口=1170.10..1186.33 预警起点=1157.30 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 10 · Steam#1 SteamHazard x=1248.60 动作=Timing 执行窗口=1242.20..1258.43 预警起点=1233.65 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 11 · Crane#1 CraneHazard x=1338.80 动作=Timing 执行窗口=1332.40..1348.63 预警起点=1319.60 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 12 · Drop#1 FallingObjectHazard x=1437.15 动作=Timing 执行窗口=1430.75..1446.98 预警起点=1415.89 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Steam → Drop#1 SteamHazard x=1553.85 动作=Timing 执行窗口=1547.45..1563.68 预警起点=1538.90 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 13 · Steam → Drop#2 FallingObjectHazard x=1594.40 动作=Timing 执行窗口=1588.00..1604.23 预警起点=1573.14 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 14 · Crane#1 CraneHazard x=1729.75 动作=Timing 执行窗口=1723.35..1739.58 预警起点=1710.55 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 15 · Crane → Low#1 CraneHazard x=1847.99 动作=Timing 执行窗口=1841.59..1857.82 预警起点=1828.79 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 15 · Crane → Low#2 SkateboardHazard x=1891.18 动作=Jump 执行窗口=1884.78..1901.01 预警起点=1871.10 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 16 · Crane#1 CraneHazard x=1980.36 动作=Timing 执行窗口=1973.96..1990.19 预警起点=1961.16 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 17 · Drop → High#1 FallingObjectHazard x=2052.35 动作=Timing 执行窗口=2045.95..2062.18 预警起点=2031.09 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 17 · Drop → High#2 SkateboardHazard x=2108.63 动作=Crouch 执行窗口=2102.23..2118.46 预警起点=2088.55 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 18 · Steam → Drop#1 SteamHazard x=2165.47 动作=Timing 执行窗口=2159.07..2175.30 预警起点=2150.52 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 18 · Steam → Drop#2 FallingObjectHazard x=2204.71 动作=Timing 执行窗口=2198.31..2214.54 预警起点=2183.45 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 19 · High#1 SkateboardHazard x=2266.10 动作=Crouch 执行窗口=2259.70..2275.93 预警起点=2246.02 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 20 · Crane → High#1 CraneHazard x=2383.47 动作=Timing 执行窗口=2377.07..2393.30 预警起点=2364.27 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 20 · Crane → High#2 SkateboardHazard x=2430.46 动作=Crouch 执行窗口=2424.06..2440.29 预警起点=2410.38 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 断口 x=731.45..775.80 宽=44.35m 由 RooftopLift 衔接（不按裸跳跃跨度判定）
+- 异常断口 x=882.20..906.20 宽=24.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=926.20..967.76 宽=41.55m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1707.25..1716.25 宽=9.00m
+- 异常断口 x=1740.60..1790.60 宽=50.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1821.29..1825.39 宽=4.10m
+- 需起跳断口 x=1832.09..1836.99 宽=4.90m
+- 需起跳断口 x=1875.08..1880.18 宽=5.10m
+- 小间隔 x=1917.87..1921.77 宽=3.90m（高速可直接滑过，不要求起跳）
+- 小间隔 x=1960.66..1964.36 宽=3.70m（高速可直接滑过，不要求起跳）
+- 小间隔 x=2007.45..2011.35 宽=3.90m（高速可直接滑过，不要求起跳）
+- 异常断口 x=2063.24..2097.63 宽=34.39m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=2152.82..2193.71 宽=40.89m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=2224.40..2228.50 宽=4.10m
+- 需起跳断口 x=2235.20..2240.10 宽=4.90m
+- …另有 5 条，见 Console 摘要
+| 12_HARBORCIRCUIT | 23 | 27 | 1 | 23 | 0 |
+
+### 12_HARBORCIRCUIT 明细
+- 低空通道 Low clearance duct x=998.37..1014.37 长=16.00 安全高度=1.45
+- 攻击 Wave 01 · Cable#1 ElectricArcHazard x=69.00 动作=Jump 执行窗口=62.60..78.54 预警起点=54.05 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 02 · Steam#1 SteamHazard x=146.55 动作=Timing 执行窗口=140.15..156.38 预警起点=131.60 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Drop#1 FallingObjectHazard x=222.55 动作=Timing 执行窗口=216.15..232.38 预警起点=201.29 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 04 · Steam → Drop#1 SteamHazard x=304.70 动作=Timing 执行窗口=298.30..314.53 预警起点=289.75 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · Steam → Drop#2 FallingObjectHazard x=343.60 动作=Timing 执行窗口=337.20..353.43 预警起点=322.34 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Low#1 SkateboardHazard x=399.50 动作=Jump 执行窗口=393.10..409.33 预警起点=379.42 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 06 · Drop#1 FallingObjectHazard x=492.60 动作=Timing 执行窗口=486.20..502.43 预警起点=471.34 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 07 · Steam#1 SteamHazard x=744.37 动作=Timing 执行窗口=737.98..754.20 预警起点=729.42 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Cable#1 ElectricArcHazard x=840.62 动作=Crouch 执行窗口=834.23..850.16 预警起点=825.67 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 09 · Steam#1 SteamHazard x=899.72 动作=Timing 执行窗口=893.33..909.55 预警起点=884.77 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 10 · Steam → Drop#1 SteamHazard x=1035.22 动作=Timing 执行窗口=1028.83..1045.05 预警起点=1020.27 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 10 · Steam → Drop#2 FallingObjectHazard x=1094.37 动作=Timing 执行窗口=1087.98..1104.20 预警起点=1073.12 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 11 · Drop#1 FallingObjectHazard x=1199.42 动作=Timing 执行窗口=1193.03..1209.25 预警起点=1178.17 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 12 · Drop#1 FallingObjectHazard x=1399.22 动作=Timing 执行窗口=1392.83..1409.05 预警起点=1377.97 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Steam#1 SteamHazard x=1480.42 动作=Timing 执行窗口=1474.03..1490.25 预警起点=1465.47 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 14 · Cable#1 ElectricArcHazard x=1564.97 动作=Crouch 执行窗口=1558.58..1574.51 预警起点=1550.02 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 15 · Steam#1 SteamHazard x=1667.22 动作=Timing 执行窗口=1660.83..1677.05 预警起点=1652.27 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Steam → High#1 SteamHazard x=1787.87 动作=Timing 执行窗口=1781.48..1797.70 预警起点=1772.92 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Steam → High#2 SkateboardHazard x=1836.42 动作=Crouch 执行窗口=1830.03..1846.25 预警起点=1816.34 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 17 · Low#1 SkateboardHazard x=1919.57 动作=Jump 执行窗口=1913.17..1929.40 预警起点=1899.48 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 18 · Drop#1 FallingObjectHazard x=1993.49 动作=Timing 执行窗口=1987.09..2003.32 预警起点=1972.23 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 19 · Cable → Low#1 ElectricArcHazard x=2102.05 动作=Jump 执行窗口=2095.65..2111.58 预警起点=2087.09 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 19 · Cable → Low#2 SkateboardHazard x=2155.77 动作=Jump 执行窗口=2149.37..2165.60 预警起点=2135.68 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 20 · Steam#1 SteamHazard x=2201.89 动作=Timing 执行窗口=2195.49..2211.72 预警起点=2186.94 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 21 · Cable#1 ElectricArcHazard x=2307.83 动作=Jump 执行窗口=2301.43..2317.37 预警起点=2292.88 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 22 · Steam#1 SteamHazard x=2421.39 动作=Timing 执行窗口=2414.99..2431.22 预警起点=2406.44 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 23 · Steam#1 SteamHazard x=2502.61 动作=Timing 执行窗口=2496.21..2512.44 预警起点=2487.66 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 通道 x=998.37..1014.37 邻近波次 Wave 10 · Steam → Drop ArmX=983.22 ⇒ #1 +52.0→x=1035.22 预警@1020.27；#2 +111.2→x=1094.37 预警@1073.12
+- 异常断口 x=576.20..601.70 宽=25.50m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=1809.72..1825.42 宽=15.70m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1860.34..1864.04 宽=3.70m（高速可直接滑过，不要求起跳）
+- 异常断口 x=2329.55..2365.87 宽=36.32m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=2405.79..2464.11 宽=58.32m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=2512.03..2516.18 宽=4.15m
+- 需起跳断口 x=79.00..85.20 宽=6.20m
+- 断口 x=173.55..211.55 宽=38.00m 由 RooftopUpdraft 衔接（不按裸跳跃跨度判定）
+- 异常断口 x=323.10..335.10 宽=12.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=1953.59..1957.49 宽=3.90m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=2010.21..2014.36 宽=4.15m
+- …另有 12 条，见 Console 摘要
+| 13_AMBERLINE | 18 | 23 | 0 | 15 | 0 |
+
+### 13_AMBERLINE 明细
+- 攻击 Wave 01 · Low#1 SkateboardHazard x=114.40 动作=Jump 执行窗口=108.00..124.23 预警起点=94.32 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Cable#1 ElectricArcHazard x=197.30 动作=Crouch 执行窗口=190.90..206.84 预警起点=182.35 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 03 · Cable#1 ElectricArcHazard x=302.25 动作=Jump 执行窗口=295.85..311.79 预警起点=287.30 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 04 · Steam#1 SteamHazard x=387.20 动作=Timing 执行窗口=380.80..397.03 预警起点=372.25 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 05 · Drop → High#1 FallingObjectHazard x=502.55 动作=Timing 执行窗口=496.15..512.38 预警起点=481.29 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 05 · Drop → High#2 SkateboardHazard x=540.50 动作=Crouch 执行窗口=534.10..550.33 预警起点=520.42 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 06 · Cable#1 ElectricArcHazard x=631.15 动作=Crouch 执行窗口=624.75..640.69 预警起点=616.20 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 07 · Cable#1 ElectricArcHazard x=947.80 动作=Jump 执行窗口=941.40..957.34 预警起点=932.85 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 08 · Crane#1 CraneHazard x=1079.10 动作=Timing 执行窗口=1072.70..1088.93 预警起点=1059.90 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 09 · Steam → High#1 SteamHazard x=1182.75 动作=Timing 执行窗口=1176.35..1192.58 预警起点=1167.80 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 09 · Steam → High#2 SkateboardHazard x=1233.05 动作=Crouch 执行窗口=1226.65..1242.88 预警起点=1212.97 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1394.50 动作=Crouch 执行窗口=1388.10..1404.04 预警起点=1379.55 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Steam#1 SteamHazard x=1545.90 动作=Timing 执行窗口=1539.50..1555.73 预警起点=1530.95 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 12 · Low → Drop#1 SkateboardHazard x=1606.85 动作=Jump 执行窗口=1600.45..1616.68 预警起点=1586.77 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 12 · Low → Drop#2 FallingObjectHazard x=1652.70 动作=Timing 执行窗口=1646.30..1662.53 预警起点=1631.44 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Cable#1 ElectricArcHazard x=1724.23 动作=Jump 执行窗口=1717.84..1733.77 预警起点=1709.28 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 14 · Crane#1 CraneHazard x=1833.94 动作=Timing 执行窗口=1827.54..1843.77 预警起点=1814.73 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 15 · Steam → High#1 SteamHazard x=1939.86 动作=Timing 执行窗口=1933.46..1949.69 预警起点=1924.90 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 15 · Steam → High#2 SkateboardHazard x=1982.84 动作=Crouch 执行窗口=1976.44..1992.67 预警起点=1962.76 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 16 · Drop#1 FallingObjectHazard x=2047.48 动作=Timing 执行窗口=2041.08..2057.31 预警起点=2026.22 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 17 · Cable → Drop#1 ElectricArcHazard x=2151.64 动作=Jump 执行窗口=2145.25..2161.18 预警起点=2136.69 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 17 · Cable → Drop#2 FallingObjectHazard x=2187.03 动作=Timing 执行窗口=2180.63..2196.86 预警起点=2165.77 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 18 · Low#1 SkateboardHazard x=2266.35 动作=Jump 执行窗口=2259.95..2276.18 预警起点=2246.26 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 异常断口 x=1552.90..1593.35 宽=40.45m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1636.60..1641.70 宽=5.10m
+- 小间隔 x=1679.53..1683.23 宽=3.70m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=1739.47..1743.62 宽=4.15m
+- 小间隔 x=1775.40..1779.30 宽=3.90m（高速可直接滑过，不要求起跳）
+- 异常断口 x=1818.34..1876.37 宽=58.03m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=1927.21..1931.36 宽=4.15m
+- 需起跳断口 x=1956.14..1960.24 宽=4.10m
+- 需起跳断口 x=1966.94..1971.84 宽=4.90m
+- 小间隔 x=2010.08..2013.98 宽=3.90m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=2059.01..2064.11 宽=5.10m
+- 小间隔 x=2101.94..2105.64 宽=3.70m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=2161.88..2166.03 宽=4.15m
+- 小间隔 x=2197.81..2201.71 宽=3.90m（高速可直接滑过，不要求起跳）
+- 需起跳断口 x=2240.75..2245.35 宽=4.60m
+| 14_SUNSETRELAY | 24 | 31 | 1 | 19 | 0 |
+
+### 14_SUNSETRELAY 明细
+- 低空通道 Low clearance duct x=1173.50..1189.10 长=15.60 安全高度=1.45
+- 攻击 Wave 01 · Drop#1 FallingObjectHazard x=78.50 动作=Timing 执行窗口=72.10..88.33 预警起点=57.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 02 · Steam#1 SteamHazard x=171.65 动作=Timing 执行窗口=165.25..181.48 预警起点=156.70 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Steam#1 SteamHazard x=286.40 动作=Timing 执行窗口=280.00..296.23 预警起点=271.45 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · Crane#1 CraneHazard x=339.45 动作=Timing 执行窗口=333.05..349.28 预警起点=320.25 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 05 · Cable#1 ElectricArcHazard x=424.70 动作=Jump 执行窗口=418.30..434.24 预警起点=409.75 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 06 · Drop#1 FallingObjectHazard x=555.50 动作=Timing 执行窗口=549.10..565.33 预警起点=534.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 07 · Drop#1 FallingObjectHazard x=850.70 动作=Timing 执行窗口=844.30..860.53 预警起点=829.44 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 08 · Steam#1 SteamHazard x=977.20 动作=Timing 执行窗口=970.80..987.03 预警起点=962.25 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 09 · Crane#1 CraneHazard x=1070.70 动作=Timing 执行窗口=1064.30..1080.53 预警起点=1051.50 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1161.20 动作=Crouch 执行窗口=1154.80..1170.74 预警起点=1146.25 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Cable#1 ElectricArcHazard x=1466.40 动作=Jump 执行窗口=1460.00..1475.94 预警起点=1451.45 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 12 · Steam#1 SteamHazard x=1533.70 动作=Timing 执行窗口=1527.30..1543.53 预警起点=1518.75 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 13 · Drop#1 FallingObjectHazard x=1652.40 动作=Timing 执行窗口=1646.00..1662.23 预警起点=1631.14 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 14 · Steam#1 SteamHazard x=1799.80 动作=Timing 执行窗口=1793.40..1809.63 预警起点=1784.85 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 15 · Steam#1 SteamHazard x=1854.40 动作=Timing 执行窗口=1848.00..1864.23 预警起点=1839.45 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Cable#1 ElectricArcHazard x=2015.25 动作=Crouch 执行窗口=2008.85..2024.79 预警起点=2000.30 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 17 · Drop#1 FallingObjectHazard x=2137.80 动作=Timing 执行窗口=2131.40..2147.63 预警起点=2116.54 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 18 · Crane → Low → High#1 CraneHazard x=2192.80 动作=Timing 执行窗口=2186.40..2202.63 预警起点=2173.59 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 18 · Crane → Low → High#2 SkateboardHazard x=2238.89 动作=Jump 执行窗口=2232.50..2248.72 预警起点=2218.81 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 18 · Crane → Low → High#3 SkateboardHazard x=2283.49 动作=Crouch 执行窗口=2277.09..2293.32 预警起点=2263.41 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 19 · Steam → Low#1 SteamHazard x=2335.44 动作=Timing 执行窗口=2329.04..2345.27 预警起点=2320.49 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 19 · Steam → Low#2 SkateboardHazard x=2372.29 动作=Jump 执行窗口=2365.89..2382.12 预警起点=2352.20 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 20 · Drop → High → Low#1 FallingObjectHazard x=2429.78 动作=Timing 执行窗口=2423.39..2439.62 预警起点=2408.53 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 20 · Drop → High → Low#2 SkateboardHazard x=2470.68 动作=Crouch 执行窗口=2464.28..2480.51 预警起点=2450.60 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 20 · Drop → High → Low#3 SkateboardHazard x=2515.48 动作=Jump 执行窗口=2509.08..2525.31 预警起点=2495.40 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 21 · Steam#1 SteamHazard x=2567.43 动作=Timing 执行窗口=2561.03..2577.26 预警起点=2552.47 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 22 · Crane → Low#1 CraneHazard x=2664.27 动作=Timing 执行窗口=2657.88..2674.10 预警起点=2645.07 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 22 · Crane → Low#2 SkateboardHazard x=2702.67 动作=Jump 执行窗口=2696.27..2712.50 预警起点=2682.59 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 23 · Cable → High#1 ElectricArcHazard x=2775.97 动作=Jump 执行窗口=2769.57..2785.51 预警起点=2761.02 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 23 · Cable → High#2 SkateboardHazard x=2809.42 动作=Crouch 执行窗口=2803.02..2819.25 预警起点=2789.33 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 24 · Drop#1 FallingObjectHazard x=2889.16 动作=Timing 执行窗口=2882.76..2898.99 预警起点=2867.91 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 异常断口 x=737.90..764.90 宽=27.00m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=1384.00..1409.50 宽=25.50m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 异常断口 x=2037.10..2049.00 宽=11.90m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=2072.80..2076.90 宽=4.10m
+- 异常断口 x=2083.60..2126.80 宽=43.20m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 小间隔 x=2170.60..2174.30 宽=3.70m（高速可直接滑过，不要求起跳）
+- 异常断口 x=2218.99..2272.49 宽=53.50m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=2322.79..2326.94 宽=4.15m
+- …另有 11 条，见 Console 摘要
+| 15_LONGSHADOWS | 23 | 37 | 1 | 36 | 0 |
+
+### 15_LONGSHADOWS 明细
+- 低空通道 Low clearance duct x=283.35..294.85 长=11.50 安全高度=1.45
+- 攻击 Wave 01 · Cable → Low#1 ElectricArcHazard x=87.35 动作=Jump 执行窗口=80.95..96.89 预警起点=72.40 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 01 · Cable → Low#2 SkateboardHazard x=121.05 动作=Jump 执行窗口=114.65..130.88 预警起点=100.97 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Drop#1 FallingObjectHazard x=181.50 动作=Timing 执行窗口=175.10..191.33 预警起点=160.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 03 · Steam → Cable#1 SteamHazard x=271.20 动作=Timing 执行窗口=264.80..281.03 预警起点=256.25 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Steam → Cable#2 ElectricArcHazard x=318.85 动作=Crouch 执行窗口=312.45..328.39 预警起点=303.90 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 04 · Crane#1 CraneHazard x=405.30 动作=Timing 执行窗口=398.90..415.13 预警起点=386.10 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 05 · High → Low#1 SkateboardHazard x=509.20 动作=Crouch 执行窗口=502.80..519.03 预警起点=489.12 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 05 · High → Low#2 SkateboardHazard x=549.75 动作=Jump 执行窗口=543.35..559.58 预警起点=529.67 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 06 · Crane#1 CraneHazard x=661.75 动作=Timing 执行窗口=655.35..671.58 预警起点=642.55 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 07 · Steam#1 SteamHazard x=749.05 动作=Timing 执行窗口=742.65..758.88 预警起点=734.10 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Cable#1 ElectricArcHazard x=868.80 动作=Crouch 执行窗口=862.40..878.34 预警起点=853.85 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 09 · Crane#1 CraneHazard x=1224.90 动作=Timing 执行窗口=1218.50..1234.73 预警起点=1205.70 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 10 · High → Low#1 SkateboardHazard x=1316.15 动作=Crouch 执行窗口=1309.75..1325.98 预警起点=1296.07 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 10 · High → Low#2 SkateboardHazard x=1375.05 动作=Jump 执行窗口=1368.65..1384.88 预警起点=1354.97 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 11 · Crane#1 CraneHazard x=1463.40 动作=Timing 执行窗口=1457.00..1473.23 预警起点=1444.20 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 12 · Steam → Drop#1 SteamHazard x=1544.25 动作=Timing 执行窗口=1537.85..1554.08 预警起点=1529.30 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 12 · Steam → Drop#2 FallingObjectHazard x=1599.35 动作=Timing 执行窗口=1592.95..1609.18 预警起点=1578.09 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Cable → Low#1 ElectricArcHazard x=1656.15 动作=Jump 执行窗口=1649.75..1665.69 预警起点=1641.20 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 13 · Cable → Low#2 SkateboardHazard x=1692.35 动作=Jump 执行窗口=1685.95..1702.18 预警起点=1672.27 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 14 · Drop → High#1 FallingObjectHazard x=1746.60 动作=Timing 执行窗口=1740.20..1756.43 预警起点=1725.34 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 14 · Drop → High#2 SkateboardHazard x=1803.20 动作=Crouch 执行窗口=1796.80..1813.03 预警起点=1783.12 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 15 · Steam#1 SteamHazard x=1871.70 动作=Timing 执行窗口=1865.30..1881.53 预警起点=1856.75 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Crane → High#1 CraneHazard x=2014.60 动作=Timing 执行窗口=2008.20..2024.43 预警起点=1995.40 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 16 · Crane → High#2 SkateboardHazard x=2063.37 动作=Crouch 执行窗口=2056.97..2073.20 预警起点=2043.28 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 17 · High → Low#1 SkateboardHazard x=2108.93 动作=Crouch 执行窗口=2102.54..2118.76 预警起点=2088.85 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 17 · High → Low#2 SkateboardHazard x=2157.90 动作=Jump 执行窗口=2151.50..2167.73 预警起点=2137.82 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 18 · Crane#1 CraneHazard x=2207.87 动作=Timing 执行窗口=2201.47..2217.70 预警起点=2188.66 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 19 · Steam → Drop#1 SteamHazard x=2338.27 动作=Timing 执行窗口=2331.87..2348.10 预警起点=2323.32 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 19 · Steam → Drop#2 FallingObjectHazard x=2373.27 动作=Timing 执行窗口=2366.87..2383.10 预警起点=2352.01 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 20 · Cable → Low#1 ElectricArcHazard x=2439.10 动作=Crouch 执行窗口=2432.71..2448.64 预警起点=2424.15 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 20 · Cable → Low#2 SkateboardHazard x=2487.87 动作=Jump 执行窗口=2481.47..2497.70 预警起点=2467.79 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 21 · Drop → High → Low#1 FallingObjectHazard x=2548.44 动作=Timing 执行窗口=2542.04..2558.27 预警起点=2527.18 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 21 · Drop → High → Low#2 SkateboardHazard x=2584.90 动作=Crouch 执行窗口=2578.51..2594.73 预警起点=2564.82 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 21 · Drop → High → Low#3 SkateboardHazard x=2627.37 动作=Jump 执行窗口=2620.97..2637.20 预警起点=2607.29 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 22 · Steam → Cable#1 SteamHazard x=2676.74 动作=Timing 执行窗口=2670.34..2686.57 预警起点=2661.79 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 22 · Steam → Cable#2 ElectricArcHazard x=2730.16 动作=Jump 执行窗口=2723.76..2739.69 预警起点=2715.20 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 23 · Crane#1 CraneHazard x=2772.77 动作=Timing 执行窗口=2766.37..2782.60 预警起点=2753.57 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 异常断口 x=41.40..54.55 宽=13.15m 超过满蓄跨距 11.2m 且未发现衔接机制，需复核
+- 需起跳断口 x=72.05..78.85 宽=6.80m
+- …另有 34 条，见 Console 摘要
+| 16_LASTLIGHT | 40 | 57 | 4 | 67 | 0 |
+
+### 16_LASTLIGHT 明细
+- 低空通道 Low clearance duct x=373.40..377.57 长=4.17 安全高度=1.45
+- 低空通道 Low clearance duct x=1335.15..1338.85 长=3.70 安全高度=1.45
+- 低空通道 Low clearance duct x=2499.99..2503.77 长=3.78 安全高度=1.45
+- 低空通道 Low clearance duct x=3173.08..3176.08 长=3.00 安全高度=1.45
+- 攻击 Wave 01 · Cable#1 ElectricArcHazard x=122.95 动作=Jump 执行窗口=116.55..132.49 预警起点=108.00 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 02 · Cable#1 ElectricArcHazard x=337.24 动作=Crouch 执行窗口=330.84..346.78 预警起点=322.29 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 03 · Cable#1 ElectricArcHazard x=403.91 动作=Jump 执行窗口=397.51..413.45 预警起点=388.96 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 04 · Steam#1 SteamHazard x=504.19 动作=Timing 执行窗口=497.79..514.02 预警起点=489.24 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 05 · Drop#1 FallingObjectHazard x=628.65 动作=Timing 执行窗口=622.25..638.48 预警起点=607.39 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · Low#1 SkateboardHazard x=743.72 动作=Jump 执行窗口=737.32..753.55 预警起点=723.63 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 07 · Steam#1 SteamHazard x=993.44 动作=Timing 执行窗口=987.04..1003.27 预警起点=978.48 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Drop#1 FallingObjectHazard x=1064.98 动作=Timing 执行窗口=1058.59..1074.81 预警起点=1043.73 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · Crane#1 CraneHazard x=1227.12 动作=Timing 执行窗口=1220.72..1236.95 预警起点=1207.92 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1324.26 动作=Crouch 执行窗口=1317.86..1333.80 预警起点=1309.31 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Steam#1 SteamHazard x=1410.55 动作=Timing 执行窗口=1404.16..1420.38 预警起点=1395.60 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 12 · Drop#1 FallingObjectHazard x=1645.20 动作=Timing 执行窗口=1638.80..1655.03 预警起点=1623.94 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Steam#1 SteamHazard x=1818.08 动作=Timing 执行窗口=1811.68..1827.91 预警起点=1803.13 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 14 · Cable#1 ElectricArcHazard x=1890.88 动作=Crouch 执行窗口=1884.48..1900.42 预警起点=1875.93 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 15 · Drop#1 FallingObjectHazard x=1986.67 动作=Timing 执行窗口=1980.27..1996.50 预警起点=1965.41 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 16 · Crane → Low#1 CraneHazard x=2093.74 动作=Timing 执行窗口=2087.34..2103.57 预警起点=2074.53 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 16 · Crane → Low#2 SkateboardHazard x=2138.74 动作=Jump 执行窗口=2132.34..2148.57 预警起点=2118.65 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 17 · Cable#1 ElectricArcHazard x=2184.86 动作=Jump 执行窗口=2178.46..2194.40 预警起点=2169.91 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 18 · Drop#1 FallingObjectHazard x=2464.86 动作=Timing 执行窗口=2458.46..2474.69 预警起点=2443.60 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 19 · Drop#1 FallingObjectHazard x=2556.71 动作=Timing 执行窗口=2550.31..2566.54 预警起点=2535.45 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 20 · Cable#1 ElectricArcHazard x=3059.94 动作=Crouch 执行窗口=3053.54..3069.47 预警起点=3044.98 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 21 · Cable#1 ElectricArcHazard x=3129.97 动作=Jump 执行窗口=3123.57..3139.51 预警起点=3115.02 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 22 · Steam → Drop#1 SteamHazard x=3204.96 动作=Timing 执行窗口=3198.57..3214.79 预警起点=3190.01 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 22 · Steam → Drop#2 FallingObjectHazard x=3246.53 动作=Timing 执行窗口=3240.14..3256.37 预警起点=3225.28 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 23 · Drop#1 FallingObjectHazard x=3449.13 动作=Timing 执行窗口=3442.73..3458.96 预警起点=3427.87 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 24 · Cable#1 ElectricArcHazard x=3509.59 动作=Crouch 执行窗口=3503.19..3519.13 预警起点=3494.64 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 25 · Steam#1 SteamHazard x=3673.73 动作=Timing 执行窗口=3667.33..3683.56 预警起点=3658.77 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 26 · Drop#1 FallingObjectHazard x=3718.73 动作=Timing 执行窗口=3712.33..3728.56 预警起点=3697.47 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 27 · Cable#1 ElectricArcHazard x=3869.26 动作=Jump 执行窗口=3862.86..3878.80 预警起点=3854.31 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 28 · Cable → Low#1 ElectricArcHazard x=3951.62 动作=Crouch 执行窗口=3945.22..3961.16 预警起点=3936.67 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 28 · Cable → Low#2 SkateboardHazard x=3988.83 动作=Jump 执行窗口=3982.43..3998.66 预警起点=3968.75 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 29 · Steam → Drop#1 SteamHazard x=4070.44 动作=Timing 执行窗口=4064.04..4080.27 预警起点=4055.49 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 29 · Steam → Drop#2 FallingObjectHazard x=4107.50 动作=Timing 执行窗口=4101.10..4117.33 预警起点=4086.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 30 · Crane → High#1 CraneHazard x=4189.56 动作=Timing 执行窗口=4183.17..4199.40 预警起点=4170.36 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 30 · Crane → High#2 SkateboardHazard x=4225.97 动作=Crouch 执行窗口=4219.58..4235.80 预警起点=4205.89 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 31 · Low → High#1 SkateboardHazard x=4315.99 动作=Jump 执行窗口=4309.59..4325.82 预警起点=4295.91 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- …另有 91 条，见 Console 摘要
+| 17_NEONENTRY | 38 | 53 | 4 | 65 | 0 |
+
+### 17_NEONENTRY 明细
+- 低空通道 Low clearance duct x=384.70..389.65 长=4.95 安全高度=1.45
+- 低空通道 Low clearance duct x=1331.25..1334.25 长=3.00 安全高度=1.45
+- 低空通道 Low clearance duct x=1967.21..1970.21 长=3.00 安全高度=1.45
+- 低空通道 Low clearance duct x=2997.10..3000.28 长=3.18 安全高度=1.45
+- 攻击 Wave 01 · Cable#1 ElectricArcHazard x=103.11 动作=Jump 执行窗口=96.71..112.65 预警起点=88.16 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 02 · Steam#1 SteamHazard x=280.00 动作=Timing 执行窗口=273.60..289.83 预警起点=265.04 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 03 · Steam#1 SteamHazard x=418.75 动作=Timing 执行窗口=412.36..428.58 预警起点=403.80 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · Steam#1 SteamHazard x=746.90 动作=Timing 执行窗口=740.50..756.73 预警起点=731.95 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 05 · Cable#1 ElectricArcHazard x=831.33 动作=Jump 执行窗口=824.93..840.87 预警起点=816.38 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 06 · Steam → Low#1 SteamHazard x=950.21 动作=Timing 执行窗口=943.81..960.04 预警起点=935.25 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 06 · Steam → Low#2 SkateboardHazard x=988.82 动作=Jump 执行窗口=982.43..998.65 预警起点=968.74 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 07 · Cable#1 ElectricArcHazard x=1099.61 动作=Jump 执行窗口=1093.21..1109.15 预警起点=1084.66 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 08 · Drop#1 FallingObjectHazard x=1172.50 动作=Timing 执行窗口=1166.11..1182.33 预警起点=1151.25 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · Steam#1 SteamHazard x=1404.05 动作=Timing 执行窗口=1397.65..1413.88 预警起点=1389.10 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 10 · Steam → Cable#1 SteamHazard x=1764.08 动作=Timing 执行窗口=1757.68..1773.91 预警起点=1749.12 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 10 · Steam → Cable#2 ElectricArcHazard x=1822.04 动作=Jump 执行窗口=1815.64..1831.57 预警起点=1807.08 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Steam#1 SteamHazard x=1947.61 动作=Timing 执行窗口=1941.21..1957.44 预警起点=1932.66 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 12 · Cable#1 ElectricArcHazard x=2090.97 动作=Crouch 执行窗口=2084.57..2100.50 预警起点=2076.01 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 13 · Crane#1 CraneHazard x=2291.22 动作=Timing 执行窗口=2284.82..2301.05 预警起点=2272.01 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 14 · Steam#1 SteamHazard x=2387.38 动作=Timing 执行窗口=2380.98..2397.21 预警起点=2372.43 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 15 · Steam#1 SteamHazard x=2981.87 动作=Timing 执行窗口=2975.48..2991.70 预警起点=2966.92 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 16 · Cable#1 ElectricArcHazard x=3107.75 动作=Crouch 执行窗口=3101.35..3117.29 预警起点=3092.80 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 17 · Drop#1 FallingObjectHazard x=3186.64 动作=Timing 执行窗口=3180.24..3196.47 预警起点=3165.38 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 18 · Drop#1 FallingObjectHazard x=3282.99 动作=Timing 执行窗口=3276.59..3292.82 预警起点=3261.73 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 19 · Crane#1 CraneHazard x=3343.59 动作=Timing 执行窗口=3337.19..3353.42 预警起点=3324.38 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 20 · Steam#1 SteamHazard x=3503.54 动作=Timing 执行窗口=3497.14..3513.37 预警起点=3488.58 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 21 · Low#1 SkateboardHazard x=3548.54 动作=Jump 执行窗口=3542.14..3558.37 预警起点=3528.45 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 22 · Crane#1 CraneHazard x=3615.55 动作=Timing 执行窗口=3609.15..3625.38 预警起点=3596.34 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 23 · High#1 SkateboardHazard x=3702.22 动作=Crouch 执行窗口=3695.82..3712.05 预警起点=3682.13 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 24 · Steam → Cable#1 SteamHazard x=3805.70 动作=Timing 执行窗口=3799.31..3815.53 预警起点=3790.75 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 24 · Steam → Cable#2 ElectricArcHazard x=3840.04 动作=Jump 执行窗口=3833.64..3849.57 预警起点=3825.08 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 25 · Cable → Drop#1 ElectricArcHazard x=3886.06 动作=Jump 执行窗口=3879.66..3895.60 预警起点=3871.11 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 25 · Cable → Drop#2 FallingObjectHazard x=3940.94 动作=Timing 执行窗口=3934.54..3950.77 预警起点=3919.68 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 26 · Steam → Low#1 SteamHazard x=3986.11 动作=Timing 执行窗口=3979.71..3995.94 预警起点=3971.16 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 26 · Steam → Low#2 SkateboardHazard x=4021.74 动作=Jump 执行窗口=4015.34..4031.57 预警起点=4001.65 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 27 · Cable#1 ElectricArcHazard x=4099.66 动作=Jump 执行窗口=4093.26..4109.20 预警起点=4084.71 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 28 · Drop → Low#1 FallingObjectHazard x=4213.23 动作=Timing 执行窗口=4206.84..4223.06 预警起点=4191.98 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 28 · Drop → Low#2 SkateboardHazard x=4257.86 动作=Jump 执行窗口=4251.46..4267.69 预警起点=4237.78 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 29 · Crane#1 CraneHazard x=4321.38 动作=Timing 执行窗口=4314.99..4331.21 预警起点=4302.18 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 30 · Steam → Drop#1 SteamHazard x=4437.06 动作=Timing 执行窗口=4430.66..4446.89 预警起点=4422.11 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- …另有 83 条，见 Console 摘要
+| 18_NIGHTFREIGHT | 39 | 56 | 4 | 62 | 0 |
+
+### 18_NIGHTFREIGHT 明细
+- 低空通道 Low clearance duct x=166.61..171.56 长=4.95 安全高度=1.45
+- 低空通道 Low clearance duct x=1378.72..1381.90 长=3.18 安全高度=1.45
+- 低空通道 Low clearance duct x=2012.44..2016.22 长=3.78 安全高度=1.45
+- 低空通道 Low clearance duct x=2904.39..2907.83 长=3.44 安全高度=1.45
+- 攻击 Wave 01 · Drop → High#1 FallingObjectHazard x=93.58 动作=Timing 执行窗口=87.19..103.42 预警起点=72.33 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 01 · Drop → High#2 SkateboardHazard x=127.46 动作=Crouch 执行窗口=121.06..137.29 预警起点=107.37 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 02 · Crane#1 CraneHazard x=200.66 动作=Timing 执行窗口=194.26..210.49 预警起点=181.45 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 03 · Cable#1 ElectricArcHazard x=499.29 动作=Jump 执行窗口=492.89..508.83 预警起点=484.34 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 04 · Steam#1 SteamHazard x=868.10 动作=Timing 执行窗口=861.70..877.93 预警起点=853.15 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 05 · Drop#1 FallingObjectHazard x=941.45 动作=Timing 执行窗口=935.05..951.28 预警起点=920.20 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · Drop#1 FallingObjectHazard x=1068.68 动作=Timing 执行窗口=1062.28..1078.51 预警起点=1047.42 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 07 · Steam#1 SteamHazard x=1244.37 动作=Timing 执行窗口=1237.97..1254.20 预警起点=1229.41 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Steam#1 SteamHazard x=1413.49 动作=Timing 执行窗口=1407.09..1423.32 预警起点=1398.53 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 09 · Low#1 SkateboardHazard x=1494.38 动作=Jump 执行窗口=1487.98..1504.21 预警起点=1474.30 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 10 · Cable#1 ElectricArcHazard x=1568.30 动作=Crouch 执行窗口=1561.90..1577.83 预警起点=1553.34 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 11 · Cable#1 ElectricArcHazard x=1763.67 动作=Jump 执行窗口=1757.27..1773.21 预警起点=1748.72 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 12 · Drop#1 FallingObjectHazard x=1977.52 动作=Timing 执行窗口=1971.12..1987.35 预警起点=1956.26 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 13 · Drop#1 FallingObjectHazard x=2044.93 动作=Timing 执行窗口=2038.54..2054.76 预警起点=2023.68 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 14 · Drop#1 FallingObjectHazard x=2141.29 动作=Timing 执行窗口=2134.89..2151.12 预警起点=2120.03 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 15 · Drop#1 FallingObjectHazard x=2199.11 动作=Timing 执行窗口=2192.71..2208.94 预警起点=2177.85 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 16 · Steam#1 SteamHazard x=2436.38 动作=Timing 执行窗口=2429.98..2446.21 预警起点=2421.43 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 17 · Low → High → Low#1 SkateboardHazard x=2524.00 动作=Jump 执行窗口=2517.60..2533.83 预警起点=2503.92 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 17 · Low → High → Low#2 SkateboardHazard x=2565.95 动作=Crouch 执行窗口=2559.55..2575.78 预警起点=2545.87 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 17 · Low → High → Low#3 SkateboardHazard x=2610.95 动作=Jump 执行窗口=2604.55..2620.78 预警起点=2590.87 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 18 · Cable#1 ElectricArcHazard x=2673.01 动作=Crouch 执行窗口=2666.61..2682.54 预警起点=2658.05 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 19 · Cable#1 ElectricArcHazard x=2768.73 动作=Jump 执行窗口=2762.33..2778.27 预警起点=2753.78 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 20 · Drop#1 FallingObjectHazard x=2937.05 动作=Timing 执行窗口=2930.66..2946.88 预警起点=2915.80 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 21 · Drop#1 FallingObjectHazard x=2979.14 动作=Timing 执行窗口=2972.75..2988.97 预警起点=2957.89 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 22 · Cable#1 ElectricArcHazard x=3520.20 动作=Crouch 执行窗口=3513.80..3529.74 预警起点=3505.25 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 23 · Cable#1 ElectricArcHazard x=3592.17 动作=Jump 执行窗口=3585.78..3601.71 预警起点=3577.22 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 24 · Cable → Low#1 ElectricArcHazard x=3773.77 动作=Crouch 执行窗口=3767.37..3783.30 预警起点=3758.81 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 24 · Cable → Low#2 SkateboardHazard x=3813.26 动作=Jump 执行窗口=3806.86..3823.09 预警起点=3793.17 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 25 · Steam → High#1 SteamHazard x=3904.32 动作=Timing 执行窗口=3897.93..3914.15 预警起点=3889.37 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 25 · Steam → High#2 SkateboardHazard x=3940.14 动作=Crouch 执行窗口=3933.74..3949.97 预警起点=3920.05 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 26 · Drop#1 FallingObjectHazard x=3988.25 动作=Timing 执行窗口=3981.86..3998.08 预警起点=3967.00 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 27 · Drop → Drop#1 FallingObjectHazard x=4123.41 动作=Timing 执行窗口=4117.01..4133.24 预警起点=4102.15 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 27 · Drop → Drop#2 FallingObjectHazard x=4175.18 动作=Timing 执行窗口=4168.78..4185.01 预警起点=4153.92 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 28 · Crane → Low#1 CraneHazard x=4229.35 动作=Timing 执行窗口=4222.95..4239.18 预警起点=4210.14 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 28 · Crane → Low#2 SkateboardHazard x=4264.16 动作=Jump 执行窗口=4257.77..4273.99 预警起点=4244.08 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 29 · Cable → High#1 ElectricArcHazard x=4354.50 动作=Jump 执行窗口=4348.10..4364.04 预警起点=4339.55 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- …另有 86 条，见 Console 摘要
+| 19_SKYLINERELAY | 38 | 54 | 4 | 63 | 0 |
+
+### 19_SKYLINERELAY 明细
+- 低空通道 Low clearance duct x=1019.68..1031.46 长=11.78 安全高度=1.45
+- 低空通道 Low clearance duct x=1214.61..1218.05 长=3.44 安全高度=1.45
+- 低空通道 Low clearance duct x=2490.13..2493.91 长=3.78 安全高度=1.45
+- 低空通道 Low clearance duct x=3010.42..3013.42 长=3.00 安全高度=1.45
+- 攻击 Wave 01 · Steam#1 SteamHazard x=109.24 动作=Timing 执行窗口=102.84..119.07 预警起点=94.28 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 02 · Cable#1 ElectricArcHazard x=290.13 动作=Crouch 执行窗口=283.73..299.67 预警起点=275.18 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 03 · Steam#1 SteamHazard x=755.88 动作=Timing 执行窗口=749.48..765.71 预警起点=740.92 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · Cable#1 ElectricArcHazard x=848.17 动作=Crouch 执行窗口=841.78..857.71 预警起点=833.22 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 05 · Drop#1 FallingObjectHazard x=984.78 动作=Timing 执行窗口=978.39..994.61 预警起点=963.53 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · Steam#1 SteamHazard x=1052.17 动作=Timing 执行窗口=1045.77..1062.00 预警起点=1037.21 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 07 · Steam#1 SteamHazard x=1199.84 动作=Timing 执行窗口=1193.44..1209.67 预警起点=1184.89 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 08 · Cable#1 ElectricArcHazard x=1289.36 动作=Crouch 执行窗口=1282.96..1298.90 预警起点=1274.41 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 09 · Crane → Drop#1 CraneHazard x=1433.04 动作=Timing 执行窗口=1426.64..1442.87 预警起点=1413.84 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 09 · Crane → Drop#2 FallingObjectHazard x=1477.00 动作=Timing 执行窗口=1470.60..1486.83 预警起点=1455.74 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 10 · High#1 SkateboardHazard x=1522.00 动作=Crouch 执行窗口=1515.60..1531.83 预警起点=1501.91 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 11 · Cable#1 ElectricArcHazard x=1675.03 动作=Jump 执行窗口=1668.64..1684.57 预警起点=1660.08 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 12 · Steam#1 SteamHazard x=2016.90 动作=Timing 执行窗口=2010.50..2026.73 预警起点=2001.94 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 13 · Cable#1 ElectricArcHazard x=2339.23 动作=Jump 执行窗口=2332.84..2348.77 预警起点=2324.28 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 14 · Drop#1 FallingObjectHazard x=2467.87 动作=Timing 执行窗口=2461.47..2477.70 预警起点=2446.61 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 15 · High#1 SkateboardHazard x=2558.98 动作=Crouch 执行窗口=2552.58..2568.81 预警起点=2538.90 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 16 · Cable#1 ElectricArcHazard x=2634.24 动作=Crouch 执行窗口=2627.84..2643.78 预警起点=2619.29 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 17 · Cable#1 ElectricArcHazard x=3041.91 动作=Jump 执行窗口=3035.51..3051.45 预警起点=3026.96 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 18 · Steam#1 SteamHazard x=3083.22 动作=Timing 执行窗口=3076.82..3093.05 预警起点=3068.27 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 19 · Steam#1 SteamHazard x=3212.55 动作=Timing 执行窗口=3206.15..3222.38 预警起点=3197.60 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 20 · Cable#1 ElectricArcHazard x=3296.20 动作=Crouch 执行窗口=3289.80..3305.74 预警起点=3281.25 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 21 · High#1 SkateboardHazard x=3513.75 动作=Crouch 执行窗口=3507.36..3523.58 预警起点=3493.67 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 22 · Cable#1 ElectricArcHazard x=3675.20 动作=Crouch 执行窗口=3668.81..3684.74 预警起点=3660.25 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 23 · Steam#1 SteamHazard x=3745.99 动作=Timing 执行窗口=3739.60..3755.82 预警起点=3731.04 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 24 · Crane → High#1 CraneHazard x=3879.92 动作=Timing 执行窗口=3873.52..3889.75 预警起点=3860.71 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 24 · Crane → High#2 SkateboardHazard x=3916.51 动作=Crouch 执行窗口=3910.11..3926.34 预警起点=3896.43 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 25 · Drop → High → Low#1 FallingObjectHazard x=3961.48 动作=Timing 执行窗口=3955.08..3971.31 预警起点=3940.22 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 25 · Drop → High → Low#2 SkateboardHazard x=4000.75 动作=Crouch 执行窗口=3994.35..4010.58 预警起点=3980.67 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 25 · Drop → High → Low#3 SkateboardHazard x=4048.42 动作=Jump 执行窗口=4042.02..4058.25 预警起点=4028.34 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 26 · Steam → Drop#1 SteamHazard x=4092.09 动作=Timing 执行窗口=4085.69..4101.92 预警起点=4077.14 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 26 · Steam → Drop#2 FallingObjectHazard x=4140.16 动作=Timing 执行窗口=4133.77..4149.99 预警起点=4118.91 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 27 · Low → High#1 SkateboardHazard x=4194.78 动作=Jump 执行窗口=4188.39..4204.61 预警起点=4174.70 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 27 · Low → High#2 SkateboardHazard x=4231.10 动作=Crouch 执行窗口=4224.71..4240.94 预警起点=4211.02 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 28 · Cable#1 ElectricArcHazard x=4321.85 动作=Crouch 执行窗口=4315.45..4331.38 预警起点=4306.89 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 29 · Crane → Drop#1 CraneHazard x=4421.09 动作=Timing 执行窗口=4414.69..4430.92 预警起点=4401.88 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 29 · Crane → Drop#2 FallingObjectHazard x=4461.26 动作=Timing 执行窗口=4454.86..4471.09 预警起点=4440.00 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- …另有 83 条，见 Console 摘要
+| 20_MIDNIGHTRUN | 37 | 56 | 4 | 66 | 0 |
+
+### 20_MIDNIGHTRUN 明细
+- 低空通道 Low clearance duct x=850.67..854.84 长=4.17 安全高度=1.45
+- 低空通道 Low clearance duct x=1043.90..1047.60 长=3.70 安全高度=1.45
+- 低空通道 Low clearance duct x=2515.12..2520.07 长=4.95 安全高度=1.45
+- 低空通道 Low clearance duct x=2757.11..2760.11 长=3.00 安全高度=1.45
+- 攻击 Wave 01 · Low#1 SkateboardHazard x=74.69 动作=Jump 执行窗口=68.29..84.52 预警起点=54.60 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 02 · Drop#1 FallingObjectHazard x=263.14 动作=Timing 执行窗口=256.74..272.97 预警起点=241.88 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 03 · Steam#1 SteamHazard x=441.49 动作=Timing 执行窗口=435.09..451.32 预警起点=426.54 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 04 · Steam#1 SteamHazard x=499.59 动作=Timing 执行窗口=493.19..509.42 预警起点=484.64 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 05 · Cable#1 ElectricArcHazard x=720.39 动作=Jump 执行窗口=713.99..729.93 预警起点=705.44 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 06 · Steam → Drop → High#1 SteamHazard x=830.37 动作=Timing 执行窗口=823.97..840.20 预警起点=815.42 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 06 · Steam → Drop → High#2 FallingObjectHazard x=881.18 动作=Timing 执行窗口=874.78..891.01 预警起点=859.92 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 06 · Steam → Drop → High#3 SkateboardHazard x=920.84 动作=Crouch 执行窗口=914.44..930.67 预警起点=900.76 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 07 · Drop#1 FallingObjectHazard x=1025.97 动作=Timing 执行窗口=1019.57..1035.80 预警起点=1004.71 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 08 · Drop#1 FallingObjectHazard x=1119.30 动作=Timing 执行窗口=1112.90..1129.13 预警起点=1098.04 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 09 · Cable#1 ElectricArcHazard x=1430.99 动作=Jump 执行窗口=1424.59..1440.53 预警起点=1416.04 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 10 · Steam → Drop#1 SteamHazard x=1514.08 动作=Timing 执行窗口=1507.68..1523.91 预警起点=1499.12 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 10 · Steam → Drop#2 FallingObjectHazard x=1561.59 动作=Timing 执行窗口=1555.19..1571.42 预警起点=1540.33 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 11 · High#1 SkateboardHazard x=1667.46 动作=Crouch 执行窗口=1661.07..1677.29 预警起点=1647.38 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 12 · Cable#1 ElectricArcHazard x=1867.97 动作=Crouch 执行窗口=1861.57..1877.51 预警起点=1853.02 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 13 · Steam#1 SteamHazard x=1984.15 动作=Timing 执行窗口=1977.75..1993.98 预警起点=1969.20 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 14 · Crane#1 CraneHazard x=2056.55 动作=Timing 执行窗口=2050.15..2066.38 预警起点=2037.34 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 15 · Cable#1 ElectricArcHazard x=2149.79 动作=Jump 执行窗口=2143.39..2159.33 预警起点=2134.84 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 16 · Steam#1 SteamHazard x=2478.02 动作=Timing 执行窗口=2471.62..2487.85 预警起点=2463.07 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 17 · Cable#1 ElectricArcHazard x=2551.67 动作=Jump 执行窗口=2545.27..2561.21 预警起点=2536.72 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 18 · Drop#1 FallingObjectHazard x=2791.10 动作=Timing 执行窗口=2784.70..2800.93 预警起点=2769.84 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 19 · Drop#1 FallingObjectHazard x=2856.02 动作=Timing 执行窗口=2849.62..2865.85 预警起点=2834.76 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 20 · Steam → Drop#1 SteamHazard x=3058.04 动作=Timing 执行窗口=3051.65..3067.87 预警起点=3043.09 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 20 · Steam → Drop#2 FallingObjectHazard x=3100.54 动作=Timing 执行窗口=3094.15..3110.37 预警起点=3079.29 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 21 · Cable#1 ElectricArcHazard x=3217.90 动作=Jump 执行窗口=3211.51..3227.44 预警起点=3202.95 预警=1.02s 持续=0.48s lead=0.00 startsHigh=False low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 22 · Cable#1 ElectricArcHazard x=3278.36 动作=Crouch 执行窗口=3271.97..3287.90 预警起点=3263.41 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 23 · Steam#1 SteamHazard x=3766.12 动作=Timing 执行窗口=3759.72..3775.95 预警起点=3751.17 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 24 · Drop#1 FallingObjectHazard x=3869.30 动作=Timing 执行窗口=3862.91..3879.13 预警起点=3848.05 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 25 · Crane#1 CraneHazard x=3951.18 动作=Timing 执行窗口=3944.78..3961.01 预警起点=3931.97 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 26 · Cable → Low#1 ElectricArcHazard x=4069.98 动作=Crouch 执行窗口=4063.59..4079.52 预警起点=4055.03 预警=1.02s 持续=0.48s lead=0.00 startsHigh=True low=0.58 high=1.85 damageCore=(8.24, 0.41)
+- 攻击 Wave 26 · Cable → Low#2 SkateboardHazard x=4107.04 动作=Jump 执行窗口=4100.64..4116.87 预警起点=4086.95 预警=1.02s 持续=0.78s lead=0.35 startsHigh=False
+- 攻击 Wave 27 · Steam → Drop → High#1 SteamHazard x=4189.09 动作=Timing 执行窗口=4182.69..4198.92 预警起点=4174.14 预警=1.02s 持续=0.76s lead=0.00 竖向蒸汽
+- 攻击 Wave 27 · Steam → Drop → High#2 FallingObjectHazard x=4225.50 动作=Timing 执行窗口=4219.10..4235.33 预警起点=4204.24 预警=1.02s 持续=0.82s lead=0.43 落地坠物
+- 攻击 Wave 27 · Steam → Drop → High#3 SkateboardHazard x=4269.30 动作=Crouch 执行窗口=4262.90..4279.13 预警起点=4249.22 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- 攻击 Wave 28 · Crane → High#1 CraneHazard x=4315.50 动作=Timing 执行窗口=4309.10..4325.33 预警起点=4296.30 预警=1.02s 持续=0.92s lead=0.29 横扫吊载
+- 攻击 Wave 28 · Crane → High#2 SkateboardHazard x=4363.11 动作=Crouch 执行窗口=4356.71..4372.94 预警起点=4343.02 预警=1.02s 持续=0.78s lead=0.35 startsHigh=True
+- …另有 88 条，见 Console 摘要
+
+## 疑似无解 / 需复核组合（0 条）
+
+- 静态检查未发现互斥动作重叠。仍需 Play Mode 复核。

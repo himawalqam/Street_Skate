@@ -195,8 +195,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 87b4fb54b4985e1439ef1a92efbb5baa, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   fill: {fileID: 2596595452196865316}
   borders:
   - {fileID: 3196333982454736535}
@@ -223,15 +223,15 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: 14925cf0c95e92f478a2f547d8f22edd, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   warningTime: 1.2
   activeTime: 0.72
   cooldownTime: 0.4
   repeatable: 1
+  edgeForgiveness: 0.06
   projectilePrefab: {fileID: 2450886547224849153, guid: 3574e3856cc3fd44cba2ffd99e1fb55d, type: 3}
   motionMaterial: {fileID: 2100000, guid: fc3278d03e2b82a4dabefbe03f81283c, type: 2}
-  impactMaterial: {fileID: 2100000, guid: 042e474622d6a5f42a8f56674ad37c9d, type: 2}
   speed: 13
   rotationSpeed: 0
   prop: 0
@@ -243,6 +243,7 @@ MonoBehaviour:
   dropHeight: 5.8
   objectSize: {x: 1.15, y: 1}
   acceleration: 14
+  impactMaterial: {fileID: 2100000, guid: 042e474622d6a5f42a8f56674ad37c9d, type: 2}
 --- !u!1 &564912110967204354
 GameObject:
   m_ObjectHideFlags: 0
@@ -443,8 +444,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.93, b: 0.91, a: 1}
   m_RaycastTarget: 0
@@ -518,8 +519,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.16, g: 0.035, b: 0.075, a: 1}
   m_RaycastTarget: 0
@@ -593,8 +594,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.93, b: 0.91, a: 1}
   m_RaycastTarget: 0
@@ -752,8 +753,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.2, b: 0.27, a: 1}
   m_RaycastTarget: 0
@@ -827,8 +828,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.93, b: 0.91, a: 1}
   m_RaycastTarget: 0
@@ -1199,8 +1200,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 0.16, g: 0.035, b: 0.075, a: 1}
   m_RaycastTarget: 0
@@ -1419,8 +1420,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.93, b: 0.91, a: 1}
   m_RaycastTarget: 0
@@ -1494,8 +1495,8 @@ MonoBehaviour:
   m_Enabled: 1
   m_EditorHideFlags: 0
   m_Script: {fileID: 11500000, guid: fe87c0e1cc204ed48ad3b37840f39efc, type: 3}
-  m_Name:
-  m_EditorClassIdentifier:
+  m_Name: 
+  m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
   m_Color: {r: 1, g: 0.93, b: 0.91, a: 1}
   m_RaycastTarget: 0

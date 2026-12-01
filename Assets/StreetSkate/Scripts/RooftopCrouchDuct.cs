@@ -7,9 +7,17 @@ namespace StreetSkate
     {
         [SerializeField, Min(1f)] private float length = 8f;
         [SerializeField] private SpriteRenderer indicator;
+        [SerializeField, Min(0f), Tooltip("通道视觉下沿之外允许的额外余量，用于校准受击范围与画面")]
+        private float clearanceTolerance = 0.06f;
         private bool occupied;
         private bool clear;
         protected override SpriteRenderer EffectAnchor => indicator;
+
+#if UNITY_EDITOR
+        public float DebugSafeHeight => indicator != null
+            ? indicator.bounds.min.y - transform.position.y + clearanceTolerance : 0f;
+        public float DebugLength => length;
+#endif
 
         public override void ResetCycle()
         {
@@ -21,14 +29,18 @@ namespace StreetSkate
         {
             Vector2 position = Rider.TrackPosition;
             float distance = position.x - transform.position.x;
-            if (distance < 0f || distance > length || !Rider.IntersectsOverhead(indicator.bounds))
+            if (distance < 0f || distance > length)
             {
                 occupied = clear = false;
                 indicator.color = Color.white;
                 return;
             }
 
-            bool crouched = Rider.IsOnDeck && Rider.IsCharging && position.y < indicator.bounds.min.y;
+            // 统一低姿态（主动下蹲 / 蓄力 / 压低 / 释放缓冲）只是前提；
+            // 真正能否通过由 Hurtbox 与通道开口的几何关系决定，避免"布尔值即免伤"。
+            float ceiling = indicator.bounds.min.y + clearanceTolerance;
+            bool crouched = Rider.IsOnDeck && Rider.IsLowPose && position.y < ceiling &&
+                Rider.Hurtbox.yMax <= ceiling;
             occupied = true;
             clear = crouched;
             indicator.color = crouched ? new Color(0.73f, 1f, 0.87f) : new Color(1f, 0.54f, 0.36f);

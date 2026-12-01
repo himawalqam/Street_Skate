@@ -73,6 +73,20 @@ namespace StreetSkate
         [SerializeField, Min(0.1f)] private float reboundFullDrop = 4f;
         [SerializeField, Range(0f, 0.3f)] private float reboundMaxHeight = 0.16f;
 
+        [Header("Hurtbox (damage queries only - never touches physics colliders)")]
+        [SerializeField, Range(0.4f, 1f), Tooltip("站立受击高度基准，默认等于地面碰撞体高度")]
+        private float standingHurtHeight = 2.038f;
+        [SerializeField, Range(0.4f, 0.8f), Tooltip("主动下蹲 / 蓄力下蹲时的受击高度比例")]
+        private float crouchHurtHeightRatio = 0.6f;
+        [SerializeField, Range(0.4f, 0.9f)] private float chargeHurtHeightRatio = 0.6f;
+        [SerializeField, Range(0.4f, 0.9f)] private float tuckHurtHeightRatio = 0.72f;
+        [SerializeField, Range(0.4f, 1f)] private float airHurtHeightRatio = 0.9f;
+        [SerializeField, Range(0.4f, 1f)] private float grindHurtHeightRatio = 0.78f;
+        [SerializeField, Range(0.4f, 1f)] private float transitionHurtHeightRatio = 0.85f;
+        [SerializeField, Range(0.85f, 1f)] private float hurtboxWidthRatio = 0.96f;
+        [SerializeField, Range(0f, 0.25f), Tooltip("松开下蹲后仍保持低姿态的时间，处理输入/动画/物理更新的时间差")]
+        private float lowPoseReleaseGrace = 0.12f;
+
         [Header("Air gravity (multipliers)")]
         [SerializeField, Min(0f)] private float apexBand = 2f;
         [SerializeField, Min(0.1f)] private float apexGravity = 0.8f;
@@ -110,6 +124,9 @@ namespace StreetSkate
         private bool acceptingInput;
         private bool paused;
         private Pose currentPose;
+        private float lowPoseHold;
+
+        internal enum HurtPose { Standing, Crouch, Charge, Tuck, Air, Grind, Transition }
 
         internal event System.Action<Vector2> RouteSampled;
         internal event System.Action OllieLaunched;
@@ -177,15 +194,70 @@ namespace StreetSkate
             HitBarrier = true;
         }
 
+        /// <summary>
+        /// 统一的低姿态查询：主动下蹲、蓄力下蹲、高速压低与短暂释放缓冲都算合法低姿态。
+        /// 只用于决定受击范围与通道净空，绝不作为免伤开关。
+        /// </summary>
+        internal bool LowPoseInput => crouching || IsCharging || speedTuck || currentPose == Pose.Crouch;
+        internal bool IsLowPose => LowPoseInput || lowPoseHold > 0f;
+
+        internal HurtPose CurrentHurtPose
+        {
+            get
+            {
+                if (jump.IsAirborne) return HurtPose.Air;
+                if (IsGrinding) return HurtPose.Grind;
+                if (IsCharging) return HurtPose.Charge;
+                if (crouching || lowPoseHold > 0f) return HurtPose.Crouch;
+                if (speedTuck) return HurtPose.Tuck;
+                if (currentPose == Pose.Land || currentPose == Pose.Fall || !IsOnDeck) return HurtPose.Transition;
+                return HurtPose.Standing;
+            }
+        }
+
+        internal float HurtboxHeightScale => CurrentHurtPose switch
+        {
+            HurtPose.Crouch => crouchHurtHeightRatio,
+            HurtPose.Charge => chargeHurtHeightRatio,
+            HurtPose.Tuck => tuckHurtHeightRatio,
+            HurtPose.Air => airHurtHeightRatio,
+            HurtPose.Grind => grindHurtHeightRatio,
+            HurtPose.Transition => transitionHurtHeightRatio,
+            _ => 1f
+        };
+
+        /// <summary>
+        /// 机关伤害专用的世界 AABB。以脚底（旋转后的最低点）为锚点向上生长，
+        /// 下蹲时不会被"从身体中心等比缩放"抬离地面；不读写任何物理碰撞体。
+        /// </summary>
+        internal Rect Hurtbox
+        {
+            get
+            {
+                Vector2 center = body.GetRelativePoint(footprint.offset);
+                Vector2 x = body.GetRelativeVector(Vector2.right * (footprint.size.x * 0.5f));
+                Vector2 y = body.GetRelativeVector(Vector2.up * (footprint.size.y * 0.5f));
+                Vector2 extent = new Vector2(Mathf.Abs(x.x) + Mathf.Abs(y.x), Mathf.Abs(x.y) + Mathf.Abs(y.y));
+                float bottom = center.y - extent.y;
+                float width = extent.x * 2f * hurtboxWidthRatio;
+                float height = standingHurtHeight * HurtboxHeightScale;
+                return Rect.MinMaxRect(center.x - width * 0.5f, bottom,
+                    center.x + width * 0.5f, bottom + height);
+            }
+        }
+
         internal bool IntersectsOverhead(Bounds obstacle)
         {
-            // The standing collider is disabled while rolling on the track hull.
-            Vector2 center = body.GetRelativePoint(footprint.offset);
-            Vector2 halfSize = footprint.size * 0.5f;
-            float verticalExtent = Mathf.Abs(body.GetRelativeVector(Vector2.right * halfSize.x).y) +
-                Mathf.Abs(body.GetRelativeVector(Vector2.up * halfSize.y).y);
-            return center.y + verticalExtent > obstacle.min.y && center.y - verticalExtent < obstacle.max.y;
+            Rect box = Hurtbox;
+            return box.yMax > obstacle.min.y && box.yMin < obstacle.max.y;
         }
+
+#if UNITY_EDITOR
+        public Rect DebugHurtbox => Hurtbox;
+        public bool DebugLowPose => IsLowPose;
+        public string DebugHurtPose => CurrentHurtPose.ToString();
+#endif
+
         public bool WantsToRide => ReadDirection() != 0 || trackControls && ReadNoseLift() ||
             IsCharging || jump.HasBufferedJump || Input.GetKey(KeyCode.Space);
 
@@ -340,6 +412,9 @@ namespace StreetSkate
             if (TutorialInputPaused) return;
 
             ReadControls();
+            // 松开下蹲后短暂保持低姿态，覆盖输入采样 / 动画过渡 / FixedUpdate 之间的时间差。
+            // 按住时立即生效（零延迟）；松开后最多保持 lowPoseReleaseGrace 秒，不构成免伤。
+            lowPoseHold = LowPoseInput ? lowPoseReleaseGrace : Mathf.Max(0f, lowPoseHold - Time.deltaTime);
         }
 
         internal void ReadControls(bool freshJumpPress = false)
@@ -417,6 +492,7 @@ namespace StreetSkate
             braking = false;
             crouching = false;
             speedTuck = false;
+            lowPoseHold = 0f;
             ResetManual();
             CancelStreetLineInput();
             jump.ClearInput();

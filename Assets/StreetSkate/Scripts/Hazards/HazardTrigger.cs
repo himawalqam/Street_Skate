@@ -31,6 +31,7 @@ namespace StreetSkate
         [SerializeField] private bool useRouteWindows;
 
         private Rigidbody2D riderBody;
+        private RooftopSkater skater;
         private BoxCollider2D riderShape;
         private BoxCollider2D zone;
         private Coroutine sequence;
@@ -46,23 +47,24 @@ namespace StreetSkate
         internal bool UsesRouteWindows => useRouteWindows;
         internal float ArmX => transform.position.x;
 
-        // Use the existing standing footprint even when the controller switches its support
-        // collider for ground contact. Transform it with the rigidbody's current pose.
-        internal Rect RiderBounds
+        // Damage queries go through the skater's pose-aware hurtbox. The physical BoxCollider2D
+        // is only used as a fallback before Bind() has run; it is never modified by this class.
+        internal Rect RiderBounds => skater != null ? skater.Hurtbox : LegacyStandingBounds();
+
+        private Rect LegacyStandingBounds()
         {
-            get
-            {
-                Vector2 center = riderBody.GetRelativePoint(riderShape.offset);
-                Vector2 x = riderBody.GetRelativeVector(Vector2.right * (riderShape.size.x * 0.5f));
-                Vector2 y = riderBody.GetRelativeVector(Vector2.up * (riderShape.size.y * 0.5f));
-                Vector2 extent = new Vector2(Mathf.Abs(x.x) + Mathf.Abs(y.x), Mathf.Abs(x.y) + Mathf.Abs(y.y));
-                return Rect.MinMaxRect(center.x - extent.x, center.y - extent.y, center.x + extent.x, center.y + extent.y);
-            }
+            if (riderBody == null || riderShape == null) return default;
+            Vector2 center = riderBody.GetRelativePoint(riderShape.offset);
+            Vector2 x = riderBody.GetRelativeVector(Vector2.right * (riderShape.size.x * 0.5f));
+            Vector2 y = riderBody.GetRelativeVector(Vector2.up * (riderShape.size.y * 0.5f));
+            Vector2 extent = new Vector2(Mathf.Abs(x.x) + Mathf.Abs(y.x), Mathf.Abs(x.y) + Mathf.Abs(y.y));
+            return Rect.MinMaxRect(center.x - extent.x, center.y - extent.y, center.x + extent.x, center.y + extent.y);
         }
 
         internal void Bind(RooftopRun run, RooftopSkater rider)
         {
             Run = run;
+            skater = rider;
             riderBody = rider.GetComponent<Rigidbody2D>();
             riderShape = rider.GetComponent<BoxCollider2D>();
             zone = GetComponent<BoxCollider2D>();

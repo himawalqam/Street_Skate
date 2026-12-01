@@ -21,7 +21,8 @@ namespace StreetSkate
         protected override string HitLabel => "被高空坠物击中";
         protected override Vector2 LaunchPoint => hasRoute ? launch : TargetPoint + Vector2.up * dropHeight;
         protected override Vector2 TargetPoint => hasRoute ? target : Origin + Vector2.up * (VisualSize.y * 0.5f);
-        protected override Vector2 HitSize => VisualSize * 0.94f;
+        // 伤害只覆盖坠落物主体；灰尘、拖尾、阴影、落地粒子均不参与判定。
+        protected override Vector2 HitSize => VisualSize * 0.82f;
         protected override Vector2 VisualSize => objectSize * AttackScale;
         protected override Sprite ProjectileSprite => props != null && (int)prop < props.Length ? props[(int)prop] : null;
         protected override Color TrailTint => new Color(0.93f, 0.82f, 0.65f, 0.72f);

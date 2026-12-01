@@ -12,6 +12,8 @@ namespace StreetSkate
         [SerializeField] private ParticleSystem plume;
 
         private float Width => width * AttackScale;
+        // 可见核心区域保持放大，实际伤害宽度取其 70%。
+        private float HitWidth => Width * 0.70f;
         private float Height => height * AttackScale;
         private float JetSpeed => jetSpeed * AttackScale;
         protected override string HitLabel => "被高压蒸汽喷中";
@@ -60,18 +62,30 @@ namespace StreetSkate
             plume.Play();
         }
 
+#if UNITY_EDITOR
+        public override Rect DebugDamageArea
+        {
+            get
+            {
+                float reached = Mathf.Min(Height, JetSpeed * ActiveTime);
+                return new Rect(Origin - Vector2.right * (HitWidth * 0.5f), new Vector2(HitWidth, reached));
+            }
+        }
+#endif
+
         protected override void TickAttack(float elapsed)
         {
             float reached = Mathf.Min(Height, JetSpeed * elapsed);
             if (reached <= 0f) return;
 
+            // 视觉/发光仍用完整 Width；伤害高度严格跟随当前喷射高度 reached。
             Rect area = new Rect(Origin - Vector2.right * (Width * 0.5f), new Vector2(Width, reached));
             hitZone.transform.position = area.center;
-            hitZone.size = area.size;
+            hitZone.size = new Vector2(HitWidth, reached);
             hitZone.enabled = true;
             Vector2 previous = Origin + Vector2.up * (previousHeight * 0.5f);
-            CheckExpandingHit(previous, area.center, new Vector2(Width * 0.85f, previousHeight),
-                new Vector2(Width * 0.85f, reached));
+            CheckExpandingHit(previous, area.center, new Vector2(HitWidth, previousHeight),
+                new Vector2(HitWidth, reached));
             HazardWarning.SetSpriteRect(core, area);
             core.color = new Color(1f, 1f, 1f, 0.74f + Mathf.Sin(elapsed * 29f) * 0.15f);
             core.enabled = true;
