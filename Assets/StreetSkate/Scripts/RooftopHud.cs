@@ -305,7 +305,8 @@ namespace StreetSkate
             if (speedLabel.color != speedColor) speedLabel.color = speedColor;
 
             SetRouteProgress(progress);
-            string status = actionStatus ?? (grinding ? "滑杆中" : string.Empty);
+            string idleStatus = campaign != null ? BasicControlsGuide : string.Empty;
+            string status = actionStatus ?? (grinding ? "滑杆中" : idleStatus);
             if (statusLabel.text != status) statusLabel.text = status;
             GameObject statusPanel = statusLabel.transform.parent.gameObject;
             bool showStatus = status.Length > 0;
@@ -407,7 +408,12 @@ namespace StreetSkate
                 resultDetail.text += $"\n<size=16>花式   /   {TrickSummary}</size>";
             }
             if (!string.IsNullOrEmpty(challenge)) resultDetail.text += $"\n<size=16>{challenge}</size>";
-            SetRetryLabel(checkpoint && !finished ? "看广告 · 检查点继续" : campaign == null ? "回车重试" : "再试一次");
+#if UNITY_ANDROID && !UNITY_EDITOR
+            const string checkpointRetryLabel = "检查点继续";
+#else
+            const string checkpointRetryLabel = "看广告 · 检查点继续";
+#endif
+            SetRetryLabel(checkpoint && !finished ? checkpointRetryLabel : campaign == null ? "回车重试" : "再试一次");
             if (retryButton != null) retryButton.gameObject.SetActive(!finished);
             if (nextButton != null) nextButton.gameObject.SetActive(finished && campaign != null && stageIndex + 1 < campaign.Count);
             if (touchControls != null) touchControls.SetActive(false);

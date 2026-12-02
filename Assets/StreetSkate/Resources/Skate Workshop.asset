@@ -1,0 +1,210 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5bb08892ed4d8ec47bd44777def234c3, type: 3}
+  m_Name: Skate Workshop
+  m_EditorClassIdentifier: 
+  riders:
+  - id: rider-classic
+    title: "\u7ECF\u5178\u6ED1\u624B"
+    description: "\u719F\u6089\u7684\u8857\u5934\u6ED1\u624B\uFF0C\u6240\u6709\u52A8\u4F5C\u91C7\u7528\u539F\u6709\u624B\u611F\u3002"
+    unlockedByDefault: 1
+    effect: 0
+    multiplier: 1
+    appearance: []
+  - id: rider-shadow
+    title: "\u75BE\u5F71"
+    description: "\u6DF1\u8272\u8FDE\u5E3D\u886B\u642D\u914D\u4EAE\u7EFF\u9970\u8FB9\uFF0C\u4F4E\u901F\u817E\u7A7A\u540E\u66F4\u5BB9\u6613\u8C03\u6574\u6C34\u5E73\u901F\u5EA6\u3002"
+    unlockedByDefault: 0
+    effect: 6
+    multiplier: 1.15
+    appearance:
+    - original: {fileID: -819384467606400931, guid: 8bdc11af475966d49857d6d75868e58b, type: 2}
+      replacement: {fileID: 8185814540390187695, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -6292928228131545438, guid: a5712532d3ed477428965007d80d7437, type: 2}
+      replacement: {fileID: 1549634513160070470, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: rider-knees
+    title: "\u94C1\u819D"
+    description: "\u4E13\u4E1A\u62A4\u5177\u548C\u539A\u5E95\u8FD0\u52A8\u978B\uFF0C\u9AD8\u5904\u843D\u5730\u540E\u7684\u4E8C\u6B21\u5F39\u8DF3\u66F4\u4F4E\u3002"
+    unlockedByDefault: 0
+    effect: 7
+    multiplier: 0.7
+    appearance:
+    - original: {fileID: -819384467606400931, guid: 8bdc11af475966d49857d6d75868e58b, type: 2}
+      replacement: {fileID: -7083104601334455367, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -6292928228131545438, guid: a5712532d3ed477428965007d80d7437, type: 2}
+      replacement: {fileID: 4286546063752502095, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: 8084377981152811052, guid: 1d73b9c486902f14eae9fb22b535063e, type: 2}
+      replacement: {fileID: -94644924706624835, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -4839530542913076214, guid: 3409027c1240ce94eb8bffacbb210fdf, type: 2}
+      replacement: {fileID: -7936496343683661915, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: 3086812736052183124, guid: 5722ac8c78b63834583f7d40810d60af, type: 2}
+      replacement: {fileID: -5315912256797281350, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: rider-step
+    title: "\u5E7B\u6B65"
+    description: "\u8033\u673A\u4E0E\u5BBD\u677E\u8857\u670D\uFF0C\u7ED3\u675F\u4E0B\u8E72\u6216\u9AD8\u901F\u4F0F\u8EAB\u65F6\u7A0D\u665A\u8D77\u8EAB\u3002"
+    unlockedByDefault: 0
+    effect: 8
+    multiplier: 1.2
+    appearance:
+    - original: {fileID: -819384467606400931, guid: 8bdc11af475966d49857d6d75868e58b, type: 2}
+      replacement: {fileID: -3744931398153834339, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -6292928228131545438, guid: a5712532d3ed477428965007d80d7437, type: 2}
+      replacement: {fileID: -3033055923912115123, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: 4316606002125533337, guid: 354eaffa9312d02439ca363545166ffe, type: 2}
+      replacement: {fileID: -4562725576837189158, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: rider-hook
+    title: "\u94A9\u624B"
+    description: "\u5DE5\u88C5\u53E3\u888B\u548C\u673A\u68B0\u624B\u5957\uFF0C\u6302\u7EBF\u65F6\u4E3B\u52A8\u63A8\u8E6C\u7684\u6446\u8361\u529B\u91CF\u66F4\u5F3A\u3002"
+    unlockedByDefault: 0
+    effect: 9
+    multiplier: 1.15
+    appearance:
+    - original: {fileID: -819384467606400931, guid: 8bdc11af475966d49857d6d75868e58b, type: 2}
+      replacement: {fileID: -6407825087650203870, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -6292928228131545438, guid: a5712532d3ed477428965007d80d7437, type: 2}
+      replacement: {fileID: 7899345501951668172, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: 4316606002125533337, guid: 354eaffa9312d02439ca363545166ffe, type: 2}
+      replacement: {fileID: -6290715527827201490, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -4839530542913076214, guid: 3409027c1240ce94eb8bffacbb210fdf, type: 2}
+      replacement: {fileID: 5557303484336200135, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: rider-wind
+    title: "\u9006\u98CE"
+    description: "\u68D2\u7403\u5E3D\u914D\u649E\u8272\u8FD0\u52A8\u670D\uFF0C\u4E0B\u843D\u65F6\u53EF\u63D0\u524D\u8F93\u5165\u4E0B\u4E00\u6B21\u77ED\u8DF3\u3002"
+    unlockedByDefault: 0
+    effect: 10
+    multiplier: 1.25
+    appearance:
+    - original: {fileID: -819384467606400931, guid: 8bdc11af475966d49857d6d75868e58b, type: 2}
+      replacement: {fileID: -3720768364747104536, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: -6292928228131545438, guid: a5712532d3ed477428965007d80d7437, type: 2}
+      replacement: {fileID: 435295845587383974, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+    - original: {fileID: 3866935571013092345, guid: 2cfd32589112cee45b8c5cf7966b3422, type: 2}
+      replacement: {fileID: -9039449539416532814, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  decks:
+  - id: deck-classic
+    title: "\u7ECF\u5178\u6ED1\u677F"
+    description: "\u539F\u6709\u677F\u9762\u3001\u8F6E\u7EC4\u4E0E\u7269\u7406\u53C2\u6570\u3002"
+    unlockedByDefault: 1
+    effect: 0
+    multiplier: 1
+    appearance: []
+  - id: deck-gale
+    title: "\u75BE\u98CE"
+    description: "\u9752\u8272\u901F\u5EA6\u7EBF\u4E0E\u95EA\u7535\u677F\u9762\uFF0C\u63A8\u8E6C\u65F6\u53EF\u8FBE\u5230\u66F4\u9AD8\u7684\u5DE1\u822A\u901F\u5EA6\u3002"
+    unlockedByDefault: 0
+    effect: 1
+    multiplier: 1.15
+    appearance:
+    - original: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+      replacement: {fileID: -343236556646350408, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: deck-sky
+    title: "\u7834\u7A7A"
+    description: "\u98DE\u7FFC\u4E0E\u706B\u7130\u677F\u9762\uFF0C\u63D0\u4F9B\u66F4\u5F3A\u7684\u4E3B\u52A8\u8D77\u8DF3\u529B\u5EA6\u3002"
+    unlockedByDefault: 0
+    effect: 2
+    multiplier: 1.15
+    appearance:
+    - original: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+      replacement: {fileID: 5752306751872945187, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: deck-magnetic
+    title: "\u78C1\u8F68"
+    description: "\u5DE5\u4E1A\u78C1\u8F68\u677F\u9762\uFF0C\u5DF2\u5904\u4E8E\u78E8\u884C\u65F6\u66F4\u80FD\u5BB9\u5FCD\u63A5\u89E6\u77ED\u6682\u4E2D\u65AD\u3002"
+    unlockedByDefault: 0
+    effect: 3
+    multiplier: 1.2
+    appearance:
+    - original: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+      replacement: {fileID: 3197716719925797083, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: deck-feather
+    title: "\u8F7B\u7FBD"
+    description: "\u4EAE\u7D2B\u7FBD\u7FFC\u677F\u9762\uFF0C\u63A8\u8E6C\u65F6\u66F4\u5FEB\u63D0\u901F\u3002"
+    unlockedByDefault: 0
+    effect: 4
+    multiplier: 1.2
+    appearance:
+    - original: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+      replacement: {fileID: 8920840174910721680, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  - id: deck-hammer
+    title: "\u91CD\u9524"
+    description: "\u9EC4\u9ED1\u8B66\u6212\u6761\u7EB9\u4E0E\u91D1\u5C5E\u5FBD\u8BB0\uFF0C\u6ED1\u884C\u65F6\u66F4\u5BB9\u6613\u4FDD\u4F4F\u901F\u5EA6\u3002"
+    unlockedByDefault: 0
+    effect: 5
+    multiplier: 0.8
+    appearance:
+    - original: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+      replacement: {fileID: 4593902499106514923, guid: ec322649462fcf541b46f626bd2b3394, type: 3}
+  preview:
+  - sprite: {fileID: 6034956955754568880, guid: 3f6318b73734cc944b081bb42da3fe86, type: 2}
+    position: {x: 0, y: 0}
+    scale: {x: 1, y: 1}
+    angle: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: 3866935571013092345, guid: 2cfd32589112cee45b8c5cf7966b3422, type: 2}
+    position: {x: 0.08858466, y: 1.3196251}
+    scale: {x: 0.99999994, y: 0.99999994}
+    angle: 7.999999
+    color: {r: 0.6901961, g: 0.7372549, b: 0.7490196, a: 1}
+  - sprite: {fileID: -4839530542913076214, guid: 3409027c1240ce94eb8bffacbb210fdf, type: 2}
+    position: {x: 0.1233778, y: 1.0720581}
+    scale: {x: 1, y: 1}
+    angle: 30.000002
+    color: {r: 0.6901961, g: 0.7372549, b: 0.7490196, a: 1}
+  - sprite: {fileID: 4316606002125533337, guid: 354eaffa9312d02439ca363545166ffe, type: 2}
+    position: {x: -0.049999952, y: 1.01}
+    scale: {x: 1, y: 1}
+    angle: 11.810483
+    color: {r: 0.6901961, g: 0.7372549, b: 0.7490196, a: 1}
+  - sprite: {fileID: 8084377981152811052, guid: 1d73b9c486902f14eae9fb22b535063e, type: 2}
+    position: {x: 0.042103767, y: 0.5695266}
+    scale: {x: 1, y: 1}
+    angle: 319.00027
+    color: {r: 0.6901961, g: 0.7372549, b: 0.7490196, a: 1}
+  - sprite: {fileID: 3086812736052183124, guid: 5722ac8c78b63834583f7d40810d60af, type: 2}
+    position: {x: -0.24000001, y: 0.24500006}
+    scale: {x: 1, y: 1}
+    angle: 0
+    color: {r: 0.6901961, g: 0.7372549, b: 0.7490196, a: 1}
+  - sprite: {fileID: 4316606002125533337, guid: 354eaffa9312d02439ca363545166ffe, type: 2}
+    position: {x: 0.059999943, y: 0.99}
+    scale: {x: 1, y: 1}
+    angle: 42.70009
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: 8084377981152811052, guid: 1d73b9c486902f14eae9fb22b535063e, type: 2}
+    position: {x: 0.3651724, y: 0.659289}
+    scale: {x: 0.99999994, y: 0.99999994}
+    angle: 344.46408
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: 3086812736052183124, guid: 5722ac8c78b63834583f7d40810d60af, type: 2}
+    position: {x: 0.25, y: 0.24500006}
+    scale: {x: 1, y: 1}
+    angle: 0
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: -6292928228131545438, guid: a5712532d3ed477428965007d80d7437, type: 2}
+    position: {x: 0, y: 0.99}
+    scale: {x: 0.99999994, y: 0.99999994}
+    angle: 350
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: -819384467606400931, guid: 8bdc11af475966d49857d6d75868e58b, type: 2}
+    position: {x: 0.09146261, y: 1.4511232}
+    scale: {x: 1, y: 1}
+    angle: 357.7
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: 3866935571013092345, guid: 2cfd32589112cee45b8c5cf7966b3422, type: 2}
+    position: {x: -0.03596735, y: 1.3618956}
+    scale: {x: 1, y: 1}
+    angle: 337
+    color: {r: 1, g: 1, b: 1, a: 1}
+  - sprite: {fileID: -4839530542913076214, guid: 3409027c1240ce94eb8bffacbb210fdf, type: 2}
+    position: {x: -0.1336503, y: 1.1317693}
+    scale: {x: 1, y: 1}
+    angle: 359
+    color: {r: 1, g: 1, b: 1, a: 1}

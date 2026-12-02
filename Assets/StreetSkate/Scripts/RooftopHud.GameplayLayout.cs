@@ -47,6 +47,7 @@ namespace StreetSkate
             if (safeFrame == null || holdButtons.Length != 3) return;
 
             ResolveHeaderModules();
+            ConfigureTutorialBar();
             controlLayout = new RooftopControlLayout(holdButtons, LayoutMeter);
             Canvas.ForceUpdateCanvases();
             RefreshGameplayLayout();
@@ -85,7 +86,7 @@ namespace StreetSkate
 
             gameplayFrameSize = size;
             float scale = ResolveHeaderScale(size.x);
-            ApplyHeaderModules(scale);
+            ApplyHeaderModules(scale, size.x);
 
             if (controlLayout == null) return;
 
@@ -106,7 +107,7 @@ namespace StreetSkate
             return Mathf.Max(HeaderMinScale, Mathf.Min(preferred, capacity));
         }
 
-        private void ApplyHeaderModules(float scale)
+        private void ApplyHeaderModules(float scale, float availableWidth)
         {
             // 要求：不允许对整个 Stretch 容器做倍率缩放。
             if (gameplayHeader != null) gameplayHeader.localScale = Vector3.one;
@@ -114,8 +115,12 @@ namespace StreetSkate
             float top = -HeaderRowTop * scale;
             PlaceHeader(levelsBlock, new Vector2(HeaderMargin * scale, top), scale);
             PlaceHeader(mastheadBlock, new Vector2(HeaderMastheadOffset * scale, top), scale);
-            PlaceHeader(statusBlock,
-                new Vector2(HeaderMastheadOffset * scale, -HeaderStatusTop * scale), scale);
+            if (statusBlock != null)
+            {
+                float width = Mathf.Clamp(availableWidth / scale - HeaderMargin * 2f, 0f, TutorialBarWidth);
+                statusBlock.sizeDelta = new Vector2(width, TutorialBarHeight);
+                PlaceHeader(statusBlock, new Vector2(HeaderMargin * scale, -HeaderStatusTop * scale), scale);
+            }
             // Route 居中、Scoreboard 贴右，锚点负责定位，只同步缩放与纵向偏移。
             PlaceHeader(routeBlock, new Vector2(0f, top), scale);
             PlaceHeader(scoreboardBlock, new Vector2(-HeaderMargin * scale, top), scale);

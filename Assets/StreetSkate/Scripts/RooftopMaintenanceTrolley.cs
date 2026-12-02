@@ -16,6 +16,8 @@ namespace StreetSkate
         private Vector2 dock;
         private float phase;
         private bool started;
+        internal Vector2 Dock => dock;
+        internal float PatrolDistance => travel;
         protected override SpriteRenderer EffectAnchor => vehicle;
 
         private void Awake()

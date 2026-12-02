@@ -76,6 +76,25 @@ namespace StreetSkate
             return board.y >= Mathf.Lerp(entry.y, exit.y, along) + 0.25f;
         }
 
+        internal string RouteGuide(Vector2 position)
+        {
+            Vector2 local = transform.InverseTransformPoint(position);
+            if (cleared || local.x < -14f || local.x > landing.x - 0.25f || Mathf.Abs(local.y) > 5f) return null;
+
+            if (stamped)
+            {
+                if (first == PanelCount) return null;
+                if (needsExitJump && local.x > exit.x - 3.8f) return "街贴滑道 · 板尾短跳，接上右侧屋顶";
+
+                return first > 0 ? "滑道正在卷起 · 保持加速" : "街贴滑道 · 落上粉色板面";
+            }
+
+            if (Rider.CanAirStamp && InStampWindow(position, Rider.HorizontalSpeed))
+                return "脚印亮起 · 再按一次跳跃，盖印铺路";
+
+            return local.x <= PastLip ? "街贴滑道 · 先短跳，脚印亮起后再按跳跃" : null;
+        }
+
         protected override void Step(float step)
         {
             if (!stamped)

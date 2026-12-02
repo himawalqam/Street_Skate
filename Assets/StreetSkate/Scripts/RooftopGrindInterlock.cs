@@ -17,6 +17,7 @@ namespace StreetSkate
 
         public int ContactCount => next;
         public bool IsOpen => next == contacts.Length;
+        internal Vector2 NextContactStart => new Vector2(contacts[next].bounds.min.x, contacts[next].bounds.center.y);
         protected override SpriteRenderer EffectAnchor => shutterArt;
 
         public override void ResetCycle()

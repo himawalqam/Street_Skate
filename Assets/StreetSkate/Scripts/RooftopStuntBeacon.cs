@@ -15,6 +15,15 @@ namespace StreetSkate
         public bool IsArmed { get; private set; }
         protected override SpriteRenderer EffectAnchor => signal;
 
+        internal string RouteGuide(Vector2 position)
+        {
+            if (IsArmed || position.x < takeoffWindow.x - 9f || position.x > landingWindow.y ||
+                Mathf.Abs(position.y - transform.position.y) > 8f) return null;
+
+            if (eligibleFlight && !Rider.IsOnDeck) return "花式信标 · 空中按刹车后空翻，落在验招区";
+            return position.x <= takeoffWindow.y ? "花式信标 · 起跳后按刹车做后空翻" : null;
+        }
+
         private void OnEnable()
         {
             if (Rider == null) return;

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
@@ -7,6 +8,9 @@ namespace StreetSkate
 {
     public sealed partial class RooftopRun : MonoBehaviour
     {
+        private static readonly ProfilerMarker InitializeStage = new ProfilerMarker("StreetSkate.Stage.Initialize");
+        private static readonly ProfilerMarker SimulateRoute = new ProfilerMarker("StreetSkate.Stage.SampleRoute");
+
         [SerializeField] private RooftopSkater rider;
         [SerializeField] private Transform spawn;
         [SerializeField] private Transform finish;
@@ -80,6 +84,7 @@ namespace StreetSkate
 
         private void Start()
         {
+            using var sample = InitializeStage.Auto();
             if (districtArt != null && rider.UsesTrackControls)
             {
                 rider.DistrictArt = districtArt;
@@ -98,6 +103,7 @@ namespace StreetSkate
             InitializeRelay();
             BindStampBridges();
             InitializeStreetLines();
+            InitializeRouteGuide();
             InitializeHazards();
             savedPickups = new bool[pickups.Length];
             legacyCameraSize = routeCamera.orthographicSize;
@@ -126,12 +132,10 @@ namespace StreetSkate
         {
             checkpointAdPending = false;
             CancelHazards(false);
-            EndTutorial();
         }
 
         private void OnDestroy()
         {
-            EndTutorial();
             DisposeStreetLines();
             relayEffects?.Dispose();
             if (cityBuildings != null) Destroy(cityBuildings);
@@ -184,7 +188,6 @@ namespace StreetSkate
         private void Update()
         {
             if (loading) return;
-            if (UpdateTutorial()) return;
             trickTimer = Mathf.Max(0f, trickTimer - Time.deltaTime);
             if (Input.GetKeyDown(KeyCode.Escape) && campaign != null)
             {
@@ -207,7 +210,6 @@ namespace StreetSkate
                     audioFeedback?.StartMusic();
                     state = RunState.Riding;
                     rider.BeginRide();
-                    PrepareFirstPlayTutorial();
                     PauseMechanisms(false);
                 }
                 return;
@@ -236,8 +238,9 @@ namespace StreetSkate
                 trackProgress = Mathf.Max(trackProgress, progress);
                 progress = trackProgress;
             }
+            string actionStatus = RouteGuide(position) ?? (trickTimer > 0f ? trickText : RelayGuide(position));
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
-                trickTimer > 0f ? trickText : null, rider.RelayBoost, rider.OnStreetLine);
+                actionStatus, rider.RelayBoost, rider.OnStreetLine);
             hud.SetScore(Score, ChainPoints + GantryPendingPoints);
         }
 
@@ -245,6 +248,7 @@ namespace StreetSkate
         {
             if (state != RunState.Riding || hud.MapOpen) return;
 
+            using var sample = SimulateRoute.Auto();
             elapsed += Time.fixedDeltaTime;
             if (hazardImpact != null || rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || BelowRoute(position)) return;
 
@@ -360,6 +364,8 @@ namespace StreetSkate
 
         public void Restart()
         {
+            if (loading) return;
+
             checkpointIndex = -1;
             elapsed = 0f;
             ResetRun();
@@ -383,6 +389,8 @@ namespace StreetSkate
 
 #if UNITY_EDITOR
             RequestCheckpointAd(RewardedVideoManager.ShowEditorPreview);
+#elif UNITY_ANDROID
+            ResetRun();
 #else
             var ads = RewardedVideoManager.Instance;
             if (ads == null)
@@ -465,7 +473,6 @@ namespace StreetSkate
         {
             if (campaign == null || loading || checkpointAdPending) return;
 
-            EndTutorial();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -499,11 +506,10 @@ namespace StreetSkate
             if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
 
             loading = true;
-            EndTutorial();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
-            SceneManager.LoadScene(sceneName);
+            SceneManager.LoadSceneAsync(sceneName);
         }
 
         public void ReturnHome()
@@ -511,17 +517,14 @@ namespace StreetSkate
             if (loading || !Application.CanStreamedLevelBeLoaded(RooftopHome.SceneName)) return;
 
             loading = true;
-            EndTutorial();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
-            SceneManager.LoadScene(RooftopHome.SceneName);
+            SceneManager.LoadSceneAsync(RooftopHome.SceneName);
         }
 
         private void LateUpdate()
         {
-            if (activeTutorial != Lesson.None) return;
-
             PresentHighlight();
             bool moving = state == RunState.Riding && !loading && !hud.MapOpen;
             DrawRelayMarker(moving || (state == RunState.Ready && !loading && !hud.MapOpen));
@@ -558,8 +561,6 @@ namespace StreetSkate
         private void ResetRun()
         {
             checkpointAdPending = false;
-            EndTutorial();
-            pendingTutorial = Lesson.None;
             state = RunState.Ready;
             CancelHazards(true);
             PauseHazards(true);

@@ -12,6 +12,7 @@ namespace StreetSkate
         private Vector3 rest;
         private float elapsed;
         private bool cracking;
+        internal Vector2 DeckEnd => new Vector2(floor.bounds.max.x, floor.bounds.max.y);
         protected override SpriteRenderer EffectAnchor => deckArt;
 
         private void Awake()

@@ -1,6 +1,8 @@
+
 using System;
 using UnityEngine;
 #if UNITY_WEBGL && !UNITY_EDITOR
+using System.Collections;
 using System.Collections.Generic;
 using TapTapMiniGame;
 #endif
@@ -8,7 +10,7 @@ using TapTapMiniGame;
 namespace StreetSkate
 {
     /// <summary>
-    /// TapTap 小游戏激励视频统一入口（检查点复活）。
+    /// TapTap 小游戏激励视频统一入口。
     ///
     /// 运行环境说明（TapTap 官方小游戏广告文档）：
     /// - 真实广告只在 TapTap App 内的小游戏宿主里可用；浏览器 / 普通 WebGL 包 /
@@ -103,7 +105,7 @@ namespace StreetSkate
             Log("Start", $"正式位={adUnitId} 测试位={testAdUnitId} 当前位={ActiveAdUnitId} " +
                          $"预加载={preloadOnStart} 超时={requestTimeoutSeconds:0}s");
 #if UNITY_WEBGL && !UNITY_EDITOR
-            if (preloadOnStart) Preload();
+            if (preloadOnStart) StartCoroutine(PreloadAfterFirstFrame());
 #endif
         }
 
@@ -123,7 +125,7 @@ namespace StreetSkate
 
             var request = new Request(onReward, onFailure, onClosed, requestTimeoutSeconds);
             activeRequest = request;
-            Log("Show", "收到检查点广告请求");
+            Log("Show", "收到激励视频请求");
             try
             {
                 if (ad != null && createdAdUnitId != ActiveAdUnitId) DestroyAd();
@@ -214,6 +216,12 @@ namespace StreetSkate
 #endif
 
 #if UNITY_WEBGL && !UNITY_EDITOR
+        private IEnumerator PreloadAfterFirstFrame()
+        {
+            yield return null;
+            if (isActiveAndEnabled) Preload();
+        }
+
         private void Preload()
         {
             if (ad != null) return;

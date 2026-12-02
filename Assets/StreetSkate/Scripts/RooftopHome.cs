@@ -1,4 +1,6 @@
+using System.Collections;
 using DG.Tweening;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.SceneManagement;
@@ -9,6 +11,9 @@ namespace StreetSkate
     public sealed class RooftopHome : MonoBehaviour
     {
         internal const string SceneName = "ForbiddenMechanicsHome";
+        private const double LevelRowBudgetSeconds = 0.004;
+        private static readonly ProfilerMarker InitializeHome = new ProfilerMarker("StreetSkate.Home.Initialize");
+        private static readonly ProfilerMarker BuildLevelRows = new ProfilerMarker("StreetSkate.Home.BuildLevelRows");
 
         [SerializeField] private RooftopCampaign campaign;
         [SerializeField] private RooftopAudio audioFeedback;
@@ -56,14 +61,19 @@ namespace StreetSkate
         private RectTransform confirmationCard;
         private Vector2 lastCanvasSize;
         private Rect lastSafeArea;
+        private RooftopWorkshopPage workshop;
+        private Button[] levelRows;
+        private int nextLevelRow;
+        private int nextLevelCover;
+        private Coroutine levelListLoad;
+        private bool controlLayoutBound;
+        private bool settingsPrepared;
+        private bool exitPrepared;
 
         private void Awake()
         {
-            if (Application.platform == RuntimePlatform.WebGLPlayer && webChineseFont != null)
-            {
-                foreach (Text label in GetComponentsInChildren<Text>(true))
-                    RooftopScreenLayout.SetWebFont(label, webChineseFont);
-            }
+            using var sample = InitializeHome.Auto();
+            ApplyWebFont(gameObject, includeInactive: false);
 
             designFrame = home.transform.parent as RectTransform;
             canvasFrame = designFrame.parent as RectTransform;
@@ -87,14 +97,16 @@ namespace StreetSkate
             settingsCard = PrepareOverlay(settings, canvasFrame);
             exitCard = PrepareOverlay(exitScreen, canvasFrame);
             confirmationCard = PrepareOverlay(levelConfirmation, (RectTransform)levels.transform);
-            RooftopComicUi.SkinOverlay(levels);
-            RooftopComicUi.SkinOverlay(settings);
-            RooftopComicUi.SkinOverlay(exitScreen);
-            RooftopComicUi.SkinOverlay(levelConfirmation);
-            PreparePosters();
-            BuildLevelList();
-            RefreshAudio();
-            BindControlLayoutSettings();
+            if (controlLayoutSource != null && controlLayoutButton != null && controlLayoutEditor != null)
+                controlLayoutButton.onClick.AddListener(OpenControlLayout);
+        }
+
+        private void ApplyWebFont(GameObject root, bool includeInactive = true)
+        {
+            if (Application.platform != RuntimePlatform.WebGLPlayer || webChineseFont == null) return;
+
+            foreach (Text label in root.GetComponentsInChildren<Text>(includeInactive))
+                RooftopScreenLayout.SetWebFont(label, webChineseFont);
         }
 
         private static RectTransform PrepareOverlay(GameObject overlay, RectTransform parent)
@@ -113,7 +125,7 @@ namespace StreetSkate
         {
             Canvas.ForceUpdateCanvases();
             LateUpdate();
-            audioFeedback.Bind(0);
+            audioFeedback.Bind(0, gameplay: false);
             Focus(startButton);
             AnimateHome();
         }
@@ -161,6 +173,7 @@ namespace StreetSkate
             RooftopScreenLayout.FitCard(settingsCard, safeArea, canvasSize, dialogScale);
             RooftopScreenLayout.FitCard(exitCard, safeArea, canvasSize, dialogScale);
             RooftopScreenLayout.FitCard(confirmationCard, safeArea, canvasSize, dialogScale);
+            if (workshop != null) RooftopScreenLayout.FitCard(workshop.Card, safeArea, canvasSize, 1f);
         }
 
         private void FitForegroundBase()
@@ -179,7 +192,7 @@ namespace StreetSkate
 
         private void Update()
         {
-            if (!Input.GetKeyDown(KeyCode.Escape)) return;
+            if (loading || !Input.GetKeyDown(KeyCode.Escape)) return;
 
             if (controlLayoutEditor != null && controlLayoutEditor.IsOpen)
             {
@@ -193,30 +206,75 @@ namespace StreetSkate
                 return;
             }
 
-            if (levels.activeSelf || settings.activeSelf || exitScreen.activeSelf)
+            if (levels.activeSelf || settings.activeSelf || exitScreen.activeSelf || workshop?.Root.activeSelf == true)
                 BackToHome();
         }
 
-        public void Begin() => OpenLevel(0);
-
         public void ShowLevels()
         {
+            if (loading) return;
+
             PlayClick();
+            if (levelRows == null)
+            {
+                ApplyWebFont(levels);
+                RooftopComicUi.SkinOverlay(levels);
+                RooftopComicUi.SkinOverlay(levelConfirmation);
+                PreparePosters();
+                levelRows = new Button[campaign.Count];
+            }
+
             SetScreen(levels);
             Canvas.ForceUpdateCanvases();
             levelList.verticalNormalizedPosition = 1f;
             Focus(levelsBackButton);
+            if (levelListLoad == null && nextLevelCover < levelRows.Length)
+                levelListLoad = StartCoroutine(PopulateLevels());
+        }
+
+        public void ShowWorkshop()
+        {
+            if (loading) return;
+
+            if (workshop == null)
+            {
+                RooftopWorkshopCatalog catalog = RooftopWorkshopCatalog.Load();
+                if (catalog == null) return;
+
+                bool useWebFont = Application.platform == RuntimePlatform.WebGLPlayer && webChineseFont != null;
+                Font font = useWebFont ? webChineseFont : selectedLevelLabel.font;
+                workshop = new RooftopWorkshopPage(canvasFrame, catalog, font, useWebFont, PlayClick, BackToHome);
+                RooftopScreenLayout.FitCard(workshop.Card, RooftopScreenLayout.SafeArea(), canvasFrame.rect.size, 1f);
+            }
+
+            PlayClick();
+            workshop.Open();
+            SetScreen(workshop.Root);
+            screenMotion?.Join(RooftopUiMotion.SlideIn(workshop.Card, 26f, 0.28f));
+            Focus(workshop.BackButton);
         }
 
         public void ShowSettings()
         {
+            if (loading) return;
+
             PlayClick();
+            if (!settingsPrepared)
+            {
+                ApplyWebFont(settings);
+                RooftopComicUi.SkinOverlay(settings);
+                settingsPrepared = true;
+            }
+
+            RefreshAudio();
             SetScreen(settings);
             Focus(settingsBackButton);
         }
 
         public void BackToHome()
         {
+            if (loading) return;
+
             if (pendingLevel >= 0)
             {
                 CancelLevelSelection();
@@ -224,7 +282,8 @@ namespace StreetSkate
             }
 
             PlayClick();
-            Button focus = levels.activeSelf ? levelsButton : settings.activeSelf ? settingsButton : exitButton;
+            Button focus = levels.activeSelf ? startButton : settings.activeSelf ? settingsButton :
+                workshop?.Root.activeSelf == true ? levelsButton : exitButton;
             SetScreen(home);
             Focus(focus);
         }
@@ -245,9 +304,18 @@ namespace StreetSkate
 
         public void Quit()
         {
+            if (loading) return;
+
             PlayClick();
             if (Application.isEditor || Application.platform == RuntimePlatform.WebGLPlayer)
             {
+                if (!exitPrepared)
+                {
+                    ApplyWebFont(exitScreen);
+                    RooftopComicUi.SkinOverlay(exitScreen);
+                    exitPrepared = true;
+                }
+
                 SetScreen(exitScreen);
                 Focus(exitBackButton);
                 return;
@@ -256,47 +324,86 @@ namespace StreetSkate
             Application.Quit();
         }
 
-        private void BindControlLayoutSettings()
+        private void OpenControlLayout()
         {
-            if (controlLayoutSource == null || controlLayoutButton == null || controlLayoutEditor == null) return;
+            if (!controlLayoutBound)
+            {
+                ApplyWebFont(controlLayoutEditor.gameObject);
+                controlLayoutEditor.Bind(controlLayoutSource.LayoutControls, controlLayoutSource.LayoutMeter,
+                    controlLayoutSource.LayoutWebFont, () =>
+                    {
+                        settings.SetActive(true);
+                        Focus(controlLayoutButton);
+                    });
+                controlLayoutBound = true;
+            }
 
-            controlLayoutEditor.Bind(controlLayoutSource.LayoutControls, controlLayoutSource.LayoutMeter, controlLayoutSource.LayoutWebFont, () =>
-            {
-                settings.SetActive(true);
-                Focus(controlLayoutButton);
-            });
-            controlLayoutButton.onClick.AddListener(() =>
-            {
-                PlayClick();
-                settings.SetActive(false);
-                controlLayoutEditor.Open();
-            });
+            PlayClick();
+            settings.SetActive(false);
+            controlLayoutEditor.Open();
         }
 
-        private void BuildLevelList()
+        private IEnumerator PopulateLevels()
         {
+            yield return null;
+
             int nextUncleared = -1;
-            for (int index = 0; index < campaign.Count; index++)
+            if (nextLevelRow < levelRows.Length)
             {
-                if (!campaign.IsUnlocked(index) || campaign.GetStars(index) != 0) continue;
-                nextUncleared = index;
-                break;
+                for (int index = 0; index < campaign.Count; index++)
+                {
+                    if (!campaign.IsUnlocked(index) || campaign.GetStars(index) != 0) continue;
+
+                    nextUncleared = index;
+                    break;
+                }
             }
-            for (int i = 0; i < campaign.Count; i++)
+
+            while (levels.activeSelf && !loading && nextLevelRow < levelRows.Length)
             {
-                int index = i;
-                RooftopCampaign.Level level = campaign.GetLevel(index);
-                Button row = Instantiate(levelTemplate, levelList.content);
-                row.name = $"Stage {index + 1:00}";
-                row.transform.Find("Number").GetComponent<Text>().text = $"{index + 1:00}";
-                row.transform.Find("Name").GetComponent<Text>().text = level.Title;
-                row.transform.Find("District").GetComponent<Text>().text = level.District;
-                int stars = campaign.GetStars(index);
-                row.interactable = campaign.IsUnlocked(index);
-                StylePoster(row, index, stars, index == nextUncleared);
-                row.onClick.AddListener(() => RequestLevel(index, row));
-                row.gameObject.SetActive(true);
+                using (BuildLevelRows.Auto())
+                {
+                    double deadline = Time.realtimeSinceStartupAsDouble + LevelRowBudgetSeconds;
+                    int batchEnd = Mathf.Min(nextLevelRow + 4, levelRows.Length);
+                    do
+                    {
+                        CreateLevelRow(nextLevelRow, nextUncleared);
+                        nextLevelRow++;
+                    }
+                    while (nextLevelRow < batchEnd && Time.realtimeSinceStartupAsDouble < deadline);
+                }
+
+                yield return null;
             }
+
+            while (levels.activeSelf && !loading && nextLevelCover < nextLevelRow)
+            {
+                ResourceRequest request = Resources.LoadAsync<Sprite>($"Urban Comic/Covers/{nextLevelCover + 1:00}");
+                yield return request;
+                if (!levels.activeSelf || loading) break;
+
+                Button row = levelRows[nextLevelCover];
+                if (request.asset is Sprite artwork) AddPosterImage(row.transform, artwork, row.interactable);
+                nextLevelCover++;
+            }
+
+            levelListLoad = null;
+        }
+
+        private void CreateLevelRow(int index, int nextUncleared)
+        {
+            RooftopCampaign.Level level = campaign.GetLevel(index);
+            Button row = Instantiate(levelTemplate, levelList.content);
+            levelRows[index] = row;
+            row.name = $"Stage {index + 1:00}";
+            row.transform.Find("Number").GetComponent<Text>().text = $"{index + 1:00}";
+            row.transform.Find("Name").GetComponent<Text>().text = level.Title;
+            row.transform.Find("District").GetComponent<Text>().text = level.District;
+            int stars = campaign.GetStars(index);
+            row.interactable = campaign.IsUnlocked(index);
+            StylePoster(row, index, stars, index == nextUncleared);
+            row.onClick.AddListener(() => RequestLevel(index, row));
+            row.gameObject.SetActive(true);
         }
 
         private void PreparePosters()
@@ -327,9 +434,6 @@ namespace StreetSkate
         {
             Color accent = RooftopComicUi.District(index);
             RooftopComicUi.Button(row, nextUncleared ? new Color32(42, 63, 79, 255) : RooftopComicUi.Ink);
-            var artwork = Resources.Load<Sprite>($"Urban Comic/Covers/{index + 1:00}");
-            if (artwork != null) AddPosterImage(row.transform, artwork, row.interactable);
-
             Text number = row.transform.Find("Number").GetComponent<Text>();
             RooftopComicUi.PlaceText(number, new Vector2(20f, -4f), new Vector2(170f, 86f), 80, accent);
             number.fontStyle = FontStyle.BoldAndItalic;
@@ -419,7 +523,7 @@ namespace StreetSkate
 
             PlayClick();
             loading = true;
-            SceneManager.LoadScene(sceneName);
+            SceneManager.LoadSceneAsync(sceneName);
         }
 
         private void RefreshAudio()
@@ -443,6 +547,7 @@ namespace StreetSkate
             levels.SetActive(active == levels);
             settings.SetActive(active == settings);
             exitScreen.SetActive(active == exitScreen);
+            if (workshop != null) workshop.Root.SetActive(active == workshop.Root);
             if (active == home)
                 AnimateHome();
             else
@@ -459,7 +564,16 @@ namespace StreetSkate
             screenMotion.Insert(0.07f, RooftopUiMotion.SlideIn(menuStack, 38f, 0.42f));
         }
 
-        private void OnDisable() => screenMotion?.Kill();
+        private void OnDisable()
+        {
+            if (levelListLoad != null)
+            {
+                StopCoroutine(levelListLoad);
+                levelListLoad = null;
+            }
+
+            screenMotion?.Kill();
+        }
 
         private static void Focus(Button button)
         {

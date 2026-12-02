@@ -36,7 +36,7 @@ namespace StreetSkate
         }
 
         internal bool CanUseHazards => isActiveAndEnabled && state == RunState.Riding && !loading &&
-            !hud.MapOpen && !rider.TutorialInputPaused && !rider.IsGuided && !rider.OnStreetLine &&
+            !hud.MapOpen && !rider.IsGuided && !rider.OnStreetLine &&
             stageIndex != 0 && hazardImpact == null && Time.timeScale > 0f;
 
         private void InitializeHazards()

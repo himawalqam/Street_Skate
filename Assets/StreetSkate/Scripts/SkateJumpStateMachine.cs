@@ -8,8 +8,6 @@ namespace StreetSkate
     {
         internal enum Phase { Grounded, Takeoff, Rising, Falling, Trick, Landing }
 
-        // Coyote time / jump buffer already existed here. Only the coyote window is nudged into
-        // the requested 0.10-0.15s band; the 0.18s buffer stays at the upper suggested bound.
         private const float GroundGraceDuration = 0.15f;
         private const float JumpBufferDuration = 0.18f;
 
@@ -27,6 +25,7 @@ namespace StreetSkate
         internal float AirTime { get; private set; }
         internal float TakeoffHeight { get; private set; }
         internal float TakeoffSpeed { get; private set; }
+        internal float BufferScale { get; set; } = 1f;
         internal bool LaunchedOllie { get; private set; }
         internal bool IsAirborne => State == Phase.Takeoff || State == Phase.Rising ||
             State == Phase.Falling || State == Phase.Trick;
@@ -58,13 +57,12 @@ namespace StreetSkate
                 if (guided) return;
                 if (IsAirborne)
                 {
-                    // 高速滑出平台边缘后再按/松开蓄力键：只要仍在 coyote 窗口内，
-                    // 就登记一次短蓄力起跳缓冲，避免"稍晚操作直接坠落"。
-                    // groundGrace 用尽后不再登记，空中操作规则保持不变。
-                    if (groundGrace > 0f && !HasBufferedJump)
+                    // 仍在离地宽限内时沿用短跳。逆风额外允许在下落时预输入下一跳。
+                    bool landingBuffer = BufferScale > 1f && State == Phase.Falling;
+                    if ((groundGrace > 0f || landingBuffer) && !HasBufferedJump)
                     {
                         bufferedCharge = 0f;
-                        jumpBuffer = JumpBufferDuration;
+                        jumpBuffer = JumpBufferDuration * BufferScale;
                     }
                     return;
                 }
@@ -80,7 +78,7 @@ namespace StreetSkate
             bufferedCharge = GetCharge(now, chargeDuration);
             stabilizedCharge = null;
             chargeStart = null;
-            jumpBuffer = JumpBufferDuration;
+            jumpBuffer = JumpBufferDuration * BufferScale;
         }
 
         internal bool TryConsumeJump(out float charge)

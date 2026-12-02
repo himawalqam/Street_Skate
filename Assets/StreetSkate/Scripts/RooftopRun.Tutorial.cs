@@ -1,131 +1,146 @@
-using System;
+using System.Collections.Generic;
 using UnityEngine;
-using Control = StreetSkate.RooftopSkater.Control;
 
 namespace StreetSkate
 {
     public sealed partial class RooftopRun
     {
-        private enum Lesson { None, StreetLineCatch, Duct, BrakeBridge }
+        private readonly List<BoxCollider2D> tutorialHurdles = new List<BoxCollider2D>();
 
-        private const float TutorialHoldSeconds = 0.22f;
-        private Lesson pendingTutorial;
-        private Lesson activeTutorial;
-        private RooftopCrouchDuct tutorialDuct;
-        private RooftopBrakeBridge tutorialBridge;
-        private float tutorialHold;
-        private float tutorialPreviousScale;
-        private bool tutorialNeedsRelease;
-
-        private void PrepareFirstPlayTutorial()
+        private void InitializeRouteGuide()
         {
-            Lesson lesson = stageIndex switch
+            if (campaign == null || spawn.parent == null) return;
+
+            foreach (BoxCollider2D obstacle in spawn.parent.GetComponentsInChildren<BoxCollider2D>())
             {
-                0 when streetLines.Length > 0 => Lesson.StreetLineCatch,
-                2 => Lesson.Duct,
-                10 => Lesson.BrakeBridge,
-                _ => Lesson.None
+                if (obstacle.name == "Low yellow hurdle") tutorialHurdles.Add(obstacle);
+            }
+        }
+
+        private string RouteGuide(Vector2 position)
+        {
+            if (campaign == null) return null;
+
+            string action = StreetLineGuide(position) ?? GantryGuide(position);
+            if (action != null) return action;
+
+            foreach (RooftopStampBridge bridge in stampBridges)
+            {
+                if (!bridge.isActiveAndEnabled) continue;
+
+                action = bridge.RouteGuide(position);
+                if (action != null) return action;
+            }
+
+            foreach (RooftopMechanism mechanism in routeMechanisms)
+            {
+                if (mechanism == null || !mechanism.isActiveAndEnabled) continue;
+
+                action = MechanismGuide(mechanism, position);
+                if (action != null) return action;
+            }
+
+            foreach (RooftopGate gate in gates)
+            {
+                if (gate != null && gate.isActiveAndEnabled && NearGuide(position, gate.transform.position, 13f, 1f, 3f))
+                    return gate.CanPass ? "节奏闸门 · 绿灯亮了，加速通过" : "节奏闸门 · 刹车减速，等绿灯通过";
+            }
+
+            foreach (RooftopLift lift in lifts)
+            {
+                if (lift != null && lift.isActiveAndEnabled && NearGuide(position, lift.transform.position, 14f, 2f, 7f))
+                    return "升降台 · 等平台接近屋沿高度，再起跳";
+            }
+
+            foreach (BoxCollider2D hurdle in tutorialHurdles)
+            {
+                if (!hurdle.isActiveAndEnabled) continue;
+
+                Bounds bounds = hurdle.bounds;
+                if (NearGuide(position, new Vector2(bounds.min.x, bounds.min.y), 8f, 0.5f))
+                    return "黄色路障 · 按住跳跃蓄力，接近时松手越过";
+            }
+
+            return rider.TrackGuide;
+        }
+
+        private string StreetLineGuide(Vector2 position)
+        {
+            if (ridingStreetLine >= 0)
+            {
+                if (rider.CanReleaseInto(streetLines[ridingStreetLine])) return "挂点亮绿 · 松开跳跃，飞向接板区";
+
+                return rider.IsHoldingBrake ? "正在放长绳线 · 松开刹车收线" : "保持按住跳跃 · 等挂点亮绿";
+            }
+
+            int index = FindStreetLine(position, 13f);
+            if (index < 0) return null;
+
+            return FindCatchableStreetLine(position) == index
+                ? "挂点已就绪 · 再次按住跳跃挂线"
+                : "前方甩线 · 屋檐前起跳，离地后再长按跳跃";
+        }
+
+        private string GantryGuide(Vector2 position)
+        {
+            if (!HasGantryChallenge || gantryComplete || position.x < gantryEntryRail.bounds.min.x - 8f ||
+                position.x > gantryLanding.bounds.max.x || position.y < gantryBridge.bounds.min.y - 3f) return null;
+
+            if (position.x < gantryBridge.bounds.min.x - 3f) return "吊梁接力 · 起跳接上金色滑杆";
+            if (position.x >= gantryExitRail.bounds.min.x) return "吊梁接力 · 杆尾轻跳，顺坡回主线";
+            if (gantryProgress == GantryProgress.Balance) return "平衡完成 · 松开平衡，从桥尾轻跳上杆";
+
+            return rider.IsManual ? "平衡滑行 · 保持到分数亮起" : "落上吊梁前按住平衡键（E）";
+        }
+
+        private static string MechanismGuide(RooftopMechanism mechanism, Vector2 position)
+        {
+            Vector2 point = mechanism.transform.position;
+            return mechanism switch
+            {
+                RooftopCrouchDuct duct when NearGuide(position, point, 12f, duct.Length) =>
+                    "低顶管道 · 按住跳跃蹲下，滑出后再松手",
+                RooftopBrakeBridge bridge when NearGuide(position, bridge.BrakePadStart, 14f, bridge.BrakePadWidth) =>
+                    bridge.IsOpen ? "刹车桥已展开 · 加速跳上桥，再跳到对面" : "刹车桥 · 按住刹车停在橙色感应条上",
+                RooftopCounterweightRamp when NearGuide(position, point, 12f, 2f) =>
+                    "配重坡 · 跳过矮箱，落在踏板上抬起坡道",
+                RooftopKineticStrip strip when NearGuide(position, point, 10f, strip.Length) =>
+                    strip.RequiresCharge ? "蓄能踏板 · 按住跳跃滑过踏板，再松手起跳" : "滚轮加速带 · 保持加速，滑过滚轮",
+                RooftopGrindInterlock interlock when !interlock.IsOpen &&
+                    NearGuide(position, interlock.NextContactStart, 13f, 4f, 4f) =>
+                    "磨杆供电 · 跳上金杆，磨行直到触点亮起",
+                RooftopMaintenanceTrolley trolley when
+                    NearGuide(position, trolley.Dock, 14f + trolley.PatrolDistance, trolley.PatrolDistance) =>
+                    "巡逻车 · 提前蓄力，接近时松手跳过",
+                RooftopBreakawayDeck deck when NearGuide(position, deck.DeckEnd, 9f, 0.5f, 3f) =>
+                    "裂缝板 · 滑过会塌，在板尾前起跳",
+                RooftopSpringPlate spring when NearGuide(position, spring.PlateStart, 14f, 2f, 5f) =>
+                    "弹射板 · 起跳对准弹板，落上去自动弹起",
+                RooftopLandingSwitch landing when NearGuide(position, landing.PadCenter, 12f, 2f, 5f) =>
+                    "落点开关 · 落在踏板右半边，抬起屋顶",
+                RooftopUpdraft vent when NearGuide(position, point, 14f, 4f, 12f) =>
+                    vent.IsActive ? "上升气流 · 起跳进入气流，借力飞高" : "上升气流 · 等风扇启动再起跳",
+                RooftopStuntBeacon beacon => beacon.RouteGuide(position),
+                _ => null
             };
-            if (lesson == Lesson.None || campaign == null || !campaign.TryRecordFirstPlay(stageIndex)) return;
-
-            if (lesson == Lesson.Duct)
-                tutorialDuct = (RooftopCrouchDuct)Array.Find(routeMechanisms, mechanism => mechanism is RooftopCrouchDuct);
-            if (lesson == Lesson.BrakeBridge)
-                tutorialBridge = (RooftopBrakeBridge)Array.Find(routeMechanisms, mechanism => mechanism is RooftopBrakeBridge);
-            pendingTutorial = lesson;
         }
 
-        private bool UpdateTutorial()
+        private string RelayGuide(Vector2 position)
         {
-            if (activeTutorial != Lesson.None)
+            if (!relayEnabled || !NearGuide(position, NextRelayMarker.position, 16f, 1f, 4f)) return null;
+
+            return relay.Charge switch
             {
-                if (!hud.isActiveAndEnabled)
-                {
-                    EndTutorial();
-                    return false;
-                }
-
-                AdvanceTutorial();
-                return true;
-            }
-
-            if (pendingTutorial == Lesson.None || state != RunState.Riding || hud.MapOpen || Time.timeScale <= 0f ||
-                !Application.isFocused || rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact ||
-                !ReachedTutorial()) return false;
-
-            var (title, instruction, control) = pendingTutorial switch
-            {
-                Lesson.StreetLineCatch => ("空中挂钩", "再次按住跳跃键挂钩。", Control.Jump),
-                Lesson.Duct => ("低顶管道", "按住跳跃键蹲下，滑出管道后再松手。", Control.Jump),
-                _ => ("刹车桥", "按住刹车停在橙色感应条上。绿灯亮起后加速，跳上桥再跳到对面。", Control.Left)
+                2 => "信标已充满 · 滑过信标领取奖励",
+                1 => "信标 1/2 · 再完成一种不同的动作",
+                _ => "信标 0/2 · 完成两种不同的动作充能"
             };
-            if (!hud.ShowTutorial(title, instruction, control)) return false;
-
-            activeTutorial = pendingTutorial;
-            pendingTutorial = Lesson.None;
-            tutorialHold = 0f;
-            tutorialNeedsRelease = activeTutorial == Lesson.StreetLineCatch && rider.TutorialJumpHeld;
-            tutorialPreviousScale = Time.timeScale;
-            rider.TutorialInputPaused = true;
-            Time.timeScale = 0f;
-            PauseHazards(true);
-            return true;
         }
 
-        private void AdvanceTutorial()
+        private static bool NearGuide(Vector2 board, Vector2 target, float lead, float past, float height = 2.5f)
         {
-            if (!Application.isFocused)
-            {
-                tutorialHold = 0f;
-                return;
-            }
-
-            bool held = activeTutorial == Lesson.BrakeBridge ? rider.TutorialBrakeHeld : rider.TutorialJumpHeld;
-            bool complete = HoldTutorialInput(held, Time.unscaledDeltaTime);
-            hud.SetTutorialProgress(tutorialHold / TutorialHoldSeconds);
-            if (!complete) return;
-
-            Lesson completed = activeTutorial;
-            EndTutorial();
-            rider.ReadControls(freshJumpPress: completed == Lesson.StreetLineCatch);
-        }
-
-        private bool HoldTutorialInput(bool held, float deltaTime)
-        {
-            if (tutorialNeedsRelease)
-            {
-                if (!held) tutorialNeedsRelease = false;
-                return false;
-            }
-
-            tutorialHold = held ? tutorialHold + deltaTime : 0f;
-            return tutorialHold >= TutorialHoldSeconds;
-        }
-
-        private void EndTutorial()
-        {
-            if (activeTutorial == Lesson.None) return;
-
-            activeTutorial = Lesson.None;
-            Time.timeScale = tutorialPreviousScale;
-            if (state == RunState.Riding && !loading && isActiveAndEnabled && !hud.MapOpen) PauseHazards(false);
-            if (rider != null) rider.TutorialInputPaused = false;
-            if (hud != null) hud.HideTutorial();
-        }
-
-        private bool ReachedTutorial()
-        {
-            if (rider.OnStreetLine || rider.IsGuided) return false;
-            if (pendingTutorial == Lesson.BrakeBridge) return tutorialBridge != null && tutorialBridge.IsOnBrakePad;
-            if (rider.HorizontalSpeed < 1.5f) return false;
-
-            Vector2 board = rider.TrackPosition;
-            if (pendingTutorial == Lesson.StreetLineCatch)
-                return rider.IsOllieAirborne && FindCatchableStreetLine(board) == 0;
-
-            if (!rider.IsOnDeck || tutorialDuct == null) return false;
-            Vector2 delta = (Vector2)tutorialDuct.transform.position - board;
-            return delta.x >= 1.2f && delta.x <= 4.8f && Mathf.Abs(delta.y) <= 1.7f;
+            Vector2 delta = target - board;
+            return delta.x >= -past && delta.x <= lead && Mathf.Abs(delta.y) <= height;
         }
     }
 }

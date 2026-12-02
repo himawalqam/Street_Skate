@@ -12,6 +12,7 @@ namespace StreetSkate
         private bool occupied;
         private bool clear;
         protected override SpriteRenderer EffectAnchor => indicator;
+        internal float Length => length;
 
 #if UNITY_EDITOR
         public float DebugSafeHeight => indicator != null

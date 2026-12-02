@@ -70,17 +70,21 @@ namespace StreetSkate
             active?.ApplyEffectsState();
         }
 
-        internal void Bind(int stageIndex)
+        internal void Bind(int stageIndex, bool gameplay = true)
         {
             active = this;
-            effects = CreateSource(gameObject);
-            wheels = CreateSource(gameObject, wheelsLoop);
-            grind = CreateSource(gameObject, grindLoop);
-            voice = CreateSource(gameObject);
-            wheels.volume = 0f;
-            grind.volume = 0f;
+            if (gameplay)
+            {
+                if (effects == null) effects = CreateSource(gameObject);
+                wheels = CreateSource(gameObject, wheelsLoop);
+                grind = CreateSource(gameObject, grindLoop);
+                voice = CreateSource(gameObject);
+                wheels.volume = 0f;
+                grind.volume = 0f;
+                ApplyEffectsState();
+            }
+
             music = stageIndex < 12 ? daytimeMusic : eveningMusic;
-            ApplyEffectsState();
             ApplyMusicState();
             if (Application.platform != RuntimePlatform.WebGLPlayer || musicSource != null) StartMusic();
         }
@@ -231,7 +235,10 @@ namespace StreetSkate
 
         private void Play(AudioClip clip, float volume)
         {
-            if (clip != null && EffectsEnabled && effects != null) effects.PlayOneShot(clip, volume);
+            if (clip == null || !EffectsEnabled) return;
+
+            if (effects == null) effects = CreateSource(gameObject);
+            effects.PlayOneShot(clip, volume);
         }
 
         private static AudioSource CreateSource(GameObject owner, AudioClip loop = null)

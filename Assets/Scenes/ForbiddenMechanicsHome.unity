@@ -4013,7 +4013,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5F00\u59CB\u6ED1\u884C"
+  m_Text: "\u9009\u62E9\u5173\u5361"
 --- !u!222 &928303119
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -6848,7 +6848,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 867009995}
         m_TargetAssemblyTypeName: StreetSkate.RooftopHome, Assembly-CSharp
-        m_MethodName: ShowLevels
+        m_MethodName: ShowWorkshop
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}
@@ -7692,7 +7692,7 @@ MonoBehaviour:
     m_HorizontalOverflow: 0
     m_VerticalOverflow: 0
     m_LineSpacing: 1
-  m_Text: "\u5173\u5361\u9009\u62E9"
+  m_Text: "\u6ED1\u677F\u5DE5\u574A"
 --- !u!222 &1717492168
 CanvasRenderer:
   m_ObjectHideFlags: 0
@@ -8699,7 +8699,7 @@ MonoBehaviour:
       m_Calls:
       - m_Target: {fileID: 867009995}
         m_TargetAssemblyTypeName: StreetSkate.RooftopHome, Assembly-CSharp
-        m_MethodName: Begin
+        m_MethodName: ShowLevels
         m_Mode: 0
         m_Arguments:
           m_ObjectArgument: {fileID: 0}

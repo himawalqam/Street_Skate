@@ -21,6 +21,8 @@ namespace StreetSkate
         private bool crossing;
 
         public bool IsOpen => timeLeft > 0f || crossing;
+        internal Vector2 BrakePadStart => (Vector2)transform.position - Vector2.right * padHalfWidth;
+        internal float BrakePadWidth => 2f * padHalfWidth;
         protected override SpriteRenderer EffectAnchor => switchArt;
 
         internal bool IsOnBrakePad

@@ -1,9 +1,13 @@
+using System.Collections;
+using Unity.Profiling;
 using UnityEngine;
 
 namespace StreetSkate
 {
     internal sealed class RooftopSurfaceFeedback : MonoBehaviour
     {
+        private static readonly ProfilerMarker WarmPool = new ProfilerMarker("StreetSkate.Stage.WarmSurfaceFeedback");
+
         private struct Fleck
         {
             internal SpriteRenderer Renderer;
@@ -45,14 +49,33 @@ namespace StreetSkate
             windTexture.Apply(false, true);
             wind = Sprite.Create(windTexture, new Rect(0f, 0f, width, 1f), new Vector2(0.5f, 0.5f));
 
-            for (int index = 0; index < flecks.Length; index++)
+            StartCoroutine(WarmRenderers());
+        }
+
+        private IEnumerator WarmRenderers()
+        {
+            for (int start = 0; start < flecks.Length; start += 4)
             {
-                var sprite = new GameObject("Skate feedback").AddComponent<SpriteRenderer>();
-                sprite.transform.SetParent(transform, false);
-                sprite.sortingOrder = 19;
-                sprite.enabled = false;
-                flecks[index].Renderer = sprite;
+                yield return null;
+
+                using (WarmPool.Auto())
+                {
+                    int end = Mathf.Min(start + 4, flecks.Length);
+                    for (int index = start; index < end; index++)
+                    {
+                        if (flecks[index].Renderer == null) flecks[index].Renderer = CreateRenderer();
+                    }
+                }
             }
+        }
+
+        private SpriteRenderer CreateRenderer()
+        {
+            var sprite = new GameObject("Skate feedback").AddComponent<SpriteRenderer>();
+            sprite.transform.SetParent(transform, false);
+            sprite.sortingOrder = 19;
+            sprite.enabled = false;
+            return sprite;
         }
 
         internal void Tick(RooftopSurface surface, Vector2 board, float horizontalSpeed, bool grinding,
@@ -64,7 +87,12 @@ namespace StreetSkate
                 if (fleck.Time <= 0f) continue;
 
                 fleck.Time -= step;
-                fleck.Renderer.enabled = fleck.Time > 0f;
+                if (fleck.Time <= 0f)
+                {
+                    fleck.Renderer.enabled = false;
+                    continue;
+                }
+
                 fleck.Position += fleck.Velocity * step;
                 fleck.Velocity.y -= fleck.Gravity * step;
                 fleck.Renderer.transform.position = fleck.Position;
@@ -224,6 +252,7 @@ namespace StreetSkate
             fleck.Tint = tint;
             fleck.Gravity = 0f;
             fleck.Spin = 0f;
+            if (fleck.Renderer == null) fleck.Renderer = CreateRenderer();
             SpriteRenderer renderer = fleck.Renderer;
             renderer.sprite = sprite;
             renderer.flipX = false;

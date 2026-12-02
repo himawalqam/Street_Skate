@@ -16,6 +16,7 @@ namespace StreetSkate
         private bool powered;
 
         internal bool RequiresCharge => requiresCharge;
+        internal float Length => length;
         protected override SpriteRenderer EffectAnchor => stripArt;
 
         public override void ResetCycle()

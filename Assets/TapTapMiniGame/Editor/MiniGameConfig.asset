@@ -16,7 +16,7 @@ MonoBehaviour:
     Appid: tapmcqr094yavuioep
     CDN: 
     assetLoadType: 1
-    compressDataPackage: 0
+    compressDataPackage: 1
     VideoUrl: 
     DST: E:/PrivateFile/OutPutFile/Sreet_Skate
     StreamCDN: 
@@ -24,7 +24,7 @@ MonoBehaviour:
     bundlePathIdentifier: StreamingAssets;
     bundleExcludeExtensions: json;
     AssetsUrl: 
-    MemorySize: 256
+    MemorySize: 768
     HideAfterCallMain: 1
     preloadFiles: 
     Orientation: 1

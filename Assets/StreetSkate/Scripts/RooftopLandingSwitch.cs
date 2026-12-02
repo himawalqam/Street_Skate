@@ -16,6 +16,7 @@ namespace StreetSkate
         private bool selected;
         private bool upperRoute;
 
+        internal Vector2 PadCenter => landingPad.bounds.center;
         protected override SpriteRenderer EffectAnchor => hingeArt;
 
         public override void ResetCycle()

@@ -175,10 +175,10 @@ namespace StreetSkate
                 drag *= crouching ? coastDragCrouchMult : 1f;
                 if (CurrentSurface == RooftopSurface.Water) drag += 2.2f;
                 if (CurrentSurface == RooftopSurface.Ice) drag *= 0.8f;
-                return Mathf.MoveTowards(speed, 0f, drag * SkatePace * step);
+                return Mathf.MoveTowards(speed, 0f, drag * coastDragScale * SkatePace * step);
             }
 
-            float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
+            float cap = CurrentSurface == RooftopSurface.Water ? equippedTopSpeed * 0.89f : equippedTopSpeed;
             bool boost = RelayBoost && ordinaryDeck && !carryLoopSpeed &&
                 CurrentSurface == RooftopSurface.Dry && driveDirection > 0 && !braking;
             if (boost) cap += 1.5f * SkatePace;
@@ -192,12 +192,12 @@ namespace StreetSkate
             {
                 if (carryLoopSpeed) return speed;
                 float drag = crouching ? tuckDrag : momentumDrag;
-                return Mathf.MoveTowards(speed, cap, drag * SkatePace * step);
+                return Mathf.MoveTowards(speed, cap, drag * coastDragScale * SkatePace * step);
             }
 
             // 推蹬加速：S 曲线——起步猛，接近巡航时收力
-            float t = Mathf.Clamp01(speed / (boost ? cap : TopSpeed));
-            float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t) * SkatePace;
+            float t = Mathf.Clamp01(speed / (boost ? cap : equippedTopSpeed));
+            float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t) * accelerationScale * SkatePace;
             if (boost) push *= 1.35f;
             return Mathf.MoveTowards(speed, cap, push * step);
         }
@@ -208,7 +208,7 @@ namespace StreetSkate
                 normal.x * driveDirection >= -0.01f || velocity.x * driveDirection <= 0f) return;
 
             Vector2 tangent = new Vector2(normal.y, -normal.x);
-            float cap = CurrentSurface == RooftopSurface.Water ? TopSpeed * 0.89f : TopSpeed;
+            float cap = CurrentSurface == RooftopSurface.Water ? equippedTopSpeed * 0.89f : equippedTopSpeed;
             float carriedSpeed = Mathf.Clamp(approachVelocity.x * driveDirection, 0f, cap);
             float speed = Vector2.Dot(velocity, tangent) * normal.y * driveDirection;
             // 保住坡折前的水平动量。原有推蹬仍负责从低速加速。
@@ -281,6 +281,20 @@ namespace StreetSkate
             }
 
             return null;
+        }
+
+        internal string TrackGuide
+        {
+            get
+            {
+                if (activeLoop != null || FindLoopApproach() != null) return "圆环 · 保持加速，沿轨道滑过";
+
+                RooftopWallTrack wall = FindWallTrack();
+                if (wall != null && wall.LaunchReady && wall.LandingSpeed > 0f)
+                    return "弧坡飞跃 · 保持加速，滑到坡顶自动飞出";
+
+                return null;
+            }
         }
     }
 }

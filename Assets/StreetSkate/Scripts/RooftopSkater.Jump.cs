@@ -106,7 +106,8 @@ namespace StreetSkate
             float speed = Mathf.Abs(velocity.x);
             float speedBoost = Mathf.Clamp(speed * jumpSpeedTransfer, 0f, jumpSpeedTransferMax);
             float rampLift = grounded ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
-            velocity.y = Mathf.Lerp(shortJump, peakJump, power) + rampLift + speedBoost +
+            float jumpVelocity = Mathf.Lerp(shortJump, peakJump, power);
+            velocity.y = jumpVelocity * jumpPowerScale + rampLift + speedBoost * jumpPowerScale +
                 (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
             if (trickBoard != null)
                 velocity.y *= Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, speed));

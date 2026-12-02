@@ -15,6 +15,7 @@ namespace StreetSkate
         private float compression;
 
         public int Bounces { get; private set; }
+        internal Vector2 PlateStart => new Vector2(plate.bounds.min.x, plate.bounds.max.y);
         protected override SpriteRenderer EffectAnchor => springArt;
 
         private void Awake()
