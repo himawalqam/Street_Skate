@@ -3632,8 +3632,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 0761bf49529926344bd1540ac960cdce, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  daytimeMusic: {fileID: 8300000, guid: c8023e0b58ae28a42a79032cdc898b6f, type: 3}
-  eveningMusic: {fileID: 0}
+  backgroundMusic: {fileID: 8300000, guid: c8023e0b58ae28a42a79032cdc898b6f, type: 3}
   wheelsLoop: {fileID: 0}
   grindLoop: {fileID: 0}
   ollie: {fileID: 0}

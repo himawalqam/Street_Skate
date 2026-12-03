@@ -1,12 +1,13 @@
 using UnityEngine;
+using UnityEngine.Serialization;
 
 namespace StreetSkate
 {
     [DisallowMultipleComponent]
     public sealed class RooftopAudio : MonoBehaviour
     {
-        [SerializeField] private AudioClip daytimeMusic;
-        [SerializeField] private AudioClip eveningMusic;
+        [FormerlySerializedAs("daytimeMusic")]
+        [SerializeField] private AudioClip backgroundMusic;
         [SerializeField] private AudioClip wheelsLoop;
         [SerializeField] private AudioClip grindLoop;
         [SerializeField] private AudioClip ollie;
@@ -30,7 +31,6 @@ namespace StreetSkate
         private AudioSource voice;
         private AudioSource hazardAlarm;
         private HazardWarning alarmOwner;
-        private AudioClip music;
         private AudioClip previousPraise;
         private int nextBasicPraise;
 
@@ -70,7 +70,7 @@ namespace StreetSkate
             active?.ApplyEffectsState();
         }
 
-        internal void Bind(int stageIndex, bool gameplay = true)
+        internal void Bind(bool gameplay = true)
         {
             active = this;
             if (gameplay)
@@ -84,7 +84,6 @@ namespace StreetSkate
                 ApplyEffectsState();
             }
 
-            music = stageIndex < 12 ? daytimeMusic : eveningMusic;
             ApplyMusicState();
             if (Application.platform != RuntimePlatform.WebGLPlayer || musicSource != null) StartMusic();
         }
@@ -122,17 +121,16 @@ namespace StreetSkate
 
         internal void StartMusic()
         {
-            if (music == null || !MusicEnabled) return;
+            if (backgroundMusic == null || !MusicEnabled) return;
 
             if (musicSource == null)
             {
                 var player = new GameObject("Street Skate Music");
                 DontDestroyOnLoad(player);
-                musicSource = CreateSource(player, music);
+                musicSource = CreateSource(player, backgroundMusic);
                 musicSource.volume = 0.30f;
             }
 
-            if (musicSource.clip != music) musicSource.clip = music;
             ApplyMusicState();
         }
 

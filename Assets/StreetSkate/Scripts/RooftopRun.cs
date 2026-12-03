@@ -1,4 +1,5 @@
 using System;
+using System.Collections;
 using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
@@ -110,7 +111,7 @@ namespace StreetSkate
             cameraEnd = finish.position.x - 2f;
             if (hud.TryGetComponent(out audioFeedback))
             {
-                audioFeedback.Bind(stageIndex);
+                audioFeedback.Bind();
                 foreach (var button in hud.GetComponentsInChildren<UnityEngine.UI.Button>(true))
                     button.onClick.AddListener(PlayMenuAudio);
                 rider.OllieLaunched += audioFeedback.PlayOllie;
@@ -135,6 +136,7 @@ namespace StreetSkate
 
         private void OnDestroy()
         {
+            RooftopStageBundles.CancelPrefetch();
             DisposeStreetLines();
             relayEffects?.Dispose();
             if (cityBuildings != null) Destroy(cityBuildings);
@@ -359,6 +361,13 @@ namespace StreetSkate
             float bestTime = campaign != null ? campaign.GetBestTime(stageIndex) : -1f;
             hud.ShowResult(true, collected, pickups.Length, elapsed, Score, stars, false, false,
                 bestScore: bestScore, bestTime: bestTime, newRecord: newRecord, challenge: RunChallengeResult());
+            if (HasNextLevel() && campaign.IsUnlocked(stageIndex + 1)) StartCoroutine(PrefetchAfterResults());
+        }
+
+        private IEnumerator PrefetchAfterResults()
+        {
+            yield return null;
+            if (state == RunState.Finished && !loading) RooftopStageBundles.Prefetch(campaign.GetLevel(stageIndex + 1).SceneName);
         }
 
         public void Restart()
@@ -525,6 +534,8 @@ namespace StreetSkate
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
+            RooftopStageBundles.CancelPrefetch();
+            RooftopStageBundles.ReleaseShared();
             SceneManager.LoadSceneAsync(RooftopHome.SceneName);
         }
 

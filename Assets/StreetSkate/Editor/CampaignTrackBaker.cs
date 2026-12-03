@@ -421,35 +421,33 @@ namespace StreetSkate.Editor
 
         internal static Mesh SaveMesh(string name, Mesh mesh)
         {
-            // These meshes render the route. The rideable surfaces use separate 2D colliders.
             ModelImporterMeshCompression compression = mesh.vertexCount >= 1024
                 ? ModelImporterMeshCompression.Low
                 : ModelImporterMeshCompression.Off;
+            mesh.name = name;
+            if (CampaignRenderMesh.IsTrack(name))
+            {
+                Mesh compact = CampaignRenderMesh.CompactTrack(mesh);
+                if (compact != null)
+                {
+                    UnityEngine.Object.DestroyImmediate(mesh);
+                    mesh = compact;
+                }
+                CampaignRenderMesh.DisableRuntimeReads(mesh);
+            }
+            MeshUtility.SetMeshCompression(mesh, compression);
+
             if (!AssetDatabase.IsValidFolder(MeshFolder)) AssetDatabase.CreateFolder(Campaign, "Track Geometry");
             string path = MeshFolder + "/" + name + ".asset";
             var previous = AssetDatabase.LoadAssetAtPath<Mesh>(path);
             if (previous != null)
             {
-                previous.name = name;
-                previous.Clear();
-                previous.indexFormat = mesh.indexFormat;
-                previous.vertices = mesh.vertices;
-                previous.uv = mesh.uv;
-                previous.colors32 = mesh.colors32;
-                previous.subMeshCount = mesh.subMeshCount;
-                for (int submesh = 0; submesh < mesh.subMeshCount; submesh++)
-                {
-                    previous.SetTriangles(mesh.GetTriangles(submesh), submesh, false);
-                }
-                previous.RecalculateBounds();
-                MeshUtility.SetMeshCompression(previous, compression);
+                EditorUtility.CopySerialized(mesh, previous);
                 UnityEngine.Object.DestroyImmediate(mesh);
                 EditorUtility.SetDirty(previous);
                 return previous;
             }
 
-            mesh.name = name;
-            MeshUtility.SetMeshCompression(mesh, compression);
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
         }

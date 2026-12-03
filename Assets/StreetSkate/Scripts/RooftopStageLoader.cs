@@ -1,5 +1,6 @@
 using System;
 using System.Collections;
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -9,6 +10,7 @@ namespace StreetSkate
     internal sealed class RooftopStageLoader : MonoBehaviour
     {
         internal const string SceneName = "ForbiddenMechanicsStage";
+        private const double SetupFrameBudget = 0.004;
 
         private static RooftopStageLoader active;
         [SerializeField] private RooftopStageDefinition pendingStage;
@@ -19,7 +21,7 @@ namespace StreetSkate
 
         internal static bool TryLoad(RooftopCampaign.Level level, Font font, Action onFailure)
         {
-            if (active != null) return false;
+            if (active != null || !Application.CanStreamedLevelBeLoaded(SceneName)) return false;
 
             var root = new GameObject("Stage loading", typeof(RectTransform), typeof(Canvas),
                 typeof(CanvasScaler), typeof(GraphicRaycaster));
@@ -38,21 +40,36 @@ namespace StreetSkate
             ResourceRequest request = Resources.LoadAsync<RooftopStageDefinition>(RooftopStageDefinition.ResourceFolder + level.SceneName);
             while (!request.isDone)
             {
-                SetProgress(request.progress * 0.65f, "正在读取关卡");
+                SetProgress(request.progress * 0.62f, "正在读取关卡");
                 yield return null;
             }
 
             pendingStage = request.asset as RooftopStageDefinition;
-            if (pendingStage == null || pendingStage.StageId != level.SceneName || pendingStage.StagePrefab == null ||
-                pendingStage.StagePrefab.activeSelf ||
-                !Application.CanStreamedLevelBeLoaded(SceneName))
+            bool local = pendingStage != null;
+            if (!local)
+            {
+                RooftopStageDistribution settings = RooftopStageDistribution.Load();
+                if (settings != null && settings.RemoteEnabled && settings.TryGetBundleDirectory(out Uri directory))
+                    yield return LoadRemote(directory, level.SceneName);
+            }
+
+            if (pendingStage == null || pendingStage.StageId != level.SceneName ||
+                pendingStage.StagePrefab == null || pendingStage.StagePrefab.activeSelf)
             {
                 Debug.LogError($"[StreetSkate] Could not load stage {level.SceneName}.");
+                RooftopStageBundles.CancelPrefetch();
+                if (SceneManager.GetActiveScene().name == RooftopHome.SceneName) RooftopStageBundles.ReleaseShared();
                 SetProgress(0f, "关卡加载失败，请重试");
                 yield return new WaitForSecondsRealtime(1.5f);
                 Finish();
                 onFailure?.Invoke();
                 yield break;
+            }
+
+            if (local)
+            {
+                RooftopStageBundles.CancelPrefetch();
+                RooftopStageBundles.ReleaseShared();
             }
 
             SetProgress(0.65f, "正在准备场景");
@@ -65,22 +82,41 @@ namespace StreetSkate
 
             SetProgress(0.95f, "正在布置赛道");
             yield return null;
-            ActivateStage(pendingStage.StagePrefab);
+            yield return SetupStage(pendingStage.StagePrefab);
+            pendingStage = null;
             SetProgress(1f, "赛道已就绪");
             yield return null;
             Finish();
         }
 
-        private static void ActivateStage(GameObject prefab)
+        private IEnumerator LoadRemote(Uri directory, string stageId)
         {
-            // The prefab wrapper stays inactive so Canvas, camera and gameplay Awake run after their original roots are restored.
+            AssetBundle bundle = null;
+            yield return RooftopStageBundles.Load(directory, stageId,
+                progress => SetProgress(progress * 0.52f, "正在读取关卡"), result => bundle = result);
+            if (bundle == null) yield break;
+
+            AssetBundleRequest request = bundle.LoadAssetAsync<RooftopStageDefinition>(stageId);
+            while (!request.isDone)
+            {
+                SetProgress(0.52f + request.progress * 0.1f, "正在读取关卡");
+                yield return null;
+            }
+            pendingStage = request.asset as RooftopStageDefinition;
+            bundle.Unload(pendingStage == null);
+        }
+
+        private static IEnumerator SetupStage(GameObject prefab)
+        {
+            // Unity 2022 clones the prefab synchronously. Move and prepare inactive roots over subsequent frames.
             GameObject stage = Instantiate(prefab);
-            foreach (CanvasScaler scaler in stage.GetComponentsInChildren<CanvasScaler>(true))
-                RooftopScreenLayout.ConfigureScaler(scaler);
+            yield return null;
 
             int childCount = stage.transform.childCount;
             var roots = new GameObject[childCount];
             var enabled = new bool[childCount];
+            var scalers = new List<CanvasScaler>();
+            double deadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
             for (int i = 0; i < childCount; i++)
             {
                 Transform child = stage.transform.GetChild(0);
@@ -88,9 +124,21 @@ namespace StreetSkate
                 enabled[i] = child.gameObject.activeSelf;
                 child.gameObject.SetActive(false);
                 child.SetParent(null, true);
+                child.GetComponentsInChildren(true, scalers);
+                foreach (CanvasScaler scaler in scalers)
+                {
+                    RooftopScreenLayout.ConfigureScaler(scaler);
+                }
+                if (i + 1 < childCount && Time.realtimeSinceStartupAsDouble >= deadline)
+                {
+                    yield return null;
+                    deadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
+                }
             }
 
             Destroy(stage);
+            // Activate in the same frame and order so no gameplay Start observes a partial scene.
+            yield return null;
             for (int i = 0; i < roots.Length; i++)
             {
                 if (enabled[i]) roots[i].SetActive(true);

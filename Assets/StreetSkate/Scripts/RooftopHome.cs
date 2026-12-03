@@ -132,9 +132,9 @@ namespace StreetSkate
 
         private void Start()
         {
-            Canvas.ForceUpdateCanvases();
+            if (canvasFrame.rect.width <= 0f || canvasFrame.rect.height <= 0f) Canvas.ForceUpdateCanvases();
             LateUpdate();
-            audioFeedback.Bind(0, gameplay: false);
+            audioFeedback.Bind(gameplay: false);
             Focus(startButton);
             AnimateHome();
 #if UNITY_WEBGL && !UNITY_EDITOR

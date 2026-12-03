@@ -1,0 +1,46 @@
+<linker>
+  <assembly fullname="Cinemachine">
+    <type fullname="Cinemachine.CinemachineBrain" preserve="all" />
+    <type fullname="Cinemachine.CinemachineConfiner2D" preserve="all" />
+    <type fullname="Cinemachine.CinemachineFramingTransposer" preserve="all" />
+    <type fullname="Cinemachine.CinemachinePipeline" preserve="all" />
+    <type fullname="Cinemachine.CinemachineVirtualCamera" preserve="all" />
+  </assembly>
+  <assembly fullname="Assembly-CSharp">
+    <type fullname="StreetSkate.CraneHazard" preserve="all" />
+    <type fullname="StreetSkate.ElectricArcHazard" preserve="all" />
+    <type fullname="StreetSkate.FallingObjectHazard" preserve="all" />
+    <type fullname="StreetSkate.HazardTrigger" preserve="all" />
+    <type fullname="StreetSkate.HazardWarning" preserve="all" />
+    <type fullname="StreetSkate.RooftopBrakeBridge" preserve="all" />
+    <type fullname="StreetSkate.RooftopBreakawayDeck" preserve="all" />
+    <type fullname="StreetSkate.RooftopCamera" preserve="all" />
+    <type fullname="StreetSkate.RooftopCounterweightRamp" preserve="all" />
+    <type fullname="StreetSkate.RooftopCrouchDuct" preserve="all" />
+    <type fullname="StreetSkate.RooftopGrindInterlock" preserve="all" />
+    <type fullname="StreetSkate.RooftopKineticStrip" preserve="all" />
+    <type fullname="StreetSkate.RooftopLift" preserve="all" />
+    <type fullname="StreetSkate.RooftopLoopTrack" preserve="all" />
+    <type fullname="StreetSkate.RooftopMaintenanceTrolley" preserve="all" />
+    <type fullname="StreetSkate.RooftopSpringPlate" preserve="all" />
+    <type fullname="StreetSkate.RooftopStampBridge" preserve="all" />
+    <type fullname="StreetSkate.RooftopStuntBeacon" preserve="all" />
+    <type fullname="StreetSkate.RooftopUpdraft" preserve="all" />
+    <type fullname="StreetSkate.RooftopWallTrack" preserve="all" />
+    <type fullname="StreetSkate.SkateboardHazard" preserve="all" />
+    <type fullname="StreetSkate.SteamHazard" preserve="all" />
+  </assembly>
+  <assembly fullname="Unity.RenderPipelines.Universal.Runtime">
+    <type fullname="UnityEngine.Rendering.Universal.UniversalAdditionalCameraData" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.Physics2DModule">
+    <type fullname="UnityEngine.PolygonCollider2D" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.CoreModule">
+    <type fullname="UnityEngine.LineRenderer" preserve="all" />
+  </assembly>
+  <assembly fullname="UnityEngine.ParticleSystemModule">
+    <type fullname="UnityEngine.ParticleSystem" preserve="all" />
+    <type fullname="UnityEngine.ParticleSystemRenderer" preserve="all" />
+  </assembly>
+</linker>

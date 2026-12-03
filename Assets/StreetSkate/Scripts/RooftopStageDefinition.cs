@@ -4,12 +4,14 @@ namespace StreetSkate
 {
     public sealed class RooftopStageDefinition : ScriptableObject
     {
-        internal const string ResourceFolder = "Campaign Stages/";
+        public const string ResourceFolder = "Campaign Stages/";
 
         [SerializeField] private string stageId;
         [SerializeField] private GameObject stagePrefab;
 
-        internal string StageId => stageId;
-        internal GameObject StagePrefab => stagePrefab;
+        public string StageId => stageId;
+        public GameObject StagePrefab => stagePrefab;
+
+        public static string BundleName(string id) => $"stage-{id.ToLowerInvariant()}.bundle";
     }
 }

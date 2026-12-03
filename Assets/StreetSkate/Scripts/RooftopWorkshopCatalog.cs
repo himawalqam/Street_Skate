@@ -44,7 +44,10 @@ namespace StreetSkate
 
                 foreach (SpriteSwap swap in appearance)
                 {
-                    if (swap.Original == original && swap.Replacement != null) return swap.Replacement;
+                    if (swap.Replacement == null || swap.Original == null || original == null) continue;
+
+                    // A remote stage can contain its own copy of the original board sprite.
+                    if (swap.Original == original || swap.Original.name == original.name) return swap.Replacement;
                 }
 
                 return original;
