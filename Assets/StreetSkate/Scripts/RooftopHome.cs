@@ -3,8 +3,11 @@ using DG.Tweening;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.EventSystems;
-using UnityEngine.SceneManagement;
 using UnityEngine.UI;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
 
 namespace StreetSkate
 {
@@ -14,6 +17,13 @@ namespace StreetSkate
         private const double LevelRowBudgetSeconds = 0.004;
         private static readonly ProfilerMarker InitializeHome = new ProfilerMarker("StreetSkate.Home.Initialize");
         private static readonly ProfilerMarker BuildLevelRows = new ProfilerMarker("StreetSkate.Home.BuildLevelRows");
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private static bool reportedHomeReady;
+
+        [DllImport("__Internal")]
+        private static extern void StreetSkateReportHomeReady();
+#endif
 
         [SerializeField] private RooftopCampaign campaign;
         [SerializeField] private RooftopAudio audioFeedback;
@@ -128,7 +138,19 @@ namespace StreetSkate
             audioFeedback.Bind(0, gameplay: false);
             Focus(startButton);
             AnimateHome();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            if (!reportedHomeReady) StartCoroutine(ReportHomeReady());
+#endif
         }
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        private static IEnumerator ReportHomeReady()
+        {
+            yield return null;
+            reportedHomeReady = true;
+            StreetSkateReportHomeReady();
+        }
+#endif
 
         private void LateUpdate()
         {
@@ -518,12 +540,9 @@ namespace StreetSkate
         {
             if (loading || !campaign.IsUnlocked(index)) return;
 
-            string sceneName = campaign.GetLevel(index).SceneName;
-            if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
-
             PlayClick();
-            loading = true;
-            SceneManager.LoadSceneAsync(sceneName);
+            Font font = Application.platform == RuntimePlatform.WebGLPlayer ? webChineseFont : selectedLevelLabel.font;
+            loading = RooftopStageLoader.TryLoad(campaign.GetLevel(index), font, () => loading = false);
         }
 
         private void RefreshAudio()

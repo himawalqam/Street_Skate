@@ -207,7 +207,7 @@ namespace StreetSkate
                 if (jump.IsAirborne) return HurtPose.Air;
                 if (IsGrinding) return HurtPose.Grind;
                 if (IsCharging) return HurtPose.Charge;
-                if (crouching || RecoveringFromCrouch || lowPoseHold > 0f) return HurtPose.Crouch;
+                if (crouching || lowPoseHold > 0f) return HurtPose.Crouch;
                 if (speedTuck) return HurtPose.Tuck;
                 if (currentPose == Pose.Land || currentPose == Pose.Fall || !IsOnDeck) return HurtPose.Transition;
                 return HurtPose.Standing;
@@ -411,8 +411,7 @@ namespace StreetSkate
             ReadControls();
             // 松开下蹲后短暂保持低姿态，覆盖输入采样 / 动画过渡 / FixedUpdate 之间的时间差。
             // 按住时立即生效（零延迟）；松开后最多保持 lowPoseReleaseGrace 秒，不构成免伤。
-            bool refreshGrace = crouchRecoveryScale == 1f && LowPoseInput;
-            lowPoseHold = refreshGrace ? lowPoseReleaseGrace : Mathf.Max(0f, lowPoseHold - Time.deltaTime);
+            lowPoseHold = LowPoseInput ? lowPoseReleaseGrace : Mathf.Max(0f, lowPoseHold - Time.deltaTime);
         }
 
         private void ReadControls()
@@ -486,7 +485,6 @@ namespace StreetSkate
             crouching = false;
             speedTuck = false;
             lowPoseHold = 0f;
-            crouchRecoveryRemaining = 0f;
             ResetManual();
             CancelStreetLineInput();
             jump.ClearInput();
@@ -720,7 +718,7 @@ namespace StreetSkate
             }
             else if (wall == null && !braking && driveDirection != 0 && velocity.x * driveDirection < 3.8f)
             {
-                velocity.x = Mathf.MoveTowards(velocity.x, driveDirection * 3.8f, 8f * airControlScale * step);
+                velocity.x = Mathf.MoveTowards(velocity.x, driveDirection * 3.8f, 8f * step);
             }
 
             if (landed && !HitBarrier)
@@ -751,7 +749,7 @@ namespace StreetSkate
                 if (landingRebound)
                 {
                     float rebound = Mathf.InverseLerp(reboundMinDrop, Mathf.Max(reboundMinDrop + 0.01f, reboundFullDrop), drop);
-                    float height = reboundMaxHeight * reboundHeightScale * Mathf.Lerp(0.45f, 1f, rebound);
+                    float height = reboundMaxHeight * Mathf.Lerp(0.45f, 1f, rebound);
                     velocity.y += Mathf.Sqrt(2f * GravityMagnitude * height);
                 }
                 GrindingRail = null;
@@ -784,7 +782,6 @@ namespace StreetSkate
             if (!trackControls && Mathf.Abs(velocity.x) > 0.18f) FacingDirection = Mathf.Sign(velocity.x);
             float speed = Mathf.Abs(velocity.x);
             speedTuck = speed >= (speedTuck ? TuckExitSpeed : TuckEnterSpeed);
-            UpdateCrouchRecovery(step);
             SetPose(SelectPose(speed, turning));
             RouteSampled?.Invoke(TrackPosition);
         }
@@ -891,7 +888,7 @@ namespace StreetSkate
             if (jump.IsAirborne) return SelectAirPose();
             if (jump.ShowingLanding) return Pose.Land;
             if ((braking || turning) && speed > 0.2f) return Pose.Brake;
-            if (IsCharging || crouching || speedTuck || RecoveringFromCrouch) return Pose.Crouch;
+            if (IsCharging || crouching || speedTuck) return Pose.Crouch;
             return driveDirection != 0 && speed < equippedTopSpeed - 0.05f ? Pose.Push : Pose.Coast;
         }
 

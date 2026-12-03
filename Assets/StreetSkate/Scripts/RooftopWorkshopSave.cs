@@ -1,4 +1,3 @@
-using UnityEngine;
 using Item = StreetSkate.RooftopWorkshopCatalog.Item;
 
 namespace StreetSkate
@@ -6,46 +5,45 @@ namespace StreetSkate
     internal static class RooftopWorkshopSave
     {
         private const string Prefix = "StreetSkate.Workshop.v1.";
+        private const string EquippedDeckKey = Prefix + "EquippedDeck";
 
-        internal static bool HasCustomEquipment => PlayerPrefs.HasKey(EquippedKey(false)) || PlayerPrefs.HasKey(EquippedKey(true));
+        internal static bool HasCustomDeck => RooftopPreferences.HasKey(EquippedDeckKey);
 
         internal static bool IsUnlocked(Item item)
         {
-            return item.UnlockedByDefault || PlayerPrefs.GetInt(UnlockKey(item), 0) == 1;
+            return item.UnlockedByDefault || RooftopPreferences.GetInt(UnlockKey(item), 0) == 1;
         }
 
         internal static void Unlock(Item item)
         {
             if (IsUnlocked(item)) return;
 
-            PlayerPrefs.SetInt(UnlockKey(item), 1);
-            PlayerPrefs.Save();
+            RooftopPreferences.SetInt(UnlockKey(item), 1);
+            RooftopPreferences.Save();
         }
 
-        internal static Item Equipped(Item[] items, bool decks)
+        internal static Item Equipped(Item[] decks)
         {
-            string id = PlayerPrefs.GetString(EquippedKey(decks), string.Empty);
-            foreach (Item item in items)
+            string id = RooftopPreferences.GetString(EquippedDeckKey, string.Empty);
+            foreach (Item item in decks)
             {
                 if (item.Id == id && IsUnlocked(item)) return item;
             }
 
-            return items[0];
+            return decks[0];
         }
 
-        internal static void Equip(Item item, bool decks)
+        internal static void Equip(Item item)
         {
             if (!IsUnlocked(item)) return;
 
-            string key = EquippedKey(decks);
             if (item.UnlockedByDefault)
-                PlayerPrefs.DeleteKey(key);
+                RooftopPreferences.DeleteKey(EquippedDeckKey);
             else
-                PlayerPrefs.SetString(key, item.Id);
-            PlayerPrefs.Save();
+                RooftopPreferences.SetString(EquippedDeckKey, item.Id);
+            RooftopPreferences.Save();
         }
 
         private static string UnlockKey(Item item) => Prefix + "Unlocked." + item.Id;
-        private static string EquippedKey(bool decks) => Prefix + (decks ? "EquippedDeck" : "EquippedRider");
     }
 }

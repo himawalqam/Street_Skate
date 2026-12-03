@@ -133,20 +133,20 @@ namespace StreetSkate.Editor
         public static string ApplyArtwork(int start, int count)
         {
             string[] stages = StagePaths();
-            string original = RequireCleanEditor();
+            RequireCleanEditor();
             var summary = new List<string>();
-            try
+            for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
             {
-                for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
+                GameObject stage = CampaignStageAssets.Open(stages[index]);
+                try
                 {
-                    Scene scene = EditorSceneManager.OpenScene(stages[index], OpenSceneMode.Single);
-                    var run = Object.FindObjectOfType<RooftopRun>();
+                    var run = stage.GetComponentInChildren<RooftopRun>(true);
                     var data = new SerializedObject(run);
                     int district = data.FindProperty("stageIndex").intValue / 4;
                     var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(Art + Districts[district] + ".asset");
                     if (theme == null) throw new InvalidOperationException("Prepare the comic theme assets first.");
 
-                    var colliders = Object.FindObjectsOfType<Collider2D>(true);
+                    var colliders = stage.GetComponentsInChildren<Collider2D>(true);
                     string[] snapshot = colliders.Select(EditorJsonUtility.ToJson).ToArray();
                     ConfigureBackdrop(run, data, theme);
                     int maps = StyleFacades(data, theme, district);
@@ -154,16 +154,15 @@ namespace StreetSkate.Editor
                     for (int collider = 0; collider < colliders.Length; collider++)
                     {
                         if (snapshot[collider] != EditorJsonUtility.ToJson(colliders[collider]))
-                            throw new InvalidOperationException("Collider data changed in " + scene.name);
+                            throw new InvalidOperationException("Collider data changed in " + stage.name);
                     }
-                    EditorSceneManager.MarkSceneDirty(scene);
-                    if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + scene.path);
-                    summary.Add($"{scene.name}: {theme.district}, {maps} facades, {colliders.Length} stable colliders");
+                    CampaignStageAssets.Save(stage, stages[index]);
+                    summary.Add($"{stage.name}: {theme.district}, {maps} facades, {colliders.Length} stable colliders");
                 }
-            }
-            finally
-            {
-                EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(stage);
+                }
             }
             return string.Join("\n", summary);
         }
@@ -257,37 +256,36 @@ namespace StreetSkate.Editor
 
         public static string ApplyBackgrounds(int start, int count)
         {
-            string original = RequireCleanEditor();
+            RequireCleanEditor();
             string[] stages = StagePaths();
             string proof = Path.GetFullPath("artifacts/urban-comic/after");
             string covers = Shared + "Covers/";
             Directory.CreateDirectory(proof);
             Directory.CreateDirectory(covers);
             var summary = new List<string>();
-            try
+            for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
             {
-                for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
+                GameObject stage = CampaignStageAssets.Open(stages[index]);
+                try
                 {
-                    Scene scene = EditorSceneManager.OpenScene(stages[index], OpenSceneMode.Single);
-                    var run = Object.FindObjectOfType<RooftopRun>();
+                    var run = stage.GetComponentInChildren<RooftopRun>(true);
                     var data = new SerializedObject(run);
                     var theme = (RooftopComicTheme)data.FindProperty("comicTheme").objectReferenceValue;
                     var camera = (Camera)data.FindProperty("routeCamera").objectReferenceValue;
                     ConfigureBackdrop(run, data, theme);
-                    EditorSceneManager.MarkSceneDirty(scene);
-                    if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + scene.path);
-                    if (index % 4 == 0) Capture(camera, Path.Combine(proof, scene.name + ".png"), 960, 540);
+                    if (index % 4 == 0) Capture(camera, Path.Combine(proof, stage.name + ".png"), 960, 540);
                     float travel = index % 4 == 0 ? 12f : 19f + index % 4 * 6f;
                     Vector3 old = camera.transform.position;
                     camera.transform.position = old + Vector3.right * travel;
                     Capture(camera, covers + $"{index + 1:00}.png", 384, 216);
                     camera.transform.position = old;
-                    summary.Add($"{scene.name}: {theme.skyline.name}");
+                    CampaignStageAssets.Save(stage, stages[index]);
+                    summary.Add($"{stage.name}: {theme.skyline.name}");
                 }
-            }
-            finally
-            {
-                EditorSceneManager.OpenScene(original, OpenSceneMode.Single);
+                finally
+                {
+                    PrefabUtility.UnloadPrefabContents(stage);
+                }
             }
             AssetDatabase.Refresh();
             for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
@@ -358,7 +356,7 @@ namespace StreetSkate.Editor
             Transform legacyDisc = backdrop.Find("Sun or moon");
             if (legacyDisc != null) legacyDisc.gameObject.SetActive(false);
 
-            foreach (MeshRenderer mesh in run.gameObject.scene.GetRootGameObjects().SelectMany(o => o.GetComponentsInChildren<MeshRenderer>(true)))
+            foreach (MeshRenderer mesh in run.transform.root.GetComponentsInChildren<MeshRenderer>(true))
             {
                 if (mesh.sharedMaterial != null && mesh.sharedMaterial.name == "Sky Gradient") mesh.enabled = false;
             }
@@ -589,8 +587,7 @@ namespace StreetSkate.Editor
             Object.DestroyImmediate(cut);
         }
 
-        private static string[] StagePaths() => AssetDatabase.FindAssets("t:Scene", new[] { "Assets/Scenes/Stages" })
-            .Select(AssetDatabase.GUIDToAssetPath).OrderBy(path => path).ToArray();
+        private static string[] StagePaths() => CampaignStageAssets.Paths();
 
         private static string RequireCleanEditor()
         {

@@ -133,7 +133,7 @@ namespace StreetSkate
             Vector2 tangent = ForwardTangent(radial);
             float forward = Vector2.Dot(body.velocity, tangent);
             if (!payingOut && forward < StreetLineSpeedLimit)
-                body.AddForce(tangent * (body.mass * (driveDirection > 0 ? 9.5f * swingControlScale : 4.8f)));
+                body.AddForce(tangent * (body.mass * (driveDirection > 0 ? 9.5f : 4.8f)));
 
             AlignAlongStreetLine(tangent, step);
             ClearStreetLineSupport();

@@ -7,8 +7,7 @@ namespace StreetSkate
     {
         internal enum Effect
         {
-            None, Speed, Jump, RailSupport, Acceleration, CoastDrag,
-            AirControl, Rebound, CrouchRecovery, SwingControl, JumpBuffer
+            None, Speed, Jump, RailSupport, Acceleration, CoastDrag
         }
 
         [Serializable]
@@ -62,11 +61,6 @@ namespace StreetSkate
                         Effect.RailSupport => "磨行接触容差",
                         Effect.Acceleration => "移动加速度",
                         Effect.CoastDrag => "被动滑行阻力",
-                        Effect.AirControl => "空中水平控制",
-                        Effect.Rebound => "落地二次弹跳高度",
-                        Effect.CrouchRecovery => "低姿态恢复宽限",
-                        Effect.SwingControl => "挂钩摆荡控制",
-                        Effect.JumpBuffer => "跳跃输入缓冲",
                         _ => null
                     };
                     if (label == null) return "基础属性 · 100%";
@@ -77,29 +71,11 @@ namespace StreetSkate
             }
         }
 
-        [Serializable]
-        internal sealed class PreviewPart
-        {
-            [SerializeField] private Sprite sprite;
-            [SerializeField] private Vector2 position;
-            [SerializeField] private Vector2 scale;
-            [SerializeField] private float angle;
-            [SerializeField] private Color color = Color.white;
-
-            internal Sprite Sprite => sprite;
-            internal Vector2 Position => position;
-            internal Vector2 Scale => scale;
-            internal float Angle => angle;
-            internal Color Color => color;
-        }
-
-        [SerializeField] private Item[] riders;
         [SerializeField] private Item[] decks;
-        [SerializeField] private PreviewPart[] preview;
+        [SerializeField] private Sprite deckPreview;
 
-        internal Item[] Riders => riders;
         internal Item[] Decks => decks;
-        internal PreviewPart[] Preview => preview;
+        internal Sprite DeckPreview => deckPreview;
 
         internal static RooftopWorkshopCatalog Load() => Resources.Load<RooftopWorkshopCatalog>("Skate Workshop");
     }

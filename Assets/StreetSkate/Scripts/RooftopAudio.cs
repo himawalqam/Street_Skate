@@ -50,23 +50,23 @@ namespace StreetSkate
         }
 
         /// <summary>背景音乐开关，跨场景、跨会话保存（默认开启）。</summary>
-        public static bool MusicEnabled => PlayerPrefs.GetInt(MusicPrefKey, 1) != 0;
+        public static bool MusicEnabled => RooftopPreferences.GetInt(MusicPrefKey, 1) != 0;
 
         /// <summary>音效开关，跨场景、跨会话保存（默认开启）。</summary>
-        public static bool EffectsEnabled => PlayerPrefs.GetInt(EffectsPrefKey, 1) != 0;
+        public static bool EffectsEnabled => RooftopPreferences.GetInt(EffectsPrefKey, 1) != 0;
 
         public static void SetMusicEnabled(bool enabled)
         {
-            PlayerPrefs.SetInt(MusicPrefKey, enabled ? 1 : 0);
-            PlayerPrefs.Save();
+            RooftopPreferences.SetInt(MusicPrefKey, enabled ? 1 : 0);
+            RooftopPreferences.Save();
             ApplyMusicState();
             if (enabled) active?.StartMusic();
         }
 
         public static void SetEffectsEnabled(bool enabled)
         {
-            PlayerPrefs.SetInt(EffectsPrefKey, enabled ? 1 : 0);
-            PlayerPrefs.Save();
+            RooftopPreferences.SetInt(EffectsPrefKey, enabled ? 1 : 0);
+            RooftopPreferences.Save();
             active?.ApplyEffectsState();
         }
 

@@ -126,6 +126,7 @@ MonoBehaviour:
   animator: {fileID: 6243337477626254270}
   visual: {fileID: 6945574583325805273}
   rails: []
+  transferRails: []
   barriers: []
   chargeDuration: 0.7
   shortJump: 6.6
@@ -155,44 +156,52 @@ MonoBehaviour:
   landingAnglePenalty: 0.12
   landingBailThreshold: 0.42
   landingBailImpact: 10
+  reboundMinDrop: 1.4
+  reboundFullDrop: 4
+  reboundMaxHeight: 0.16
+  standingHurtHeight: 1
+  crouchHurtHeightRatio: 0.6
+  chargeHurtHeightRatio: 0.6
+  tuckHurtHeightRatio: 0.72
+  airHurtHeightRatio: 0.9
+  grindHurtHeightRatio: 0.78
+  transitionHurtHeightRatio: 0.85
+  hurtboxWidthRatio: 0.96
+  lowPoseReleaseGrace: 0.12
   apexBand: 2
   apexGravity: 0.8
   fallGravity: 1.2
   fastFallGravity: 1.45
   spinAngularDrag: 2.2
   riderCenterOfMass: {x: 0, y: 0.8}
-  spinBurst: 20
-  spinTargetOmega: 360
-  spinDriveFactor: 5.5
-  spinDriveLimit: 1050
-  flipLaunchForward: 2.2
-  flipLaunchUpward: 2.2
-  flipLaunchSpeedFalloff: 0.4
-  spinCoastLookAhead: 0.18
-  spinSettleStiffness: 36
-  spinSettleDamping: 13
-  spinSettleLimit: 950
   airAlignStiffness: 78
   airAlignDamping: 15
   airAlignLimit: 2000
   groundAlignStiffness: 130
   groundAlignDamping: 19
   groundAlignLimit: 3400
-  spinCommitAngle: 150
-  spinCleanAngle: 28
-  spinCleanMaxOmega: 260
-  spinSlipperyAngle: 60
-  spinSlipperyMaxOmega: 500
+  flipLandingTolerance: 55
+  flipLaunchForward: 2.2
+  flipLaunchUpward: 2.2
+  flipLaunchSpeedFalloff: 0.4
+  trickLandingMargin: 0.055
+  brakeAirTrick:
+    kind: 5
+    duration: 0.4
+    minimumHorizontalSpeed: 2.8
+    minimumTakeoffSpeed: 6.8
+    maximumFallSpeed: 6
+    weight: 1
   loopTracks: []
   loopHull: {fileID: 117441970437183096}
+  loopRollbackSpeed: 11
+  loopRollbackAcceleration: 32
   trackControls: 1
   railSchoolMotion: 1
   railSchoolGroundHull: {fileID: 658320955220627636}
   trackBoardOffset: {x: 0, y: -1.18}
   wallTracks: []
   trickBoard: {fileID: 7395684076332509812}
-  trickFrontFoot: {fileID: 2211271303031273434}
-  trickBackFoot: {fileID: 6527830875657062613}
 --- !u!95 &6243337477626254270
 Animator:
   serializedVersion: 5

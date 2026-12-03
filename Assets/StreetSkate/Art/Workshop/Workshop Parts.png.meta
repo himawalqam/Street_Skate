@@ -136,368 +136,11 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: shadow-head
-      rect:
-        serializedVersion: 2
-        x: 4
-        y: 430
-        width: 86
-        height: 78
-      alignment: 9
-      pivot: {x: 0.36842105, y: 0.057692308}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: fa24f2544fad99170800000000000000
-      internalID: 8185814540390187695
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: shadow-shirt
-      rect:
-        serializedVersion: 2
-        x: 98
-        y: 412
-        width: 96
-        height: 96
-      alignment: 9
-      pivot: {x: 0.484375, y: 0.140625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 64567902168618510800000000000000
-      internalID: 1549634513160070470
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: knees-head
-      rect:
-        serializedVersion: 2
-        x: 202
-        y: 430
-        width: 86
-        height: 78
-      alignment: 9
-      pivot: {x: 0.36842105, y: 0.057692308}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 9b3668a94e1c3bd90800000000000000
-      internalID: -7083104601334455367
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: knees-shirt
-      rect:
-        serializedVersion: 2
-        x: 296
-        y: 412
-        width: 96
-        height: 96
-      alignment: 9
-      pivot: {x: 0.484375, y: 0.140625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: f4b11531feedc7b30800000000000000
-      internalID: 4286546063752502095
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: knees-shin
-      rect:
-        serializedVersion: 2
-        x: 400
-        y: 428
-        width: 47
-        height: 80
-      alignment: 9
-      pivot: {x: 0.5, y: 0.9245283}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: dba611341f0cfaef0800000000000000
-      internalID: -94644924706624835
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: knees-arm
-      rect:
-        serializedVersion: 2
-        x: 455
-        y: 452
-        width: 33
-        height: 56
-      alignment: 9
-      pivot: {x: 0.5, y: 0.8918919}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 5af7c81ff96ebd190800000000000000
-      internalID: -7936496343683661915
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: knees-shoe
-      rect:
-        serializedVersion: 2
-        x: 4
-        y: 372
-        width: 60
-        height: 32
-      alignment: 9
-      pivot: {x: 0.3, y: 0.61904764}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ab3f374a7f51a36b0800000000000000
-      internalID: -5315912256797281350
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: step-head
-      rect:
-        serializedVersion: 2
-        x: 72
-        y: 326
-        width: 86
-        height: 78
-      alignment: 9
-      pivot: {x: 0.36842105, y: 0.057692308}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d9075d02cb4570cc0800000000000000
-      internalID: -3744931398153834339
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: step-shirt
-      rect:
-        serializedVersion: 2
-        x: 166
-        y: 308
-        width: 96
-        height: 96
-      alignment: 9
-      pivot: {x: 0.484375, y: 0.140625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: d4cf25ff4bb68e5d0800000000000000
-      internalID: -3033055923912115123
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: step-thigh
-      rect:
-        serializedVersion: 2
-        x: 270
-        y: 321
-        width: 51
-        height: 83
-      alignment: 9
-      pivot: {x: 0.5, y: 0.92727274}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ad1b7012341fda0c0800000000000000
-      internalID: -4562725576837189158
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hook-head
-      rect:
-        serializedVersion: 2
-        x: 329
-        y: 326
-        width: 86
-        height: 78
-      alignment: 9
-      pivot: {x: 0.36842105, y: 0.057692308}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 227f5cb6805d217a0800000000000000
-      internalID: -6407825087650203870
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hook-shirt
-      rect:
-        serializedVersion: 2
-        x: 4
-        y: 204
-        width: 96
-        height: 96
-      alignment: 9
-      pivot: {x: 0.484375, y: 0.140625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: ccfa8e9a1ec10ad60800000000000000
-      internalID: 7899345501951668172
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hook-thigh
-      rect:
-        serializedVersion: 2
-        x: 108
-        y: 217
-        width: 51
-        height: 83
-      alignment: 9
-      pivot: {x: 0.5, y: 0.92727274}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: e2263dc9e83e2b8a0800000000000000
-      internalID: -6290715527827201490
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: hook-glove
-      rect:
-        serializedVersion: 2
-        x: 167
-        y: 244
-        width: 33
-        height: 56
-      alignment: 9
-      pivot: {x: 0.5, y: 0.8918919}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 7c956ec33128f1d40800000000000000
-      internalID: 5557303484336200135
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wind-head
-      rect:
-        serializedVersion: 2
-        x: 208
-        y: 222
-        width: 86
-        height: 78
-      alignment: 9
-      pivot: {x: 0.36842105, y: 0.057692308}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 8eedcbfb2ec2d5cc0800000000000000
-      internalID: -3720768364747104536
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wind-shirt
-      rect:
-        serializedVersion: 2
-        x: 302
-        y: 204
-        width: 96
-        height: 96
-      alignment: 9
-      pivot: {x: 0.484375, y: 0.140625}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 6a67078e34b7a0600800000000000000
-      internalID: 435295845587383974
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: wind-upper
-      rect:
-        serializedVersion: 2
-        x: 406
-        y: 246
-        width: 38
-        height: 54
-      alignment: 9
-      pivot: {x: 0.5, y: 0.8888889}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: -1
-      bones: []
-      spriteID: 2b85206798c6d8280800000000000000
-      internalID: -9039449539416532814
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: gale
       rect:
         serializedVersion: 2
         x: 4
-        y: 163
+        y: 4
         width: 149
         height: 33
       alignment: 9
@@ -517,8 +160,8 @@ TextureImporter:
       name: sky
       rect:
         serializedVersion: 2
-        x: 161
-        y: 163
+        x: 4
+        y: 45
         width: 149
         height: 33
       alignment: 9
@@ -538,8 +181,8 @@ TextureImporter:
       name: magnetic
       rect:
         serializedVersion: 2
-        x: 318
-        y: 163
+        x: 4
+        y: 86
         width: 149
         height: 33
       alignment: 9
@@ -560,7 +203,7 @@ TextureImporter:
       rect:
         serializedVersion: 2
         x: 4
-        y: 122
+        y: 127
         width: 149
         height: 33
       alignment: 9
@@ -580,8 +223,8 @@ TextureImporter:
       name: hammer
       rect:
         serializedVersion: 2
-        x: 161
-        y: 122
+        x: 4
+        y: 168
         width: 149
         height: 33
       alignment: 9
@@ -611,25 +254,8 @@ TextureImporter:
       feather: 8920840174910721680
       gale: -343236556646350408
       hammer: 4593902499106514923
-      hook-glove: 5557303484336200135
-      hook-head: -6407825087650203870
-      hook-shirt: 7899345501951668172
-      hook-thigh: -6290715527827201490
-      knees-arm: -7936496343683661915
-      knees-head: -7083104601334455367
-      knees-shin: -94644924706624835
-      knees-shirt: 4286546063752502095
-      knees-shoe: -5315912256797281350
       magnetic: 3197716719925797083
-      shadow-head: 8185814540390187695
-      shadow-shirt: 1549634513160070470
       sky: 5752306751872945187
-      step-head: -3744931398153834339
-      step-shirt: -3033055923912115123
-      step-thigh: -4562725576837189158
-      wind-head: -3720768364747104536
-      wind-shirt: 435295845587383974
-      wind-upper: -9039449539416532814
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

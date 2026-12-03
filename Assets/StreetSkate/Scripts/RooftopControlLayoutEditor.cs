@@ -39,10 +39,10 @@ namespace StreetSkate
             }
 
             RestoreDefaults();
-            if (!PlayerPrefs.HasKey(PreferenceKey)) return;
+            if (!RooftopPreferences.HasKey(PreferenceKey)) return;
             try
             {
-                SavedLayout saved = JsonUtility.FromJson<SavedLayout>(PlayerPrefs.GetString(PreferenceKey));
+                SavedLayout saved = JsonUtility.FromJson<SavedLayout>(RooftopPreferences.GetString(PreferenceKey));
                 if (saved?.positions == null || saved.positions.Length != positions.Length) return;
                 foreach (Vector2 point in saved.positions)
                 {
@@ -72,8 +72,8 @@ namespace StreetSkate
 
         internal void Save()
         {
-            PlayerPrefs.SetString(PreferenceKey, JsonUtility.ToJson(new SavedLayout { positions = positions, scales = scales }));
-            PlayerPrefs.Save();
+            RooftopPreferences.SetString(PreferenceKey, JsonUtility.ToJson(new SavedLayout { positions = positions, scales = scales }));
+            RooftopPreferences.Save();
         }
 
         internal static float FitArtwork(Vector2 frame) => RooftopScreenLayout.FitScale(frame, ReferenceSize);

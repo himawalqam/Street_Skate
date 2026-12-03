@@ -5,9 +5,7 @@ using System.IO;
 using System.Linq;
 using System.Text;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.SceneManagement;
 
 namespace StreetSkate.Editor
 {
@@ -19,7 +17,6 @@ namespace StreetSkate.Editor
     [InitializeOnLoad]
     internal static class HazardFairnessAudit
     {
-        private const string StageFolder = "Assets/Scenes/Stages";
         private const string ReportPath = "Docs/HazardFairnessScan.md";
         private const string OverlayKey = "StreetSkate.HazardFairness.Overlay";
 
@@ -81,11 +78,7 @@ namespace StreetSkate.Editor
                 return;
             }
 
-            string[] paths = AssetDatabase.FindAssets("t:Scene", new[] { StageFolder })
-                .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-                .ToArray();
+            string[] paths = CampaignStageAssets.Paths();
 
             var report = new StringBuilder();
             report.AppendLine("# 《禁忌力学》机关判定静态扫描");
@@ -104,10 +97,10 @@ namespace StreetSkate.Editor
             var allIssues = new List<string>();
             foreach (string path in paths)
             {
-                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+                GameObject stage = CampaignStageAssets.Open(path);
                 try
                 {
-                    var (row, issues, notes) = ScanStage(scene);
+                    var (row, issues, notes) = ScanStage(stage);
                     report.AppendLine(row);
                     totalIssues += issues.Count;
                     allIssues.AddRange(issues);
@@ -121,7 +114,7 @@ namespace StreetSkate.Editor
                 }
                 finally
                 {
-                    if (scene.IsValid() && scene.isLoaded) EditorSceneManager.CloseScene(scene, true);
+                    PrefabUtility.UnloadPrefabContents(stage);
                 }
             }
 
@@ -138,10 +131,10 @@ namespace StreetSkate.Editor
             AssetDatabase.Refresh();
         }
 
-        private static (string row, List<string> issues, List<string> notes) ScanStage(Scene scene)
+        private static (string row, List<string> issues, List<string> notes) ScanStage(GameObject stageRoot)
         {
-            string stage = scene.name;
-            GameObject[] roots = scene.GetRootGameObjects();
+            string stage = stageRoot.name;
+            GameObject[] roots = CampaignStageAssets.Roots(stageRoot);
             var all = roots.SelectMany(root => root.GetComponentsInChildren<Transform>(true)).ToArray();
 
             var triggers = all.Select(t => t.GetComponent<HazardTrigger>()).Where(c => c != null).ToArray();
@@ -434,12 +427,7 @@ namespace StreetSkate.Editor
                 return;
             }
 
-            string currentPath = SceneManager.GetActiveScene().path;
-            string[] paths = AssetDatabase.FindAssets("t:Scene", new[] { StageFolder })
-                .Select(AssetDatabase.GUIDToAssetPath)
-                .Where(path => path.EndsWith(".unity", StringComparison.OrdinalIgnoreCase))
-                .OrderBy(path => path, StringComparer.OrdinalIgnoreCase)
-                .ToArray();
+            string[] paths = CampaignStageAssets.Paths();
 
             var log = new StringBuilder();
             log.AppendLine("# 《禁忌力学》关卡定点修复日志");
@@ -453,95 +441,101 @@ namespace StreetSkate.Editor
             int lifted = 0, shortened = 0, arcs = 0, stages = 0;
             foreach (string path in paths)
             {
-                Scene scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Single);
-                var all = scene.GetRootGameObjects().SelectMany(root => root.GetComponentsInChildren<Transform>(true)).ToArray();
-                var gaps = FindGaps(all, new List<string>());
-                var connectors = new List<(float x, string name)>();
-                foreach (Transform t in all)
+                GameObject stage = CampaignStageAssets.Open(path);
+                try
                 {
-                    foreach (MonoBehaviour behaviour in t.GetComponents<MonoBehaviour>())
+                    var all = CampaignStageAssets.Roots(stage).SelectMany(root => root.GetComponentsInChildren<Transform>(true)).ToArray();
+                    var gaps = FindGaps(all, new List<string>());
+                    var connectors = new List<(float x, string name)>();
+                    foreach (Transform t in all)
                     {
-                        if (behaviour == null) continue;
-                        string type = behaviour.GetType().Name;
-                        if (type.Contains("Spring") || type.Contains("Bridge") || type.Contains("Grind") ||
-                            type.Contains("Relay") || type.Contains("Updraft") || type.Contains("Counterweight") ||
-                            type.Contains("Lift") || type.Contains("WallTrack") || type.Contains("LoopTrack"))
-                            connectors.Add((t.position.x, type));
+                        foreach (MonoBehaviour behaviour in t.GetComponents<MonoBehaviour>())
+                        {
+                            if (behaviour == null) continue;
+                            string type = behaviour.GetType().Name;
+                            if (type.Contains("Spring") || type.Contains("Bridge") || type.Contains("Grind") ||
+                                type.Contains("Relay") || type.Contains("Updraft") || type.Contains("Counterweight") ||
+                                type.Contains("Lift") || type.Contains("WallTrack") || type.Contains("LoopTrack"))
+                                connectors.Add((t.position.x, type));
+                        }
                     }
-                }
 
-                bool dirty = false;
-                foreach (RooftopCrouchDuct duct in all.Select(t => t.GetComponent<RooftopCrouchDuct>())
-                    .Where(c => c != null).Distinct())
-                {
-                    var data = new SerializedObject(duct);
-                    float length = data.FindProperty("length").floatValue;
-                    SpriteRenderer sprite = duct.GetComponentsInChildren<SpriteRenderer>(true)
-                        .FirstOrDefault(s => s.name == "Crouch duct");
-                    float x = duct.transform.position.x;
-
-                    if (sprite != null && duct.DebugSafeHeight < 1.30f)
+                    bool dirty = false;
+                    foreach (RooftopCrouchDuct duct in all.Select(t => t.GetComponent<RooftopCrouchDuct>())
+                        .Where(c => c != null).Distinct())
                     {
-                        Transform t = sprite.transform;
-                        t.localPosition = new Vector3(t.localPosition.x, t.localPosition.y + DuctLift, t.localPosition.z);
+                        var data = new SerializedObject(duct);
+                        float length = data.FindProperty("length").floatValue;
+                        SpriteRenderer sprite = duct.GetComponentsInChildren<SpriteRenderer>(true)
+                            .FirstOrDefault(s => s.name == "Crouch duct");
+                        float x = duct.transform.position.x;
+
+                        if (sprite != null && duct.DebugSafeHeight < 1.30f)
+                        {
+                            Transform t = sprite.transform;
+                            t.localPosition = new Vector3(t.localPosition.x, t.localPosition.y + DuctLift, t.localPosition.z);
+                            dirty = true;
+                            lifted++;
+                            log.AppendLine($"- {stage.name}: {duct.name} x={x:F2} 天花板 +{DuctLift:F2}m → 安全高度 {duct.DebugSafeHeight:F2}m");
+                        }
+
+                        float nearestGap = float.PositiveInfinity;
+                        foreach (var gap in gaps)
+                        {
+                            float distance = gap.start - (x + length);
+                            if (distance < 0f || distance >= RequiredRunway || gap.end - gap.start < 4f) continue;
+                            if (connectors.Any(c => c.x >= gap.start - 9f && c.x <= gap.end + 4f)) continue;
+                            nearestGap = Mathf.Min(nearestGap, distance);
+                        }
+                        if (float.IsPositiveInfinity(nearestGap) || length <= 0.5f || sprite == null) continue;
+
+                        // 按实际缺口计算，而不是固定缩短量；重复执行时缺口已消失，天然幂等。
+                        float need = RequiredRunway + 0.3f - nearestGap;
+                        float nextLength = Mathf.Max(3f, length - need);
+                        float gained = length - nextLength;
+                        // 通道太短时单纯缩短无法凑够跑道，再整体前移补齐（入口仍保留 ≥7m 平地）。
+                        float shift = Mathf.Max(0f, need - gained);
+                        float ratio = nextLength / length;
+                        data.FindProperty("length").floatValue = nextLength;
+                        data.ApplyModifiedPropertiesWithoutUndo();
+                        Transform art = sprite.transform;
+                        if (sprite.drawMode == SpriteDrawMode.Simple)
+                            art.localScale = new Vector3(art.localScale.x * ratio, art.localScale.y, art.localScale.z);
+                        else
+                            sprite.size = new Vector2(sprite.size.x * ratio, sprite.size.y);
+                        art.localPosition = new Vector3(nextLength * 0.5f, art.localPosition.y, art.localPosition.z);
+                        if (shift > 0f) duct.transform.position += Vector3.left * shift;
                         dirty = true;
-                        lifted++;
-                        log.AppendLine($"- {scene.name}: {duct.name} x={x:F2} 天花板 +{DuctLift:F2}m → 安全高度 {duct.DebugSafeHeight:F2}m");
+                        shortened++;
+                        log.AppendLine($"- {stage.name}: {duct.name} x={x:F2} 出口紧邻需起跳断口，length {length:F2}→{nextLength:F2}m，前移 {shift:F2}m（跑道 {nearestGap:F2}→{(nearestGap + gained + shift):F2}m）");
                     }
 
-                    float nearestGap = float.PositiveInfinity;
-                    foreach (var gap in gaps)
+                    foreach (ElectricArcHazard arc in all.Select(t => t.GetComponent<ElectricArcHazard>())
+                        .Where(c => c != null).Distinct())
                     {
-                        float distance = gap.start - (x + length);
-                        if (distance < 0f || distance >= RequiredRunway || gap.end - gap.start < 4f) continue;
-                        if (connectors.Any(c => c.x >= gap.start - 9f && c.x <= gap.end + 4f)) continue;
-                        nearestGap = Mathf.Min(nearestGap, distance);
+                        var data = new SerializedObject(arc);
+                        SerializedProperty high = data.FindProperty("highHeight");
+                        if (high == null || high.floatValue <= 2.1f) continue;
+                        float before = high.floatValue;
+                        high.floatValue = FairHighArc;
+                        data.ApplyModifiedPropertiesWithoutUndo();
+                        dirty = true;
+                        arcs++;
+                        log.AppendLine($"- {stage.name}: {arc.name} x={arc.transform.position.x:F2} highHeight {before:F2}→{FairHighArc:F2}");
                     }
-                    if (float.IsPositiveInfinity(nearestGap) || length <= 0.5f || sprite == null) continue;
 
-                    // 按实际缺口计算，而不是固定缩短量；重复执行时缺口已消失，天然幂等。
-                    float need = RequiredRunway + 0.3f - nearestGap;
-                    float nextLength = Mathf.Max(3f, length - need);
-                    float gained = length - nextLength;
-                    // 通道太短时单纯缩短无法凑够跑道，再整体前移补齐（入口仍保留 ≥7m 平地）。
-                    float shift = Mathf.Max(0f, need - gained);
-                    float ratio = nextLength / length;
-                    data.FindProperty("length").floatValue = nextLength;
-                    data.ApplyModifiedPropertiesWithoutUndo();
-                    Transform art = sprite.transform;
-                    if (sprite.drawMode == SpriteDrawMode.Simple)
-                        art.localScale = new Vector3(art.localScale.x * ratio, art.localScale.y, art.localScale.z);
-                    else
-                        sprite.size = new Vector2(sprite.size.x * ratio, sprite.size.y);
-                    art.localPosition = new Vector3(nextLength * 0.5f, art.localPosition.y, art.localPosition.z);
-                    if (shift > 0f) duct.transform.position += Vector3.left * shift;
-                    dirty = true;
-                    shortened++;
-                    log.AppendLine($"- {scene.name}: {duct.name} x={x:F2} 出口紧邻需起跳断口，length {length:F2}→{nextLength:F2}m，前移 {shift:F2}m（跑道 {nearestGap:F2}→{(nearestGap + gained + shift):F2}m）");
+                    if (dirty)
+                    {
+                        CampaignStageAssets.Save(stage, path);
+                        stages++;
+                    }
                 }
-
-                foreach (ElectricArcHazard arc in all.Select(t => t.GetComponent<ElectricArcHazard>())
-                    .Where(c => c != null).Distinct())
+                finally
                 {
-                    var data = new SerializedObject(arc);
-                    SerializedProperty high = data.FindProperty("highHeight");
-                    if (high == null || high.floatValue <= 2.1f) continue;
-                    float before = high.floatValue;
-                    high.floatValue = FairHighArc;
-                    data.ApplyModifiedPropertiesWithoutUndo();
-                    dirty = true;
-                    arcs++;
-                    log.AppendLine($"- {scene.name}: {arc.name} x={arc.transform.position.x:F2} highHeight {before:F2}→{FairHighArc:F2}");
-                }
-
-                if (dirty)
-                {
-                    EditorSceneManager.SaveScene(scene);
-                    stages++;
+                    PrefabUtility.UnloadPrefabContents(stage);
                 }
             }
 
-            if (!string.IsNullOrEmpty(currentPath)) EditorSceneManager.OpenScene(currentPath, OpenSceneMode.Single);
             log.Insert(log.ToString().IndexOf('\n') + 1,
                 $"- 修改关卡数：{stages}；天花板抬升 {lifted}；通道缩短 {shortened}；电弧高度调整 {arcs}\n");
             string full = Path.Combine(Directory.GetCurrentDirectory(), "Docs/HazardFairnessFixLog.md");

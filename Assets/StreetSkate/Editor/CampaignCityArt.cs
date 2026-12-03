@@ -17,8 +17,6 @@ namespace StreetSkate.Editor
         private const float Storey = 1.85f;
         internal const string StreetLineFacades = "Street line facades";
         private const string WallMeshObject = "Walls fitted to the roof contours";
-        private const float PuddleWidth = 7.2f;
-        private const float IceWidth = 4.2f;
 
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
         private static readonly Color[] StoneTints =
@@ -55,8 +53,6 @@ namespace StreetSkate.Editor
         private readonly Tile end;
         private readonly Tile service;
         private readonly Tile cornice;
-        private readonly Sprite water;
-        private readonly Sprite ice;
         private readonly Dictionary<string, Sprite> fixtures;
         private readonly Sprite truss;
         private readonly Material wallMaterial;
@@ -69,8 +65,6 @@ namespace StreetSkate.Editor
             end = LoadTile("End bay");
             service = LoadTile("Service bay");
             cornice = LoadTile("Capped bay");
-            water = LoadSprite("Long roof puddle");
-            ice = LoadSprite("Roof ice patch");
             fixtures = ReferenceSprites("Rooftop Props");
             truss = ReferenceSprites("Rooftop Supports")["Girder cross brace"];
 
@@ -103,7 +97,7 @@ namespace StreetSkate.Editor
             AssetDatabase.SaveAssetIfDirty(wallMaterial);
         }
 
-        public RooftopDistrictArt Build(Transform route, RooftopRun run, CampaignTrackCourse course, int stage, float start)
+        public RooftopDistrictArt Build(Transform route, RooftopRun run, CampaignTrackCourse course, int stage)
         {
             nativeArtwork = stage < 3;
             int district = stage / 4;
@@ -112,7 +106,6 @@ namespace StreetSkate.Editor
             Transform blocks = Child(art, "Masonry facades", Vector2.zero);
             Transform rear = Child(art, "Recessed roof equipment", Vector2.zero);
             var masonry = new CampaignTrackMesh();
-            var flats = new List<Vector3>();
             Bounds[] objects = RouteObjects(route);
             int building = 0;
             float minY = float.PositiveInfinity;
@@ -124,7 +117,6 @@ namespace StreetSkate.Editor
                 if (deckIndex == course.RemovedLoadingApronIndex) building++;
 
                 Vector2[] deck = course.MainDecks[deckIndex];
-                CollectFlats(deck, flats);
                 foreach (Vector2 point in deck)
                 {
                     minY = Mathf.Min(minY, point.y);
@@ -151,17 +143,11 @@ namespace StreetSkate.Editor
                 }
             }
 
-            SaveBackingMesh(blocks, masonry.Build(), route.gameObject.scene.name);
+            SaveBackingMesh(blocks, masonry.Build(), route.root.name);
             float skyCeiling = stage == 5 || stage >= 7 ?
                 course.CameraZones.Max(zone => zone.height + zone.size + 2f) : 0f;
             LayoutBackdrop(art, run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
-            var districtArt = art.gameObject.AddComponent<RooftopDistrictArt>();
-            if (!nativeArtwork)
-            {
-                districtArt.SetZones(AddPuddles(art, flats, objects, start, course.Finish.x,
-                    course.RemovedLoadingApronIndex.HasValue));
-            }
-            return districtArt;
+            return art.gameObject.AddComponent<RooftopDistrictArt>();
         }
 
         private void AddBuilding(Transform blocks, Transform rear, CampaignTrackMesh masonry, Vector2[] deck,
@@ -268,7 +254,7 @@ namespace StreetSkate.Editor
             complete.CombineMeshes(new[] { new CombineInstance { mesh = wall.sharedMesh }, new CombineInstance { mesh = additions } },
                 mergeSubMeshes: true, useMatrices: false);
             Object.DestroyImmediate(additions);
-            wall.sharedMesh = CampaignTrackBaker.SaveMesh(route.gameObject.scene.name + " Masonry", complete);
+            wall.sharedMesh = CampaignTrackBaker.SaveMesh(route.root.name + " Masonry", complete);
             AssetDatabase.SaveAssetIfDirty(wall.sharedMesh);
             ExtendWindowTiles(blocks, viewportBottom);
         }
@@ -310,60 +296,6 @@ namespace StreetSkate.Editor
             mesh.vertices = vertices;
             mesh.uv = uv;
             mesh.RecalculateBounds();
-        }
-
-        private RooftopDistrictArt.SurfaceZone[] AddPuddles(Transform art, List<Vector3> flats, Bounds[] objects,
-            float start, float finish, bool removedLoadingApron)
-        {
-            Transform surfaces = Child(art, "Puddles and ice patches", Vector2.zero);
-            var zones = new List<RooftopDistrictArt.SurfaceZone>(4);
-            var centers = new List<Vector2>(4);
-            for (int i = 0; i < 4; i++)
-            {
-                if (i == 1 && removedLoadingApron) continue;
-
-                bool isWater = i % 2 == 0;
-                float width = isWater ? PuddleWidth : IceWidth;
-                float target = Mathf.Lerp(start, finish, 0.17f + 0.22f * i);
-                float best = float.PositiveInfinity;
-                Vector2 center = default;
-                foreach (Vector3 flat in flats)
-                {
-                    float first = Mathf.Max(start + 12f, flat.x + width * 0.5f + 3f);
-                    float last = Mathf.Min(finish - 12f, flat.y - 10.5f);
-                    for (float x = first; x <= last; x += 1f)
-                    {
-                        float distance = Mathf.Abs(x - target);
-                        if (distance >= best || Blocked(objects, x, flat.z, 7.5f) ||
-                            centers.Any(point => Mathf.Abs(point.x - x) < 28f)) continue;
-
-                        best = distance;
-                        center = new Vector2(x, flat.z);
-                    }
-                }
-
-                if (float.IsPositiveInfinity(best)) continue;
-                zones.Add(new RooftopDistrictArt.SurfaceZone(center, width, isWater ? RooftopSurface.Water : RooftopSurface.Ice));
-                centers.Add(center);
-                PutSprite(surfaces, isWater ? "Standing water" : "Frozen standing water", isWater ? water : ice,
-                    center - Vector2.up * 0.025f, width, isWater ? 0.42f : 0.49f, 4, Color.white);
-            }
-            return zones.ToArray();
-        }
-
-        private static void CollectFlats(Vector2[] path, List<Vector3> flats)
-        {
-            int start = 0;
-            for (int i = 1; i < path.Length; i++)
-            {
-                if (Mathf.Abs(path[i].y - path[start].y) <= 0.08f && i < path.Length - 1) continue;
-
-                int end = Mathf.Abs(path[i].y - path[start].y) <= 0.08f ? i : i - 1;
-                if (path[end].x - path[start].x >= 16f)
-                    flats.Add(new Vector3(path[start].x, path[end].x, path[start].y));
-
-                start = i;
-            }
         }
 
         private static Bounds[] RouteObjects(Transform route)
@@ -440,7 +372,7 @@ namespace StreetSkate.Editor
                 sky.enabled = false;
                 sky.sprite = null;
                 sky.transform.localScale = Vector3.one;
-                CampaignNativeArtwork.AddSkyGradient(art, run.gameObject.scene.name, skySource, skyTint,
+                CampaignNativeArtwork.AddSkyGradient(art, run.transform.root.name, skySource, skyTint,
                     new Vector2(start - 60f, minY - 30f), new Vector2(finish + 60f, maxY + 28f));
             }
             else
@@ -477,7 +409,7 @@ namespace StreetSkate.Editor
                 new Vector2(start + 19f + chapterAct * 7.2f, Mathf.Lerp(5.5f, 3.9f, districtIndex / 4f)),
                 diameter, diameter, -45, discTint);
 
-            foreach (GameObject root in run.gameObject.scene.GetRootGameObjects())
+            foreach (GameObject root in CampaignStageAssets.Roots(run.transform.root.gameObject))
             {
                 if (!root.TryGetComponent(out Light2D light) || light.lightType != Light2D.LightType.Global) continue;
 
@@ -547,8 +479,7 @@ namespace StreetSkate.Editor
             ConfigureSprite(renderer, sprite, (Vector2)parent.TransformPoint(position - offset), width, height, order, tint);
             if (!nativeArtwork) return;
 
-            bool repeat = sprite == brick.sprite || sprite == cornice.sprite || sprite == truss ||
-                sprite == water || sprite == ice;
+            bool repeat = sprite == brick.sprite || sprite == cornice.sprite || sprite == truss;
             CampaignNativeArtwork.Fit(renderer, new Vector2(width, height), repeat);
             Vector3 offsetFromPivot = renderer.bounds.center - renderer.transform.position;
             renderer.transform.position = parent.TransformPoint(position) - offsetFromPivot;

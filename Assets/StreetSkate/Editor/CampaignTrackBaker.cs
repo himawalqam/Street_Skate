@@ -153,43 +153,28 @@ namespace StreetSkate.Editor
             EditorApplication.QueuePlayerLoopUpdate();
         }
 
-        private static string StagePath(string name)
-        {
-            foreach (EditorBuildSettingsScene scene in EditorBuildSettings.scenes)
-            {
-                if (Path.GetFileNameWithoutExtension(scene.path) != name) continue;
-
-                string path = AssetDatabase.GUIDToAssetPath(scene.guid.ToString());
-                if (!string.IsNullOrEmpty(path)) return path;
-            }
-
-            throw new InvalidOperationException($"Campaign scene {name} could not be resolved from Build Settings.");
-        }
-
         private static int BakeStage(string name, int index, Material material, Material roof, PhysicsMaterial2D contact,
             Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt)
         {
-            string path = StagePath(name);
+            string path = CampaignStageAssets.PathFor(name);
             BackUp(path);
             BackUp(MeshFolder + "/" + name + ".asset");
             BackUp(MeshFolder + "/" + name + " Masonry.asset");
             BackUp(MeshFolder + "/" + name + " Street Line.asset");
             BackUp(MeshFolder + "/" + name + " Sky.asset");
 
-            Scene scene = SceneManager.GetSceneByPath(path);
-            bool alreadyOpen = scene.isLoaded;
-            if (!alreadyOpen) scene = EditorSceneManager.OpenScene(path, OpenSceneMode.Additive);
+            GameObject stage = CampaignStageAssets.Open(path);
             try
             {
-                Mesh mesh = BakeScene(scene, index, material, roof, contact, tag, hazard, boostArrow, cityArt, out int tags);
-                if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save " + path);
+                Mesh mesh = BakeStagePrefab(stage, index, material, roof, contact, tag, hazard, boostArrow, cityArt, out int tags);
+                CampaignStageAssets.Save(stage, path);
 
                 AssetDatabase.SaveAssetIfDirty(mesh);
                 return tags;
             }
             finally
             {
-                if (!alreadyOpen) EditorSceneManager.CloseScene(scene, true);
+                PrefabUtility.UnloadPrefabContents(stage);
             }
         }
 
@@ -322,10 +307,10 @@ namespace StreetSkate.Editor
             return material;
         }
 
-        private static Mesh BakeScene(Scene scene, int index, Material material, Material roof, PhysicsMaterial2D contact,
+        private static Mesh BakeStagePrefab(GameObject stage, int index, Material material, Material roof, PhysicsMaterial2D contact,
             Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt, out int tagCount)
         {
-            GameObject[] roots = scene.GetRootGameObjects();
+            GameObject[] roots = CampaignStageAssets.Roots(stage);
             RooftopRun run = roots.Select(root => root.GetComponent<RooftopRun>()).Single(component => component != null);
             RooftopSkater rider = roots.Select(root => root.GetComponent<RooftopSkater>()).Single(component => component != null);
             RooftopCamera camera = roots.Select(root => root.GetComponent<RooftopCamera>()).SingleOrDefault(component => component != null);
@@ -337,26 +322,27 @@ namespace StreetSkate.Editor
                 previousFinish.position.x - previousSpawn.position.x : 0f;
 
             var root = new GameObject(RouteName);
-            SceneManager.MoveGameObjectToScene(root, scene);
+            SceneManager.MoveGameObjectToScene(root, stage.scene);
+            root.transform.SetParent(stage.transform, false);
             var course = new CampaignTrackCourse(root.transform, contact, index, hazard, boostArrow);
             Mesh mesh;
             RooftopDistrictArt art;
             try
             {
                 Mesh generated = course.Build(spawnPoint.x);
-                ValidateCourse(course, scene.name);
+                ValidateCourse(course, stage.name);
                 float targetSpan = CampaignStageTuning.ChaosTargetSpan(index);
                 float span = course.Finish.x - spawnPoint.x;
                 if (span < previousSpan - 0.02f)
-                    throw new InvalidOperationException($"{scene.name} would shrink from {previousSpan:0.00} to {span:0.00} m.");
+                    throw new InvalidOperationException($"{stage.name} would shrink from {previousSpan:0.00} to {span:0.00} m.");
 
                 if (Mathf.Abs(span - targetSpan) > 0.06f)
-                    throw new InvalidOperationException($"{scene.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
+                    throw new InvalidOperationException($"{stage.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
 
                 CampaignRouteArt.Decorate(root.transform, course.Branches, course.DeckHeightAt);
                 CampaignHazardWaves.Bind(run, root.transform, course, index, spawnPoint.x);
-                mesh = SaveMesh(scene.name, generated);
-                art = cityArt.Build(root.transform, run, course, index, Spawn.x);
+                mesh = SaveMesh(stage.name, generated);
+                art = cityArt.Build(root.transform, run, course, index);
                 if (index == 2) CampaignStampBridges.AddToCourse(root.transform, rider);
             }
             catch
@@ -403,7 +389,6 @@ namespace StreetSkate.Editor
                 }
             }
 
-            EditorSceneManager.MarkSceneDirty(scene);
             return mesh;
         }
 

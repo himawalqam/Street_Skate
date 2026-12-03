@@ -502,14 +502,20 @@ namespace StreetSkate
         {
             if (loading || campaign == null || !campaign.IsUnlocked(index)) return;
 
-            string sceneName = campaign.GetLevel(index).SceneName;
-            if (!Application.CanStreamedLevelBeLoaded(sceneName)) return;
-
+            if (!RooftopStageLoader.TryLoad(campaign.GetLevel(index), hud.HazardFont, ResumeAfterFailedLoad)) return;
             loading = true;
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
-            SceneManager.LoadSceneAsync(sceneName);
+        }
+
+        private void ResumeAfterFailedLoad()
+        {
+            loading = false;
+            if (hud.MapOpen) return;
+
+            rider.SetPaused(false);
+            PauseMechanisms(state != RunState.Riding);
         }
 
         public void ReturnHome()

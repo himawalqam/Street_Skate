@@ -30,18 +30,18 @@ namespace StreetSkate
 
         public int GetStars(int index)
         {
-            return PlayerPrefs.GetInt(Key(index, "stars"), 0);
+            return RooftopPreferences.GetInt(Key(index, "stars"), 0);
         }
 
         public int GetBestScore(int index)
         {
-            return PlayerPrefs.GetInt(Key(index, "score"), 0);
+            return RooftopPreferences.GetInt(Key(index, "score"), 0);
         }
 
         /// <summary>最佳通关时间（秒）；未通关返回正无穷。</summary>
         public float GetBestTime(int index)
         {
-            return PlayerPrefs.GetFloat(Key(index, "time"), float.PositiveInfinity);
+            return RooftopPreferences.GetFloat(Key(index, "time"), float.PositiveInfinity);
         }
 
         public bool IsUnlocked(int index)
@@ -54,10 +54,10 @@ namespace StreetSkate
             if (!IsUnlocked(index) || GetStars(index) > 0) return false;
 
             string playedKey = Key(index, "played");
-            if (PlayerPrefs.HasKey(playedKey)) return false;
+            if (RooftopPreferences.HasKey(playedKey)) return false;
 
-            PlayerPrefs.SetInt(playedKey, 1);
-            PlayerPrefs.Save();
+            RooftopPreferences.SetInt(playedKey, 1);
+            RooftopPreferences.Save();
             return true;
         }
 
@@ -71,14 +71,14 @@ namespace StreetSkate
         public void RecordClear(int index, int stars, float seconds, int score)
         {
             int bestStars = GetStars(index);
-            if (stars > bestStars) PlayerPrefs.SetInt(Key(index, "stars"), stars);
-            if (score > GetBestScore(index)) PlayerPrefs.SetInt(Key(index, "score"), score);
+            if (stars > bestStars) RooftopPreferences.SetInt(Key(index, "stars"), stars);
+            if (score > GetBestScore(index)) RooftopPreferences.SetInt(Key(index, "score"), score);
 
             string timeKey = Key(index, "time");
-            float bestTime = PlayerPrefs.GetFloat(timeKey, float.PositiveInfinity);
-            if (seconds < bestTime) PlayerPrefs.SetFloat(timeKey, seconds);
+            float bestTime = RooftopPreferences.GetFloat(timeKey, float.PositiveInfinity);
+            if (seconds < bestTime) RooftopPreferences.SetFloat(timeKey, seconds);
 
-            PlayerPrefs.Save();
+            RooftopPreferences.Save();
         }
 
         private string Key(int index, string record)

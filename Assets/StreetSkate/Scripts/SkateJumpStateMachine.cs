@@ -25,7 +25,6 @@ namespace StreetSkate
         internal float AirTime { get; private set; }
         internal float TakeoffHeight { get; private set; }
         internal float TakeoffSpeed { get; private set; }
-        internal float BufferScale { get; set; } = 1f;
         internal bool LaunchedOllie { get; private set; }
         internal bool IsAirborne => State == Phase.Takeoff || State == Phase.Rising ||
             State == Phase.Falling || State == Phase.Trick;
@@ -57,12 +56,10 @@ namespace StreetSkate
                 if (guided) return;
                 if (IsAirborne)
                 {
-                    // 仍在离地宽限内时沿用短跳。逆风额外允许在下落时预输入下一跳。
-                    bool landingBuffer = BufferScale > 1f && State == Phase.Falling;
-                    if ((groundGrace > 0f || landingBuffer) && !HasBufferedJump)
+                    if (groundGrace > 0f && !HasBufferedJump)
                     {
                         bufferedCharge = 0f;
-                        jumpBuffer = JumpBufferDuration * BufferScale;
+                        jumpBuffer = JumpBufferDuration;
                     }
                     return;
                 }
@@ -78,7 +75,7 @@ namespace StreetSkate
             bufferedCharge = GetCharge(now, chargeDuration);
             stabilizedCharge = null;
             chargeStart = null;
-            jumpBuffer = JumpBufferDuration * BufferScale;
+            jumpBuffer = JumpBufferDuration;
         }
 
         internal bool TryConsumeJump(out float charge)
