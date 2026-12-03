@@ -338,7 +338,7 @@ namespace StreetSkate.Editor
             }
             else if (kind == Attack.Drop)
             {
-                data.FindProperty("prop").enumValueIndex = (stage + variation) % 4;
+                data.FindProperty("prop").enumValueIndex = (stage + variation) % 2;
             }
             else if (kind == Attack.Cable)
             {

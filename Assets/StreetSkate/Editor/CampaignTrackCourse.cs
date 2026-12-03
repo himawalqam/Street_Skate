@@ -16,7 +16,6 @@ namespace StreetSkate.Editor
         private readonly Sprite railBeam;
         private readonly Sprite platformPanel;
         private readonly Sprite gateShutter;
-        private readonly Sprite gateLamp;
         private readonly List<Vector2> deck = new List<Vector2>();
         private readonly List<bool> trackSegments = new List<bool>();
         private readonly List<Vector2[]> mainDecks = new List<Vector2[]>();
@@ -32,7 +31,6 @@ namespace StreetSkate.Editor
         public readonly List<Collider2D> Rails = new List<Collider2D>();
         public readonly List<Collider2D> TransferRails = new List<Collider2D>();
         public readonly List<Collider2D> Barriers = new List<Collider2D>();
-        public readonly List<RooftopGate> Gates = new List<RooftopGate>();
         public readonly List<Vector2> Tags = new List<Vector2>();
         public readonly List<Vector2> Checkpoints = new List<Vector2>();
         public readonly List<float> Starts = new List<float>();
@@ -76,7 +74,6 @@ namespace StreetSkate.Editor
             railBeam = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Rail Beam.png");
             platformPanel = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Platform Panel.png");
             gateShutter = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Gate Shutter.png");
-            gateLamp = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Gate Lamp.png");
         }
 
         public Mesh Build(float spawnX)
@@ -800,54 +797,6 @@ namespace StreetSkate.Editor
             Barriers.Add(box);
             RailSchoolSprite(obstacle, name, box.size);
             Plate(floor - Vector2.right * 1.4f);
-        }
-
-        /// <summary>通用节奏闸门：startDistance 控制起振距离，phaseOffset 控制开合相位。</summary>
-        private void TimingGate(Vector2 floor, float startDistance, float phaseOffset, bool covered = false,
-            bool crashOnImpact = true)
-        {
-            // 第 8 关起闸门周期收紧 14%：从“等一整轮再冲”变成“看准下一次开合”。
-            if (stageIndex >= 7) startDistance *= 0.86f;
-            GameObject frame = Child("Signal gate");
-            frame.transform.localPosition = floor;
-            GameObject panel = Child("Signal shutter");
-            panel.transform.SetParent(frame.transform, false);
-            panel.transform.localPosition = Vector2.up * 1.16f;
-            var blocker = panel.AddComponent<BoxCollider2D>();
-            blocker.size = new Vector2(0.72f, 2.32f);
-            blocker.sharedMaterial = contact;
-            if (crashOnImpact) Barriers.Add(blocker);
-            FitArtwork(panel.transform, gateShutter, new Vector2(1.68f, 2.32f), 5);
-            if (covered)
-            {
-                const float clearance = 2.42f;
-                const float beamHeight = 2.9f;
-                Vector2 bottom = floor + Vector2.up * clearance;
-                var canopy = Child("Gate overhead").AddComponent<BoxCollider2D>();
-                canopy.transform.localPosition = bottom + Vector2.up * (beamHeight * 0.5f);
-                canopy.size = new Vector2(0.9f, beamHeight);
-                canopy.sharedMaterial = contact;
-                if (crashOnImpact) Barriers.Add(canopy);
-                structure.Beam(bottom, bottom + Vector2.up * beamHeight, 1.66f, new Color32(91, 124, 147, 255));
-            }
-
-            GameObject lamp = Child("Gate signal");
-            lamp.transform.SetParent(frame.transform, false);
-            lamp.transform.localPosition = new Vector2(-1.02f, 2.48f);
-            SpriteRenderer signal = lamp.AddComponent<SpriteRenderer>();
-            signal.sprite = gateLamp;
-            signal.sortingOrder = 6;
-
-            var gate = frame.AddComponent<RooftopGate>();
-            var data = new SerializedObject(gate);
-            data.FindProperty("panel").objectReferenceValue = panel.transform;
-            data.FindProperty("blocker").objectReferenceValue = blocker;
-            data.FindProperty("signal").objectReferenceValue = signal;
-            data.FindProperty("startDistance").floatValue = startDistance;
-            data.FindProperty("phaseOffset").floatValue = phaseOffset;
-            data.ApplyModifiedPropertiesWithoutUndo();
-            Gates.Add(gate);
-            Plate(floor - Vector2.right * 6.5f);
         }
 
         /// <summary>垂直移动平台：需要读节奏后起跳，不靠数值提升难度。</summary>

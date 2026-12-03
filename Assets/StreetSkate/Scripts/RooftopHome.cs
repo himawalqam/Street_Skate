@@ -72,10 +72,9 @@ namespace StreetSkate
         private Vector2 lastCanvasSize;
         private Rect lastSafeArea;
         private RooftopWorkshopPage workshop;
-        private Button[] levelRows;
         private int nextLevelRow;
-        private int nextLevelCover;
         private Coroutine levelListLoad;
+        private bool levelBrowserPrepared;
         private bool controlLayoutBound;
         private bool settingsPrepared;
         private bool exitPrepared;
@@ -237,20 +236,20 @@ namespace StreetSkate
             if (loading) return;
 
             PlayClick();
-            if (levelRows == null)
+            if (!levelBrowserPrepared)
             {
                 ApplyWebFont(levels);
                 RooftopComicUi.SkinOverlay(levels);
                 RooftopComicUi.SkinOverlay(levelConfirmation);
-                PreparePosters();
-                levelRows = new Button[campaign.Count];
+                PrepareLevelGrid();
+                levelBrowserPrepared = true;
             }
 
             SetScreen(levels);
             Canvas.ForceUpdateCanvases();
             levelList.verticalNormalizedPosition = 1f;
             Focus(levelsBackButton);
-            if (levelListLoad == null && nextLevelCover < levelRows.Length)
+            if (levelListLoad == null && nextLevelRow < campaign.Count)
                 levelListLoad = StartCoroutine(PopulateLevels());
         }
 
@@ -370,23 +369,20 @@ namespace StreetSkate
             yield return null;
 
             int nextUncleared = -1;
-            if (nextLevelRow < levelRows.Length)
+            for (int index = 0; index < campaign.Count; index++)
             {
-                for (int index = 0; index < campaign.Count; index++)
-                {
-                    if (!campaign.IsUnlocked(index) || campaign.GetStars(index) != 0) continue;
+                if (!campaign.IsUnlocked(index) || campaign.GetStars(index) != 0) continue;
 
-                    nextUncleared = index;
-                    break;
-                }
+                nextUncleared = index;
+                break;
             }
 
-            while (levels.activeSelf && !loading && nextLevelRow < levelRows.Length)
+            while (levels.activeSelf && !loading && nextLevelRow < campaign.Count)
             {
                 using (BuildLevelRows.Auto())
                 {
                     double deadline = Time.realtimeSinceStartupAsDouble + LevelRowBudgetSeconds;
-                    int batchEnd = Mathf.Min(nextLevelRow + 4, levelRows.Length);
+                    int batchEnd = Mathf.Min(nextLevelRow + 4, campaign.Count);
                     do
                     {
                         CreateLevelRow(nextLevelRow, nextUncleared);
@@ -398,17 +394,6 @@ namespace StreetSkate
                 yield return null;
             }
 
-            while (levels.activeSelf && !loading && nextLevelCover < nextLevelRow)
-            {
-                ResourceRequest request = Resources.LoadAsync<Sprite>($"Urban Comic/Covers/{nextLevelCover + 1:00}");
-                yield return request;
-                if (!levels.activeSelf || loading) break;
-
-                Button row = levelRows[nextLevelCover];
-                if (request.asset is Sprite artwork) AddPosterImage(row.transform, artwork, row.interactable);
-                nextLevelCover++;
-            }
-
             levelListLoad = null;
         }
 
@@ -416,23 +401,22 @@ namespace StreetSkate
         {
             RooftopCampaign.Level level = campaign.GetLevel(index);
             Button row = Instantiate(levelTemplate, levelList.content);
-            levelRows[index] = row;
             row.name = $"Stage {index + 1:00}";
             row.transform.Find("Number").GetComponent<Text>().text = $"{index + 1:00}";
             row.transform.Find("Name").GetComponent<Text>().text = level.Title;
             row.transform.Find("District").GetComponent<Text>().text = level.District;
             int stars = campaign.GetStars(index);
             row.interactable = campaign.IsUnlocked(index);
-            StylePoster(row, index, stars, index == nextUncleared);
+            StyleLevelRow(row, index, stars, index == nextUncleared);
             row.onClick.AddListener(() => RequestLevel(index, row));
             row.gameObject.SetActive(true);
         }
 
-        private void PreparePosters()
+        private void PrepareLevelGrid()
         {
             RectTransform original = levelList.content;
-            var posterTrack = new GameObject("District posters", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
-            var content = (RectTransform)posterTrack.transform;
+            var levelGrid = new GameObject("Level grid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
+            var content = (RectTransform)levelGrid.transform;
             content.SetParent(original.parent, false);
             content.anchorMin = original.anchorMin;
             content.anchorMax = original.anchorMax;
@@ -442,56 +426,32 @@ namespace StreetSkate
             original.gameObject.SetActive(false);
             levelList.content = content;
 
-            var grid = posterTrack.GetComponent<GridLayoutGroup>();
+            var grid = levelGrid.GetComponent<GridLayoutGroup>();
             grid.constraint = GridLayoutGroup.Constraint.FixedColumnCount;
             grid.constraintCount = 2;
-            grid.cellSize = new Vector2(624f, 202f);
+            grid.cellSize = new Vector2(624f, 142f);
             grid.spacing = new Vector2(20f, 16f);
             grid.padding = new RectOffset(12, 12, 8, 12);
             grid.childAlignment = TextAnchor.UpperCenter;
-            posterTrack.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+            levelGrid.GetComponent<ContentSizeFitter>().verticalFit = ContentSizeFitter.FitMode.PreferredSize;
         }
 
-        private static void StylePoster(Button row, int index, int stars, bool nextUncleared)
+        private static void StyleLevelRow(Button row, int index, int stars, bool nextUncleared)
         {
             Color accent = RooftopComicUi.District(index);
             RooftopComicUi.Button(row, nextUncleared ? new Color32(42, 63, 79, 255) : RooftopComicUi.Ink);
             Text number = row.transform.Find("Number").GetComponent<Text>();
-            RooftopComicUi.PlaceText(number, new Vector2(20f, -4f), new Vector2(170f, 86f), 80, accent);
+            RooftopComicUi.PlaceText(number, new Vector2(24f, -27f), new Vector2(104f, 82f), 70, accent);
             number.fontStyle = FontStyle.BoldAndItalic;
             Text title = row.transform.Find("Name").GetComponent<Text>();
-            RooftopComicUi.PlaceText(title, new Vector2(24f, -91f), new Vector2(243f, 42f), 37, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(title, new Vector2(142f, -24f), new Vector2(442f, 50f), 40, RooftopComicUi.Paper);
             Text district = row.transform.Find("District").GetComponent<Text>();
-            RooftopComicUi.PlaceText(district, new Vector2(25f, -137f), new Vector2(235f, 25f), 23, accent);
+            RooftopComicUi.PlaceText(district, new Vector2(144f, -84f), new Vector2(236f, 34f), 25, accent);
             Text progress = row.transform.Find("Progress").GetComponent<Text>();
-            progress.text = !row.interactable ? "未解锁" : nextUncleared ? "当前进度" : string.Empty;
-            float statusX = nextUncleared ? 106f : 24f;
+            progress.text = !row.interactable ? "未解锁" : nextUncleared ? "当前进度" : $"{stars}/3";
             Color statusTint = nextUncleared ? RooftopComicUi.Gold : RooftopComicUi.Dull;
-            RooftopComicUi.PlaceText(progress, new Vector2(statusX, -165f), new Vector2(150f, 27f), 23, statusTint);
-            Image[] rating = RooftopComicUi.CreateStars((RectTransform)row.transform, Vector2.up, new Vector2(24f, -178f), 22f);
-            RooftopComicUi.ShowStars(rating, row.interactable, stars);
-        }
-
-        private static void AddPosterImage(Transform row, Sprite artwork, bool unlocked)
-        {
-            var viewport = new GameObject("Scene photograph", typeof(RectTransform), typeof(RectMask2D));
-            var rect = (RectTransform)viewport.transform;
-            rect.SetParent(row, false);
-            rect.SetAsFirstSibling();
-            rect.anchorMin = new Vector2(0.43f, 0.06f);
-            rect.anchorMax = new Vector2(0.98f, 0.94f);
-            rect.offsetMin = Vector2.zero;
-            rect.offsetMax = Vector2.zero;
-
-            var art = new GameObject("Actual stage view", typeof(RectTransform), typeof(CanvasRenderer), typeof(Image));
-            art.transform.SetParent(rect, false);
-            var image = art.GetComponent<Image>();
-            image.sprite = artwork;
-            image.color = unlocked ? Color.white : new Color32(140, 156, 172, 255);
-            image.raycastTarget = false;
-            var fit = art.AddComponent<AspectRatioFitter>();
-            fit.aspectMode = AspectRatioFitter.AspectMode.EnvelopeParent;
-            fit.aspectRatio = artwork.rect.width / artwork.rect.height;
+            RooftopComicUi.PlaceText(progress, new Vector2(390f, -84f), new Vector2(190f, 34f), 25, statusTint);
+            progress.alignment = TextAnchor.MiddleRight;
         }
 
         private void RequestLevel(int index, Button row)

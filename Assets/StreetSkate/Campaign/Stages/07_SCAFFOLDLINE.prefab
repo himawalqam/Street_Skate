@@ -1736,7 +1736,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -14, z: 0}
   m_Size: {x: 6, y: 14, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -2049,7 +2049,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -2588,7 +2588,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -4407,7 +4407,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 10, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -6076,7 +6076,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 8, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -6314,7 +6314,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -10752,7 +10752,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 7, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -10897,7 +10897,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -11233,7 +11233,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -12556,7 +12556,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -15, z: 0}
   m_Size: {x: 8, y: 15, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -14015,7 +14015,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -15198,7 +15198,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -10, z: 0}
   m_Size: {x: 5, y: 10, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -16132,7 +16132,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -17486,7 +17486,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 4, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -18096,7 +18096,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -3
   m_Sprite: {fileID: -112537201, guid: ad9490d8e6e0f6e4595798f6a85d9cbd, type: 3}
-  m_Color: {r: 0.91, g: 0.92, b: 0.96, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -19643,7 +19643,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 7, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -22208,7 +22208,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -16, z: 0}
   m_Size: {x: 5, y: 16, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -24403,7 +24403,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 9, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -26104,7 +26104,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -13, z: 0}
   m_Size: {x: 4, y: 13, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -26714,7 +26714,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -28923,7 +28923,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 8, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -29488,7 +29488,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -31008,7 +31008,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 6, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -31321,7 +31321,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -32581,7 +32581,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 7, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -33837,7 +33837,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -16, z: 0}
   m_Size: {x: 5, y: 16, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -36625,7 +36625,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 13, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -39493,7 +39493,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 8, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -39638,7 +39638,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -41437,7 +41437,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 9, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -44153,7 +44153,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -16, z: 0}
   m_Size: {x: 8, y: 16, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -45380,7 +45380,7 @@ Camera:
   m_Enabled: 1
   serializedVersion: 2
   m_ClearFlags: 2
-  m_BackGroundColor: {r: 0.52156866, g: 0.7490196, b: 0.8784314, a: 1}
+  m_BackGroundColor: {r: 0.44313726, g: 0.77254903, b: 0.93333334, a: 1}
   m_projectionMatrixMode: 1
   m_GateFitMode: 2
   m_FOVAxisMode: 0
@@ -46481,7 +46481,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: a3f1969e645a4ce4abb0414783da539c, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bbf78029491d78748bee744e355b5609, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -47579,7 +47579,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Texture: {fileID: 2800000, guid: 5c77f5796b9c859458fc4f29b3303471, type: 3}
+  m_Texture: {fileID: 2800000, guid: d08ccbb670961cc4bb3c23feb76c0f4e, type: 3}
   m_UVRect:
     serializedVersion: 2
     x: 0
@@ -48514,7 +48514,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -49449,7 +49449,7 @@ MeshRenderer:
   m_RenderingLayerMask: 1
   m_RendererPriority: 0
   m_Materials:
-  - {fileID: 2100000, guid: 6f74687aaac940443881458029db73c7, type: 2}
+  - {fileID: 2100000, guid: 36a8b749bacb6054183da4366afad446, type: 2}
   m_StaticBatchInfo:
     firstSubMesh: 0
     subMeshCount: 0
@@ -49545,7 +49545,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -51282,7 +51282,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -15, z: 0}
   m_Size: {x: 10, y: 15, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -51511,7 +51511,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -51803,7 +51803,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -52411,7 +52411,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -52495,7 +52495,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -54039,7 +54039,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -6, z: 0}
   m_Size: {x: 11, y: 6, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -55211,7 +55211,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -7, z: 0}
   m_Size: {x: 5, y: 7, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -57984,7 +57984,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 10, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -59767,7 +59767,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -59935,7 +59935,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -61485,7 +61485,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 9, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -61630,7 +61630,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -63093,7 +63093,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 7, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -64717,7 +64717,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 4, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -66480,7 +66480,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -67983,7 +67983,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 7, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -70606,7 +70606,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 6, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -72670,7 +72670,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 10, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -72930,7 +72930,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -74662,7 +74662,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 7, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -77653,7 +77653,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 16, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -77798,7 +77798,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -79059,7 +79059,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -3
   m_Sprite: {fileID: -112537201, guid: ad9490d8e6e0f6e4595798f6a85d9cbd, type: 3}
-  m_Color: {r: 0.91, g: 0.92, b: 0.96, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -81271,7 +81271,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 10, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -82865,7 +82865,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -11, z: 0}
   m_Size: {x: 12, y: 11, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -84597,7 +84597,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -13, z: 0}
   m_Size: {x: 10, y: 13, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -87856,7 +87856,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 14, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -90377,7 +90377,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -16, z: 0}
   m_Size: {x: 9, y: 16, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -93268,7 +93268,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -16, z: 0}
   m_Size: {x: 10, y: 16, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -93893,7 +93893,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -95092,7 +95092,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -95711,7 +95711,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -97614,7 +97614,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -14, z: 0}
   m_Size: {x: 8, y: 14, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -98634,7 +98634,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 4, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -99618,7 +99618,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -9, z: 0}
   m_Size: {x: 8, y: 9, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -100484,7 +100484,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -7, z: 0}
   m_Size: {x: 4, y: 7, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -102735,7 +102735,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 11, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -102964,7 +102964,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -103300,7 +103300,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -105308,7 +105308,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 8, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -105567,7 +105567,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -106258,7 +106258,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -3
   m_Sprite: {fileID: -112537201, guid: ad9490d8e6e0f6e4595798f6a85d9cbd, type: 3}
-  m_Color: {r: 0.91, g: 0.92, b: 0.96, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -107869,7 +107869,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -14, z: 0}
   m_Size: {x: 6, y: 14, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -109567,7 +109567,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 8, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -110038,7 +110038,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -111414,7 +111414,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -15, z: 0}
   m_Size: {x: 7, y: 15, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -111643,7 +111643,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -113531,7 +113531,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -12, z: 0}
   m_Size: {x: 9, y: 12, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -115366,7 +115366,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 7, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -115511,7 +115511,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -118043,7 +118043,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 11, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -118188,7 +118188,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -118272,7 +118272,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -120135,7 +120135,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 7, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -120577,7 +120577,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -122170,7 +122170,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -9, z: 0}
   m_Size: {x: 6, y: 9, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -123621,7 +123621,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 5, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -124147,7 +124147,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.40886277, g: 0.5082745, b: 0.5994902, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -125456,7 +125456,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -10, z: 0}
   m_Size: {x: 10, y: 10, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -128072,7 +128072,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 12, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -128217,7 +128217,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.62956864, g: 0.44258827, b: 0.43133333, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -131322,7 +131322,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 8, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -133001,7 +133001,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -15, z: 0}
   m_Size: {x: 6, y: 15, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -135483,7 +135483,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 13, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -136885,7 +136885,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -13, z: 0}
   m_Size: {x: 7, y: 13, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -138342,7 +138342,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 7, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -140789,7 +140789,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -3
   m_Sprite: {fileID: -112537201, guid: ad9490d8e6e0f6e4595798f6a85d9cbd, type: 3}
-  m_Color: {r: 0.91, g: 0.92, b: 0.96, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -143222,7 +143222,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -143467,7 +143467,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -9
   m_Sprite: {fileID: 21300000, guid: f515b80750deede4c8d244b628a7dc92, type: 3}
-  m_Color: {r: 0.5691373, g: 0.39266667, b: 0.394549, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -145639,7 +145639,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -13, z: 0}
   m_Size: {x: 8, y: 13, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -146204,7 +146204,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -148021,7 +148021,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 9, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -148747,7 +148747,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: 21300000, guid: 4bac099a58e61bb45ad03312ff19a9fc, type: 3}
-  m_Color: {r: 0.64533335, g: 0.53454906, b: 0.3866667, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -150226,7 +150226,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 8, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -151435,7 +151435,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -154237,7 +154237,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 8, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -154886,7 +154886,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -10
   m_Sprite: {fileID: -1196391675, guid: 861286aab913dab4cb101bc8ddbf312f, type: 3}
-  m_Color: {r: 0.38258824, g: 0.55556864, b: 0.62313724, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -156264,7 +156264,7 @@ SpriteRenderer:
   m_SortingLayer: 0
   m_SortingOrder: -8
   m_Sprite: {fileID: 21300000, guid: cc01245d53839eb479f287b0b0f8dba1, type: 3}
-  m_Color: {r: 0.6742353, g: 0.6212549, b: 0.57584316, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_FlipX: 0
   m_FlipY: 0
   m_DrawMode: 0
@@ -158802,7 +158802,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -18, z: 0}
   m_Size: {x: 5, y: 18, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -159920,7 +159920,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -11, z: 0}
   m_Size: {x: 7, y: 11, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}
@@ -163965,7 +163965,7 @@ Tilemap:
     m_Data: {r: 1, g: 1, b: 1, a: 1}
   m_TileObjectToInstantiateArray: []
   m_AnimationFrameRate: 1
-  m_Color: {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
+  m_Color: {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
   m_Origin: {x: 0, y: -17, z: 0}
   m_Size: {x: 11, y: 17, z: 1}
   m_TileAnchor: {x: 0.5, y: 0.5, z: 0}

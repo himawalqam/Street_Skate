@@ -237,9 +237,7 @@ MonoBehaviour:
   prop: 0
   props:
   - {fileID: 21300000, guid: 4a68003dc520567418c520043ca4f905, type: 3}
-  - {fileID: 21300000, guid: cb3bd601ce852bf45bd1530fe3f81b7f, type: 3}
   - {fileID: 21300000, guid: 5b506d5b8694b6045b1b50fc1903ad60, type: 3}
-  - {fileID: 21300000, guid: 0ed00038795e80c45aeec1cb5bfd28dc, type: 3}
   dropHeight: 5.8
   objectSize: {x: 1.15, y: 1}
   acceleration: 14

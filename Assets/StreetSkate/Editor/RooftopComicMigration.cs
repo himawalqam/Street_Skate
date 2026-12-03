@@ -25,16 +25,17 @@ namespace StreetSkate.Editor
         private const string BackgroundName = "Comic - Background";
         private const string LegacyBackgroundName = "Comic - Static Background";
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
+        private static readonly string[] Backgrounds = { "Terrace", "Sundown", "Night" };
         private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
 
-        // Sky, shadow, highlight, and complete facade color families. Runtime values live in the five theme assets.
+        // Sky, shadow and highlight for the five district themes.
         private static readonly string[][] Colors =
         {
-            new[] { "71C5EE", "344A70", "F5CE48", "F5D99B", "F3A38B", "8BCAC4", "FFEBCB", "A4B6D7", "CE897F" },
-            new[] { "85BFE0", "344A70", "F5CE48", "DCA75C", "D6846D", "78AFB6", "E7C8A4", "829DAD", "BF715F" },
-            new[] { "77D5DD", "284E70", "F07A60", "F6E2B9", "F29F8B", "75BFC0", "DCE8C9", "80A8C6", "C58A7D" },
-            new[] { "F8AC79", "403656", "F8D197", "F7B17B", "DE8490", "BAA4C5", "F1C7A6", "8C84AA", "CE7F78" },
-            new[] { "202B50", "19243B", "63E1DF", "718CA7", "A57597", "68A3A8", "A8AFC4", "627B9F", "8F799D" }
+            new[] { "71C5EE", "344A70", "F5CE48" },
+            new[] { "71C5EE", "344A70", "F5CE48" },
+            new[] { "71C5EE", "284E70", "F07A60" },
+            new[] { "F8AC79", "403656", "F8D197" },
+            new[] { "202B50", "19243B", "63E1DF" }
         };
 
         public static string PrepareAssets()
@@ -76,9 +77,8 @@ namespace StreetSkate.Editor
                 theme.skyColor = Hex(colors[0]);
                 theme.shadow = Hex(colors[1]);
                 theme.accent = Hex(colors[2]);
-                theme.walls = colors.Skip(3).Select(Hex).ToArray();
-                theme.background = Sprite(name + " Static Background");
-                theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SkylinePath(name));
+                theme.walls = new[] { CampaignCityArt.WallTint };
+                AssignBackdrop(theme);
                 theme.streetFlash = Sprite(name + " Mark");
                 theme.sceneryMaterial = scenery;
                 EditorUtility.SetDirty(theme);
@@ -105,18 +105,27 @@ namespace StreetSkate.Editor
         public static string PrepareBackgroundAssets()
         {
             RequireCleanEditor();
-            foreach (string name in Districts)
+            foreach (string name in Backgrounds)
             {
                 string assetName = name + " Static Background";
                 ConfigureImage(Art + assetName + ".png");
                 ConfigureSkylineTexture(SkylinePath(name));
+            }
+            foreach (string name in Districts)
+            {
                 var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(Art + name + ".asset");
-                theme.background = Sprite(assetName);
-                theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SkylinePath(name));
+                AssignBackdrop(theme);
                 EditorUtility.SetDirty(theme);
                 AssetDatabase.SaveAssetIfDirty(theme);
             }
-            return "Imported five sky sprites and five seamless skyline textures.";
+            return "Imported three sky sprites and three seamless skyline textures.";
+        }
+
+        private static void AssignBackdrop(RooftopComicTheme theme)
+        {
+            string background = theme.district == "Foundry" || theme.district == "Harbor" ? "Terrace" : theme.district;
+            theme.background = Sprite(background + " Static Background");
+            theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SkylinePath(background));
         }
 
         private static void PrepareFacadeAtlas()
@@ -184,8 +193,7 @@ namespace StreetSkate.Editor
                 {
                     var layoutData = new SerializedObject(layoutEditor);
                     var layoutBackdrop = (Image)layoutData.FindProperty("backdrop").objectReferenceValue;
-                    var routeShot = AssetDatabase.LoadAssetAtPath<Sprite>(Shared + "Covers/05.png");
-                    if (layoutBackdrop != null && routeShot != null) layoutBackdrop.sprite = routeShot;
+                    if (layoutBackdrop != null) layoutBackdrop.sprite = backdrop.GetComponent<Image>().sprite;
                 }
 
                 var menuPlate = (RectTransform)menu.transform.Find("Canva menu panel");
@@ -259,9 +267,7 @@ namespace StreetSkate.Editor
             RequireCleanEditor();
             string[] stages = StagePaths();
             string proof = Path.GetFullPath("artifacts/urban-comic/after");
-            string covers = Shared + "Covers/";
             Directory.CreateDirectory(proof);
-            Directory.CreateDirectory(covers);
             var summary = new List<string>();
             for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
             {
@@ -274,11 +280,6 @@ namespace StreetSkate.Editor
                     var camera = (Camera)data.FindProperty("routeCamera").objectReferenceValue;
                     ConfigureBackdrop(run, data, theme);
                     if (index % 4 == 0) Capture(camera, Path.Combine(proof, stage.name + ".png"), 960, 540);
-                    float travel = index % 4 == 0 ? 12f : 19f + index % 4 * 6f;
-                    Vector3 old = camera.transform.position;
-                    camera.transform.position = old + Vector3.right * travel;
-                    Capture(camera, covers + $"{index + 1:00}.png", 384, 216);
-                    camera.transform.position = old;
                     CampaignStageAssets.Save(stage, stages[index]);
                     summary.Add($"{stage.name}: {theme.skyline.name}");
                 }
@@ -287,9 +288,6 @@ namespace StreetSkate.Editor
                     PrefabUtility.UnloadPrefabContents(stage);
                 }
             }
-            AssetDatabase.Refresh();
-            for (int index = start; index < Mathf.Min(start + count, stages.Length); index++)
-                ConfigureImage(covers + $"{index + 1:00}.png", cover: true);
             return string.Join("\n", summary);
         }
 
@@ -378,8 +376,7 @@ namespace StreetSkate.Editor
             for (int index = 0; index < facades.Length; index++)
             {
                 Tilemap map = facades[index];
-                int slot = (index * 5 + index / 4 + district) % theme.walls.Length;
-                map.color = theme.walls[slot];
+                map.color = CampaignCityArt.WallTint;
                 var renderer = map.GetComponent<TilemapRenderer>();
                 renderer.sharedMaterial = theme.sceneryMaterial;
                 TileBase[] oldTiles = new TileBase[map.GetUsedTilesCount()];
@@ -399,20 +396,18 @@ namespace StreetSkate.Editor
             var equipment = art.transform.Find("Recessed roof equipment");
             if (equipment != null)
             {
-                int index = 0;
                 foreach (SpriteRenderer renderer in equipment.GetComponentsInChildren<SpriteRenderer>(true))
                 {
-                    renderer.color = Color.Lerp(theme.walls[index++ % theme.walls.Length], theme.shadow, 0.33f);
+                    renderer.color = CampaignCityArt.WallTint;
                     renderer.sharedMaterial = theme.sceneryMaterial;
                 }
             }
             MeshRenderer masonry = art.GetComponentsInChildren<MeshRenderer>(true).FirstOrDefault(r => r.name == "Walls fitted to the roof contours");
             if (masonry != null)
             {
-                var wall = SharedMaterial(Art + theme.district + " Masonry.mat", "Sprites/Default");
+                var wall = SharedMaterial(Art + "Terrace Masonry.mat", "Sprites/Default");
                 if (wall.mainTexture == null && masonry.sharedMaterial != null) wall.mainTexture = masonry.sharedMaterial.mainTexture;
-                wall.color = Color.Lerp(new Color(1.24f, 1.2f, 1.16f), theme.walls[0] * 1.35f, 0.31f);
-                wall.color = new Color(wall.color.r, wall.color.g, wall.color.b, 1f);
+                wall.color = Color.white;
                 EditorUtility.SetDirty(wall);
                 masonry.sharedMaterial = wall;
             }
@@ -621,7 +616,7 @@ namespace StreetSkate.Editor
             }
         }
 
-        private static void ConfigureImage(string path, bool repeat = false, bool plate = false, bool cover = false)
+        private static void ConfigureImage(string path, bool repeat = false, bool plate = false)
         {
             if (!(AssetImporter.GetAtPath(path) is TextureImporter importer))
                 throw new InvalidOperationException("Missing comic asset: " + path);
@@ -639,7 +634,7 @@ namespace StreetSkate.Editor
             importer.wrapMode = TextureWrapMode.Clamp;
             if (repeat) importer.wrapModeU = TextureWrapMode.Repeat;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.textureCompression = cover || path.EndsWith("Home Poster.png") || path.EndsWith("Static Background.png")
+            importer.textureCompression = path.EndsWith("Home Poster.png") || path.EndsWith("Static Background.png")
                 ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;
             importer.maxTextureSize = path.EndsWith("Home Poster.png") ? 2048 : 1024;
             importer.SaveAndReimport();

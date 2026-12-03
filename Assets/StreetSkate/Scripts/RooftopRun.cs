@@ -18,7 +18,6 @@ namespace StreetSkate
         [SerializeField] private Transform[] checkpoints = Array.Empty<Transform>();
         [SerializeField] private Camera routeCamera;
         [SerializeField] private RooftopCamera shotCamera;
-        [SerializeField] private RooftopGate[] gates = Array.Empty<RooftopGate>();
         [SerializeField] private RooftopLift[] lifts = Array.Empty<RooftopLift>();
         [SerializeField] private RooftopMechanism[] routeMechanisms = Array.Empty<RooftopMechanism>();
         [SerializeField] private SpriteRenderer skyline;
@@ -591,11 +590,6 @@ namespace StreetSkate
             Vector3 beforeReset = rider.transform.position;
             rider.ResetRider(restart);
             ResetStreetLines();
-            foreach (RooftopGate gate in gates)
-            {
-                gate.SetPaused(true);
-                gate.ResetCycle();
-            }
             foreach (RooftopLift lift in lifts)
             {
                 lift.SetPaused(true);
@@ -666,10 +660,6 @@ namespace StreetSkate
         private void PauseMechanisms(bool paused)
         {
             PauseHazards(paused);
-            foreach (RooftopGate gate in gates)
-            {
-                gate.SetPaused(paused);
-            }
             foreach (RooftopLift lift in lifts)
             {
                 lift.SetPaused(paused);

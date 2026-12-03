@@ -110,7 +110,7 @@ TextureImporter:
     buildTarget: WebGL
     maxTextureSize: 2048
     resizeAlgorithm: 0
-    textureFormat: 49
+    textureFormat: 50
     textureCompression: 1
     compressionQuality: 100
     crunchedCompression: 0
@@ -139,8 +139,8 @@ TextureImporter:
       name: Tank loft
       rect:
         serializedVersion: 2
-        x: 37
-        y: 805
+        x: 8
+        y: 8
         width: 192
         height: 267
       alignment: 7
@@ -160,8 +160,8 @@ TextureImporter:
       name: Tank service ladder
       rect:
         serializedVersion: 2
-        x: 267
-        y: 809
+        x: 208
+        y: 8
         width: 177
         height: 259
       alignment: 7
@@ -181,8 +181,8 @@ TextureImporter:
       name: Tank walk
       rect:
         serializedVersion: 2
-        x: 511
-        y: 808
+        x: 393
+        y: 8
         width: 208
         height: 239
       alignment: 7
@@ -202,8 +202,8 @@ TextureImporter:
       name: Fan intake
       rect:
         serializedVersion: 2
-        x: 747
-        y: 809
+        x: 152
+        y: 283
         width: 173
         height: 172
       alignment: 7
@@ -220,53 +220,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Fan vent
-      rect:
-        serializedVersion: 2
-        x: 925
-        y: 818
-        width: 124
-        height: 125
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: fca547294ce53536e5cd867b81649bc9
-      internalID: -243402599
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Low vent
-      rect:
-        serializedVersion: 2
-        x: 1056
-        y: 815
-        width: 130
-        height: 123
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4c19ab20ccd46a922cc22aec39495289
-      internalID: -278528063
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: Tall exhaust
       rect:
         serializedVersion: 2
-        x: 1201
-        y: 817
+        x: 8
+        y: 283
         width: 136
         height: 179
       alignment: 7
@@ -283,53 +241,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Vented service cabinet
-      rect:
-        serializedVersion: 2
-        x: 15
-        y: 628
-        width: 220
-        height: 165
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: b89c11507b9a74b40f634284c568dbae
-      internalID: -404828844
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Single AC fan
-      rect:
-        serializedVersion: 2
-        x: 522
-        y: 628
-        width: 202
-        height: 162
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 7a2a4c2cc328876daf60993eb3f05e27
-      internalID: -2112434858
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: Twin AC fan
       rect:
         serializedVersion: 2
-        x: 741
-        y: 634
+        x: 333
+        y: 283
         width: 226
         height: 153
       alignment: 7
@@ -346,95 +262,11 @@ TextureImporter:
       edges: []
       weights: []
     - serializedVersion: 2
-      name: Utility cabinet
-      rect:
-        serializedVersion: 2
-        x: 988
-        y: 622
-        width: 183
-        height: 178
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 882515dc6072c53ff59e2bd11b9b697a
-      internalID: -1989464188
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Steam pipe
-      rect:
-        serializedVersion: 2
-        x: 11
-        y: 499
-        width: 325
-        height: 113
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 221b0ba5d5c7648b23443ccf9ce1e9dd
-      internalID: 308216380
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Dish antenna
-      rect:
-        serializedVersion: 2
-        x: 35
-        y: 291
-        width: 180
-        height: 188
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 8f17e91b535284eeccda9f2f629e800b
-      internalID: 1197099623
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Roof planter
-      rect:
-        serializedVersion: 2
-        x: 766
-        y: 10
-        width: 130
-        height: 100
-      alignment: 7
-      pivot: {x: 0.5, y: 0}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f7fe1ffe7f341ebb3250513566b28098
-      internalID: 690937293
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: Safety rail
       rect:
         serializedVersion: 2
-        x: 934
-        y: 145
+        x: 8
+        y: 470
         width: 215
         height: 123
       alignment: 7
@@ -461,21 +293,13 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Dish antenna: 1197099623
       Fan intake: 926719246
-      Fan vent: -243402599
-      Low vent: -278528063
-      Roof planter: 690937293
       Safety rail: -1366190573
-      Single AC fan: -2112434858
-      Steam pipe: 308216380
       Tall exhaust: -144763165
       Tank loft: 2055472483
       Tank service ladder: 1988078165
       Tank walk: 1359241252
       Twin AC fan: -1196391675
-      Utility cabinet: -1989464188
-      Vented service cabinet: -404828844
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

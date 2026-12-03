@@ -117,7 +117,6 @@ namespace StreetSkate.Editor
             Physics2D.SyncTransforms();
             var bounds = Barriers.Concat(Rails)
                 .Concat(Lifts.SelectMany(lift => lift.GetComponentsInChildren<Collider2D>()))
-                .Concat(Gates.SelectMany(gate => gate.GetComponentsInChildren<Collider2D>()))
                 .Where(collider => collider.enabled)
                 .Select(collider => collider.bounds)
                 .ToList();

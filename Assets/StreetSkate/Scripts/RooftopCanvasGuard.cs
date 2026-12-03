@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -12,6 +13,8 @@ namespace StreetSkate
     {
         private static RooftopCanvasGuard instance;
 
+        private readonly List<GameObject> sceneRoots = new List<GameObject>();
+        private readonly List<CanvasScaler> sceneScalers = new List<CanvasScaler>();
         private int lastWidth = -1;
         private int lastHeight = -1;
         private Rect lastSafeArea = new Rect(0f, 0f, 1f, 1f);
@@ -48,20 +51,30 @@ namespace StreetSkate
             lastOrientation = Screen.orientation;
             lastSafeArea = Screen.safeArea;
 
-            foreach (CanvasScaler scaler in Resources.FindObjectsOfTypeAll<CanvasScaler>())
+            for (int i = 0; i < SceneManager.sceneCount; i++)
             {
-                if (scaler == null || !scaler.gameObject.scene.IsValid()) continue;
+                Scene scene = SceneManager.GetSceneAt(i);
+                if (!scene.isLoaded) continue;
 
-                RooftopScreenLayout.ConfigureScaler(scaler);
-
-                Canvas canvas = scaler.GetComponent<Canvas>();
-                if (canvas != null && RooftopScreenLayout.HasNonUniformScale(canvas.transform, out Vector3 scale))
+                scene.GetRootGameObjects(sceneRoots);
+                foreach (GameObject root in sceneRoots)
                 {
-                    Debug.LogWarning(
-                        $"[StreetSkate][UI] Canvas '{canvas.name}' 根节点出现非等比缩放 {scale}，会造成 UI 压扁，请检查外层容器。",
-                        canvas);
+                    root.GetComponentsInChildren(true, sceneScalers);
+                    foreach (CanvasScaler scaler in sceneScalers)
+                    {
+                        RooftopScreenLayout.ConfigureScaler(scaler);
+                        if (scaler.TryGetComponent(out Canvas canvas) &&
+                            RooftopScreenLayout.HasNonUniformScale(canvas.transform, out Vector3 scale))
+                        {
+                            Debug.LogWarning(
+                                $"[StreetSkate][UI] Canvas '{canvas.name}' 根节点出现非等比缩放 {scale}，会造成 UI 压扁，请检查外层容器。",
+                                canvas);
+                        }
+                    }
                 }
             }
+            sceneRoots.Clear();
+            sceneScalers.Clear();
 
             float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 0f;
             Rect safe = RooftopScreenLayout.SafeArea();

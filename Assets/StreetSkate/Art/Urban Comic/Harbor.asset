@@ -13,17 +13,12 @@ MonoBehaviour:
   m_Name: Harbor
   m_EditorClassIdentifier: 
   district: Harbor
-  skyColor: {r: 0.46666667, g: 0.8352941, b: 0.8666667, a: 1}
+  skyColor: {r: 0.44313726, g: 0.77254903, b: 0.93333334, a: 1}
   shadow: {r: 0.15686275, g: 0.30588236, b: 0.4392157, a: 1}
   accent: {r: 0.9411765, g: 0.47843137, b: 0.3764706, a: 1}
   walls:
-  - {r: 0.9647059, g: 0.8862745, b: 0.7254902, a: 1}
-  - {r: 0.9490196, g: 0.62352943, b: 0.54509807, a: 1}
-  - {r: 0.45882353, g: 0.7490196, b: 0.7529412, a: 1}
-  - {r: 0.8627451, g: 0.9098039, b: 0.7882353, a: 1}
-  - {r: 0.5019608, g: 0.65882355, b: 0.7764706, a: 1}
-  - {r: 0.77254903, g: 0.5411765, b: 0.49019608, a: 1}
-  background: {fileID: 21300000, guid: 8749ac7bec221604f98314278acf6e98, type: 3}
-  skyline: {fileID: 2800000, guid: 423ad079d1c726b4ab99ad4b4fff4d60, type: 3}
+  - {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
+  background: {fileID: 21300000, guid: bbf78029491d78748bee744e355b5609, type: 3}
+  skyline: {fileID: 2800000, guid: d08ccbb670961cc4bb3c23feb76c0f4e, type: 3}
   streetFlash: {fileID: 21300000, guid: b3bea2325a3780744902f9bb17dd155a, type: 3}
   sceneryMaterial: {fileID: 2100000, guid: 62aede31d6808384bb72341fafdd823c, type: 2}

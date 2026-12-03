@@ -38,9 +38,8 @@ namespace StreetSkate.Editor
             BuildCounterweight(new Vector2(58.65f, stairFloor), alley.Lip + new Vector2(-1f, 0.035f), 3.75f, 5.25f);
             Flat(13f);
 
-            Segment("黄灯减速。过闸后持续推板过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
+            Segment("持续推板滑过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
             Flat(107.6f - cursor.x);
-            TimingGate(cursor, 17f, 1.35f, covered: true, crashOnImpact: false);
             QuietFlat(110.0f - cursor.x);
             RailSchoolBowl(new Vector2(128.882324f, -9.593859f), 1.2f, 147.72f);
             BoostLoop(2.65f, false);
@@ -219,11 +218,10 @@ namespace StreetSkate.Editor
             QuietFlat(91f - cursor.x);
             ArcLaunch(8.4f, 1.45f, 12.1f, 2.10f, 124f, 8.7f);
 
-            Segment("加速过第一环，看到闸门红灯就提前刹车。闸门打开后再加速。", true, new Vector2(21f, 4f));
+            Segment("沿助推带加速通过第一环，落稳后继续滑行。", true, new Vector2(21f, 4f));
             QuietFlat(129.5f - cursor.x);
             BoostLoop(2.8f, false);
             QuietFlat(174f - cursor.x);
-            TimingGate(cursor, 22f, 0.25f, covered: true);
             QuietFlat(180f - cursor.x);
             Segment("先轻点跳过小缝，落到窄台就开始蓄力，贴边跳过下一道宽断口。", true,
                 new Vector2(14f, 1.5f), checkpoint: false);
@@ -279,9 +277,8 @@ namespace StreetSkate.Editor
             QuietFlat(651f - cursor.x);
             MorningNarrowTransfer(2.1f, 0.52f, 5.95f, 12.1f, 2.8f, 683f);
 
-            Segment("红灯先刹车。出闸后提速，蓄到约一半跳上金杆，再从杆尾跳进高屋顶。", true, new Vector2(31f, 2f));
+            Segment("提速后蓄力约一半跳上金杆，再从杆尾跳进高屋顶。", true, new Vector2(31f, 2f));
             QuietFlat(701f - cursor.x);
-            TimingGate(cursor, 20f, 0.25f, covered: true);
             Flat(721f - cursor.x);
             BuildRailBridge(0.92f, releaseOffset: 0.8f);
             RooftopStepsGap("Rideable deck - Final bowl approach", cursor + new Vector2(10.9f, -0.85f), 770f, charged: true);
@@ -358,9 +355,8 @@ namespace StreetSkate.Editor
 
             LoadingSplitRoof();
 
-            Segment("红灯点刹，等闸门升起。短跳过黄栏，再贴边跨过货运巷。", true, new Vector2(30f, 2f));
+            Segment("短跳过黄栏，再贴边跨过货运巷。", true, new Vector2(30f, 2f));
             Flat(403f - cursor.x);
-            TimingGate(cursor, 19f, 0.25f, covered: true);
             Flat(421f - cursor.x);
             FinaleHurdle(0.76f);
             Flat(437f - cursor.x);
@@ -396,7 +392,7 @@ namespace StreetSkate.Editor
 
         private void LoadingSplitRoof()
         {
-            Segment("蓄力跳上货桥。落地后再蓄力，从桥尾跳到闸门前的屋顶。", true, new Vector2(34f, 2.3f));
+            Segment("蓄力跳上货桥。落地后再蓄力，从桥尾跳到前方屋顶。", true, new Vector2(34f, 2.3f));
             Flat(340f - cursor.x);
             Vector2 lip = cursor;
             Vector2 upperStart = new Vector2(347.9572f, -5.63508368f);
@@ -465,9 +461,8 @@ namespace StreetSkate.Editor
             QuietFlat(94f - cursor.x);
             ArcLaunch(9f, 1.75f, 12.55f, 1.65f, 139f, 7.4f);
 
-            Segment("红灯提前刹车。过闸加速，轻跳上窄台，落稳后马上蓄力贴边跳。", true, new Vector2(41f, 2f));
+            Segment("轻跳上窄台，落稳后马上蓄力贴边跳。", true, new Vector2(41f, 2f));
             QuietFlat(155f - cursor.x);
-            TimingGate(cursor, 20f, 0.15f, covered: true);
             Flat(179f - cursor.x);
             MorningNarrowTransfer(2.3f, 0.62f, 6.95f, 11.65f, 2.75f, 219f, releaseLead: 0.5f);
 
@@ -497,9 +492,8 @@ namespace StreetSkate.Editor
             CraneSignalLaunch();
             RooftopStepsGap("Rideable deck - Signal approach8", cursor + new Vector2(8.75f, 0.35f), 675f, charged: true);
 
-            Segment("红灯刹车，出闸后先短跳过黄栏，再轻跳上窄台连续起跳。", true, new Vector2(30f, 2f));
+            Segment("短跳过黄栏，再轻跳上窄台连续起跳。", true, new Vector2(30f, 2f));
             QuietFlat(692f - cursor.x);
-            TimingGate(cursor, 19f, 0.48f, covered: true);
             Flat(710f - cursor.x);
             FinaleHurdle(0.76f);
             Flat(729f - cursor.x);

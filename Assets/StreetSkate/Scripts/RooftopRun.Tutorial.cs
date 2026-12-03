@@ -40,12 +40,6 @@ namespace StreetSkate
                 if (action != null) return action;
             }
 
-            foreach (RooftopGate gate in gates)
-            {
-                if (gate != null && gate.isActiveAndEnabled && NearGuide(position, gate.transform.position, 13f, 1f, 3f))
-                    return gate.CanPass ? "节奏闸门 · 绿灯亮了，加速通过" : "节奏闸门 · 刹车减速，等绿灯通过";
-            }
-
             foreach (RooftopLift lift in lifts)
             {
                 if (lift != null && lift.isActiveAndEnabled && NearGuide(position, lift.transform.position, 14f, 2f, 7f))

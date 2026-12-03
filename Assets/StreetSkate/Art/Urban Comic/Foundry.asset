@@ -13,17 +13,12 @@ MonoBehaviour:
   m_Name: Foundry
   m_EditorClassIdentifier: 
   district: Foundry
-  skyColor: {r: 0.52156866, g: 0.7490196, b: 0.8784314, a: 1}
+  skyColor: {r: 0.44313726, g: 0.77254903, b: 0.93333334, a: 1}
   shadow: {r: 0.20392157, g: 0.2901961, b: 0.4392157, a: 1}
   accent: {r: 0.9607843, g: 0.80784315, b: 0.28235295, a: 1}
   walls:
-  - {r: 0.8627451, g: 0.654902, b: 0.36078432, a: 1}
-  - {r: 0.8392157, g: 0.5176471, b: 0.42745098, a: 1}
-  - {r: 0.47058824, g: 0.6862745, b: 0.7137255, a: 1}
-  - {r: 0.90588236, g: 0.78431374, b: 0.6431373, a: 1}
-  - {r: 0.50980395, g: 0.6156863, b: 0.6784314, a: 1}
-  - {r: 0.7490196, g: 0.44313726, b: 0.37254903, a: 1}
-  background: {fileID: 21300000, guid: a3f1969e645a4ce4abb0414783da539c, type: 3}
-  skyline: {fileID: 2800000, guid: 5c77f5796b9c859458fc4f29b3303471, type: 3}
+  - {r: 0.7529412, g: 0.72156864, b: 0.6627451, a: 1}
+  background: {fileID: 21300000, guid: bbf78029491d78748bee744e355b5609, type: 3}
+  skyline: {fileID: 2800000, guid: d08ccbb670961cc4bb3c23feb76c0f4e, type: 3}
   streetFlash: {fileID: 21300000, guid: e7fc6e17d58c02f43a09d4c2c0fe37de, type: 3}
   sceneryMaterial: {fileID: 2100000, guid: 62aede31d6808384bb72341fafdd823c, type: 2}

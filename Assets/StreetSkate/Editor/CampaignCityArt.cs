@@ -18,15 +18,9 @@ namespace StreetSkate.Editor
         internal const string StreetLineFacades = "Street line facades";
         private const string WallMeshObject = "Walls fitted to the roof contours";
 
-        private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
-        private static readonly Color[] StoneTints =
-        {
-            new Color(1f, 0.96f, 1f),
-            new Color(0.91f, 0.92f, 0.96f),
-            new Color(0.87f, 0.96f, 1f),
-            new Color(1f, 0.89f, 0.91f),
-            new Color(0.74f, 0.81f, 0.97f)
-        };
+        private static readonly string[] Districts = { "Terrace", "Terrace", "Terrace", "Sundown", "Night" };
+        internal static readonly Color WallTint = new Color32(192, 184, 169, 255);
+        internal static readonly Color32 MasonryTint = new Color32(167, 157, 138, 255);
 
         private static readonly Color32[] SkyTints =
         {
@@ -129,7 +123,7 @@ namespace StreetSkate.Editor
                 {
                     float y = deck[0].y - 0.53f;
                     PutSprite(blocks, "Braced roof connection", truss, new Vector2((left + right) * 0.5f, y - 1.07f),
-                        right - left, 2.14f, -3, StoneTints[district]);
+                        right - left, 2.14f, -3, WallTint);
                     continue;
                 }
 
@@ -158,15 +152,13 @@ namespace StreetSkate.Editor
             float right = endX - join;
             int columns = Mathf.Max(1, Mathf.RoundToInt((right - left) / 2.55f));
             float bay = (right - left) / columns;
-            Color tint = StoneTints[district];
-            if (index % 4 == 1) tint *= new Color(0.90f, 0.93f, 1f);
-            if (index % 4 == 3) tint *= new Color(0.94f, 0.86f, 0.86f);
+            Color tint = WallTint;
 
             Vector2[] profile = TrimProfile(deck, left, right);
             float top = profile.Max(point => point.y);
             float bottom = profile.Min(point => point.y) - (7 + index % 3) * Storey;
             var backing = profile.Select(point => point - Vector2.up * 0.65f).ToArray();
-            masonry.FillBelow(backing, bottom, tint * new Color(0.84f, 0.81f, 0.85f));
+            masonry.FillBelow(backing, bottom, MasonryTint);
 
             var grid = Child(blocks, $"Building {index + 1:00}", new Vector2(left, top - 0.74f)).gameObject.AddComponent<Grid>();
             grid.cellSize = new Vector3(bay, Storey, 1f);

@@ -309,8 +309,10 @@ function extras() {
 
 palette.forEach(([name, ...colors], district) => {
     const parsed = colors.map(rgb);
-    staticBackground(name, parsed, district);
-    scrollingSkyline(name, parsed, district);
+    if (name === 'Terrace' || name === 'Sundown' || name === 'Night') {
+        staticBackground(name, parsed, district);
+        scrollingSkyline(name, parsed, district);
+    }
     streetMark(name, parsed, district);
 });
 ['Double bay', 'Dock grille', 'Blank bay', 'End bay', 'Capped bay', 'Wide bay'].forEach(facade);

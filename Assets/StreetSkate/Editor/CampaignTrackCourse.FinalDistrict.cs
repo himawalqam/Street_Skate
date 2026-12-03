@@ -124,10 +124,9 @@ namespace StreetSkate.Editor
                     BuildCounterweightLane(0.62f + step * 0.16f, 0.73f + step * 0.2f, Mathf.Lerp(3.75f, 3.05f, demand));
                     break;
                 case EndgameSection.PatrolDuct:
-                    Segment("越过巡逻机器人。看闸门抬高再滑过去，压低钻棚后马上接下一跳。", false,
+                    Segment("越过巡逻机器人，压低钻棚后马上接下一跳。", false,
                         new Vector2(25f, 1f));
                     PatrolBay(7.3f + step * 2f, 4.2f - step * 0.55f, 0.23f + step * 0.42f, 5f);
-                    TimingGate(cursor + Vector2.right * 4.4f, 17f, 0.63f + step * 0.84f);
                     QuietFlat(8f);
                     DuctExit(11f + step * 3f, 7.9f + step, -0.35f, landing);
                     CrownedRoof(6.8f + variant * 0.67f, 29f);

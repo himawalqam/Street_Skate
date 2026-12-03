@@ -421,6 +421,10 @@ namespace StreetSkate.Editor
 
         internal static Mesh SaveMesh(string name, Mesh mesh)
         {
+            // These meshes render the route. The rideable surfaces use separate 2D colliders.
+            ModelImporterMeshCompression compression = mesh.vertexCount >= 1024
+                ? ModelImporterMeshCompression.Low
+                : ModelImporterMeshCompression.Off;
             if (!AssetDatabase.IsValidFolder(MeshFolder)) AssetDatabase.CreateFolder(Campaign, "Track Geometry");
             string path = MeshFolder + "/" + name + ".asset";
             var previous = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -438,12 +442,14 @@ namespace StreetSkate.Editor
                     previous.SetTriangles(mesh.GetTriangles(submesh), submesh, false);
                 }
                 previous.RecalculateBounds();
+                MeshUtility.SetMeshCompression(previous, compression);
                 UnityEngine.Object.DestroyImmediate(mesh);
                 EditorUtility.SetDirty(previous);
                 return previous;
             }
 
             mesh.name = name;
+            MeshUtility.SetMeshCompression(mesh, compression);
             AssetDatabase.CreateAsset(mesh, path);
             return mesh;
         }
@@ -483,7 +489,6 @@ namespace StreetSkate.Editor
             data.FindProperty("finish").objectReferenceValue = finish;
             data.FindProperty("streetLines").arraySize = 0;
             data.FindProperty("fallHeight").floatValue = course.MainDecks.Min(deck => deck.Min(point => point.y)) - 6.5f;
-            SetReferences(data.FindProperty("gates"), course.Gates);
             SetReferences(data.FindProperty("lifts"), course.Lifts);
             RooftopMechanism[] mechanisms = finish.parent.GetComponentsInChildren<RooftopMechanism>();
             SetReferences(data.FindProperty("routeMechanisms"), mechanisms);
@@ -507,12 +512,6 @@ namespace StreetSkate.Editor
             rider.transform.position = spawn - RailSchoolBoardOffset(rider);
             var data = new SerializedObject(rider);
             SetReferences(data.FindProperty("barriers"), course.Barriers.OrderBy(barrier => barrier.transform.position.x).ToArray());
-            foreach (RooftopGate gate in course.Gates)
-            {
-                var gateData = new SerializedObject(gate);
-                gateData.FindProperty("rider").objectReferenceValue = rider.transform;
-                gateData.ApplyModifiedPropertiesWithoutUndo();
-            }
             SetReferences(data.FindProperty("rails"), course.Rails);
             SetReferences(data.FindProperty("transferRails"), course.TransferRails);
             SetReferences(data.FindProperty("wallTracks"), course.Walls);

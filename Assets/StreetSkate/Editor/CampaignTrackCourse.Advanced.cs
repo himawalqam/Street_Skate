@@ -117,9 +117,8 @@ namespace StreetSkate.Editor
                 new CrackedSpan(8.3f, 10.15f, -0.75f, 0.48f));
             RoofJump(9f, 1.35f, 20.75f);
 
-            RooftopAct("穿过交班闸门。等到绿灯再过，闸后第一块裂板撑得更短。", 42f, 2f, checkpoint: true);
+            RooftopAct("前方第一块裂板撑得更短，经过时准备尽快起跳。", 42f, 2f, checkpoint: true);
             QuietFlat(18f);
-            TimingGate(cursor, 16f, 0.38f, covered: true);
             QuietFlat(18f);
             CrackedRoofs(8.4f, 14f,
                 new CrackedSpan(7.1f, 8.85f, 0.85f, 0.48f),

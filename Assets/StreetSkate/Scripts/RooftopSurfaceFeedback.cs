@@ -22,7 +22,6 @@ namespace StreetSkate
 
         private readonly Fleck[] flecks = new Fleck[32];
         private readonly System.Random random = new System.Random(3817);
-        private Sprite water;
         private Sprite ice;
         private Sprite wind;
         private Texture2D windTexture;
@@ -35,7 +34,6 @@ namespace StreetSkate
 
         internal void Initialize()
         {
-            water = Resources.Load<Sprite>(RooftopDistrictArt.ArtFolder + "Spray");
             ice = Resources.Load<Sprite>(RooftopDistrictArt.ArtFolder + "IceSpark");
             shard = Resources.Load<Sprite>("Urban Comic/Motion Shard");
             const int width = 24;
@@ -119,24 +117,18 @@ namespace StreetSkate
                 EmitRailSparks(board, speed, direction, sparkOpacity);
             if (speed > windStartSpeed && windCooldown <= 0f && windOpacity > 0f)
                 EmitWind(board, speed, direction, windStartSpeed, windOpacity, relayBoost);
-            if (surface == RooftopSurface.Dry || speed < 1.1f || cooldown > 0f) return;
-
-            bool wet = surface == RooftopSurface.Water;
-            Sprite art = wet ? water : ice;
-            if (art == null) return;
+            if (surface != RooftopSurface.Ice || ice == null || speed < 1.1f || cooldown > 0f) return;
 
             cooldown = Mathf.Lerp(0.16f, 0.065f, speed / RooftopSkater.TopSpeed);
-            for (int index = 0; index < (wet ? 2 : 3); index++)
+            for (int index = 0; index < 3; index++)
             {
-                float width = wet
-                    ? (index == 0 ? 0.66f : 0.32f) + 0.24f * Sample()
-                    : 0.12f + 0.10f * Sample();
+                float width = 0.12f + 0.10f * Sample();
                 Vector2 position = board + new Vector2(-direction * (0.22f + 0.08f * index), 0.055f);
                 Vector2 velocity = new Vector2(-direction * (1.1f + 1.9f * Sample()), 0.8f + 1.5f * Sample());
-                Vector2 size = new Vector2(width, width * art.bounds.size.y / art.bounds.size.x);
-                ref Fleck fleck = ref Emit(art, position, velocity, size, Color.white, wet ? 0.26f : 0.42f);
+                Vector2 size = new Vector2(width, width * ice.bounds.size.y / ice.bounds.size.x);
+                ref Fleck fleck = ref Emit(ice, position, velocity, size, Color.white, 0.42f);
                 fleck.Gravity = 5f;
-                fleck.Spin = wet ? 12f * direction : 210f * (Sample() - 0.5f);
+                fleck.Spin = 210f * (Sample() - 0.5f);
                 fleck.Renderer.flipX = direction > 0f;
             }
         }

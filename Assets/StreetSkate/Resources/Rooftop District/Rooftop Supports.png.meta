@@ -110,7 +110,7 @@ TextureImporter:
     buildTarget: WebGL
     maxTextureSize: 2048
     resizeAlgorithm: 0
-    textureFormat: 49
+    textureFormat: 51
     textureCompression: 1
     compressionQuality: 100
     crunchedCompression: 0
@@ -136,53 +136,11 @@ TextureImporter:
     serializedVersion: 2
     sprites:
     - serializedVersion: 2
-      name: Girder columns
-      rect:
-        serializedVersion: 2
-        x: 19
-        y: 31
-        width: 208
-        height: 174
-      alignment: 2
-      pivot: {x: 0.5, y: 1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 1b60af6d22cd20612d156d2a3201ad46
-      internalID: -1623216594
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Girder brace east
-      rect:
-        serializedVersion: 2
-        x: 244
-        y: 36
-        width: 212
-        height: 172
-      alignment: 2
-      pivot: {x: 0.5, y: 1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f230488d9fe1e41c37325a36aca9c0f6
-      internalID: 1570626535
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
       name: Girder cross brace
       rect:
         serializedVersion: 2
-        x: 471
-        y: 34
+        x: 8
+        y: 8
         width: 236
         height: 174
       alignment: 2
@@ -198,69 +156,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: Girder brace west
-      rect:
-        serializedVersion: 2
-        x: 727
-        y: 35
-        width: 221
-        height: 170
-      alignment: 2
-      pivot: {x: 0.5, y: 1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 82882684cfc6c575951d14cb8a1311a1
-      internalID: -1875978703
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Short girder
-      rect:
-        serializedVersion: 2
-        x: 961
-        y: 32
-        width: 118
-        height: 175
-      alignment: 2
-      pivot: {x: 0.5, y: 1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 4da4cf82233e8825d8858364b2758d91
-      internalID: 1604398588
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Wide girder
-      rect:
-        serializedVersion: 2
-        x: 1095
-        y: 36
-        width: 320
-        height: 174
-      alignment: 2
-      pivot: {x: 0.5, y: 1}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: 50f29a02035599951ec2407d2cefd69d
-      internalID: -1476412306
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -272,12 +167,7 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      Girder brace east: 1570626535
-      Girder brace west: -1875978703
-      Girder columns: -1623216594
       Girder cross brace: -112537201
-      Short girder: 1604398588
-      Wide girder: -1476412306
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

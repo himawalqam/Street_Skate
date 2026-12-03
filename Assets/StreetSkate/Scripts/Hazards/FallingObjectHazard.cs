@@ -4,7 +4,7 @@ namespace StreetSkate
 {
     public sealed class FallingObjectHazard : ProjectileHazard
     {
-        public enum Prop { AirConditioner, Flowerpot, Bucket, Billboard }
+        public enum Prop { AirConditioner, Bucket }
 
         [SerializeField] private Prop prop;
         [SerializeField] private Sprite[] props;
