@@ -134,19 +134,12 @@ function staticBackground(name, colors, district) {
     art.save(name + ' Static Background');
 }
 
-function scrollingSkyline(name, colors, district) {
-    const [skyTint, , , far, mid] = colors;
+function scrollingSkyline() {
     const art = canvas(1024, 256);
-    const roofHeights = [
-        [65, 82, 34, 52, 79, 38, 98, 64, 23, 67, 55, 65],
-        [71, 55, 73, 37, 95, 51, 78, 33, 66, 89, 54, 71],
-        [73, 81, 32, 68, 92, 70, 45, 31, 79, 58, 39, 73],
-        [59, 36, 71, 94, 49, 65, 30, 71, 89, 48, 68, 59],
-        [78, 48, 76, 32, 70, 88, 42, 69, 24, 56, 49, 78],
-    ][district];
-    const silhouette = mix(far, mid, district === 4 ? 0.48 : 0.27);
-    const roof = mix(silhouette, skyTint, 0.13);
-    const windows = mix(silhouette, skyTint, 0.33);
+    const roofHeights = [65, 82, 34, 52, 79, 38, 98, 64, 23, 67, 55, 65];
+    const silhouette = [240, 240, 240];
+    const roof = [246, 246, 246];
+    const windows = [255, 255, 255];
     roofHeights.forEach((y, index) => {
         const left = Math.floor(index * 1024 / roofHeights.length);
         const width = Math.floor((index + 1) * 1024 / roofHeights.length) - left;
@@ -162,7 +155,7 @@ function scrollingSkyline(name, colors, district) {
             }
         }
     });
-    art.save(name + ' Scrolling Skyline');
+    art.save('Terrace Scrolling Skyline');
 }
 
 function facade(kind) {
@@ -311,9 +304,9 @@ palette.forEach(([name, ...colors], district) => {
     const parsed = colors.map(rgb);
     if (name === 'Terrace' || name === 'Sundown' || name === 'Night') {
         staticBackground(name, parsed, district);
-        scrollingSkyline(name, parsed, district);
     }
     streetMark(name, parsed, district);
 });
+scrollingSkyline();
 ['Double bay', 'Dock grille', 'Blank bay', 'End bay', 'Capped bay', 'Wide bay'].forEach(facade);
 extras();

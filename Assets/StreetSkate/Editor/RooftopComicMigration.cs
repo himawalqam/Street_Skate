@@ -24,6 +24,7 @@ namespace StreetSkate.Editor
         private const string FarName = "Comic - Distant city";
         private const string BackgroundName = "Comic - Background";
         private const string LegacyBackgroundName = "Comic - Static Background";
+        private const string SharedSkyline = Art + "Terrace Scrolling Skyline.png";
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
         private static readonly string[] Backgrounds = { "Terrace", "Sundown", "Night" };
         private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
@@ -109,8 +110,8 @@ namespace StreetSkate.Editor
             {
                 string assetName = name + " Static Background";
                 ConfigureImage(Art + assetName + ".png");
-                ConfigureSkylineTexture(SkylinePath(name));
             }
+            ConfigureSkylineTexture(SharedSkyline);
             foreach (string name in Districts)
             {
                 var theme = AssetDatabase.LoadAssetAtPath<RooftopComicTheme>(Art + name + ".asset");
@@ -125,7 +126,13 @@ namespace StreetSkate.Editor
         {
             string background = theme.district == "Foundry" || theme.district == "Harbor" ? "Terrace" : theme.district;
             theme.background = Sprite(background + " Static Background");
-            theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SkylinePath(background));
+            theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SharedSkyline);
+            theme.skylineTint = background switch
+            {
+                "Sundown" => new Color32(185, 136, 162, 255),
+                "Night" => new Color32(63, 72, 124, 255),
+                _ => new Color32(129, 190, 215, 255)
+            };
         }
 
         private static void PrepareFacadeAtlas()
@@ -345,6 +352,7 @@ namespace StreetSkate.Editor
                 skyline.transform.SetParent(canvas.transform, false);
             }
             skyline.texture = theme.skyline;
+            skyline.color = theme.skylineTint;
             skyline.raycastTarget = false;
             skyline.rectTransform.anchorMin = Vector2.zero;
             skyline.rectTransform.anchorMax = new Vector2(1f, 0.68f);
@@ -641,8 +649,6 @@ namespace StreetSkate.Editor
         }
 
         private static Sprite Sprite(string name) => AssetDatabase.LoadAssetAtPath<Sprite>(Art + name + ".png");
-
-        private static string SkylinePath(string district) => Art + district + " Scrolling Skyline.png";
 
         private static void ConfigureSkylineTexture(string path)
         {

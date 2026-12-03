@@ -139,8 +139,8 @@ TextureImporter:
       name: Low yellow hurdle
       rect:
         serializedVersion: 2
-        x: 44
-        y: 90
+        x: 8
+        y: 8
         width: 632
         height: 423
       alignment: 0
@@ -156,48 +156,6 @@ TextureImporter:
       indices: 
       edges: []
       weights: []
-    - serializedVersion: 2
-      name: High red hurdle
-      rect:
-        serializedVersion: 2
-        x: 739
-        y: 72
-        width: 698
-        height: 574
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: aea44e657c72a834ab4fdbdb4bd38761
-      internalID: -1707417045
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
-    - serializedVersion: 2
-      name: Signal shutter
-      rect:
-        serializedVersion: 2
-        x: 1510
-        y: 86
-        width: 621
-        height: 550
-      alignment: 0
-      pivot: {x: 0.5, y: 0.5}
-      border: {x: 0, y: 0, z: 0, w: 0}
-      outline: []
-      physicsShape: []
-      tessellationDetail: 0
-      bones: []
-      spriteID: f0af0259a0ee931439255eace03fdc5b
-      internalID: 1541100640
-      vertices: []
-      indices: 
-      edges: []
-      weights: []
     outline: []
     physicsShape: []
     bones: []
@@ -209,9 +167,7 @@ TextureImporter:
     weights: []
     secondaryTextures: []
     nameFileIdTable:
-      High red hurdle: -1707417045
       Low yellow hurdle: -1243667432
-      Signal shutter: 1541100640
   mipmapLimitGroupName: 
   pSDRemoveMatte: 0
   userData: 

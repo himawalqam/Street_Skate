@@ -139,8 +139,8 @@ TextureImporter:
       name: Flip
       rect:
         serializedVersion: 2
-        x: 37
-        y: 843
+        x: 599
+        y: 173
         width: 567
         height: 135
       alignment: 0
@@ -160,8 +160,8 @@ TextureImporter:
       name: Loop
       rect:
         serializedVersion: 2
-        x: 658
-        y: 843
+        x: 8
+        y: 8
         width: 562
         height: 157
       alignment: 0
@@ -181,8 +181,8 @@ TextureImporter:
       name: Gap
       rect:
         serializedVersion: 2
-        x: 26
-        y: 238
+        x: 8
+        y: 173
         width: 583
         height: 137
       alignment: 0
@@ -202,8 +202,8 @@ TextureImporter:
       name: Perfect
       rect:
         serializedVersion: 2
-        x: 656
-        y: 238
+        x: 578
+        y: 8
         width: 572
         height: 142
       alignment: 0

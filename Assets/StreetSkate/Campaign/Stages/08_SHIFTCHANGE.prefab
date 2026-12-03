@@ -5044,7 +5044,6 @@ MonoBehaviour:
   - {fileID: 4123415760657041313}
   routeCamera: {fileID: 1261182864873579486}
   shotCamera: {fileID: 4413981807889365383}
-  gates: []
   lifts:
   - {fileID: 6318846579830345865}
   - {fileID: 4217355611995717838}
@@ -110521,7 +110520,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 1, g: 1, b: 1, a: 1}
+  m_Color: {r: 0.5058824, g: 0.74509805, b: 0.84313726, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1

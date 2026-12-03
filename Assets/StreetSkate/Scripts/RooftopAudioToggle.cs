@@ -13,7 +13,7 @@ namespace StreetSkate
     /// <summary>
     /// 屋顶地图右侧的音频开关按钮。
     /// 使用一个整组 Button 承载「图标 + 名称 + 开/关状态」，点击即在开与关之间切换。
-    /// 视觉状态：选中项使用黄色高亮 Sprite，未选中项使用深蓝 Sprite；
+    /// 视觉状态：选中项使用黄色底板，未选中项使用深蓝底板。
     /// 关闭时整组按钮（外框与标题）额外降亮，以便一眼分辨当前状态。
     /// </summary>
     [DisallowMultipleComponent]
@@ -23,17 +23,12 @@ namespace StreetSkate
         [SerializeField] private RooftopAudioChannel channel = RooftopAudioChannel.Music;
         [SerializeField] private Button button;
         [SerializeField] private Image frame;
-        [SerializeField] private Image header;
+        [SerializeField] private Graphic header;
         [SerializeField] private Image onBadge;
         [SerializeField] private Image offBadge;
-        [SerializeField] private Sprite onActive;
-        [SerializeField] private Sprite onIdle;
-        [SerializeField] private Sprite offActive;
-        [SerializeField] private Sprite offIdle;
 
         private static readonly Color EnabledTint = Color.white;
         private static readonly Color DisabledTint = new Color(0.62f, 0.68f, 0.74f, 1f);
-        [SerializeField] private bool comicSkin;
         [SerializeField] private Text onText;
         [SerializeField] private Text offText;
 
@@ -53,29 +48,33 @@ namespace StreetSkate
 #if UNITY_EDITOR
         internal void ApplyComicSkin(Font font)
         {
-            comicSkin = true;
             RooftopComicUi.Plate(frame, new Color32(49, 71, 93, 255));
             RooftopComicUi.Plate(onBadge, RooftopComicUi.Gold);
             RooftopComicUi.Plate(offBadge, RooftopComicUi.Ink);
-            onText = BadgeText(onBadge, font, "开");
-            offText = BadgeText(offBadge, font, "关");
+            onText = AddLabel(onBadge, font, "Audio 开", "开", 18);
+            offText = AddLabel(offBadge, font, "Audio 关", "关", 18);
+            if (header is Image previous)
+            {
+                previous.sprite = null;
+                previous.enabled = false;
+                header = AddLabel(previous, font, "Audio channel title", channel == RooftopAudioChannel.Music ? "背景音乐" : "音效", 22);
+            }
             Refresh();
         }
 
-        private static Text BadgeText(Image badge, Font font, string value)
+        private static Text AddLabel(Graphic parent, Font font, string name, string value, int size)
         {
-            if (badge == null) return null;
+            if (parent == null) return null;
 
-            string name = "Audio " + value;
-            Text label = badge.transform.Find(name)?.GetComponent<Text>();
+            Text label = parent.transform.Find(name)?.GetComponent<Text>();
             if (label == null)
             {
                 label = new GameObject(name, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
-                label.transform.SetParent(badge.transform, false);
+                label.transform.SetParent(parent.transform, false);
             }
             label.text = value;
             label.font = font != null ? font : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            label.fontSize = 18;
+            label.fontSize = size;
             label.fontStyle = FontStyle.Bold;
             label.alignment = TextAnchor.MiddleCenter;
             label.raycastTarget = false;
@@ -101,18 +100,10 @@ namespace StreetSkate
             bool on = IsOn;
 
             // 黄色 = 当前生效的状态，深蓝 = 未生效的状态。
-            if (comicSkin)
-            {
-                if (onBadge != null) onBadge.color = on ? RooftopComicUi.Gold : RooftopComicUi.Ink;
-                if (offBadge != null) offBadge.color = on ? RooftopComicUi.Ink : RooftopComicUi.Gold;
-                if (onText != null) onText.color = on ? RooftopComicUi.Ink : RooftopComicUi.Paper;
-                if (offText != null) offText.color = on ? RooftopComicUi.Paper : RooftopComicUi.Ink;
-            }
-            else
-            {
-                if (onBadge != null) onBadge.sprite = on ? onActive : onIdle;
-                if (offBadge != null) offBadge.sprite = on ? offIdle : offActive;
-            }
+            if (onBadge != null) onBadge.color = on ? RooftopComicUi.Gold : RooftopComicUi.Ink;
+            if (offBadge != null) offBadge.color = on ? RooftopComicUi.Ink : RooftopComicUi.Gold;
+            if (onText != null) onText.color = on ? RooftopComicUi.Ink : RooftopComicUi.Paper;
+            if (offText != null) offText.color = on ? RooftopComicUi.Paper : RooftopComicUi.Ink;
             if (header != null) header.color = on ? EnabledTint : DisabledTint;
 
             if (button != null)

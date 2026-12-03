@@ -139,8 +139,8 @@ TextureImporter:
       name: Breakaway deck
       rect:
         serializedVersion: 2
-        x: 18
-        y: 554
+        x: 8
+        y: 1598
         width: 409
         height: 107
       alignment: 0
@@ -160,8 +160,8 @@ TextureImporter:
       name: Maintenance trolley
       rect:
         serializedVersion: 2
-        x: 480
-        y: 517
+        x: 8
+        y: 332
         width: 379
         height: 251
       alignment: 0
@@ -181,8 +181,8 @@ TextureImporter:
       name: Crouch duct
       rect:
         serializedVersion: 2
-        x: 898
-        y: 543
+        x: 8
+        y: 1066
         width: 425
         height: 180
       alignment: 0
@@ -202,8 +202,8 @@ TextureImporter:
       name: Brake switch
       rect:
         serializedVersion: 2
-        x: 1356
-        y: 541
+        x: 8
+        y: 1439
         width: 394
         height: 151
       alignment: 0
@@ -223,8 +223,8 @@ TextureImporter:
       name: Updraft vent
       rect:
         serializedVersion: 2
-        x: 23
-        y: 85
+        x: 8
+        y: 591
         width: 398
         height: 251
       alignment: 0
@@ -244,8 +244,8 @@ TextureImporter:
       name: Rail contact
       rect:
         serializedVersion: 2
-        x: 461
-        y: 106
+        x: 8
+        y: 1254
         width: 406
         height: 177
       alignment: 0
@@ -265,8 +265,8 @@ TextureImporter:
       name: Spring plate
       rect:
         serializedVersion: 2
-        x: 906
-        y: 88
+        x: 8
+        y: 850
         width: 409
         height: 208
       alignment: 0
@@ -286,8 +286,8 @@ TextureImporter:
       name: Trick beacon
       rect:
         serializedVersion: 2
-        x: 1394
-        y: 71
+        x: 8
+        y: 8
         width: 310
         height: 316
       alignment: 0
