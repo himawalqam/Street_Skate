@@ -1,3 +1,4 @@
+using System;
 using UnityEditor;
 using UnityEngine;
 
@@ -96,7 +97,11 @@ namespace StreetSkate.Editor
             Segment("沿长坡加速。看到第一组箭头就蓄力，到断口前松手。", true, new Vector2(19f, -1.1f));
             ArcSlope(20.85f - cursor.x, -1.657f);
             Flat(24.348f - cursor.x);
-            RooftopStepsGap("Rideable deck1", new Vector2(33.729f, -2f), 42.9f);
+            // deck1 / deck6 是「同一栋连续建筑的两个屋顶段」，不是断口：
+            // 旧实现先挖一个 6 m 断口再在烘焙末尾用 ConnectRooftopSteps() 补一条悬空桥，
+            // 导致碰撞体连续、建筑立面却缺一大块，空中还留着跳跃金标。
+            // 现在从源头生成一段连续坡屋面，端点 X/Y 与原来完全一致。
+            RooftopStepsContinuous("Rideable deck1", new Vector2(33.729f, -2f), 42.9f);
 
             Segment("沿凹坡滑到坡底，再持续推蹬上坡。下坡后朝屋檐起跳。", true, new Vector2(23f, 1f));
             ArcSlope(49.695f - cursor.x, -2.894f - cursor.y);
@@ -114,7 +119,7 @@ namespace StreetSkate.Editor
             RooftopStepsBowl(new Vector2(145.7f, -13.862f), new Vector2(174.9f, -1.232f));
             ArcSlope(183.8f - cursor.x, -2.496f - cursor.y);
             Flat(186.813f - cursor.x);
-            RooftopStepsGap("Rideable deck6", new Vector2(195.972f, -2.819f), 196.1f, charged: true);
+            RooftopStepsContinuous("Rideable deck6", new Vector2(195.972f, -2.819f), 196.1f);
 
             Segment("踩住加速，沿金色加速带进入钢制圆环。", true, new Vector2(16f, 3.7f), checkpoint: false);
             BoostLoop(2.65f, false);
@@ -226,6 +231,25 @@ namespace StreetSkate.Editor
                 QuietFlat(landing.x - cursor.x - gapLimit);
             }
             GapTo(landing, runwayEnd - landing.x, tagHeight: charged ? 2.1f : 1.25f, deckName: deckName);
+        }
+
+        /// <summary>
+        /// 连续屋面衔接：两个屋顶属于同一栋连续建筑时用它，而不是先挖断口再补桥。
+        /// 用 Ease 曲线把屋面从当前屋檐平滑降到对侧屋顶高度，端点 X/Y 与原来的落点完全一致，
+        /// 因此后续所有绝对坐标不受影响；因为不调用 GapTo，也就不会产生跳跃金标、
+        /// HazardEdges / MainJumpEdges / Landings 记录，建筑立面会按连续 deck 自动填充。
+        /// </summary>
+        private void RooftopStepsContinuous(string deckName, Vector2 landing, float runwayEnd)
+        {
+            float run = landing.x - cursor.x;
+            if (run < 2f)
+                throw new InvalidOperationException($"{deckName}: continuous roof needs a forward span, got {run:F2} m.");
+            if (Mathf.Abs(landing.y - cursor.y) > run * 1.6f)
+                throw new InvalidOperationException(
+                    $"{deckName}: continuous roof drop {landing.y - cursor.y:F2} m is too steep for {run:F1} m of run.");
+
+            Slope(run, landing.y - cursor.y);
+            Flat(runwayEnd - landing.x);
         }
 
         private void RooftopStepsBowl(Vector2 bottom, Vector2 exit)
@@ -341,10 +365,9 @@ namespace StreetSkate.Editor
             ArcLaunch(lipWidth, 0.65f, longGap, drop, exitX, platform - 0.6f, platformDeck, releaseLead);
         }
 
-        private void ArcLaunch(float width, float rise, float gap, float drop, float exitX, float chargeLead,
+        private Crossing ArcLaunch(float width, float rise, float gap, float drop, float exitX, float chargeLead,
             string deckName = "Rideable deck", float releaseLead = 0.8f)
         {
-            if (stageIndex == 3) gap = Mathf.Min(gap, 7.2f);
             Vector2 start = cursor;
             float radius = (width * width + rise * rise) / (2f * rise);
             Profile(width, t =>
@@ -354,7 +377,7 @@ namespace StreetSkate.Editor
             }, 0.15f);
             Vector2 landing = cursor + new Vector2(gap, -drop);
             FrameTerrain(start.x - 5f, landing.x + 4f, landing.y - 0.7f, cursor.y + 4.9f, 8.35f, 0.26f);
-            GapTo(landing, exitX - landing.x, tagHeight: 2.2f, deckName: deckName);
+            return GapTo(landing, exitX - landing.x, tagHeight: 2.2f, deckName: deckName);
         }
 
         private void LoadingDocks(float runoutStart)

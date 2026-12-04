@@ -172,6 +172,8 @@ namespace StreetSkate.Editor
         private void ExtendChaosRoute(float length, CampaignStageTuning.Plan plan)
         {
             AuthoredEndX = cursor.x;
+            // 手工路由到此结束：长平路改造只作用于手工段，合成段有自己完整的路段结构。
+            decorateAuthoredFlat = false;
             if (length <= 0f) return;
 
             SectionKind[] ring = SectionRings[stageIndex];
@@ -315,19 +317,25 @@ namespace StreetSkate.Editor
             float arcRise = arcWidth * Mathf.Lerp(0.19f, 0.23f, difficulty / 9f);
             float drop = index % 2 == 0 ? 1.15f : 2.35f;
             Segment("下坡攒速，贴着弧坡口起跳，越过整栋楼落在斜屋面上。", true, new Vector2(24f, 4.5f));
-            ArcLaunch(arcWidth, arcRise, span, drop, end, 8.6f, "Rideable deck - Arc building landing", 0.62f);
-            AddLandingRail(end);
+            Crossing landing = ArcLaunch(arcWidth, arcRise, span, drop, end, 8.6f,
+                "Rideable deck - Arc building landing", 0.62f);
+            AddLandingRail(landing, end);
         }
 
-        /// <summary>弧形跳台的落地区末端补一根可选磨杆，落地就能接着带速。</summary>
-        private void AddLandingRail(float end)
+        /// <summary>
+        /// 弧形跳台的落地区末端补一根可选磨杆，落地就能接着带速。
+        /// 必须用 GapTo 返回的真实落点算余量：ArcLaunch 结束时游标已经在段末，
+        /// 旧实现用 cursor 取余量永远是 0，磨栏一次都没生成过。
+        /// </summary>
+        private void AddLandingRail(Crossing landing, float end)
         {
-            float room = end - cursor.x;
-            if (room < 6f) return;
+            float room = end - landing.Landing.x;
+            if (room < 7f) return;
 
-            Vector2 start = cursor + new Vector2(1.6f, 0.92f);
-            Rail("Arc landing service rail", start, start + Vector2.right * Mathf.Min(9f, room - 3f),
-                cursor.y - 0.4f, applyStageLift: false);
+            float length = Mathf.Min(9f, room - 3.2f);
+            Vector2 start = landing.Landing + new Vector2(1.6f, 0.94f);
+            Rail("Arc landing service rail", start, start + Vector2.right * length,
+                landing.Landing.y, applyStageLift: false);
         }
 
         private void BuildWindBuilding(float end, float difficulty)
@@ -460,12 +468,20 @@ namespace StreetSkate.Editor
                 new Vector2(24f, 3.2f), Mathf.Max(6f, remain * 0.42f));
             Vector2 pad = cursor;
             BuildCounterweight(pad + new Vector2(1.6f, 0f), pad + new Vector2(10.2f, 0.03f), 5.6f, 6.8f);
-            float high = Mathf.Lerp(1.7f, 2.4f, difficulty / 9f);
-            float railEnd = Mathf.Max(pad.x + 24f, end - 8f);
-            Rail("Counterweight upper rail", pad + new Vector2(18.4f, high),
-                new Vector2(railEnd, high - 0.12f), cursor.y, applyStageLift: false);
-            UpperDeck("Counterweight high merge", new Vector2(railEnd - 1.5f, high - 0.35f),
-                new Vector2(railEnd + 7f, high - 0.95f));
+
+            // 上层线的高度必须相对「本段屋顶基准高度」算。旧实现把 1.7–2.4 当成世界 Y，
+            // 屋顶在 y=-3 或 y=+8 时磨栏和 UpperDeck 会整段悬空 / 埋进建筑。
+            float high = pad.y + Mathf.Lerp(1.7f, 2.4f, difficulty / 9f);
+            float railStartX = pad.x + 18.4f;
+            // UpperDeck 的合流坡要落在本段之内，不能伸进下一段（会与下一个机关穿插）。
+            float railEndX = Mathf.Min(Mathf.Max(pad.x + 24f, end - 8f), end - 7.5f);
+            if (railEndX < railStartX + 4f) railEndX = railStartX + 4f;
+
+            Rail("Counterweight upper rail", new Vector2(railStartX, high),
+                new Vector2(railEndX, high - 0.12f), pad.y, applyStageLift: false);
+            UpperDeck("Counterweight high merge",
+                new Vector2(railEndX - 1.5f, high - 0.35f),
+                new Vector2(Mathf.Min(railEndX + 7f, end - 0.5f), high - 0.95f));
             QuietFlat(Mathf.Max(4f, end - cursor.x));
         }
 

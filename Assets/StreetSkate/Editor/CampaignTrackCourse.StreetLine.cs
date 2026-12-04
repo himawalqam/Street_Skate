@@ -26,6 +26,13 @@ namespace StreetSkate.Editor
 
         private void AddFlat(float width, bool track = false)
         {
+            // 手工路由里的长平路交给长平路改造接管（长度与端点高度都不变，见 Ranges.cs）。
+            if (decorateAuthoredFlat && !buildingFlatFeature)
+            {
+                if (TryBuildLongFlat(width, track)) return;
+                flatRun += width;
+            }
+
             Vector2 end = cursor + Vector2.right * width;
             while (streetLines.NextSplice > cursor.x + 0.5f && streetLines.NextSplice < end.x - 0.5f)
             {

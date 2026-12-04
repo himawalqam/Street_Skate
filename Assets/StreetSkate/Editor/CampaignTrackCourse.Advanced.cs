@@ -201,9 +201,18 @@ namespace StreetSkate.Editor
             Slope(15f, 2.8f);
             PatrolBay(5.3f, 3.95f, 0.36f, 9f);
 
-            RooftopAct("黄线内有三台车，轨迹间的净空很短。每跳只越一台，落地后立即看下一台。", 51f, 0.8f);
+            RooftopAct("两台车分守碗池两侧。先在碗口看第一台车，下到池底借落差提速度，出碗再看第二台。", 51f, 0.8f);
             PatrolBay(5.8f, 4f, 0.14f, 3.2f);
-            PatrolBay(6.15f, 4.7f, 0.51f, 3.15f);
+            // 三台车之间原本是 21.45 m 纯平路面（本关最长的一段无地形滑行）。
+            // 改成一段落差碗：池底把速度提起来，出碗正好接第二台车。
+            // 长度 7.6 + 6.25 + 7.6 = 21.45 m，端点高度不变。
+            Vector2 bayRim = cursor;
+            ArcSlope(7.6f, -3.1f);
+            Flat(6.25f, track: true);
+            ArcSlope(7.6f, 3.1f);
+            Plate(bayRim - Vector2.right * 1.4f);
+            Plate(cursor);
+            FrameTerrain(bayRim.x - 6f, cursor.x + 4f, bayRim.y - 4.3f, bayRim.y + 3.3f, 7.55f, 0.23f);
             PatrolBay(5.9f, 4.25f, 0.78f, 10f);
             RoofJump(9.35f, 1.15f, 23.15f);
             RoofJump(8.35f, -0.9f, 12.85f, charged: false);
@@ -271,9 +280,9 @@ namespace StreetSkate.Editor
 
             RooftopAct("通过低顶管道后留出起跳空间，接着越过巡检车和两段堤缝。", 54f, 0f);
             DuctExit(9.8f, 10.1f, 0.4f, 16.7f);
-            DuctExit(13.8f, 11.3f, -1.35f, 14.15f, openRoof: true);
+            DuctExit(13.8f, 11.3f, -1.35f, 14.15f, openRoof: true, dip: 14f);
             PatrolBay(5.5f, 4.25f, 0.43f, 8.6f);
-            DuctExit(19.5f, 9.95f, 0.8f, 19.25f, openRoof: true);
+            DuctExit(19.5f, 9.95f, 0.8f, 19.25f, openRoof: true, dip: 16f);
 
             RooftopAct("先下跳，再抬板去往高檐。连续两处短管，稍早落地才有余量重新按住。", 51f, 2.5f, checkpoint: true);
             RoofJump(9.2f, -2.05f, 14.05f, charged: false);
@@ -283,7 +292,7 @@ namespace StreetSkate.Editor
             RoofJump(11.95f, -2.65f, 15.35f);
 
             RooftopAct("先跨过开阔堤缝，再连续短跳过裂板。回到屋面后压低穿过长管。", 44f, 0.5f);
-            DuctExit(17.2f, 10f, 0.65f, 22.6f, openRoof: true);
+            DuctExit(17.2f, 10f, 0.65f, 22.6f, openRoof: true, dip: 15f);
             CrackedRoofs(9.1f, 11f,
                 new CrackedSpan(8.45f, 8.7f, -0.45f, 0.51f),
                 new CrackedSpan(7.7f, 10.4f, -1.05f, 0.49f));
@@ -291,9 +300,9 @@ namespace StreetSkate.Editor
 
             RooftopAct("末段双管各接一次长跳。潮槽会加速，下坡后补一次短跳，落稳再进第二条管。", 48f, -2.2f, checkpoint: true);
             Slope(19f, -4.1f);
-            DuctExit(18.1f, 11.65f, -1.15f, 18.9f);
+            DuctExit(18.1f, 11.65f, -1.15f, 18.9f, dip: 15f);
             RoofJump(8.55f, -1.3f, 15.05f, charged: false);
-            DuctExit(21f, 10.1f, 0.75f, 21.75f);
+            DuctExit(21f, 10.1f, 0.75f, 21.75f, dip: 16f);
             RoofJump(9.4f, 1.05f, 24.2f);
 
             RooftopAct("沿最后三层海堤上升。逐段落在长屋面，在末端断口前把蓄力条拉到绿区。", 36f, 3f);
@@ -398,9 +407,12 @@ namespace StreetSkate.Editor
 
             RooftopAct("连续三口风井接高低屋顶。每次落稳后重新蓄速，从下一段屋顶边缘起跳。", 59f, 7f);
             QuietFlat(13f);
-            VentRoof(39.8f, 2.15f, 16f);
-            VentRoof(40.6f, -2f, 17.2f);
-            VentRoof(41.25f, 1.35f, 18.2f);
+            // 这三口风的落地区包含 x=1125.7 的挂钩跨楼插入点，必须保持平屋面，
+            // 否则街道插入找不到落脚面（Stage 12 has no flat rooftop）。因此不改地形，
+            // 只把周期与抬升错开，避免三口风读起来完全一样。
+            VentRoof(39.8f, 2.15f, 16f, period: 4.6f, active: 2.35f);
+            VentRoof(40.6f, -2f, 17.2f, period: 5.3f, active: 2.7f);
+            VentRoof(41.25f, 1.35f, 18.2f, period: 4.1f, active: 2.2f);
 
             RooftopAct("下堤后警示线后是低管，出管松手跨短沟。再从青色风口飞上长斜台。", 56f, -3f, checkpoint: true);
             Slope(24f, -5.7f);
@@ -412,6 +424,8 @@ namespace StreetSkate.Editor
             RooftopAct("两道送风口之间隔着一段短屋面。落稳后控制速度，从屋顶边缘再起跳。", 47f, 8f);
             QuietFlat(13f);
             VentRoof(43.7f, 0.65f, 14.2f);
+            // 这一段的落地区要承接 x=1125.7 的挂钩跨楼插入，不能改成地形，
+            // 否则街道插入点找不到平屋面（Stage 12 has no flat rooftop）。
             VentRoof(42.9f, -0.7f, 16.6f);
             RoofJump(6.8f, 0.8f, 14.5f, charged: false);
             VentRoof(43.3f, -1.4f, 17.4f);
@@ -734,11 +748,26 @@ namespace StreetSkate.Editor
         // 通道出口必须留出起跳跑道：旧值 1.55m 会让玩家刚出低空通道就撞上必须起跳的断口。
         private const float DuctExitRunway = 9.5f;
 
-        private void DuctExit(float length, float gap, float rise, float runway, bool openRoof = false)
+        /// <summary>
+        /// 低顶通道 → 出管跑道 → 起跳。
+        /// `dip` &gt; 0 时，在出管跑道上挖一个落差碗（长度与端点高度都不变），
+        /// 用于把「一条长管 + 一段超长平跑道」改成有地形的段落。
+        /// </summary>
+        private void DuctExit(float length, float gap, float rise, float runway, bool openRoof = false, float dip = 0f)
         {
-            QuietFlat(9f);
+            AddFlat(9f);
             if (!openRoof) CrouchDuct(cursor, length);
-            QuietFlat(length + DuctExitRunway);
+            float body = length + DuctExitRunway;
+            if (dip >= 12f && dip < body - 5f)
+            {
+                AddFlat(body - dip);
+                BuildRangeBowl(dip);
+            }
+            else
+            {
+                AddFlat(body);
+            }
+
             RoofJump(gap, rise, runway);
         }
 

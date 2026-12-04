@@ -113,7 +113,6 @@ namespace StreetSkate.Editor
             FlushDeck();
             FinishStreetLineSplices();
             BuildKineticSections(spawnX);
-            if (stageIndex == 2) ConnectRooftopSteps();
             return structure.Build(roofs, surfaces, markings);
         }
 
@@ -458,6 +457,7 @@ namespace StreetSkate.Editor
 
         private void ResumeDeck(Vector2 landing, float width, float exitRise, bool slopedLanding = false)
         {
+            ResetFlatRun();
             Add(landing);
             if (Mathf.Approximately(exitRise, 0f))
             {
@@ -874,6 +874,7 @@ namespace StreetSkate.Editor
 
         private void Profile(float width, Func<float, float> height, float sampleSpacing = 0.28f)
         {
+            ResetFlatRun();
             Vector2 start = cursor;
             int samples = Mathf.CeilToInt(width / sampleSpacing);
             for (int i = 1; i <= samples; i++)
@@ -910,38 +911,6 @@ namespace StreetSkate.Editor
             edge.edgeRadius = radius;
             edge.sharedMaterial = contact;
             return edge;
-        }
-
-        private void ConnectRooftopSteps()
-        {
-            var decks = root.GetComponentsInChildren<EdgeCollider2D>(true);
-            Transform part = routePart != null ? routePart : root;
-            foreach (string deckName in new[] { "Rideable deck1", "Rideable deck6" })
-            {
-                EdgeCollider2D source = Array.Find(decks, edge => edge.name == deckName && !edge.usedByEffector);
-                if (source == null) throw new InvalidOperationException($"Missing roof connection approach {deckName}.");
-
-                Vector2[] sourcePoints = source.points;
-                Vector2 lip = part.InverseTransformPoint(source.transform.TransformPoint(sourcePoints[sourcePoints.Length - 1]));
-                Vector2 landing = Vector2.positiveInfinity;
-                foreach (EdgeCollider2D deckEdge in decks)
-                {
-                    if (deckEdge.usedByEffector || !deckEdge.name.StartsWith("Rideable deck", StringComparison.Ordinal)) continue;
-
-                    Vector2 point = part.InverseTransformPoint(deckEdge.transform.TransformPoint(deckEdge.points[0]));
-                    if (point.x > lip.x + 0.1f && point.x < landing.x) landing = point;
-                }
-                if (float.IsPositiveInfinity(landing.x)) throw new InvalidOperationException($"Missing landing after {deckName}.");
-
-                AddRoofConnection(lip, landing);
-            }
-        }
-
-        private void AddRoofConnection(Vector2 lip, Vector2 landing)
-        {
-            var points = new[] { lip, landing };
-            EdgeCollider2D edge = Edge("Fixed roof connection", points, 0.018f);
-            roofs.Ribbon(points, 0.78f, 5.5f, Color.white, edge.edgeRadius, vertical: true, roof: true);
         }
 
         private GameObject Child(string name)

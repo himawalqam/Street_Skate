@@ -101,12 +101,18 @@ namespace StreetSkate.Editor
             BrakeBridgeCrossing(cursor.x + entry + deck + exit + 10.4f, entry, deck, exit, 5.35f + variant * 0.12f);
         }
 
+        /// <summary>
+        /// 「固定屋面连接」段：同一栋连续建筑的一段缓降屋面。
+        /// 旧实现先 GapTo 挖一个 9 m 断口（登记了跳跃金标、HazardEdge、Landing），
+        /// 再用 AddRoofConnection 架一条桥把断口填回去 —— 结果是碰撞体连续、
+        /// 金标悬空、建筑立面缺一块。现在直接生成连续坡屋面，端点 X/Y 与长度都不变。
+        /// </summary>
         private void BuildFinalDistrictRoofConnection(float width, float runway)
         {
             Vector2 lip = cursor;
             Vector2 landing = lip + new Vector2(width, -0.41f);
-            GapTo(landing, runway, tagHeight: 1.52f, deckName: "Rideable deck - Roof connection approach");
-            AddRoofConnection(lip, landing);
+            Slope(width, landing.y - lip.y);
+            Flat(runway);
         }
     }
 }
