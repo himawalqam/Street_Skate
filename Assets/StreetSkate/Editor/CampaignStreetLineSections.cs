@@ -12,6 +12,13 @@ namespace StreetSkate.Editor
         internal const float Approach = 21f;
         private const float Island = 20f;
         private const float Exit = 25f;
+
+        /// <summary>
+        /// 计划里的 at 取该值时表示「不参与按绝对 X 找平屋面」：位置由路段结构
+        /// 直接决定，只由 HookCrossing() 按顺序消费。取值必须远小于任何 cursor.x，
+        /// 使 AddFlat 的区间判定永不成立。
+        /// </summary>
+        private const float SentinelSplice = -1.0e6f;
         private const string AnchorAsset = "Assets/StreetSkate/Resources/Rooftop District/Street Line Anchor.png";
         private static readonly Color32 Pink = new Color32(255, 118, 173, 255);
         private static readonly Color32 Mint = new Color32(145, 246, 203, 255);
@@ -41,7 +48,10 @@ namespace StreetSkate.Editor
         private static readonly (float at, Crossing[] crossings)[][] Plans =
         {
             new[] { (159.6f, new[] { Practice }) },
-            new[] { (265.1f, new[] { Practice }), (510.4f, new[] { Practice }) },
+            // 02 关已改为相对坐标重写：这里的 at 取一个永远落在赛道之前的哨兵值，
+            // 使 AddFlat 的位置匹配永远不触发；两组挂钩跨楼只按顺序由 RailSchool 的
+            // HookCrossing() 在指定路段插入。
+            new[] { (SentinelSplice, new[] { Practice }), (SentinelSplice, new[] { Practice }) },
             new[] { (482.1f, new[] { High }) },
             new[] { (478.8f, new[] { Wide, Raised }) },
             new[] { (380.7f, new[] { Long }), (559.8f, new[] { High }) },

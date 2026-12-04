@@ -5,59 +5,90 @@ namespace StreetSkate.Editor
 {
     internal sealed partial class CampaignTrackCourse
     {
+        /// <summary>
+        /// 02 滑板公园：全关难度 3.5，但必须先给出完整的极限滑板体验。
+        /// 节奏：短跳起步 → 长下坡蓄速 → 大型碗池 → 加速圆环 → 弧形弹射跨楼 →
+        /// 弹簧抬升接高空磨栏 → 风扇跨楼 → 挂钩跨楼 → 配重分流 → 移动平台 →
+        /// 巡检修道预警 → 转杆接力 → 挂钩跨楼 → 终点。
+        /// 所有坐标改为相对推进，断口宽度按运动包络取值（普通 9–11 m、弧跳 16.5 m、
+        /// 风扇 42 m、弹簧 30 m），不再用 3–4 m 的小缝填满整关。
+        /// </summary>
         private void RailSchool()
         {
             Segment("看到黄色路障先短跳，落稳后沿缓坡上屋顶。", false, new Vector2(10f, 0.5f), checkpoint: false);
-            Flat(10f);
-            RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.42f);
-            QuietFlat(3.4f);
-            ArcSlope(24.5f - cursor.x, -0.55f);
-            ArcSlope(38.212f - cursor.x, 2.65f);
-            Slope(44.66f - cursor.x, 1.973f - cursor.y);
+            Flat(9f);
+            RailSchoolBarrier("Low yellow hurdle", cursor, 0.9f, 0.44f);
+            QuietFlat(4f);
 
-            Segment("金杆和配重坡可选。从低处滑下缓坡，看到箭头再短跳。", true,
-                new Vector2(22f, 1.2f), 6f);
-            Flat(51.166f - cursor.x);
-            Vector2 crest = cursor;
-            const float stairFloor = -0.2803f;
-            ArcSlope(8f, stairFloor - crest.y);
-            Rail("Gold stair rail", crest + new Vector2(-1.5f, 0.96f),
-                new Vector2(60.62f, stairFloor + 0.96f), stairFloor);
-            Flat(66.70786f - cursor.x);
-            Crossing alley = GapTo(new Vector2(70.40786f, -0.65f), 20.801605f);
-            Surface awning = UpperDeck("Gold awning", alley.Landing + new Vector2(-0.4f, 1.42f),
-                alley.Landing + new Vector2(7.1f, 1.42f), new Color32(249, 226, 167, 255));
-            Rail("Bonus rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
-                awning.End + new Vector2(10.25f, -0.38f), alley.Landing.y);
-            BuildCounterweight(new Vector2(58.65f, stairFloor), alley.Lip + new Vector2(-1f, 0.035f), 3.75f, 5.25f);
-            Flat(13f);
+            Segment("长下坡把速度攒起来，别在坡底松手，顺势推上公园屋顶。", true, new Vector2(20f, 1.6f));
+            ArcSlope(24f, -1.45f);
+            ArcSlope(30f, 2.65f);
+            QuietFlat(6f);
 
-            Segment("持续推板滑过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
-            Flat(107.6f - cursor.x);
-            QuietFlat(110.0f - cursor.x);
-            RailSchoolBowl(new Vector2(128.882324f, -5.0f), 4f, 147.72f);
-            BoostLoop(2.45f, false, 15.5f);
+            Segment("持续推板滑进深碗，池底保持速度，沿对侧碗壁甩出来。", true, new Vector2(30f, -8f));
+            Bowl(8.6f, 21f, 6f, 21f);
 
-            Segment("出环后让滑板顺着缓坡走，前方短巷落点比起跳点低。", false, new Vector2(14f, 0.65f));
-            QuietFlat(177.92627f - cursor.x);
-            ArcSlope(182.238037f - cursor.x, -2.02907944f - cursor.y);
-            Slope(188.02739f - cursor.x, -1.94810855f - cursor.y);
-            MovingPlatform(cursor + new Vector2(2.0f, -0.95f), 2.7f, 0.48f, 6.7f, oneWay: true);
-            GapTo(new Vector2(192.23f, -2.30f), 19.14813f);
-            Vector2 spring = new Vector2(199f, cursor.y + 0.3f);
-            SpringPlate(spring, spring + Vector2.right * 7f, new Vector2(10.2f, 6.2f));
-            ExtendRailSchool();
-        }
+            Segment("出碗后沿加速带进第一座大环，环径加大，需要把速度顶满。", true, new Vector2(26f, 3.5f));
+            QuietFlat(9f);
+            BoostLoop(3.9f, false, 17f);
+            QuietFlat(6f);
 
-        private void RailSchoolBowl(Vector2 bottom, float floorWidth, float exitX)
-        {
-            Vector2 entry = cursor;
-            float rim = cursor.y;
-            ArcSlope(bottom.x - floorWidth * 0.5f - cursor.x, bottom.y - rim);
-            Flat(floorWidth, track: true);
-            ArcSlope(exitX - cursor.x, rim - bottom.y);
-            Plate(cursor);
-            FrameTerrain(entry.x - 4f, exitX + 3f, bottom.y, rim + 1.4f, 7.65f, 0.23f);
+            HookCrossing();
+
+            Segment("下坡攒速，贴着弧坡口起跳，越过整栋楼落在斜屋面上。", true, new Vector2(30f, 5f));
+            ArcSlope(15f, -2.4f);
+            ArcLaunch(13.5f, 3f, 16.5f, 1.9f, cursor.x + 13.5f + 16.5f + 17f, 8.6f);
+
+            Segment("落到屋脊弹板正中，板面自动发射，接上高空磨栏。", true, new Vector2(24f, 9f));
+            QuietFlat(9f);
+            Vector2 spring = cursor + new Vector2(3f, 0f);
+            SpringPlate(spring, spring + Vector2.right * 7f, new Vector2(12.5f, 16f));
+            Vector2 highStart = spring + new Vector2(14f, 4.9f);
+            Surface highDeck = UpperDeck("Spring tower high deck", highStart, highStart + new Vector2(16f, -0.3f));
+            Rail("Spring tower grind rail", highDeck.Start + new Vector2(0.9f, 0.72f),
+                highDeck.End + new Vector2(-1.2f, 0.42f), highStart.y - 0.6f, applyStageLift: false);
+            QuietFlat(31f);
+
+            Segment("青色风口前抬板，气流把板顶过两栋楼之间的空档。", true, new Vector2(34f, 10f));
+            QuietFlat(8f);
+            VentRoof(42f, 1.4f, 18f);
+
+            Segment("踩过配重踏板抬高坡板接上层磨栏；不上板就沿下层屋顶直接通过。", true,
+                new Vector2(24f, 3f), 14f);
+            QuietFlat(6f);
+            Vector2 pad = cursor;
+            BuildCounterweight(pad + new Vector2(1.6f, 0f), pad + new Vector2(10.2f, 0.03f), 5.6f, 6.8f);
+            Rail("Park fork upper rail", pad + new Vector2(18.4f, 1.95f),
+                pad + new Vector2(31f, 1.83f), pad.y, applyStageLift: false);
+            UpperDeck("Park fork upper merge", pad + new Vector2(31.2f, 1.55f), pad + new Vector2(39f, 0.95f));
+            QuietFlat(40f);
+
+            Segment("平台在楼缝里上下换层，等它靠近落脚高度再过去。", true, new Vector2(22f, 3.5f));
+            QuietFlat(7f);
+            Vector2 liftFloor = cursor + new Vector2(5f, -1.1f);
+            MovingPlatform(liftFloor, 3.2f, 1.5f, 6.4f, 0.3f, true, "Park crossing lift", 0.7f);
+            GapTo(cursor + new Vector2(12.5f, -0.4f), 14f, tagHeight: 1.5f,
+                deckName: "Rideable deck - Lift landing");
+
+            Segment("检修车会掉头，等它贴近再抬板越过去，落点就在车后方。", true, new Vector2(20f, 2f));
+            QuietFlat(8f);
+            MaintenanceTrolley(cursor, 5.2f, 7.4f, 0.35f);
+            QuietFlat(30f);
+
+            HookCrossing();
+
+            Segment("两段转杆接力跨过整条街，杆尾跳到对面屋顶。", true, new Vector2(26f, 3.2f));
+            QuietFlat(8f);
+            Vector2 relayLip = cursor;
+            Rail("Park relay - first rail", relayLip + new Vector2(2.6f, 1.05f),
+                relayLip + new Vector2(13.2f, 0.72f), relayLip.y - 4.4f);
+            Rail("Park relay - second rail", relayLip + new Vector2(17.6f, 1.32f),
+                relayLip + new Vector2(26.4f, 1.62f), relayLip.y - 4.4f);
+            GapTo(relayLip + new Vector2(30.5f, 1.2f), 14f, tagHeight: 0.6f,
+                deckName: "Rideable deck - Park relay exit");
+            PracticeRailRecovery(relayLip, relayLip + new Vector2(30.5f, 1.2f));
+            FrameTerrain(relayLip.x - 12f, relayLip.x + 46f, relayLip.y - 1.2f, relayLip.y + 4.2f, 8.6f, 0.28f);
+            QuietFlat(16f);
         }
 
         private void RooftopSteps(float runoutStart)

@@ -22,47 +22,6 @@ namespace StreetSkate.Editor
                 (6.2f, -0.5f, -0.55f), (7.5f, 1f, -0.1f), (5.4f, -0.6f, -0.25f));
         }
 
-        private void ExtendRailSchool()
-        {
-            Segment("出环后顺着弧面下到低屋顶。接近粉色锚点时短跳，再按住跳跃挂线。", true,
-                new Vector2(23f, -3f));
-            ArcSlope(17f, -2.1f);
-            BuildUpdraft(cursor + new Vector2(2.3f, -0.35f), 8.2f, 12f, 0f, 0f);
-            ArcSlope(21f, 2.1f);
-            PlaceKineticStrip(cursor + Vector2.right * 1.3f, false);
-            QuietFlat(259f - cursor.x);
-            EarlyStreetSeam(265.1f, 272f);
-
-            EarlyRoofChain(337f, "落回屋顶后顺坡滑行，越过两条低落差短巷。",
-                (3.3f, -0.8f, -0.35f), (3.6f, 0.7f, -0.2f));
-            Segment("上方长杆可以磨过去。低处可以顺坡滑行。", false, new Vector2(24f, 1.1f));
-            QuietFlat(355f - cursor.x);
-            Rail("Rooftop grind rail", new Vector2(360.142761f, cursor.y + 0.95f),
-                new Vector2(384.508453f, cursor.y + 1.05f), cursor.y, applyStageLift: false);
-            QuietFlat(389f - cursor.x);
-            BuildUpdraft(cursor + new Vector2(3f, -0.38f), 7.4f, 12.5f, 0f, 0f);
-
-            EarlyRoofChain(470f, "沿下坡接低屋顶。落稳后再准备下一次起跳。",
-                (3.6f, -1.1f, -0.35f), (3.8f, 0.7f, -0.2f));
-            Segment("短跳跨过低檐。落稳后看粉色锚点，再练一次挂线。", false, new Vector2(21f, 1f));
-            QuietFlat(479.88f - cursor.x);
-            GapTo(cursor + new Vector2(3.8f, -0.35f), 16f, addTagArc: false);
-            EarlyStreetSeam(510.4f, 520f);
-
-            EarlyRoofChain(552f, "出挂钩后跨上加速带前的屋顶。", (3.6f, -0.55f, -0.25f));
-            Segment("松开刹车，顺着加速带进环。出环后沿弧面滑下。", true, new Vector2(19f, 3.8f));
-            BoostLoop(2.45f, false, 15.5f);
-            QuietFlat(589.55f - cursor.x);
-            RailSchoolBowl(new Vector2(604.75f, cursor.y - 5.4f), 4f, 619.95f);
-            EarlyRoofChain(691f, "顺着碗壁出碗，落稳后再跨下一条短巷。",
-                (3.6f, -0.75f, -0.4f), (4f, 0.65f, -0.2f));
-            Segment("沿加速带滑过弧形坡，前方是宽屋顶。", true, new Vector2(19f, 1.8f));
-            Vector2 strip = cursor;
-            QuietFlat(15f);
-            BoostStrip(strip, 15f);
-            Roller(25f, 1.6f);
-        }
-
         private void EarlyStreetSeam(float splice, float end)
         {
             Segment("看清挂钩锚点的位置。起跳靠近后再次按住跳跃，越过断口时松开。", true,

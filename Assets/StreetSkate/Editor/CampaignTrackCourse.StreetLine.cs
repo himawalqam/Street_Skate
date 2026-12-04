@@ -44,6 +44,23 @@ namespace StreetSkate.Editor
             AddDensityRoof(end, track);
         }
 
+        /// <summary>
+        /// 在当前位置插入下一次挂钩跨楼（按 Plans 里的顺序取下一个 Crossing 组）。
+        /// 刻意不走「按绝对 X 找平屋面」的路径：02 关重写后没有任何绝对坐标，
+        /// 挂钩位置由路段结构直接决定，避免出现「平屋面找不到锚点」的隐式耦合。
+        /// </summary>
+        private void HookCrossing()
+        {
+            FlushDeck("Rideable deck - Street line approach");
+            float prior = AddedStreetLineLength;
+            float offset = prior + streetLines.InsertAt(cursor + Vector2.right * prior, lastDuctExitX);
+            routePart = new GameObject("Route after street line " + (streetLineSplices.Count + 1)).transform;
+            routePart.SetParent(root, false);
+            streetLineSplices.Add((cursor.x, offset, routePart));
+            structure.OffsetX = surfaces.OffsetX = markings.OffsetX = roofs.OffsetX = offset;
+            Add(cursor);
+        }
+
         private void FinishStreetLineSplices()
         {
             if (!float.IsPositiveInfinity(streetLines.NextSplice))

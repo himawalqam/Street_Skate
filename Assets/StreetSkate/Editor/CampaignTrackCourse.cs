@@ -562,14 +562,26 @@ namespace StreetSkate.Editor
             return SteelLoop(entry, upperStart.x, radius, 0f);
         }
 
+        /// <summary>
+        /// 圆环半径下限。半径由各路由/路段合成器按关卡档案显式给出，这里只保证：
+        /// 02 关不小于 3.5 世界单位（原 2.45 传入值偏小，圆环读不出尺度），
+        /// 其余关卡不小于按难度递增的可用下限。禁止用 Transform Scale 放大轨道，
+        /// 半径变大必须走生成参数，让 Mesh、碰撞体、加速带一起重算。
+        /// </summary>
         private float LoopRadius(float radius)
         {
-            if (stageIndex == 1) return radius + 0.08f;
-            return radius + Mathf.Lerp(0.23f, 0.62f, stageIndex / 19f);
+            float floor = stageIndex switch
+            {
+                0 => 2.45f,
+                1 => 3.5f,
+                _ => Mathf.Lerp(2.55f, 2.95f, stageIndex / 19f)
+            };
+            return Mathf.Max(radius, floor);
         }
 
         private RooftopLoopTrack SteelLoop(Vector2 entry, float approachStart, float radius, float boostLength)
         {
+            if (boostLength > 0f) AssertLoopFeasible(radius, boostLength, "steel loop");
             FrameTerrain(Mathf.Max(approachStart, entry.x - 15f), entry.x + radius + 6f,
                 entry.y - 0.5f, entry.y + 2f * radius + 1.5f, 7.3f, 0.17f);
             Vector2 center = entry + Vector2.up * radius;
