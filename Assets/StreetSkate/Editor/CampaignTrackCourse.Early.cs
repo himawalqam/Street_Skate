@@ -36,16 +36,13 @@ namespace StreetSkate.Editor
             QuietFlat(355f - cursor.x);
             Rail("Rooftop grind rail", new Vector2(360.142761f, cursor.y + 1.4f),
                 new Vector2(384.508453f, cursor.y + 1.52f), cursor.y, applyStageLift: false);
-            GapArrow(0.8f);
             QuietFlat(389f - cursor.x);
 
             EarlyRoofChain(470f, "沿下坡接低屋顶，上坡末端再蓄力。",
                 (5.8f, -1.1f, -0.35f), (6.4f, 0.95f, -0.2f), (3.8f, 0.22f, -0.1f));
             Segment("先跨低檐，再短跳到中间屋面。挂钩在第二道短巷之后。", false, new Vector2(21f, 1f));
             QuietFlat(479.8817f - cursor.x);
-            MarkGapTakeoff(true, true);
             GapTo(new Vector2(487.6711f, -1.0066359f), 498.049225f - 487.6711f, 0.0266358f, slopedLanding: true);
-            MarkGapTakeoff(false, false);
             GapTo(new Vector2(502.3063f, -0.424656153f), 16.16f);
 
             EarlyRoofChain(552f, "出挂钩后跨上加速带前的屋顶。", (6.8f, -0.75f, -0.25f));
@@ -59,7 +56,6 @@ namespace StreetSkate.Editor
                 (5.6f, -0.9f, -0.4f), (6.5f, 0.9f, -0.2f), (4.15f, 0.15f, -0.05f));
             Segment("跳上加速带，沿弧形跳台向上飞，落到街对面的屋顶。", true, new Vector2(34f, 3.8f));
             QuietFlat(708.6569f - cursor.x);
-            MarkGapTakeoff(true, true);
             GapTo(new Vector2(715.404663f, 0.325343847f), 730.705f - 715.404663f);
             BuildRailSchoolLaunch();
             EarlyRoofChain(end, "长跳落稳后，再跨最后一道短缝。", (5.3f, 0.45f, -0.35f));
@@ -99,8 +95,6 @@ namespace StreetSkate.Editor
                 new Vector2(19f, 1.9f), checkpoint: false);
             ArcSlope(9f, 1.2f);
             QuietFlat(1.6f);
-            GapArrow(6.25f);
-            GapArrow(0.85f);
             Vector2 lip = cursor;
             FlushDeck("Rideable deck - Switch entrance");
 
@@ -155,7 +149,6 @@ namespace StreetSkate.Editor
             Segment("黄栏前短蓄力，滑到箭头松手。", false, new Vector2(10.5f, 1.2f));
             QuietFlat(10.5f);
             RailSchoolBarrier("Low yellow hurdle", cursor, 1.64f, 1.10f);
-            GapArrow(3.6f);
             FillEarlyRoof(end);
         }
 
@@ -177,8 +170,6 @@ namespace StreetSkate.Editor
                 float approach = roofWidth - takeoffRun - (i == 0 ? 0f : landingRun);
                 ArcSlope(approach, hop.slope);
                 QuietFlat(takeoffRun);
-                if (hop.gap > 7f) GapArrow(6f);
-                GapArrow(0.85f);
                 GapTo(cursor + new Vector2(hop.gap, hop.landingRise), landingRun, addTagArc: false);
             }
 
@@ -194,8 +185,6 @@ namespace StreetSkate.Editor
             QuietFlat(2f);
             ArcSlope(slopeRun * 0.47f, depth);
             QuietFlat(6f);
-            GapArrow(6f);
-            GapArrow(0.85f);
             Vector2 landing = cursor + new Vector2(gap, -0.35f);
             GapTo(landing, end - landing.x, addTagArc: false);
             FrameTerrain(entry.x, end, entry.y - depth, entry.y + 1.7f, 6.6f, 0.25f);

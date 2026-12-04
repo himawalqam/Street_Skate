@@ -23,7 +23,6 @@
     <type fullname="StreetSkate.RooftopLoopTrack" preserve="all" />
     <type fullname="StreetSkate.RooftopMaintenanceTrolley" preserve="all" />
     <type fullname="StreetSkate.RooftopSpringPlate" preserve="all" />
-    <type fullname="StreetSkate.RooftopStampBridge" preserve="all" />
     <type fullname="StreetSkate.RooftopStuntBeacon" preserve="all" />
     <type fullname="StreetSkate.RooftopUpdraft" preserve="all" />
     <type fullname="StreetSkate.RooftopWallTrack" preserve="all" />

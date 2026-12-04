@@ -6,7 +6,6 @@ namespace StreetSkate
     public sealed class RooftopUpdraft : RooftopMechanism
     {
         [SerializeField] private SpriteRenderer fan;
-        [SerializeField] private SpriteRenderer[] airflow;
         [SerializeField] private Vector2 size = new Vector2(8f, 15f);
         [SerializeField] private Vector2 acceleration = new Vector2(6f, 26f);
         [SerializeField, Min(0f)] private float cycleSeconds;
@@ -51,10 +50,6 @@ namespace StreetSkate
 
             lastActive = active;
             fan.color = active ? Color.white : new Color(0.96f, 0.64f, 0.43f);
-            foreach (SpriteRenderer arrow in airflow)
-            {
-                arrow.color = active ? new Color(0.58f, 1f, 0.93f, 0.2f) : new Color(0.70f, 0.52f, 0.41f, 0.08f);
-            }
         }
 
         private protected override void DrawEffects(RooftopMechanismEffects layer)

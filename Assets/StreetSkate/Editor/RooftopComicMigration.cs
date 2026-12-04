@@ -135,15 +135,31 @@ namespace StreetSkate.Editor
             };
         }
 
-        private static void PrepareFacadeAtlas()
+        internal static void PrepareFacadeAtlas()
         {
             string path = Art + "Facade Comics.spriteatlas";
-            if (AssetDatabase.LoadAssetAtPath<SpriteAtlas>(path) != null) return;
-            var atlas = new SpriteAtlas();
-            atlas.SetPackingSettings(new SpriteAtlasPackingSettings { padding = 4, enableRotation = false, enableTightPacking = false });
-            atlas.SetTextureSettings(new SpriteAtlasTextureSettings { readable = false, generateMipMaps = false, sRGB = true, filterMode = FilterMode.Bilinear });
-            atlas.Add(ModuleNames.Concat(Districts.Select(name => name + " Mark")).Select(name => (Object)Sprite(name)).ToArray());
-            AssetDatabase.CreateAsset(atlas, path);
+            SpriteAtlas atlas = AssetDatabase.LoadAssetAtPath<SpriteAtlas>(path);
+            if (atlas == null)
+            {
+                atlas = new SpriteAtlas();
+                atlas.SetPackingSettings(new SpriteAtlasPackingSettings { padding = 4, enableRotation = false, enableTightPacking = false });
+                atlas.SetTextureSettings(new SpriteAtlasTextureSettings { readable = false, generateMipMaps = false, sRGB = true, filterMode = FilterMode.Bilinear });
+                atlas.Add(ModuleNames.Concat(Districts.Select(name => name + " Mark")).Select(name => (Object)Sprite(name)).ToArray());
+                AssetDatabase.CreateAsset(atlas, path);
+            }
+
+            TextureImporterPlatformSettings settings = atlas.GetPlatformSettings("WebGL");
+            if (settings.overridden && settings.format == TextureImporterFormat.ASTC_6x6 &&
+                settings.compressionQuality == 100 && !settings.crunchedCompression)
+                return;
+
+            settings.overridden = true;
+            settings.format = TextureImporterFormat.ASTC_6x6;
+            settings.compressionQuality = 100;
+            settings.crunchedCompression = false;
+            atlas.SetPlatformSettings(settings);
+            EditorUtility.SetDirty(atlas);
+            AssetDatabase.SaveAssetIfDirty(atlas);
         }
 
         public static string ApplyArtwork(int start, int count)
@@ -364,7 +380,8 @@ namespace StreetSkate.Editor
 
             foreach (MeshRenderer mesh in run.transform.root.GetComponentsInChildren<MeshRenderer>(true))
             {
-                if (mesh.sharedMaterial != null && mesh.sharedMaterial.name == "Sky Gradient") mesh.enabled = false;
+                if (mesh.name == "Sky gradient" && mesh.sharedMaterial != null && mesh.sharedMaterial.name == "Sky Gradient")
+                    Object.DestroyImmediate(mesh.gameObject);
             }
             data.FindProperty("comicTheme").objectReferenceValue = theme;
             data.ApplyModifiedPropertiesWithoutUndo();
@@ -645,6 +662,9 @@ namespace StreetSkate.Editor
             importer.textureCompression = path.EndsWith("Home Poster.png") || path.EndsWith("Static Background.png")
                 ? TextureImporterCompression.Compressed : TextureImporterCompression.Uncompressed;
             importer.maxTextureSize = path.EndsWith("Home Poster.png") ? 2048 : 1024;
+            if (path.EndsWith("/Home Skater.png", StringComparison.Ordinal) ||
+                path.EndsWith("/Cut Plate.png", StringComparison.Ordinal))
+                CampaignWebTextures.SetFormat(importer, TextureImporterFormat.ASTC_4x4);
             importer.SaveAndReimport();
         }
 

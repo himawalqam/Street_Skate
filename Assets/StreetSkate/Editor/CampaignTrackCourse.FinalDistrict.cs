@@ -7,7 +7,7 @@ namespace StreetSkate.Editor
     {
         private enum EndgameSection
         {
-            SpringBreakaway, GrabLoop, WindRamp, PatrolDuct, PoweredHoists, BrakeStamp,
+            SpringBreakaway, GrabLoop, WindRamp, PatrolDuct, PoweredHoists, BrakeRoofConnection,
             StuntWall, GravityVent, SpringsToRails, MovingCargo, BreakawayBridge, DuctStunt
         }
 
@@ -19,10 +19,10 @@ namespace StreetSkate.Editor
             new[]
             {
                 EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.WindRamp, EndgameSection.PatrolDuct,
-                EndgameSection.PoweredHoists, EndgameSection.BrakeStamp, EndgameSection.StuntWall, EndgameSection.SpringsToRails,
+                EndgameSection.PoweredHoists, EndgameSection.BrakeRoofConnection, EndgameSection.StuntWall, EndgameSection.SpringsToRails,
                 EndgameSection.MovingCargo, EndgameSection.BreakawayBridge, EndgameSection.GravityVent, EndgameSection.DuctStunt,
                 EndgameSection.SpringBreakaway, EndgameSection.WindRamp, EndgameSection.GrabLoop, EndgameSection.MovingCargo,
-                EndgameSection.PoweredHoists, EndgameSection.StuntWall, EndgameSection.BrakeStamp, EndgameSection.SpringsToRails,
+                EndgameSection.PoweredHoists, EndgameSection.StuntWall, EndgameSection.BrakeRoofConnection, EndgameSection.SpringsToRails,
                 EndgameSection.PatrolDuct, EndgameSection.GravityVent, EndgameSection.BreakawayBridge, EndgameSection.WindRamp,
                 EndgameSection.SpringsToRails, EndgameSection.MovingCargo, EndgameSection.DuctStunt, EndgameSection.GrabLoop,
                 EndgameSection.PoweredHoists, EndgameSection.SpringBreakaway, EndgameSection.StuntWall, EndgameSection.GravityVent
@@ -30,32 +30,32 @@ namespace StreetSkate.Editor
             new[]
             {
                 EndgameSection.WindRamp, EndgameSection.GrabLoop, EndgameSection.PoweredHoists, EndgameSection.PatrolDuct,
-                EndgameSection.BreakawayBridge, EndgameSection.SpringsToRails, EndgameSection.GravityVent, EndgameSection.BrakeStamp,
+                EndgameSection.BreakawayBridge, EndgameSection.SpringsToRails, EndgameSection.GravityVent, EndgameSection.BrakeRoofConnection,
                 EndgameSection.StuntWall, EndgameSection.MovingCargo, EndgameSection.SpringBreakaway, EndgameSection.DuctStunt,
                 EndgameSection.GrabLoop, EndgameSection.GravityVent, EndgameSection.PoweredHoists, EndgameSection.WindRamp,
                 EndgameSection.PatrolDuct, EndgameSection.StuntWall, EndgameSection.BreakawayBridge, EndgameSection.MovingCargo,
-                EndgameSection.BrakeStamp, EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.SpringsToRails,
+                EndgameSection.BrakeRoofConnection, EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.SpringsToRails,
                 EndgameSection.WindRamp, EndgameSection.DuctStunt, EndgameSection.MovingCargo, EndgameSection.PoweredHoists,
                 EndgameSection.SpringBreakaway, EndgameSection.StuntWall, EndgameSection.GravityVent, EndgameSection.GrabLoop
             },
             new[]
             {
-                EndgameSection.MovingCargo, EndgameSection.PatrolDuct, EndgameSection.SpringsToRails, EndgameSection.BrakeStamp,
+                EndgameSection.MovingCargo, EndgameSection.PatrolDuct, EndgameSection.SpringsToRails, EndgameSection.BrakeRoofConnection,
                 EndgameSection.GrabLoop, EndgameSection.BreakawayBridge, EndgameSection.WindRamp, EndgameSection.PoweredHoists,
                 EndgameSection.StuntWall, EndgameSection.GravityVent, EndgameSection.SpringBreakaway, EndgameSection.DuctStunt,
-                EndgameSection.MovingCargo, EndgameSection.SpringsToRails, EndgameSection.GrabLoop, EndgameSection.BrakeStamp,
+                EndgameSection.MovingCargo, EndgameSection.SpringsToRails, EndgameSection.GrabLoop, EndgameSection.BrakeRoofConnection,
                 EndgameSection.PatrolDuct, EndgameSection.PoweredHoists, EndgameSection.WindRamp, EndgameSection.BreakawayBridge,
                 EndgameSection.GravityVent, EndgameSection.StuntWall, EndgameSection.MovingCargo, EndgameSection.SpringBreakaway,
                 EndgameSection.DuctStunt, EndgameSection.GrabLoop, EndgameSection.SpringsToRails, EndgameSection.WindRamp,
-                EndgameSection.BrakeStamp, EndgameSection.PoweredHoists, EndgameSection.BreakawayBridge, EndgameSection.StuntWall
+                EndgameSection.BrakeRoofConnection, EndgameSection.PoweredHoists, EndgameSection.BreakawayBridge, EndgameSection.StuntWall
             },
             new[]
             {
                 EndgameSection.GravityVent, EndgameSection.GrabLoop, EndgameSection.StuntWall, EndgameSection.SpringsToRails,
-                EndgameSection.WindRamp, EndgameSection.BreakawayBridge, EndgameSection.BrakeStamp, EndgameSection.PoweredHoists,
+                EndgameSection.WindRamp, EndgameSection.BreakawayBridge, EndgameSection.BrakeRoofConnection, EndgameSection.PoweredHoists,
                 EndgameSection.PatrolDuct, EndgameSection.SpringBreakaway, EndgameSection.DuctStunt, EndgameSection.MovingCargo,
                 EndgameSection.StuntWall, EndgameSection.GravityVent, EndgameSection.GrabLoop, EndgameSection.BreakawayBridge,
-                EndgameSection.PoweredHoists, EndgameSection.SpringsToRails, EndgameSection.WindRamp, EndgameSection.BrakeStamp,
+                EndgameSection.PoweredHoists, EndgameSection.SpringsToRails, EndgameSection.WindRamp, EndgameSection.BrakeRoofConnection,
                 EndgameSection.PatrolDuct, EndgameSection.MovingCargo, EndgameSection.GrabLoop, EndgameSection.SpringBreakaway,
                 EndgameSection.GravityVent, EndgameSection.DuctStunt, EndgameSection.WindRamp, EndgameSection.StuntWall,
                 EndgameSection.SpringsToRails, EndgameSection.GrabLoop, EndgameSection.MovingCargo, EndgameSection.GravityVent
@@ -63,9 +63,9 @@ namespace StreetSkate.Editor
             new[]
             {
                 EndgameSection.StuntWall, EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.PoweredHoists,
-                EndgameSection.BrakeStamp, EndgameSection.WindRamp, EndgameSection.GravityVent, EndgameSection.PatrolDuct,
+                EndgameSection.BrakeRoofConnection, EndgameSection.WindRamp, EndgameSection.GravityVent, EndgameSection.PatrolDuct,
                 EndgameSection.MovingCargo, EndgameSection.DuctStunt, EndgameSection.SpringsToRails, EndgameSection.BreakawayBridge,
-                EndgameSection.StuntWall, EndgameSection.GrabLoop, EndgameSection.SpringBreakaway, EndgameSection.BrakeStamp,
+                EndgameSection.StuntWall, EndgameSection.GrabLoop, EndgameSection.SpringBreakaway, EndgameSection.BrakeRoofConnection,
                 EndgameSection.PoweredHoists, EndgameSection.MovingCargo, EndgameSection.GravityVent, EndgameSection.WindRamp,
                 EndgameSection.BreakawayBridge, EndgameSection.PatrolDuct, EndgameSection.SpringsToRails, EndgameSection.DuctStunt,
                 EndgameSection.GrabLoop, EndgameSection.StuntWall, EndgameSection.PoweredHoists, EndgameSection.SpringsToRails,
@@ -141,12 +141,12 @@ namespace StreetSkate.Editor
                         new RailSpan(24.2f + step, 37.6f + step * 2f, 1.05f, 1.76f));
                     TightHoists(landing, variant);
                     break;
-                case EndgameSection.BrakeStamp:
-                    Segment("刹住让短桥扣合。转过弧坡后盖街贴，借伸出的板端跨到远屋檐。", true,
+                case EndgameSection.BrakeRoofConnection:
+                    Segment("刹住让短桥扣合。转过弧坡后沿固定屋面滑向对面的屋檐。", true,
                         new Vector2(27f, 4.5f));
                     TightBrakeBridge(variant);
                     RoundLaunch(8.6f + variant * 1.05f, 13f + variant * 1.1f);
-                    BuildFinalDistrictStamp(9.15f + step, landing + 2f, 1.85f - step * 0.42f);
+                    BuildFinalDistrictRoofConnection(9.15f + step, landing + 2f);
                     EndgameGap(8.3f + step, -0.3f, landing, true);
                     break;
                 case EndgameSection.StuntWall:
@@ -235,7 +235,6 @@ namespace StreetSkate.Editor
 
         private void EndgameGap(float width, float rise, float runway, bool charged)
         {
-            MarkGapTakeoff(alternateTiming: true, charged: charged);
             Vector2 landing = cursor + new Vector2(width, rise);
             GapTo(landing, runway, tagHeight: charged ? 1.75f : 0.82f);
         }
@@ -257,15 +256,12 @@ namespace StreetSkate.Editor
             BrakeBridgeCrossing(cursor.x + entry + deck + exit + 10.4f, entry, deck, exit, 5.35f + variant * 0.12f);
         }
 
-        private void BuildFinalDistrictStamp(float width, float runway, float hold)
+        private void BuildFinalDistrictRoofConnection(float width, float runway)
         {
             Vector2 lip = cursor;
             Vector2 landing = lip + new Vector2(width, -0.41f);
-            MarkGapTakeoff(alternateTiming: true, charged: true);
-            GapTo(landing, runway, tagHeight: 1.52f, deckName: "Rideable deck - Street stamp approach");
-            Transform holder = Child("Street stamp crossing").transform;
-            holder.localPosition = lip;
-            CampaignStampBridges.CreateCrossing(holder, landing - lip, contact, 2.5f, 0.55f, hold);
+            GapTo(landing, runway, tagHeight: 1.52f, deckName: "Rideable deck - Roof connection approach");
+            AddRoofConnection(lip, landing);
         }
     }
 }

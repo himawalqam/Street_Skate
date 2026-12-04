@@ -74,7 +74,8 @@ namespace StreetSkate.Editor
             if (!(AssetImporter.GetAtPath(infillPath) is TextureImporter importer))
                 throw new InvalidOperationException("Missing masonry infill texture.");
 
-            if (importer.wrapMode != TextureWrapMode.Repeat || importer.mipmapEnabled || importer.sRGBTexture ||
+            bool webFormatChanged = CampaignWebTextures.SetFormat(importer, TextureImporterFormat.ASTC_6x6);
+            if (webFormatChanged || importer.wrapMode != TextureWrapMode.Repeat || importer.mipmapEnabled || importer.sRGBTexture ||
                 importer.alphaSource != TextureImporterAlphaSource.None ||
                 importer.textureCompression != TextureImporterCompression.Uncompressed)
             {
@@ -364,8 +365,11 @@ namespace StreetSkate.Editor
                 sky.enabled = false;
                 sky.sprite = null;
                 sky.transform.localScale = Vector3.one;
-                CampaignNativeArtwork.AddSkyGradient(art, run.transform.root.name, skySource, skyTint,
-                    new Vector2(start - 60f, minY - 30f), new Vector2(finish + 60f, maxY + 28f));
+                if (serialized.FindProperty("comicTheme").objectReferenceValue == null)
+                {
+                    CampaignNativeArtwork.AddSkyGradient(art, run.transform.root.name, skySource, skyTint,
+                        new Vector2(start - 60f, minY - 30f), new Vector2(finish + 60f, maxY + 28f));
+                }
             }
             else
             {

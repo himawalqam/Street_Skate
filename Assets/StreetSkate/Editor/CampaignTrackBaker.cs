@@ -96,7 +96,6 @@ namespace StreetSkate.Editor
                 Material material = TrackMaterial();
                 Material roof = RoofMaterial();
                 Sprite hazard = TrackDecal("Detail_Hazard", new Vector2(66f, 70f) / 128f);
-                Sprite boostArrow = TrackDecal("Detail_ArrowRight", new Vector2(50.5f, 71f) / 128f);
                 var contact = AssetDatabase.LoadAssetAtPath<PhysicsMaterial2D>(Art + "/SkateContact.physicsMaterial2D");
                 Sprite tag = AssetDatabase.LoadAssetAtPath<Sprite>(Art + "/GoldTag.png");
                 if (tag == null || contact == null) throw new InvalidOperationException("Missing campaign track art or contact material.");
@@ -108,7 +107,7 @@ namespace StreetSkate.Editor
                 for (int i = 0; i < sceneNames.Length; i++)
                 {
                     int index = first + i - 1;
-                    int tags = BakeStage(sceneNames[i], index, material, roof, contact, tag, hazard, boostArrow, cityArt);
+                    int tags = BakeStage(sceneNames[i], index, material, roof, contact, tag, hazard, cityArt);
                     float demand = CampaignStageTuning.For(index + 1).Demand;
                     SerializedProperty level = levels.GetArrayElementAtIndex(index);
                     level.FindPropertyRelative("twoStars").intValue = Mathf.RoundToInt(tags * Mathf.Lerp(0.34f, 0.44f, demand)) * 100;
@@ -154,7 +153,7 @@ namespace StreetSkate.Editor
         }
 
         private static int BakeStage(string name, int index, Material material, Material roof, PhysicsMaterial2D contact,
-            Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt)
+            Sprite tag, Sprite hazard, CampaignCityArt cityArt)
         {
             string path = CampaignStageAssets.PathFor(name);
             BackUp(path);
@@ -166,7 +165,7 @@ namespace StreetSkate.Editor
             GameObject stage = CampaignStageAssets.Open(path);
             try
             {
-                Mesh mesh = BakeStagePrefab(stage, index, material, roof, contact, tag, hazard, boostArrow, cityArt, out int tags);
+                Mesh mesh = BakeStagePrefab(stage, index, material, roof, contact, tag, hazard, cityArt, out int tags);
                 CampaignStageAssets.Save(stage, path);
 
                 AssetDatabase.SaveAssetIfDirty(mesh);
@@ -244,7 +243,8 @@ namespace StreetSkate.Editor
 
             var settings = new TextureImporterSettings();
             importer.ReadTextureSettings(settings);
-            if (importer.textureType != TextureImporterType.Sprite || settings.spriteAlignment != (int)SpriteAlignment.Custom ||
+            bool webFormatChanged = CampaignWebTextures.SetFormat(importer, TextureImporterFormat.ASTC_4x4);
+            if (webFormatChanged || importer.textureType != TextureImporterType.Sprite || settings.spriteAlignment != (int)SpriteAlignment.Custom ||
                 settings.spritePivot != pivot || importer.spritePixelsPerUnit != 128f)
             {
                 importer.textureType = TextureImporterType.Sprite;
@@ -308,7 +308,7 @@ namespace StreetSkate.Editor
         }
 
         private static Mesh BakeStagePrefab(GameObject stage, int index, Material material, Material roof, PhysicsMaterial2D contact,
-            Sprite tag, Sprite hazard, Sprite boostArrow, CampaignCityArt cityArt, out int tagCount)
+            Sprite tag, Sprite hazard, CampaignCityArt cityArt, out int tagCount)
         {
             GameObject[] roots = CampaignStageAssets.Roots(stage);
             RooftopRun run = roots.Select(root => root.GetComponent<RooftopRun>()).Single(component => component != null);
@@ -324,7 +324,7 @@ namespace StreetSkate.Editor
             var root = new GameObject(RouteName);
             SceneManager.MoveGameObjectToScene(root, stage.scene);
             root.transform.SetParent(stage.transform, false);
-            var course = new CampaignTrackCourse(root.transform, contact, index, hazard, boostArrow);
+            var course = new CampaignTrackCourse(root.transform, contact, index, hazard);
             Mesh mesh;
             RooftopDistrictArt art;
             try
@@ -343,7 +343,6 @@ namespace StreetSkate.Editor
                 CampaignHazardWaves.Bind(run, root.transform, course, index, spawnPoint.x);
                 mesh = SaveMesh(stage.name, generated);
                 art = cityArt.Build(root.transform, run, course, index);
-                if (index == 2) CampaignStampBridges.AddToCourse(root.transform, rider);
             }
             catch
             {

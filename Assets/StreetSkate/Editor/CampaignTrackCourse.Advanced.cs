@@ -37,7 +37,7 @@ namespace StreetSkate.Editor
                 new RailSpan(5f, 16.4f, 1.05f, 1.35f),
                 new RailSpan(23f, 34.2f, 2.25f, 2.8f),
                 new RailSpan(41f, 53.2f, 3.35f, 3.8f));
-            FinaleHurdle(0.87f, cueLead: 3.3f);
+            FinaleHurdle(0.87f);
             RoofJump(7.85f, 2.15f, 25.3f);
 
             RooftopAct("吊舱一低一高。先短跳落低舱中段，等高舱抬近时换舱。", 48f, 3f);
@@ -51,7 +51,7 @@ namespace StreetSkate.Editor
             RooftopAct("下坡涨速，过一块裂板后踩稳下坡屋面。短跳越黄栏，再跳回高架。", 38f, -2f, checkpoint: true);
             RaisedScaffold(4.2f, descending: true);
             CrackedRoofs(9.15f, 11f, new CrackedSpan(8f, 10.2f, -0.8f, 0.52f));
-            FinaleHurdle(0.89f, cueLead: 3.2f);
+            FinaleHurdle(0.89f);
             RoofJump(8.75f, 1.5f, 24.7f);
             RoofJump(7.05f, 0.8f, 16.5f, charged: false);
 
@@ -68,23 +68,23 @@ namespace StreetSkate.Editor
             RooftopAct("终段还有两座高檐。先跳矮差接着补速，第二跳等蓄力灯变绿。", 34f, 3f, checkpoint: true);
             RaisedScaffold(3.2f, descending: false);
             RoofJump(7.45f, 0.9f, 19.05f, charged: false);
-            FinaleHurdle(0.92f, cueLead: 3.1f);
+            FinaleHurdle(0.92f);
             QuietFlat(6f);
             RoofJump(8.45f, 1.85f, 26.75f);
             RoofJump(10.05f, -2.75f, 17.6f, charged: false);
 
             RooftopAct("穿过两处带黄栏的外架。矮跨后先落稳，再为更高的屋檐蓄力。", 41f, 2.2f);
             QuietFlat(9f);
-            FinaleHurdle(0.82f, cueLead: 3.2f);
+            FinaleHurdle(0.82f);
             RoofJump(6.1f, -0.75f, 10.65f, charged: false);
-            FinaleHurdle(0.95f, cueLead: 3.5f);
+            FinaleHurdle(0.95f);
             RoofJump(9.65f, 1.05f, 13f);
 
             RooftopAct("顶层脚手架只剩三段窄面。先短跳上架，再借斜台下落，最后落上较高的检修坪。", 52f, 4f);
             QuietFlat(8f);
             RoofJump(5.55f, 1.75f, 14.35f, charged: false);
             RoofJump(11.85f, -2.25f, 17.35f, slope: -1.6f);
-            FinaleHurdle(0.9f, cueLead: 3.3f);
+            FinaleHurdle(0.9f);
             RoofJump(7.25f, 0.8f, 13.15f, charged: false);
             RoofJump(8.7f, 1.65f, 24.75f);
         }
@@ -124,7 +124,7 @@ namespace StreetSkate.Editor
                 new CrackedSpan(7.1f, 8.85f, 0.85f, 0.48f),
                 new CrackedSpan(7.6f, 7.9f, -0.9f, 0.46f),
                 new CrackedSpan(7.0f, 9.5f, 0.05f, 0.48f));
-            FinaleHurdle(0.91f, cueLead: 3.3f);
+            FinaleHurdle(0.91f);
             RoofJump(9.2f, -1.5f, 16.75f, charged: false);
 
             RooftopAct("落在窄台后马上改用长跳，接着踩移动吊舱。等吊舱靠近出口才跳回屋面。", 49f, 3f);
@@ -145,7 +145,7 @@ namespace StreetSkate.Editor
                 new CrackedSpan(7.3f, 8.35f, 1.15f, 0.47f));
             RoofJump(6.4f, 1.2f, 14.5f, charged: false);
             RoofJump(9.45f, 0.95f, 23f);
-            FinaleHurdle(0.86f, cueLead: 3.25f);
+            FinaleHurdle(0.86f);
 
             RooftopAct("先从上挑坡跳过卷帘屋脊，再落到最后一组裂板。不要在裂板上停。", 57f, 5f);
             QuietFlat(10f);
@@ -159,7 +159,7 @@ namespace StreetSkate.Editor
             RooftopAct("第一片长跳，第二片贴地过栏。最后两块裂板之后就是安全屋顶。", 35f, 2f, checkpoint: true);
             QuietFlat(11f);
             RoofJump(8.8f, 1.5f, 21.1f);
-            FinaleHurdle(0.94f, cueLead: 3.3f);
+            FinaleHurdle(0.94f);
             QuietFlat(4f);
             CrackedRoofs(10.6f, 13f,
                 new CrackedSpan(7.8f, 9f, 0.65f, 0.46f),
@@ -237,7 +237,7 @@ namespace StreetSkate.Editor
             RoofJump(9.2f, -2.2f, 12.95f, charged: false, slope: -0.9f);
             PatrolBay(6.2f, 4.5f, 0.41f, 8f);
             RoofJump(9.2f, 1.3f, 24.6f);
-            FinaleHurdle(0.91f, cueLead: 3.3f);
+            FinaleHurdle(0.91f);
         }
 
         private void Breakwater()
@@ -267,7 +267,7 @@ namespace StreetSkate.Editor
             DuctExit(14.8f, 11.9f, -1.8f, 16.2f);
             RoofJump(9.2f, -1.7f, 14.5f, charged: false, slope: -0.85f);
             DuctExit(13f, 10.9f, -0.4f, 21.7f);
-            FinaleHurdle(0.91f, cueLead: 3.2f);
+            FinaleHurdle(0.91f);
 
             RooftopAct("通过低顶管道后留出起跳空间，接着越过巡检车和两段堤缝。", 54f, 0f);
             DuctExit(9.8f, 10.1f, 0.4f, 16.7f);
@@ -335,7 +335,7 @@ namespace StreetSkate.Editor
             HoistRelay(9.25f, 6.6f, 10.6f, 0.65f, 12f,
                 new LiftSpan(8.7f, 3.3f, 4.7f, 0.14f, 1.1f, 1.2f),
                 new LiftSpan(9.2f, 4.1f, 5.2f, 0.66f, -1.15f, -0.4f));
-            FinaleHurdle(0.94f, cueLead: 3.5f);
+            FinaleHurdle(0.94f);
             Slope(16f, -3.4f);
             SwitchBridge(10.95f, 18.35f, 11.2f, 5.05f, 13.75f);
 
@@ -381,7 +381,7 @@ namespace StreetSkate.Editor
             RooftopAct("越过堤墙先稳住板，从低一层送风口跳向高处。过栏后就是第二道风口。", 50f, 7f);
             ArcLaunch(9.4f, 2.1f, 12f, 1.9f, cursor.x + 37.2f, 8f);
             VentRoof(37.6f, 2.75f, 20f);
-            FinaleHurdle(0.92f, cueLead: 3.35f);
+            FinaleHurdle(0.92f);
             QuietFlat(8f);
             VentRoof(39.1f, -1.8f, 16.25f);
 
@@ -459,7 +459,7 @@ namespace StreetSkate.Editor
                 new RailSpan(26.1f, 38.6f, 1.75f, 1.55f),
                 new RailSpan(45.9f, 57.3f, 2.2f, 1.65f),
                 new RailSpan(65.3f, 78.4f, 0.7f, 0.08f));
-            FinaleHurdle(0.92f, cueLead: 3.3f);
+            FinaleHurdle(0.92f);
             RoofJump(8.95f, 1.4f, 20.35f);
 
             RooftopAct("两次独立供电，灯组各管一道门。先从下切杆跳去短屋顶，再进上升的双杆。", 54f, 3.2f,
@@ -495,7 +495,7 @@ namespace StreetSkate.Editor
 
             RooftopAct("低矮黄栏后接长杆，下切接逆坡。最后这道门的灯要全部变绿。", 50f, 2.8f);
             QuietFlat(8f);
-            FinaleHurdle(0.94f, cueLead: 3.3f);
+            FinaleHurdle(0.94f);
             QuietFlat(10f);
             PoweredRelay(1.08f, 11.2f, 0.31f,
                 new RailSpan(6.45f, 20.9f, 1.4f, 0.65f),
@@ -529,7 +529,7 @@ namespace StreetSkate.Editor
                 new SpringSpan(7.4f, 29.5f, 0.65f, 18.95f, 23.9f),
                 new SpringSpan(6.75f, 33.55f, 1.4f, 20.3f, 25.35f));
             RoofJump(9.05f, 1.35f, 22.4f);
-            FinaleHurdle(0.91f, cueLead: 3.3f);
+            FinaleHurdle(0.91f);
 
             RooftopAct("屋面向下，弹板向上。控制接近速度，把短跳落到弹板前沿，高抛后越过仓房。", 61f, 8f);
             Slope(18.5f, -3.8f);
@@ -597,7 +597,7 @@ namespace StreetSkate.Editor
             TrickLanding(24.6f, 10.8f, 2.55f, 13.15f, 1.75f, 3.6f, 9.5f);
             RoofJump(6.8f, 1.15f, 17.55f, charged: false);
             RoofJump(8.65f, 1.7f, 24.45f);
-            FinaleHurdle(0.9f, cueLead: 3.35f);
+            FinaleHurdle(0.9f);
 
             RooftopAct("短栏后从高檐下切。再向上挑坡蓄力，进入第二个验招落区前完成后空翻。", 62f, 3f,
                 checkpoint: true);
@@ -634,7 +634,7 @@ namespace StreetSkate.Editor
             VentRoof(42f, 2f, 18.6f, period: 4.8f, active: 2.15f);
             RoofJump(11.2f, -1.2f, 19.45f);
             TrickLanding(19.05f, 10.85f, 2.75f, 13.8f, 2.15f, 2.35f, 6.8f);
-            FinaleHurdle(0.96f, cueLead: 3.4f);
+            FinaleHurdle(0.96f);
 
             RooftopAct("这里先短后长，落在第一个验招区后别跳过双标线。过线才准备第二次翻。", 64f, 7f);
             QuietFlat(8f);
@@ -677,7 +677,6 @@ namespace StreetSkate.Editor
         {
             Vector2 lip = cursor;
             Vector2 landing = lip + new Vector2(gap, rise);
-            MarkGapTakeoff(alternateTiming: true, charged: charged && !readyCharged);
             if (gap >= 13f || rise > 1.25f)
             {
                 FrameTerrain(lip.x - 8f, landing.x + 6f, Mathf.Min(lip.y, landing.y) - 1f,
@@ -696,7 +695,7 @@ namespace StreetSkate.Editor
             Vector2 end = cursor;
             Color32 galvanizedSteel = new Color32(120, 158, 171, 255);
             UpperDeck("Scaffold catwalk", start + new Vector2(2f, 1.35f), end + new Vector2(5f, 1.64f),
-                galvanizedSteel, track: true);
+                galvanizedSteel);
             Flat(7f);
         }
 
@@ -740,7 +739,7 @@ namespace StreetSkate.Editor
             QuietFlat(9f);
             if (!openRoof) CrouchDuct(cursor, length);
             QuietFlat(length + DuctExitRunway);
-            RoofJump(gap, rise, runway, readyCharged: !openRoof);
+            RoofJump(gap, rise, runway);
         }
 
         private void SwitchBridge(float entryGap, float bridge, float exitGap, float window, float runout)
@@ -809,7 +808,6 @@ namespace StreetSkate.Editor
             params LiftSpan[] spans)
         {
             Vector2 lip = cursor;
-            MarkGapTakeoff(alternateTiming: true, charged: true);
             Sprite motor = AssetDatabase.LoadAssetAtPath<Sprite>("Assets/StreetSkate/Art/Scaffold Hoist Motor.png");
             var finish = lip;
             for (int index = 0; index < spans.Length; index++)
@@ -879,15 +877,12 @@ namespace StreetSkate.Editor
         private void RailCrossing(float landingRise, float length, float exitX, params RailSpan[] spans)
         {
             Vector2 lip = cursor;
-            GapArrow(4.1f);
-            GapArrow(0.8f);
             for (int index = 0; index < spans.Length; index++)
             {
                 RailSpan span = spans[index];
                 Surface rail = Rail($"Transfer rail {++transferRailCount}", lip + span.Start, lip + span.End, lip.y - 4.35f,
                     applyStageLift: false);
                 TransferRails.Add(rail.Collider);
-                Arrow(rail.End - new Vector2(0.75f, 0.13f), RailPitch(rail));
             }
 
             Vector2 landing = lip + new Vector2(length, landingRise);
@@ -901,10 +896,6 @@ namespace StreetSkate.Editor
             Vector2 start = cursor;
             const float slope = 0.87f;
             Profile(width, t => t * t * (rise * (3f - 2f * t) + width * slope * (t - 1f)), 0.15f);
-            GapArrow(11f);
-            GapArrow(7.5f);
-            GapArrow(4f);
-            GapArrow(1.1f);
             Vector2 lip = cursor;
             EdgeCollider2D surface = FlushDeck("Wallride run-in and lip - Long launch");
             Vector2 release = lip - new Vector2(releaseInset, releaseInset * slope);

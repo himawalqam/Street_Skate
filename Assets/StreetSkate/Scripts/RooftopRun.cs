@@ -101,7 +101,6 @@ namespace StreetSkate
             InitializeParallax();
             FindHighlightCrossings();
             InitializeRelay();
-            BindStampBridges();
             InitializeStreetLines();
             InitializeRouteGuide();
             InitializeHazards();
@@ -142,7 +141,6 @@ namespace StreetSkate
             if (cityBuildings != null) Destroy(cityBuildings);
             if (rider == null) return;
 
-            UnbindStampBridges();
             rider.OllieLaunched -= ShowOllieInk;
             rider.BoardTrickCaught -= ShowTrickInk;
             rider.BoardLanded -= ShowLandingInk;

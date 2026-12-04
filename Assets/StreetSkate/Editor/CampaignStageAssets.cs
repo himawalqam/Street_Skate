@@ -20,6 +20,15 @@ namespace StreetSkate.Editor
         internal static GameObject Open(string path)
         {
             GameObject stage = PrefabUtility.LoadPrefabContents(path);
+            try
+            {
+                CampaignFacadePacking.Restore(stage);
+            }
+            catch
+            {
+                PrefabUtility.UnloadPrefabContents(stage);
+                throw;
+            }
             stage.SetActive(true);
             return stage;
         }
@@ -27,6 +36,7 @@ namespace StreetSkate.Editor
         internal static void Save(GameObject stage, string path)
         {
             stage.SetActive(false);
+            CampaignFacadePacking.Pack(stage);
             PrefabUtility.SaveAsPrefabAsset(stage, path, out bool saved);
             if (!saved) throw new System.IO.IOException("Could not save " + path);
         }

@@ -24,7 +24,7 @@ MonoBehaviour:
     bundlePathIdentifier: StreamingAssets;
     bundleExcludeExtensions: json;
     AssetsUrl: 
-    MemorySize: 768
+    MemorySize: 496
     HideAfterCallMain: 1
     preloadFiles: 
     Orientation: 1

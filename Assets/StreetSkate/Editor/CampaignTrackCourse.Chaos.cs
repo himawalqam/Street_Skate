@@ -11,7 +11,7 @@ namespace StreetSkate.Editor
             float width = end.x - from;
             if (track || width < limit || from < (stageIndex < 2 ? 148f : 26f))
             {
-                Add(end, track);
+                Add(end);
                 return;
             }
 
@@ -22,8 +22,6 @@ namespace StreetSkate.Editor
             {
                 float lip = from + width * i / (crossings + 1) - gap * 0.5f;
                 Add(new Vector2(lip, end.y));
-                GapArrow(1.25f);
-                GapArrow(2.25f);
                 GapTo(cursor + Vector2.right * gap, 7f, tagHeight: 0.52f,
                     deckName: "Rideable deck - Density takeoff");
             }
@@ -46,7 +44,6 @@ namespace StreetSkate.Editor
                         Segment("压低过弧坡，越过错层再落回屋顶。", false, new Vector2(19f, 2.3f));
                         ArcSlope(8f, -1.4f);
                         ArcSlope(9f, 1.9f);
-                        GapArrow(1.4f);
                         GapTo(cursor + new Vector2(stageIndex < 3 ? 3.6f : 5.1f, -0.45f), 7f, tagHeight: 0.8f);
                         break;
                     case 1:
@@ -56,7 +53,6 @@ namespace StreetSkate.Editor
                         Rail("Upper maintenance rail", railStart, railStart + new Vector2(15f, -0.3f),
                             cursor.y - 1.7f, applyStageLift: false);
                         ArcSlope(7f, -0.75f);
-                        GapArrow(1.35f);
                         float underRailGap = stageIndex < 4 ? 2.85f : 3.7f;
                         GapTo(cursor + Vector2.right * underRailGap, 8f - underRailGap, tagHeight: 0.55f);
                         ArcSlope(7f, 0.75f);
@@ -68,7 +64,6 @@ namespace StreetSkate.Editor
                         ArcSlope(6f, 1f);
                         if (end - cursor.x >= 15f)
                         {
-                            GapArrow(1.4f);
                             GapTo(cursor + new Vector2(stageIndex < 4 ? 3.2f : 4.15f, -0.15f), 6.5f,
                                 tagHeight: 0.65f);
                         }
@@ -76,9 +71,7 @@ namespace StreetSkate.Editor
                     case 3:
                         Segment("留意短平台与下一块屋顶的落差。", true, new Vector2(20f, 3.5f));
                         ArcSlope(8f, 0.78f);
-                        GapArrow(1.4f);
                         GapTo(cursor + new Vector2(4.1f, -0.65f), 6.7f, tagHeight: 0.7f);
-                        GapArrow(1.2f);
                         GapTo(cursor + new Vector2(stageIndex < 3 ? 3.35f : 4.9f, 0.8f), 6f, tagHeight: 0.95f);
                         break;
                     case 4:
@@ -88,7 +81,6 @@ namespace StreetSkate.Editor
                         Rail("High service line", entry, entry + new Vector2(14f, 0.35f),
                             cursor.y - 1.5f, applyStageLift: false);
                         Roller(7f, 0.62f);
-                        GapArrow(1.4f);
                         float serviceGap = stageIndex < 4 ? 3.1f : 3.9f;
                         GapTo(cursor + Vector2.right * serviceGap, 7f - serviceGap, tagHeight: 0.65f);
                         ArcSlope(7f, 0.6f);
@@ -96,7 +88,6 @@ namespace StreetSkate.Editor
                     default:
                         Segment("稳住板身通过屋脊，再跨过低位断口。", false, new Vector2(18f, 3f));
                         Roller(11f, stageIndex < 3 ? 0.62f : 1f);
-                        GapArrow(1.4f);
                         GapTo(cursor + new Vector2(4.6f, -0.75f), 8.2f, exitRise: -0.5f,
                             slopedLanding: true, tagHeight: 0.8f);
                         ArcSlope(6f, 0.65f);

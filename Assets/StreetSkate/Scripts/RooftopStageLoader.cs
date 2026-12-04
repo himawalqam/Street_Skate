@@ -1,6 +1,7 @@
 using System;
 using System.Collections;
 using System.Collections.Generic;
+using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
 using UnityEngine.UI;
@@ -11,6 +12,9 @@ namespace StreetSkate
     {
         internal const string SceneName = "ForbiddenMechanicsStage";
         private const double SetupFrameBudget = 0.004;
+        private static readonly ProfilerMarker CloneStage = new ProfilerMarker("StreetSkate.Stage.Clone");
+        private static readonly ProfilerMarker RestoreFacade = new ProfilerMarker("StreetSkate.Stage.RestoreFacade");
+        private static readonly ProfilerMarker ActivateStage = new ProfilerMarker("StreetSkate.Stage.Activate");
 
         private static RooftopStageLoader active;
         [SerializeField] private RooftopStageDefinition pendingStage;
@@ -109,8 +113,28 @@ namespace StreetSkate
         private static IEnumerator SetupStage(GameObject prefab)
         {
             // Unity 2022 clones the prefab synchronously. Move and prepare inactive roots over subsequent frames.
-            GameObject stage = Instantiate(prefab);
+            GameObject stage;
+            using (CloneStage.Auto())
+            {
+                stage = Instantiate(prefab);
+            }
             yield return null;
+
+            if (stage.TryGetComponent(out RooftopFacadeTiles packed))
+            {
+                double facadeDeadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
+                foreach (RooftopFacadeTiles.Facade facade in packed.Facades)
+                {
+                    using (RestoreFacade.Auto())
+                    {
+                        facade.Restore();
+                    }
+                    if (Time.realtimeSinceStartupAsDouble < facadeDeadline) continue;
+
+                    yield return null;
+                    facadeDeadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
+                }
+            }
 
             int childCount = stage.transform.childCount;
             var roots = new GameObject[childCount];
@@ -139,9 +163,12 @@ namespace StreetSkate
             Destroy(stage);
             // Activate in the same frame and order so no gameplay Start observes a partial scene.
             yield return null;
-            for (int i = 0; i < roots.Length; i++)
+            using (ActivateStage.Auto())
             {
-                if (enabled[i]) roots[i].SetActive(true);
+                for (int i = 0; i < roots.Length; i++)
+                {
+                    if (enabled[i]) roots[i].SetActive(true);
+                }
             }
         }
 

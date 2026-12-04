@@ -16,10 +16,15 @@ namespace StreetSkate
         internal const string SceneName = "ForbiddenMechanicsHome";
         private const double LevelRowBudgetSeconds = 0.004;
         private static readonly ProfilerMarker InitializeHome = new ProfilerMarker("StreetSkate.Home.Initialize");
+        private static readonly ProfilerMarker StartHome = new ProfilerMarker("StreetSkate.Home.Start");
+        private static readonly ProfilerMarker LayoutHome = new ProfilerMarker("StreetSkate.Home.Layout");
         private static readonly ProfilerMarker BuildLevelRows = new ProfilerMarker("StreetSkate.Home.BuildLevelRows");
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         private static bool reportedHomeReady;
+        private double startedAwake;
+        private double finishedAwake;
+        private double startDuration;
 
         [DllImport("__Internal")]
         private static extern void StreetSkateReportHomeReady();
@@ -82,6 +87,9 @@ namespace StreetSkate
         private void Awake()
         {
             using var sample = InitializeHome.Auto();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            startedAwake = Time.realtimeSinceStartupAsDouble;
+#endif
             ApplyWebFont(gameObject, includeInactive: false);
 
             designFrame = home.transform.parent as RectTransform;
@@ -108,6 +116,9 @@ namespace StreetSkate
             confirmationCard = PrepareOverlay(levelConfirmation, (RectTransform)levels.transform);
             if (controlLayoutSource != null && controlLayoutButton != null && controlLayoutEditor != null)
                 controlLayoutButton.onClick.AddListener(OpenControlLayout);
+#if UNITY_WEBGL && !UNITY_EDITOR
+            finishedAwake = Time.realtimeSinceStartupAsDouble;
+#endif
         }
 
         private void ApplyWebFont(GameObject root, bool includeInactive = true)
@@ -132,13 +143,22 @@ namespace StreetSkate
 
         private void Start()
         {
+            using var sample = StartHome.Auto();
+#if UNITY_WEBGL && !UNITY_EDITOR
+            double started = Time.realtimeSinceStartupAsDouble;
+#endif
             if (canvasFrame.rect.width <= 0f || canvasFrame.rect.height <= 0f) Canvas.ForceUpdateCanvases();
             LateUpdate();
             audioFeedback.Bind(gameplay: false);
             Focus(startButton);
             AnimateHome();
 #if UNITY_WEBGL && !UNITY_EDITOR
-            if (!reportedHomeReady) StartCoroutine(ReportHomeReady());
+            if (!reportedHomeReady)
+            {
+                startDuration = Time.realtimeSinceStartupAsDouble - started;
+                StartCoroutine(ReportHomeReady());
+                StartCoroutine(MeasureStartupFrames());
+            }
 #endif
         }
 
@@ -148,6 +168,31 @@ namespace StreetSkate
             yield return null;
             reportedHomeReady = true;
             StreetSkateReportHomeReady();
+        }
+
+        private IEnumerator MeasureStartupFrames()
+        {
+            double previous = Time.realtimeSinceStartupAsDouble;
+            double longest = 0d;
+            double longestAt = 0d;
+            int longFrames = 0;
+            while (previous - startedAwake < 5d)
+            {
+                yield return null;
+                double now = Time.realtimeSinceStartupAsDouble;
+                double frame = now - previous;
+                if (frame > 0.05d) longFrames++;
+                if (frame > longest)
+                {
+                    longest = frame;
+                    longestAt = now - startedAwake;
+                }
+                previous = now;
+            }
+
+            Debug.Log($"[StreetSkate][Startup] homeAwakeMs={(finishedAwake - startedAwake) * 1000:F1} " +
+                      $"homeStartMs={startDuration * 1000:F1} longestFrameMs={longest * 1000:F1} " +
+                      $"longestAfterHomeAwakeMs={longestAt * 1000:F1} framesOver50ms={longFrames}");
         }
 #endif
 
@@ -160,6 +205,7 @@ namespace StreetSkate
 
             lastCanvasSize = canvasSize;
             lastSafeArea = safeArea;
+            using var sample = LayoutHome.Auto();
             ApplyLayout(canvasSize, safeArea, RooftopScreenLayout.UseLargerControls);
         }
 

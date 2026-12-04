@@ -17,6 +17,8 @@ namespace StreetSkate.Editor
         public void Ribbon(IReadOnlyList<Vector2> points, float thickness, float repeat, Color32 color,
             float contactOffset = 0f, bool coping = false, bool vertical = false, bool roof = false)
         {
+            if (roof && points.Count > 2) points = SimplifyRoofProfile(points);
+
             float u = 0f;
             int first = vertices.Count;
             float topV = roof ? 1f : TileSurfaceV;
@@ -41,6 +43,48 @@ namespace StreetSkate.Editor
             }
         }
 
+        private static IReadOnlyList<Vector2> SimplifyRoofProfile(IReadOnlyList<Vector2> points)
+        {
+            const float toleranceSquared = 0.01f * 0.01f;
+            var ranges = new Stack<(int first, int last)>();
+            var kept = new bool[points.Count];
+            kept[0] = true;
+            kept[points.Count - 1] = true;
+            ranges.Push((0, points.Count - 1));
+            while (ranges.Count > 0)
+            {
+                (int first, int last) = ranges.Pop();
+                Vector2 start = points[first];
+                Vector2 segment = points[last] - start;
+                float lengthSquared = segment.sqrMagnitude;
+                float furthestDistance = toleranceSquared;
+                int furthest = -1;
+                for (int i = first + 1; i < last; i++)
+                {
+                    Vector2 offset = points[i] - start;
+                    Vector2 nearest = lengthSquared > 0f
+                        ? segment * Mathf.Clamp01(Vector2.Dot(offset, segment) / lengthSquared) : Vector2.zero;
+                    float distance = (offset - nearest).sqrMagnitude;
+                    if (distance <= furthestDistance) continue;
+
+                    furthest = i;
+                    furthestDistance = distance;
+                }
+                if (furthest < 0) continue;
+
+                kept[furthest] = true;
+                ranges.Push((first, furthest));
+                ranges.Push((furthest, last));
+            }
+
+            var simplified = new List<Vector2>();
+            for (int i = 0; i < points.Count; i++)
+            {
+                if (kept[i]) simplified.Add(points[i]);
+            }
+            return simplified;
+        }
+
         public void Beam(Vector2 start, Vector2 end, float width, Color32 color, bool coping = false)
         {
             Vector2 side = Vector2.Perpendicular((end - start).normalized) * (width * 0.5f);
@@ -56,6 +100,8 @@ namespace StreetSkate.Editor
 
         public void FillBelow(IReadOnlyList<Vector2> profile, float bottom, Color32 color)
         {
+            if (profile.Count > 2) profile = SimplifyRoofProfile(profile);
+
             int first = vertices.Count;
             for (int i = 0; i < profile.Count; i++)
             {

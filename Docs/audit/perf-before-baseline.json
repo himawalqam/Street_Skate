@@ -1,0 +1,2142 @@
+{
+  "campaign": {
+    "file": "StreetSkate/Campaign/Rooftop Campaign.asset",
+    "levelCount": 20,
+    "sha256": "2b5da24cd17bb34b90473ff0e69b8f081a01504f55d6113bbfec4b5a604e970d",
+    "threeStars": [
+      3800,
+      10100,
+      13800,
+      15700,
+      15700,
+      16100,
+      27100,
+      24800,
+      18400,
+      25400,
+      28300,
+      25200,
+      27900,
+      30000,
+      30500,
+      61300,
+      60100,
+      63100,
+      62400,
+      64000
+    ],
+    "twoStars": [
+      2100,
+      5800,
+      8000,
+      9200,
+      9200,
+      9400,
+      15900,
+      14500,
+      10800,
+      14900,
+      16600,
+      14800,
+      16400,
+      17600,
+      17900,
+      35700,
+      35000,
+      36800,
+      36500,
+      37500
+    ],
+    "unlockAllLevels": true
+  },
+  "definitions": [
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/01_FIRSTPUSH.asset",
+      "stageId": "01_FIRSTPUSH",
+      "stagePrefabFileId": "854081633413051741",
+      "stagePrefabGuid": "e3a39bf4ddd3e904e9383ebfc6a3965d"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/02_RAILSCHOOL.asset",
+      "stageId": "02_RAILSCHOOL",
+      "stagePrefabFileId": "6284533134465536039",
+      "stagePrefabGuid": "42fd4ee2bd7776e4594c71f34a23e512"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/03_ROOFTOPSTEPS.asset",
+      "stageId": "03_ROOFTOPSTEPS",
+      "stagePrefabFileId": "8640039167830938999",
+      "stagePrefabGuid": "6caf26b10ac392644bcf21ba8114d99d"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/04_MORNINGCIRCUIT.asset",
+      "stageId": "04_MORNINGCIRCUIT",
+      "stagePrefabFileId": "3648289356693347102",
+      "stagePrefabGuid": "069eea2c837991748a9f8f303606495f"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/05_LOADINGDOCKS.asset",
+      "stageId": "05_LOADINGDOCKS",
+      "stagePrefabFileId": "1299131147785184775",
+      "stagePrefabGuid": "256ec22f2e96e9f4abd6a8ed5a115289"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/06_CRANEYARD.asset",
+      "stageId": "06_CRANEYARD",
+      "stagePrefabFileId": "837395364096448994",
+      "stagePrefabGuid": "7e94778ef2f7757448ef2039f7633088"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/07_SCAFFOLDLINE.asset",
+      "stageId": "07_SCAFFOLDLINE",
+      "stagePrefabFileId": "8102573220632861002",
+      "stagePrefabGuid": "d7ffae69c71a68f4788755f25e0d03ac"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/08_SHIFTCHANGE.asset",
+      "stageId": "08_SHIFTCHANGE",
+      "stagePrefabFileId": "5121908350925106382",
+      "stagePrefabGuid": "8f5c5ee9211e4304397550a5ae398b1c"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/09_WATERFRONT.asset",
+      "stageId": "09_WATERFRONT",
+      "stagePrefabFileId": "5175421471444825391",
+      "stagePrefabGuid": "cb866c6bbd722ab44b842137301d6b58"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/10_BREAKWATER.asset",
+      "stageId": "10_BREAKWATER",
+      "stagePrefabFileId": "245827911064997033",
+      "stagePrefabGuid": "f88905cc738b1844ab57a8c0355ab9f9"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/11_CONTAINERROOFS.asset",
+      "stageId": "11_CONTAINERROOFS",
+      "stagePrefabFileId": "1008861395304451363",
+      "stagePrefabGuid": "b7825500a84aa9249b437dd09c5376cb"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/12_HARBORCIRCUIT.asset",
+      "stageId": "12_HARBORCIRCUIT",
+      "stagePrefabFileId": "6516263497229486948",
+      "stagePrefabGuid": "3b58c2643b4656a4fb2dc6921ce38c00"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/13_AMBERLINE.asset",
+      "stageId": "13_AMBERLINE",
+      "stagePrefabFileId": "4915138036849574708",
+      "stagePrefabGuid": "68292a7f2049504488da01deedbd6430"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/14_SUNSETRELAY.asset",
+      "stageId": "14_SUNSETRELAY",
+      "stagePrefabFileId": "1969348085110830557",
+      "stagePrefabGuid": "98af2913cca05cb4eabab829fb8584cf"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/15_LONGSHADOWS.asset",
+      "stageId": "15_LONGSHADOWS",
+      "stagePrefabFileId": "1205293637499105438",
+      "stagePrefabGuid": "b04ba1b09629a5a4cafef70d18c8d6ea"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/16_LASTLIGHT.asset",
+      "stageId": "16_LASTLIGHT",
+      "stagePrefabFileId": "5137212466297528269",
+      "stagePrefabGuid": "5344c416e3d39b14fa4aff526a9daa54"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/17_NEONENTRY.asset",
+      "stageId": "17_NEONENTRY",
+      "stagePrefabFileId": "6894309834691975577",
+      "stagePrefabGuid": "eeb8ede75b1c4aa4687ceb73b07cc609"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/18_NIGHTFREIGHT.asset",
+      "stageId": "18_NIGHTFREIGHT",
+      "stagePrefabFileId": "484334184216768246",
+      "stagePrefabGuid": "6a9bbde54c9096445acfbefcdb829189"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/19_SKYLINERELAY.asset",
+      "stageId": "19_SKYLINERELAY",
+      "stagePrefabFileId": "7631265376913133989",
+      "stagePrefabGuid": "7fdaa4079fc772a4c9ebb432b94f2c04"
+    },
+    {
+      "file": "StreetSkate/Resources/Campaign Stages/20_MIDNIGHTRUN.asset",
+      "stageId": "20_MIDNIGHTRUN",
+      "stagePrefabFileId": "5907077878724679406",
+      "stagePrefabGuid": "335544a1980b88e44914106b9022537f"
+    }
+  ],
+  "guidIntegrity": {
+    "filesScanned": 29,
+    "guidRefsTotal": 68758,
+    "metaGuidCount": 503,
+    "rule": "after 的未解析 guid 集合必须是 before 的子集；离线不判定真断链（需 Editor 侧白名单）",
+    "unresolved": [
+      [
+        "a97c105638bdf8b4a8650670310a4cd3",
+        5844
+      ],
+      [
+        "fe87c0e1cc204ed48ad3b37840f39efc",
+        243
+      ],
+      [
+        "5f7201a12d95ffc409449d95f23cf332",
+        107
+      ],
+      [
+        "4e29b1a8efbd4b44bb3f3716e73f07ff",
+        45
+      ],
+      [
+        "76c392e42b5098c458856cdf6ecaaaa1",
+        21
+      ],
+      [
+        "4f231c4fb786f3946a6b90b886c48677",
+        21
+      ],
+      [
+        "1344c3c82d62a2a41a3576d8abb8e3ea",
+        20
+      ],
+      [
+        "86710e43de46f6f4bac7c8e50813a599",
+        20
+      ],
+      [
+        "073797afb82c5a1438f328866b10b3f0",
+        20
+      ],
+      [
+        "45e653bab7fb20e499bda25e1b646fea",
+        19
+      ],
+      [
+        "f453f694addf4275988fac205bc91968",
+        19
+      ],
+      [
+        "ac0b09e7857660247b1477e93731de29",
+        19
+      ],
+      [
+        "6ad980451443d70438faac0bc6c235a0",
+        19
+      ],
+      [
+        "72ece51f2901e7445ab60da3685d6b5f",
+        19
+      ],
+      [
+        "306cc8c2b49d7114eaa3623786fc2126",
+        5
+      ],
+      [
+        "a79441f348de89743a2939f4d699eac1",
+        3
+      ],
+      [
+        "0cd44c1031e13a943bb63640046fad76",
+        2
+      ],
+      [
+        "dc42784cf147c0c48a680349fa168899",
+        2
+      ],
+      [
+        "59f8146938fff824cb5fd77236b75775",
+        2
+      ],
+      [
+        "3245ec927659c4140ac4f8d17403cc18",
+        1
+      ],
+      [
+        "2a4db7a114972834c8e4117be1d82ba3",
+        1
+      ],
+      [
+        "3312d7739989d2b4e91e6319e9a96d76",
+        1
+      ],
+      [
+        "1aa08ab6e0800fa44ae55d278d1423e3",
+        1
+      ]
+    ],
+    "unresolvedCount": 23,
+    "unresolvedOccurrences": 6454
+  },
+  "home": {
+    "counts": {
+      "bytes": 252462,
+      "colliders2D": 0,
+      "gameObjects": 102,
+      "lines": 8968,
+      "mechanismScripts": {
+        "0761bf49529926344bd1540ac960cdce": 1,
+        "0cd44c1031e13a943bb63640046fad76": 1,
+        "1aa08ab6e0800fa44ae55d278d1423e3": 1,
+        "2a4db7a114972834c8e4117be1d82ba3": 1,
+        "306cc8c2b49d7114eaa3623786fc2126": 5,
+        "3245ec927659c4140ac4f8d17403cc18": 1,
+        "3312d7739989d2b4e91e6319e9a96d76": 1,
+        "4e29b1a8efbd4b44bb3f3716e73f07ff": 16,
+        "4f231c4fb786f3946a6b90b886c48677": 1,
+        "59f8146938fff824cb5fd77236b75775": 2,
+        "5f7201a12d95ffc409449d95f23cf332": 42,
+        "6a485ab83c9b6a34ea84ce11b0202ab5": 1,
+        "76c392e42b5098c458856cdf6ecaaaa1": 1,
+        "78804f7ea510f6847958e9292cccdb73": 1,
+        "dc42784cf147c0c48a680349fa168899": 1,
+        "f7bd0378d76667545b740f6e49967f7d": 1,
+        "fe87c0e1cc204ed48ad3b37840f39efc": 48
+      },
+      "monoBehaviours": 125,
+      "sourcePrefabRefs": 0,
+      "spriteRenderers": 0,
+      "tilemaps": 0,
+      "transforms": 102,
+      "uniqueGuidRefs": 28
+    },
+    "fingerprint": "83ad0b29b5ff2dab59b701009b03e46076dc84eb053745ac8de94e8419174dbd",
+    "layerHashes": {
+      "L1": "9409a23ee7879923e6a82bc536ac237fd26cfb394b28465cbb38a741be9ac79f",
+      "L2": "a8412d79f414479dd253e6d1484a0a334c2d5e63d2ff7c8f690f6e392094837e",
+      "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "L4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+      "L5": "25a93a31156205a4935e24801667685c40a13dbd5fad03478fa63deea86f0510",
+      "L6": "f8a88fba280baa3bc8385e0f71dabba201b7b91ff5f123be946771e97512549b",
+      "L7": "5c5f2e42c6a5ebccef7800db0c0d3fc473ff846a94052ab3e33953386144ffdd",
+      "L8": "5b8c40af32efab7b43d3ad854c8fa77627173a99996d9fa71e8ebdf925c97369"
+    },
+    "name": "Assets/Scenes/ForbiddenMechanicsHome.unity"
+  },
+  "levels": [
+    {
+      "counts": {
+        "bytes": 1477599,
+        "colliders2D": 43,
+        "gameObjects": 235,
+        "lines": 54180,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f0daa8d7aad296240a0357e9291820ce": 2,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f75392ef72284b66a2934e994479d681": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 14,
+        "sourcePrefabRefs": 2,
+        "spriteRenderers": 114,
+        "tilemaps": 32,
+        "transforms": 237,
+        "uniqueGuidRefs": 52
+      },
+      "fingerprint": "e8f537bfa18f55a557b92c2d28ebbe25c11f824eafcf4c962baf452b90cb32a1",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/01_FIRSTPUSH.asset",
+      "geometryFileSha256": "8be6c0a7fdbb11b25e08df3bc7c49b3e7988a497afbb46252706a9c686193f26",
+      "layerHashes": {
+        "L1": "55aa46ad1a629964358ba4b8cf8ea498e34f790810220c8e0aeffea4c91a91e5",
+        "L2": "7d58dbf4edc09c83296e8df2c6d45a0b0e14c1918bc045794e363cddc5eca193",
+        "L3": "9f15c33d78f6a47fff5629a7edca28bdfa0ce702ae5ea35fa07ab67dddaeec43",
+        "L4": "c5813b3bac3347e3f7d7ad22f04a4ba1677aaed2809f9973229614b8e2226df1",
+        "L5": "7e841a6c58737d22b51984900ab9cb443776a986fa21cf1d8ae325ea22117c73",
+        "L6": "34fc272366ae775e7df586cc142f7ddc19439b3c15a7e4f8ad4c761323d26480",
+        "L7": "6851a266915406ae0b68501165f795db397d10dc01fb6b903df16008a84ce702",
+        "L8": "ae7f37064be22590ad31359cd531636ac12149d39551cfa89e69116b20f8aae2"
+      },
+      "mainMechanisms": [
+        [
+          "RooftopLandingSwitch.cs",
+          2
+        ],
+        [
+          "RooftopStreetLineCrossing.cs",
+          1
+        ],
+        [
+          "RooftopDistrictArt.cs",
+          1
+        ],
+        [
+          "76c392e4",
+          1
+        ]
+      ],
+      "stage": "01_FIRSTPUSH"
+    },
+    {
+      "counts": {
+        "bytes": 2623834,
+        "colliders2D": 78,
+        "gameObjects": 513,
+        "lines": 95247,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 4,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 10,
+          "2fdbf07c789c82a4da907e45685b5787": 2,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "7b0e9222ea00a914c9d1de06b24bc99e": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a79441f348de89743a2939f4d699eac1": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 7,
+          "b3f468dde09483c439a246234dcf862b": 2,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 47,
+        "sourcePrefabRefs": 15,
+        "spriteRenderers": 293,
+        "tilemaps": 57,
+        "transforms": 528,
+        "uniqueGuidRefs": 70
+      },
+      "fingerprint": "8c803aac3195c3bebbf0cd0b0e06a2a56c699d5a30cd1b31690c1aff5e1a427f",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/02_RAILSCHOOL.asset",
+      "geometryFileSha256": "c90db9aa3ed252689c5946b67b438796ae2c39680ad9e9afa2441189d1587da0",
+      "layerHashes": {
+        "L1": "fd5b9d35037a2be7d29b6810e0b6c6938900fb8e636255498e6d9f2a4cf8ee21",
+        "L2": "128719fefd4ff9b96d387e24849e78fa693c45d7bbe9b795111dfe5a80002d9e",
+        "L3": "9d0706d48dfeeaa3e7ee5a65645d0c8bda1e97004fff750cc5269bc378e17816",
+        "L4": "5766cdc860ef2815825c9ee9f6c88b88f4c80177b9e752e4e4f5771cb473aa7f",
+        "L5": "a97eee550463a0b155c47135206fab148ff82016ea06e9d2dcfe84e49c407d8e",
+        "L6": "c8f995e001ef0a36bd97617cc6f4b255d5d01e9910a2105a73279915f1d01d0d",
+        "L7": "b6cfbb4bc4cea544dd5a1b3764cb09ece8def2d6adcd70d9e5ea1920f3b6f472",
+        "L8": "2f4d4b6de4df30bf5b1b3fb779e58cc12d68915d328fe1574f783f40c63c15b6"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          10
+        ],
+        [
+          "SkateboardHazard.cs",
+          7
+        ],
+        [
+          "FallingObjectHazard.cs",
+          4
+        ],
+        [
+          "RooftopLoopTrack.cs",
+          2
+        ]
+      ],
+      "stage": "02_RAILSCHOOL"
+    },
+    {
+      "counts": {
+        "bytes": 3021005,
+        "colliders2D": 78,
+        "gameObjects": 562,
+        "lines": 109853,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 7,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "25b7f958c7774beaaf9642246001ddef": 2,
+          "291d0d5aa30391343b11ce319ea67f06": 11,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a79441f348de89743a2939f4d699eac1": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 1,
+          "ade615ba05a50b04390d1ac05f320551": 9,
+          "b3f468dde09483c439a246234dcf862b": 1,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d2f88e960409be54f87bdb75edab55a4": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 51,
+        "sourcePrefabRefs": 18,
+        "spriteRenderers": 344,
+        "tilemaps": 53,
+        "transforms": 580,
+        "uniqueGuidRefs": 72
+      },
+      "fingerprint": "394ee7cfced33011ae4c01a753af7e425cb421cdebaec7d48c361f42f6f3ca87",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/03_ROOFTOPSTEPS.asset",
+      "geometryFileSha256": "f611fc5f9213848317035640902bacc46d64dd3bf055c030521abf44f92281c3",
+      "layerHashes": {
+        "L1": "f35869bbc4e0f196bb8a020c14696c55784eac9b5cece8e83604d070868118a1",
+        "L2": "66ad30c2a8cf95fa483afdfb7b45bfdbd803f496481659dede297bbd077dd7a6",
+        "L3": "f1624c5bea39f4d8b544892b2ab132974fb309c603228412700b13ddeca27ea5",
+        "L4": "59e9e105b5e9586c6918a8efe5639b5e31856eca15023589b13fa41ed604a99a",
+        "L5": "b5819ac2e1ea32c2b6a4181a5aa9b3f5c0800a492688f9a56ac98ae171c5c78e",
+        "L6": "77b3ddb8bf5f2e745f0a43acd0e120f0d7c610b6615966d5831900e610ea46dc",
+        "L7": "3b41206373f7bd52964d3b29e9b1a88f760bccbd18c57ad30662b15b04a974e0",
+        "L8": "deb025db3f30ecc7d682f2b7ab2e316b03302bd42bddb5e7db7d9e4b48773cae"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          11
+        ],
+        [
+          "SkateboardHazard.cs",
+          9
+        ],
+        [
+          "FallingObjectHazard.cs",
+          7
+        ],
+        [
+          "RooftopStampBridge.cs",
+          2
+        ]
+      ],
+      "stage": "03_ROOFTOPSTEPS"
+    },
+    {
+      "counts": {
+        "bytes": 2997294,
+        "colliders2D": 75,
+        "gameObjects": 602,
+        "lines": 108810,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 6,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 12,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 4,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 2,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 4,
+          "b3f468dde09483c439a246234dcf862b": 4,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 51,
+        "sourcePrefabRefs": 16,
+        "spriteRenderers": 370,
+        "tilemaps": 54,
+        "transforms": 618,
+        "uniqueGuidRefs": 71
+      },
+      "fingerprint": "a20f69ec0aa15236bf759d1361b56e291ad33b332aab7b67dfcdccfe34dbe9ea",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/04_MORNINGCIRCUIT.asset",
+      "geometryFileSha256": "c362caaf17a6d3540b22cf8d940318ec9bced72917e2ab946023bd763c40d238",
+      "layerHashes": {
+        "L1": "c789bf4000155ba340d9a62daed2a40eeb00eaa695efc2b4ebf86b49a9fdd037",
+        "L2": "7ea2df3bd15befd6bec4af11f6d7fc6bf39cc6673563dca131ee5e4fef12e002",
+        "L3": "6f7fa0217dca8e462f379c24954981be4b96e747922ccaa2f82ea4bdc8a83f7e",
+        "L4": "7a046d81534a3e16c582a48abcc0a4bf70ae688f519cf5ad8d8cf6485975fdc5",
+        "L5": "5221b9e9955bc4bd659bc4e97a4523153eed203314eeb99bbc13eb5d1a9e78d0",
+        "L6": "8b100738ce0117e57fb4c1a3795828e7518753d9064f782a8c60aa29b849fbbc",
+        "L7": "67b3e9590b65fed80fab74cb49413729fbba44350b4074188b75f08772fec07d",
+        "L8": "4a9623a9d081b18e708bc90c76aac2a01da3102656124f54225233a14ac6949a"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          12
+        ],
+        [
+          "FallingObjectHazard.cs",
+          6
+        ],
+        [
+          "RooftopLoopTrack.cs",
+          4
+        ],
+        [
+          "ElectricArcHazard.cs",
+          4
+        ]
+      ],
+      "stage": "04_MORNINGCIRCUIT"
+    },
+    {
+      "counts": {
+        "bytes": 2914538,
+        "colliders2D": 72,
+        "gameObjects": 576,
+        "lines": 105824,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 3,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 12,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 6,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 2,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 5,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 47,
+        "sourcePrefabRefs": 16,
+        "spriteRenderers": 349,
+        "tilemaps": 57,
+        "transforms": 592,
+        "uniqueGuidRefs": 70
+      },
+      "fingerprint": "c23547f5bbeff546bd46bc753fdb11b5e15579c90ed0a3655f44ba7717c050d9",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/05_LOADINGDOCKS.asset",
+      "geometryFileSha256": "8b6b39e359c30c9350d78a99708fdc76fa391a8a53f9f3b591b65760db88c5bd",
+      "layerHashes": {
+        "L1": "994fd026b39445646543f0cd39cb76a3d7699128d488245b4c0fb430fa389291",
+        "L2": "b5e04ef1c7272dccab3264f8676598ea1fee2da001a20cafd5c2479595f06916",
+        "L3": "921cbb3c72cba5271f90db82c8bd28df6b328cbea2f5185dd98d61262556030e",
+        "L4": "ed5077fff7e4ee048d17f21b96341b95531a279489c67ad0ac2f2e18c9938122",
+        "L5": "65826d39dae4e8387c14a85be6a79499b25efbc8e586b736ab55d5e280f1761f",
+        "L6": "9f887b3cb48266cba63a538f5bdad04d866571441588c0bcde7f15a6de84db13",
+        "L7": "4edf2d86764e465976e13d3c183a94b571d014251027c5f81adf39262a1c8df9",
+        "L8": "3324990e8839fc9ce9b3402e1324636c36c5f3ced517510ac0077773105c7a71"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          12
+        ],
+        [
+          "ElectricArcHazard.cs",
+          6
+        ],
+        [
+          "SkateboardHazard.cs",
+          5
+        ],
+        [
+          "FallingObjectHazard.cs",
+          3
+        ]
+      ],
+      "stage": "05_LOADINGDOCKS"
+    },
+    {
+      "counts": {
+        "bytes": 3221752,
+        "colliders2D": 73,
+        "gameObjects": 608,
+        "lines": 117204,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 4,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 11,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 2,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 3,
+          "b3f468dde09483c439a246234dcf862b": 2,
+          "bd4546ec191884645a11706434ea9466": 7,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 48,
+        "sourcePrefabRefs": 16,
+        "spriteRenderers": 375,
+        "tilemaps": 55,
+        "transforms": 624,
+        "uniqueGuidRefs": 75
+      },
+      "fingerprint": "61f33b9e94721a9401475d143cc7695373cb4c974cdbbcef3ea6662f3a20ab71",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/06_CRANEYARD.asset",
+      "geometryFileSha256": "1d589a1d8b2672a1041c77a0bbce4258603277d2cb9169857dbd25fdf0f28348",
+      "layerHashes": {
+        "L1": "b08eeb3656b01b09b98a5a78e6be6ae2fc17832662bf050420f429d92a3b1d31",
+        "L2": "dae08376faacaaf2b6c745bf63f3d118ca337596b62b72af8520657b35317058",
+        "L3": "36350eec4f25dffd125d602edd21b0c24224baa671762cf67617c380d4699595",
+        "L4": "a228f3a0a7bd2d57caf8d95687fe4ff4a126a0f6810ddc099343d856e44c48e1",
+        "L5": "b8a7b8a2e116b64a69c3a72cffc54df07a068ac42aa7e81c098da07f817a4d24",
+        "L6": "2866494ec6822b5254ddcf158f36eb5ffbe88c094f1633086048e7a6c517174a",
+        "L7": "bd3d4b67896f22d8049a9940a891409aa9721cadd9e0a76c68a458cde7d364d9",
+        "L8": "ef76c9edc0f608941881dd13acfeb669be11eda916c16bc16580b685c1ed4be3"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          11
+        ],
+        [
+          "CraneHazard.cs",
+          7
+        ],
+        [
+          "FallingObjectHazard.cs",
+          4
+        ],
+        [
+          "SkateboardHazard.cs",
+          3
+        ]
+      ],
+      "stage": "06_CRANEYARD"
+    },
+    {
+      "counts": {
+        "bytes": 4574918,
+        "colliders2D": 146,
+        "gameObjects": 928,
+        "lines": 166733,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 17,
+          "2fdbf07c789c82a4da907e45685b5787": 10,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 3,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 2,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 9,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 7,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "e123837553960334eaa9893757ad83be": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 68,
+        "sourcePrefabRefs": 24,
+        "spriteRenderers": 617,
+        "tilemaps": 66,
+        "transforms": 952,
+        "uniqueGuidRefs": 76
+      },
+      "fingerprint": "9c473cda1164ea9800c8b39df0baa361b5db20970ef96cdeb54fe63334f08055",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/07_SCAFFOLDLINE.asset",
+      "geometryFileSha256": "7f6bde5d31e52f4fbf4aa267173813346b8c583a4704a06a1f2ff569c1d59ffb",
+      "layerHashes": {
+        "L1": "f581521397e7695fda4e5b19074b4e4954821d0a6a31a946346a18ba9e2ad4bb",
+        "L2": "7060d81806339e7f908b43053011c31771a46bfaff69ccd4ef49cd3734e47111",
+        "L3": "6d4ff9a4be97f0115e7a9346daa5ad4987c0bf4bf7027eb61d06906d70515d67",
+        "L4": "c4103fb9f9d91288083d81eddcec3e5369b15f7ebf03e054ff1c51d0868d8402",
+        "L5": "cd9abe25185e1bbdecb55fa77651fedb9c4abd5c4de4cb3347a926fa2db2b8ee",
+        "L6": "0a587c4b02508fe12550dca97b889454eff83062078d1b67543959e761742e0f",
+        "L7": "3a5a0aacd102d009504988ed0900728816f0001256e4a77b78976b95585eb633",
+        "L8": "f6ea060fd601fcc82ea01fd4486daf6a89bb0da0a9b30e8ba6e0384562ac3348"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          17
+        ],
+        [
+          "SteamHazard.cs",
+          10
+        ],
+        [
+          "SkateboardHazard.cs",
+          9
+        ],
+        [
+          "RooftopLift.cs",
+          7
+        ]
+      ],
+      "stage": "07_SCAFFOLDLINE"
+    },
+    {
+      "counts": {
+        "bytes": 3259888,
+        "colliders2D": 130,
+        "gameObjects": 822,
+        "lines": 117636,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 7,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 15,
+          "2fdbf07c789c82a4da907e45685b5787": 7,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 3,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 5,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 2,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "e123837553960334eaa9893757ad83be": 20,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 79,
+        "sourcePrefabRefs": 21,
+        "spriteRenderers": 541,
+        "tilemaps": 57,
+        "transforms": 843,
+        "uniqueGuidRefs": 76
+      },
+      "fingerprint": "888d23c9774a4a6647870ea44a1f12d5dfa9a2d747540ed3285f787717fb2cf7",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/08_SHIFTCHANGE.asset",
+      "geometryFileSha256": "4b7c461ee843b7da6bb4af88a5d3b76ba8deb1cf07909d582176856c6a9e9da1",
+      "layerHashes": {
+        "L1": "02bda2633f7ce8539d46fcb1c0af159f593f9e4f917cb017a6aa1548af5d93ec",
+        "L2": "67b81e58984f2be287fa3d2a5817fa2b34af8ff6ef3c8a8d00d6ba614404ff4d",
+        "L3": "4998eb0013e79a7f5d2f6ef5b2058e98a4647f027aae1cd3d7ad16bb2bd553a5",
+        "L4": "3683ce782843e8920e7837fa61f287a34d900085e3257941643a9bbf8b3873bf",
+        "L5": "7263202260f8cc89414aa9cbff97184b321db488a18c44374f975a6de06375fc",
+        "L6": "67495cdaafd1742e1d94579dda961a7e10f1268dcd1c00b830b23b024242e324",
+        "L7": "0c8937d6464d87a94c0ef425580700233a50741547f2f10923078b7b55680134",
+        "L8": "d15da38a7afd47ded58a1b66db96f8ee4eaf757d3ddd483017332703b32d8894"
+      },
+      "mainMechanisms": [
+        [
+          "RooftopBreakawayDeck.cs",
+          20
+        ],
+        [
+          "HazardTrigger.cs",
+          15
+        ],
+        [
+          "FallingObjectHazard.cs",
+          7
+        ],
+        [
+          "SteamHazard.cs",
+          7
+        ]
+      ],
+      "stage": "08_SHIFTCHANGE"
+    },
+    {
+      "counts": {
+        "bytes": 4237695,
+        "colliders2D": 135,
+        "gameObjects": 826,
+        "lines": 154114,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 8,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 19,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 8,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 3,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 24,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 11,
+          "bd4546ec191884645a11706434ea9466": 3,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 3,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 96,
+        "sourcePrefabRefs": 32,
+        "spriteRenderers": 503,
+        "tilemaps": 83,
+        "transforms": 858,
+        "uniqueGuidRefs": 77
+      },
+      "fingerprint": "73bf8161861cba3196c1fe442f19bf34dcae60de9626d36d0b10a6c7478a3d44",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/09_WATERFRONT.asset",
+      "geometryFileSha256": "096d0e4b94a052d68172db154f23a7eae56658b1b4e0465fc85219efde05a5e5",
+      "layerHashes": {
+        "L1": "daeb668fe1c72da0e514452991fdf67d9d2e1e9813f6f706a0d7af9798ddba4b",
+        "L2": "055b7330206e8d72777dc232b9fec60b9fa083b99fd2d56a0bc36faf7e348da7",
+        "L3": "f15d1da2acba1e454bef5c6671c6ff758b5fa26007732d89f6fa01fac79d70a3",
+        "L4": "460208f0caf8e99901d2defbe28325b9cf52c0299a785cf8abf275533a14186d",
+        "L5": "1e2ef911935482ee15be87d57ce01a23c909515614ae560c22c401cfb9ebd0f5",
+        "L6": "ec8469316e3d5620739aa7e6a9ff84235a47ec4953a92b9db0ebf1a82125d627",
+        "L7": "86011f3090b2561088e4a52cb43b83a2ce93ce1f3d1b4843694194e8d944ee98",
+        "L8": "f0dd0f686a2531c36f12a6f7fb34bcbb46d78b74aa5bf253a281783a5380666b"
+      },
+      "mainMechanisms": [
+        [
+          "RooftopMaintenanceTrolley.cs",
+          24
+        ],
+        [
+          "HazardTrigger.cs",
+          19
+        ],
+        [
+          "SkateboardHazard.cs",
+          11
+        ],
+        [
+          "FallingObjectHazard.cs",
+          8
+        ]
+      ],
+      "stage": "09_WATERFRONT"
+    },
+    {
+      "counts": {
+        "bytes": 4400974,
+        "colliders2D": 115,
+        "gameObjects": 1013,
+        "lines": 159189,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 20,
+          "2fdbf07c789c82a4da907e45685b5787": 7,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 9,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 3,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 9,
+          "bd4546ec191884645a11706434ea9466": 3,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d2f88e960409be54f87bdb75edab55a4": 15,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "e123837553960334eaa9893757ad83be": 2,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 88,
+        "sourcePrefabRefs": 30,
+        "spriteRenderers": 653,
+        "tilemaps": 88,
+        "transforms": 1043,
+        "uniqueGuidRefs": 80
+      },
+      "fingerprint": "f587ec33cb5be97083def11daaa57001019f876c2c263056a039bf8cc70b6ea0",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/10_BREAKWATER.asset",
+      "geometryFileSha256": "c25ddd4252c027dc94bee4192cb6217b6080abc21bfad37b9b3fc02af1430cb1",
+      "layerHashes": {
+        "L1": "e8bf92543d8b22f846b3d000aaba228117ba309161d1959593b6b83ef6a9b4e2",
+        "L2": "eb5116ad58eca9357cbed319b7311d8e2f1ad46f71f943aeebbe8385bc24e1b1",
+        "L3": "9a04a020aed2c1f7030774a26dc4991ccf0dececada5ce04bfdb39d9d7bebe9c",
+        "L4": "b3c9cc9195286e01aabde274a640ab9451a6b1f63882139f3a054d238c1bb67a",
+        "L5": "41f4d5bb4ab505c1f13ebb6baccc10d5dff9f4136b7a60d6931e4afabe5dd49f",
+        "L6": "c4f082ef7d1fa2102bf9aa20e1ffaf0544aa7bf38ff5a54a96d77334beaaf1fd",
+        "L7": "e31d6f6957f823b804b06b3615fa53f23cce11c678ce0f21b30552bba12fb52c",
+        "L8": "0754419fc5f51bf940006fdcd68654c3e184284fb924e08a23814c380125ac7a"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          20
+        ],
+        [
+          "RooftopCrouchDuct.cs",
+          15
+        ],
+        [
+          "ElectricArcHazard.cs",
+          9
+        ],
+        [
+          "SkateboardHazard.cs",
+          9
+        ]
+      ],
+      "stage": "10_BREAKWATER"
+    },
+    {
+      "counts": {
+        "bytes": 4300732,
+        "colliders2D": 137,
+        "gameObjects": 1022,
+        "lines": 155601,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 7,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 20,
+          "2fdbf07c789c82a4da907e45685b5787": 4,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "57125f653a39ddf4caca5d345fc82f75": 12,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 3,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 6,
+          "bd4546ec191884645a11706434ea9466": 8,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 2,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 3,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 83,
+        "sourcePrefabRefs": 27,
+        "spriteRenderers": 672,
+        "tilemaps": 79,
+        "transforms": 1049,
+        "uniqueGuidRefs": 81
+      },
+      "fingerprint": "abdb92e88a42932cb48c93fd68de05cc435df90a27305e005a15d6bc60f44491",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/11_CONTAINERROOFS.asset",
+      "geometryFileSha256": "2ed1f8cbb4a545a6b721be588e6f58d873a92fc2f4329e8a5180ad852db1f78b",
+      "layerHashes": {
+        "L1": "fbb822b975867ef4ce768a074e1dc84f3c69a504c7bca5845efc4e69402df384",
+        "L2": "0d40005a962fdf6708b9d32e2715ea76387c64ad54c5f58f830a0f4bcbed4b74",
+        "L3": "b12643cc5a478c94a64c328caf8a0c95b0144a9cfe9f0a99808dd158d70136d5",
+        "L4": "e7eb2096e0b764178ca95eb68a0e0c9168f4dbd8aaa7b416ee34e9e0b70e6674",
+        "L5": "6b47f36f35db2f90d31730174fee8f8f3510b2dbbf7bbae71dd1d2c4b9931a7e",
+        "L6": "39cb7cd0cb9dd0068d2cddc043acbdde71e989a2c06686004a7954b8f049b201",
+        "L7": "80d43164c14dcbb46f5a9c35dcc1f83fafc3777042c3043726548250caadcdb9",
+        "L8": "f34c7753844b0253a2f95cdde6684e6d80c0e1b389e0b2f55ec28cb44be8f8dc"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          20
+        ],
+        [
+          "RooftopBrakeBridge.cs",
+          12
+        ],
+        [
+          "CraneHazard.cs",
+          8
+        ],
+        [
+          "FallingObjectHazard.cs",
+          7
+        ]
+      ],
+      "stage": "11_CONTAINERROOFS"
+    },
+    {
+      "counts": {
+        "bytes": 4286602,
+        "colliders2D": 104,
+        "gameObjects": 1131,
+        "lines": 154367,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 7,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 23,
+          "2fdbf07c789c82a4da907e45685b5787": 11,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 5,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 4,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 18,
+          "ade615ba05a50b04390d1ac05f320551": 4,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d2f88e960409be54f87bdb75edab55a4": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 3,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 93,
+        "sourcePrefabRefs": 29,
+        "spriteRenderers": 699,
+        "tilemaps": 75,
+        "transforms": 1160,
+        "uniqueGuidRefs": 76
+      },
+      "fingerprint": "9235a1bfb3e5a884b768d3bcd9fe3be59e1e9318871a51c29126bdbb6b429f26",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/12_HARBORCIRCUIT.asset",
+      "geometryFileSha256": "dbedadb336594a1a199020a9b56ef92da8b2ad5395b29687a97b13a00bfbf3cf",
+      "layerHashes": {
+        "L1": "161e80c061f056d1c2b8fb292cf33a35017658a9bdf3b8a0ed84925fc1991f94",
+        "L2": "3d8507b1d7e02d724c0f04df4eb76fc6c08b8a1a56e12d7949d5be4777041781",
+        "L3": "b8ef2e505d545cc4a857be2b2dd4326a2b407519e1f18de4a8c5bae594235bfd",
+        "L4": "96ef17bdb2f022c146f0901f8493a953e8a226e585ec98e6391bdc99c2d3f0b0",
+        "L5": "cc9052c5eead6e518b0c5fa3954ff7910e63ccb50449929c1ef567e7f565c640",
+        "L6": "cd233e41f41f12bf4fb551ac1f4c69e2b950a2f8fa2f2aceebfc4ffc0c91e011",
+        "L7": "826db6fbc5ec3f9f125fc4dc46da58567ab114e1c9207fe31aefd82a04ced7a7",
+        "L8": "eba4a78dd8f6793136662438a5ebec92158ba54a53da33d559eeb4279ce4c3cc"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          23
+        ],
+        [
+          "RooftopUpdraft.cs",
+          18
+        ],
+        [
+          "SteamHazard.cs",
+          11
+        ],
+        [
+          "FallingObjectHazard.cs",
+          7
+        ]
+      ],
+      "stage": "12_HARBORCIRCUIT"
+    },
+    {
+      "counts": {
+        "bytes": 3758801,
+        "colliders2D": 157,
+        "gameObjects": 996,
+        "lines": 135146,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 4,
+          "18e9e1c3d54db43408d7f04492cac572": 1,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 18,
+          "2fdbf07c789c82a4da907e45685b5787": 4,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 7,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 4,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "82964961416f10c4bbebb6ff637df88c": 10,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ade615ba05a50b04390d1ac05f320551": 6,
+          "bd4546ec191884645a11706434ea9466": 2,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 2,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 75,
+        "sourcePrefabRefs": 25,
+        "spriteRenderers": 664,
+        "tilemaps": 61,
+        "transforms": 1021,
+        "uniqueGuidRefs": 82
+      },
+      "fingerprint": "99b36048517d0feaf9e759c63b484822f12b2b88d925467e670cb2b828671a2a",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/13_AMBERLINE.asset",
+      "geometryFileSha256": "8cc14010682293b1f4eea19b3b4422b818bea66624983fe74a3bf8772545ed0b",
+      "layerHashes": {
+        "L1": "62f2f46f4324f74c7fcb8acfc31b99b1e0f2a6d08c89ca2026c3a602c159f1f1",
+        "L2": "a2fde0c4f7eae84b99e2aca56c37d257a27f52dfacbcb086866dea00dc308962",
+        "L3": "71482a412eece3f48830058902931ec7cf04b6a4555fb064084ac171237f1af0",
+        "L4": "9cd9a4e24e92a4b5eeec7a51ade1d533145fb24adc62ed21d6319609fd750538",
+        "L5": "661a17a461026f6249e0ea2bc6433e90e1d5d23946871225a33f8138edc1bf02",
+        "L6": "ec54a3fd60ee161a7a7752261c794f514a684b453cf00988d65165452c700937",
+        "L7": "edcf3065097e5b817ca8d4cdab38385575ab29e60d76c16b121ca8bad4cd6fd7",
+        "L8": "de1d57306b8ea2b20ebbd721d7d7bf73a0769897e8377a2928432090fc55aa54"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          18
+        ],
+        [
+          "RooftopGrindInterlock.cs",
+          10
+        ],
+        [
+          "ElectricArcHazard.cs",
+          7
+        ],
+        [
+          "SkateboardHazard.cs",
+          6
+        ]
+      ],
+      "stage": "13_AMBERLINE"
+    },
+    {
+      "counts": {
+        "bytes": 4340704,
+        "colliders2D": 151,
+        "gameObjects": 1004,
+        "lines": 156720,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 7,
+          "18e9e1c3d54db43408d7f04492cac572": 22,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 24,
+          "2fdbf07c789c82a4da907e45685b5787": 8,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 5,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 4,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a79441f348de89743a2939f4d699eac1": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 1,
+          "ade615ba05a50b04390d1ac05f320551": 7,
+          "bd4546ec191884645a11706434ea9466": 4,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "d2f88e960409be54f87bdb75edab55a4": 1,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 3,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 104,
+        "sourcePrefabRefs": 33,
+        "spriteRenderers": 660,
+        "tilemaps": 77,
+        "transforms": 1037,
+        "uniqueGuidRefs": 83
+      },
+      "fingerprint": "e090e1b12279d7b48a43a1b03149edf34f7cff575f4497d70c390e09b2d3e76c",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/14_SUNSETRELAY.asset",
+      "geometryFileSha256": "1b7ae14733661670220e84aae407e16e69e57ea1751ac898dd95a7a220441feb",
+      "layerHashes": {
+        "L1": "232a5fd3e6390717e026e5cf4b0ca89e7c14ab6d40059ebff1e151f46678d968",
+        "L2": "e8c9a56e8050224c5dbd5472cc2451031662c07754844f01daa27458977bf9bc",
+        "L3": "825a2c00d64f066129318d87b63e151f3449f2a77c32ab448facb8d397485173",
+        "L4": "ead02aa0ec031930c6aaf46b2dca809ffed3b5af5e8d8be4eede208053494064",
+        "L5": "8bee71cdda93a2a35b4419cdb0f2058a9d7cbc9b5efa9534c22121d32cbe0559",
+        "L6": "e5258d13e2313a5a73d1e3f724430481ebd9d801f4184b2ce7cc4205c2d1ac44",
+        "L7": "87a405353df883dbd956da701248a73914b9fe6258da700713142117ad8e1604",
+        "L8": "285cb484a5416f32387afe0848f1f41b04aeb22656d3e4beb05eaa56dfcf7b74"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          24
+        ],
+        [
+          "RooftopSpringPlate.cs",
+          22
+        ],
+        [
+          "SteamHazard.cs",
+          8
+        ],
+        [
+          "SkateboardHazard.cs",
+          7
+        ]
+      ],
+      "stage": "14_SUNSETRELAY"
+    },
+    {
+      "counts": {
+        "bytes": 5447064,
+        "colliders2D": 131,
+        "gameObjects": 1159,
+        "lines": 197295,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 5,
+          "18e9e1c3d54db43408d7f04492cac572": 1,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "291d0d5aa30391343b11ce319ea67f06": 23,
+          "2fdbf07c789c82a4da907e45685b5787": 6,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 6,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 4,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 1,
+          "ade615ba05a50b04390d1ac05f320551": 13,
+          "bd4546ec191884645a11706434ea9466": 7,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 1,
+          "d2f88e960409be54f87bdb75edab55a4": 1,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 2,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "d8b811d99bb20d2459142a9d55ff7d5a": 12,
+          "e123837553960334eaa9893757ad83be": 2,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 4,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 105,
+        "sourcePrefabRefs": 39,
+        "spriteRenderers": 771,
+        "tilemaps": 93,
+        "transforms": 1198,
+        "uniqueGuidRefs": 88
+      },
+      "fingerprint": "bd3bcca40f2062ceeb4b5a3efda80f53437849ed05ab258b50840bbc11c7590f",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/15_LONGSHADOWS.asset",
+      "geometryFileSha256": "415908dc8fd3ca3e3b43cc4e56658774c3669d90f3bb7b1ffc6e740c074e460d",
+      "layerHashes": {
+        "L1": "598a5dfcbc7460528a48f76e9d0e0f5a09de257b94133451225d5d82647f2327",
+        "L2": "ba431d1c4a038292bf6995fdecd6fb937c4618886d3ed7be31b78d9195ed81a3",
+        "L3": "3e455a0692b264f56981073e0d48a956acae9abc3708ff7bda8b5fe2be3d7ed9",
+        "L4": "eee716e417643e716010fd518cbf15078cd75dab70e3e01a7935ae100d8701d3",
+        "L5": "7c96df47d8ecfc345849b0750037d467833738d289e3f33b67832b2e5c0ff99c",
+        "L6": "bf1e57df1ded072d9d14fb7f479a65e484d69004157aaec599ee8fa693796255",
+        "L7": "5eb1aa2982d39a167cdc686b393d283df2b4197511e9db611c8c9fbd903882a1",
+        "L8": "dc5d2b94661541b03639e54819167dde1eabc8cb56eb1e6ad9555b88b119d82d"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          23
+        ],
+        [
+          "SkateboardHazard.cs",
+          13
+        ],
+        [
+          "RooftopStuntBeacon.cs",
+          12
+        ],
+        [
+          "CraneHazard.cs",
+          7
+        ]
+      ],
+      "stage": "15_LONGSHADOWS"
+    },
+    {
+      "counts": {
+        "bytes": 10064060,
+        "colliders2D": 362,
+        "gameObjects": 2394,
+        "lines": 363642,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 14,
+          "18e9e1c3d54db43408d7f04492cac572": 9,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "25b7f958c7774beaaf9642246001ddef": 2,
+          "291d0d5aa30391343b11ce319ea67f06": 40,
+          "2fdbf07c789c82a4da907e45685b5787": 9,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 14,
+          "57125f653a39ddf4caca5d345fc82f75": 4,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 5,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "7b0e9222ea00a914c9d1de06b24bc99e": 3,
+          "82964961416f10c4bbebb6ff637df88c": 3,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 5,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 6,
+          "ade615ba05a50b04390d1ac05f320551": 15,
+          "b3f468dde09483c439a246234dcf862b": 6,
+          "bd4546ec191884645a11706434ea9466": 5,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 3,
+          "d2f88e960409be54f87bdb75edab55a4": 4,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 12,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "d8b811d99bb20d2459142a9d55ff7d5a": 5,
+          "e123837553960334eaa9893757ad83be": 10,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 4,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 195,
+        "sourcePrefabRefs": 59,
+        "spriteRenderers": 1616,
+        "tilemaps": 161,
+        "transforms": 2453,
+        "uniqueGuidRefs": 98
+      },
+      "fingerprint": "8030a6131f6486359a3ef647bdf813015cf312d91dc5da5d8ad2f755a5e7906e",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/16_LASTLIGHT.asset",
+      "geometryFileSha256": "09400b3f9f22c6eb9a757651e79604edc014a694c8b0c45833fc978bc045d632",
+      "layerHashes": {
+        "L1": "c2d602f7957f32cdb09fa321d95b6cc4f06c7bd444dc21461e7193285adc3eef",
+        "L2": "57753d285c345953f7ff92bd0be9294bb4297fbbec149d4a9fc88a43823dd418",
+        "L3": "2aa3d9349375fbbf588d6dcb1e35cbe0e0289db39e0f03001fdf1d32a5f656b5",
+        "L4": "882a26de3d85932ac408f31deb67aa1b28c8d8df365a0f1075a51305fcb0f185",
+        "L5": "8293a66fc1bfae471bb97f4282a72701f6e1d4a260fa319dec21f478144589c5",
+        "L6": "a69298cfba9b6379f786b22614b02a1c1ec9982324eb10aab0a9d0524bd5dde3",
+        "L7": "8860e61ce426b0c519914261d5baffc5166848198c10805691a6778a617d54e0",
+        "L8": "517eef4b497e6e98a45de2033c0656d8334494a7d12e7654248761ab44553d88"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          40
+        ],
+        [
+          "SkateboardHazard.cs",
+          15
+        ],
+        [
+          "FallingObjectHazard.cs",
+          14
+        ],
+        [
+          "ElectricArcHazard.cs",
+          14
+        ]
+      ],
+      "stage": "16_LASTLIGHT"
+    },
+    {
+      "counts": {
+        "bytes": 10841609,
+        "colliders2D": 349,
+        "gameObjects": 2336,
+        "lines": 393673,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 9,
+          "18e9e1c3d54db43408d7f04492cac572": 7,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "25b7f958c7774beaaf9642246001ddef": 2,
+          "291d0d5aa30391343b11ce319ea67f06": 38,
+          "2fdbf07c789c82a4da907e45685b5787": 15,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 12,
+          "57125f653a39ddf4caca5d345fc82f75": 4,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 5,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "7b0e9222ea00a914c9d1de06b24bc99e": 3,
+          "82964961416f10c4bbebb6ff637df88c": 3,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 5,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 6,
+          "ade615ba05a50b04390d1ac05f320551": 11,
+          "b3f468dde09483c439a246234dcf862b": 7,
+          "bd4546ec191884645a11706434ea9466": 6,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 3,
+          "d2f88e960409be54f87bdb75edab55a4": 4,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 12,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "d8b811d99bb20d2459142a9d55ff7d5a": 5,
+          "e123837553960334eaa9893757ad83be": 10,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 5,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 189,
+        "sourcePrefabRefs": 55,
+        "spriteRenderers": 1571,
+        "tilemaps": 162,
+        "transforms": 2391,
+        "uniqueGuidRefs": 98
+      },
+      "fingerprint": "8766c038ab1dbd32a9a06dc80ff15db5153a37bb7bbbe2ea9c2e2383e9da87a5",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/17_NEONENTRY.asset",
+      "geometryFileSha256": "20663b8012de1b62425f0b5ae4c28635f681d4259f1b4e3b32d2400aa0bf4910",
+      "layerHashes": {
+        "L1": "3a67acbeb17dccef0bdd923124a0db64f88938ca2b0475075f0c229ae8afa55e",
+        "L2": "1a5ac42437431723995d0069bc171dd726d9f0c828ddc4196d939390c90f1e80",
+        "L3": "489c4b26abfb0e189cea5c1e058c334c8d1fcfe686d1bf76dba7325efe052e9c",
+        "L4": "9b473d655971549eb6d15fe81068c4a2a03cb5c518efd6f65f15f56eab415f66",
+        "L5": "c3ccdf511b5d11ac65cd3a916dcad75634b870250f3ebd9712a1b836e8ff67ad",
+        "L6": "3d361f6510488adc330b56f8634c50ef1df4d9bf3bdde34180a28c672fe6fa22",
+        "L7": "216852e53a29afa260b986955f7f80a03e86092c3d411604bfdda6ca1f25da2e",
+        "L8": "52cd71b3b3b8ccb43e9419d08fffb59a4a38b2c798d3fd82cac70da808bffddc"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          38
+        ],
+        [
+          "SteamHazard.cs",
+          15
+        ],
+        [
+          "RooftopLift.cs",
+          12
+        ],
+        [
+          "ElectricArcHazard.cs",
+          12
+        ]
+      ],
+      "stage": "17_NEONENTRY"
+    },
+    {
+      "counts": {
+        "bytes": 10222616,
+        "colliders2D": 367,
+        "gameObjects": 2366,
+        "lines": 370016,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 15,
+          "18e9e1c3d54db43408d7f04492cac572": 8,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "25b7f958c7774beaaf9642246001ddef": 3,
+          "291d0d5aa30391343b11ce319ea67f06": 39,
+          "2fdbf07c789c82a4da907e45685b5787": 8,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 11,
+          "57125f653a39ddf4caca5d345fc82f75": 6,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 5,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "7b0e9222ea00a914c9d1de06b24bc99e": 3,
+          "82964961416f10c4bbebb6ff637df88c": 3,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 5,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 5,
+          "ade615ba05a50b04390d1ac05f320551": 18,
+          "b3f468dde09483c439a246234dcf862b": 5,
+          "bd4546ec191884645a11706434ea9466": 4,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 3,
+          "d2f88e960409be54f87bdb75edab55a4": 4,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 12,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "d8b811d99bb20d2459142a9d55ff7d5a": 5,
+          "e123837553960334eaa9893757ad83be": 10,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 5,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 194,
+        "sourcePrefabRefs": 58,
+        "spriteRenderers": 1595,
+        "tilemaps": 162,
+        "transforms": 2424,
+        "uniqueGuidRefs": 98
+      },
+      "fingerprint": "1d5552e99fe9ebda88af96aec9da402c389c926845a2d0eb9fc820ac5e2b2c9d",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/18_NIGHTFREIGHT.asset",
+      "geometryFileSha256": "f96238560fae0f256aee53c1d35d8b8a43c60f35eb0dbb586090be0d88d260a5",
+      "layerHashes": {
+        "L1": "6f1cef17b47f886ea0d6da08f6d4d0808f7cc31e01e598b5d1a235af8d671268",
+        "L2": "6043733d9080d4940ff4039e7b9d9345534835764f533b929738323466653ff0",
+        "L3": "5fcd65dc3038b30c398196a9b2e93e27d44bc8d7470b886da61e904f548a6f44",
+        "L4": "f9ae4f48a5da28dbf9daae67f3d1a029638a4c333ea3af6aa085c3406ba035f5",
+        "L5": "aa58f40797e612024f5cecb83802770331eee2dd7ecae091cf1f777b5af14898",
+        "L6": "6ee226ab182a7bf1894f6c95c2cbe610acf6f5a017f51e0b554d18447a8e70e0",
+        "L7": "e403913ebeb47c649406a373599a138009c386f8d77f0b72a1f74b6ebef2e899",
+        "L8": "1cd995736d86d4aa9960d1901ac77737c767fb2ab842cd21438d275dff389fe1"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          39
+        ],
+        [
+          "SkateboardHazard.cs",
+          18
+        ],
+        [
+          "FallingObjectHazard.cs",
+          15
+        ],
+        [
+          "RooftopLift.cs",
+          12
+        ]
+      ],
+      "stage": "18_NIGHTFREIGHT"
+    },
+    {
+      "counts": {
+        "bytes": 10892822,
+        "colliders2D": 348,
+        "gameObjects": 2393,
+        "lines": 395045,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 9,
+          "18e9e1c3d54db43408d7f04492cac572": 8,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "25b7f958c7774beaaf9642246001ddef": 2,
+          "291d0d5aa30391343b11ce319ea67f06": 38,
+          "2fdbf07c789c82a4da907e45685b5787": 11,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 13,
+          "57125f653a39ddf4caca5d345fc82f75": 4,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 5,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "7b0e9222ea00a914c9d1de06b24bc99e": 3,
+          "82964961416f10c4bbebb6ff637df88c": 2,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 5,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 7,
+          "ade615ba05a50b04390d1ac05f320551": 16,
+          "b3f468dde09483c439a246234dcf862b": 8,
+          "bd4546ec191884645a11706434ea9466": 5,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 3,
+          "d2f88e960409be54f87bdb75edab55a4": 4,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 10,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "d8b811d99bb20d2459142a9d55ff7d5a": 5,
+          "e123837553960334eaa9893757ad83be": 8,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 6,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 189,
+        "sourcePrefabRefs": 56,
+        "spriteRenderers": 1609,
+        "tilemaps": 166,
+        "transforms": 2449,
+        "uniqueGuidRefs": 98
+      },
+      "fingerprint": "5b1d75ad8c5293f1016cd4e7de28f24c9fb3c61377283b066d601eb4c5aa2c0a",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/19_SKYLINERELAY.asset",
+      "geometryFileSha256": "edb46f305570316a53b720fa64facc2e33ca9acd645d72ddf28b0c68588b991d",
+      "layerHashes": {
+        "L1": "22fa332e195d7f463f15ab68e20d2bcbf6adb0c2fd5f802070c29bec4eb08ce4",
+        "L2": "75b8bef7f025b8f03bee9db8ec6566d122b1daa4d63c625f97bbfd9910e8def2",
+        "L3": "fd869368da0d1cde4716e2f1d7007350616217740b2b077a9962943e5ef39545",
+        "L4": "3f2dcbac3aaabee4c9bb499b53c87bc8ae303e23d286075ac85e466959f39338",
+        "L5": "08be8f8c6915e8bde682379f58d5230c97d34d11f68a56ad339b9ca7535c240b",
+        "L6": "88b1c876619f8a42a524a6ae3d4fa42303a14b75c7385a780585706bdca0bdf5",
+        "L7": "6c935c70e85ed6f49d8323bb3d62cdc21e03c70379c9ae40b1c76debb6535209",
+        "L8": "897f11899b3a3f95300b638e2980ad00e34ee58a8a4abdffc9f051a20be8cac0"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          38
+        ],
+        [
+          "SkateboardHazard.cs",
+          16
+        ],
+        [
+          "ElectricArcHazard.cs",
+          13
+        ],
+        [
+          "SteamHazard.cs",
+          11
+        ]
+      ],
+      "stage": "19_SKYLINERELAY"
+    },
+    {
+      "counts": {
+        "bytes": 10597335,
+        "colliders2D": 356,
+        "gameObjects": 2357,
+        "lines": 384274,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1,
+          "073797afb82c5a1438f328866b10b3f0": 1,
+          "1344c3c82d62a2a41a3576d8abb8e3ea": 1,
+          "14925cf0c95e92f478a2f547d8f22edd": 15,
+          "18e9e1c3d54db43408d7f04492cac572": 9,
+          "20f456b93c523dd449dc94dfa1539801": 1,
+          "25b7f958c7774beaaf9642246001ddef": 2,
+          "291d0d5aa30391343b11ce319ea67f06": 37,
+          "2fdbf07c789c82a4da907e45685b5787": 11,
+          "326c7c4639dd494448a1ed52ba0a8379": 1,
+          "45e653bab7fb20e499bda25e1b646fea": 1,
+          "4f231c4fb786f3946a6b90b886c48677": 1,
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 10,
+          "57125f653a39ddf4caca5d345fc82f75": 4,
+          "6ad980451443d70438faac0bc6c235a0": 1,
+          "72ece51f2901e7445ab60da3685d6b5f": 1,
+          "758efa35df5e4a640bea380c098261bf": 5,
+          "76c392e42b5098c458856cdf6ecaaaa1": 1,
+          "7b0e9222ea00a914c9d1de06b24bc99e": 3,
+          "82964961416f10c4bbebb6ff637df88c": 3,
+          "86710e43de46f6f4bac7c8e50813a599": 1,
+          "a8499e0da6906bf4d8c4a494239fb2db": 4,
+          "ac0b09e7857660247b1477e93731de29": 1,
+          "ad1e10a66d4ee184ea98d9da53ea2e71": 6,
+          "ade615ba05a50b04390d1ac05f320551": 15,
+          "b3f468dde09483c439a246234dcf862b": 7,
+          "bd4546ec191884645a11706434ea9466": 5,
+          "c27fe407176ca7f40b125e4803a99e05": 1,
+          "cee520378eea0264a8ecffeba24020d3": 3,
+          "d2f88e960409be54f87bdb75edab55a4": 4,
+          "d67b8c01e43bc9e44ac760e2bcebd9e2": 10,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "d8b811d99bb20d2459142a9d55ff7d5a": 5,
+          "e123837553960334eaa9893757ad83be": 10,
+          "f1650a404eb09094889a6338e99614cc": 1,
+          "f453f694addf4275988fac205bc91968": 1,
+          "f75392ef72284b66a2934e994479d681": 5,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 1
+        },
+        "monoBehaviours": 190,
+        "sourcePrefabRefs": 58,
+        "spriteRenderers": 1585,
+        "tilemaps": 162,
+        "transforms": 2415,
+        "uniqueGuidRefs": 98
+      },
+      "fingerprint": "c4fd40cbb8840d18bd91fbaae244cc1bbbba9f2c35d9b9bda5a7261c996147dd",
+      "geometryFile": "StreetSkate/Campaign/Track Geometry/20_MIDNIGHTRUN.asset",
+      "geometryFileSha256": "713a984d276683b7664655d588f413467b270aede621158687ff1df20c8afa0d",
+      "layerHashes": {
+        "L1": "406a28565b3c27c7925768f6aaa73af0a67c0cd96708111f6179f8c0bef7095d",
+        "L2": "e05f5ad5ff4b6edfaf969b72ced809ad6d9c31931bb8bd265965c937d0b5d676",
+        "L3": "f798cfcfd02847ce3bdab48c9b2f5a3ab062adfda3369ebe70c0dda94a044ef5",
+        "L4": "e6e4cc8e135c5d3a256978480149f0ae84077f210919da32906965f1456715ae",
+        "L5": "6ad6e7da3903234cee1471fa26da81f63a9e006bb59741f7f04ef1da81625a80",
+        "L6": "0e185e12f005d10da3bf68b9217b055d18afa583f13b3febcb0fc4141ef00a94",
+        "L7": "586f0e02135d53090584a87742b22198844cc85d9b95f9716802c94fb64718e7",
+        "L8": "89ea69af11ea944c5bbe8d8a21f8ff47423110b846ffe342df0b98c240ee221d"
+      },
+      "mainMechanisms": [
+        [
+          "HazardTrigger.cs",
+          37
+        ],
+        [
+          "FallingObjectHazard.cs",
+          15
+        ],
+        [
+          "SkateboardHazard.cs",
+          15
+        ],
+        [
+          "SteamHazard.cs",
+          11
+        ]
+      ],
+      "stage": "20_MIDNIGHTRUN"
+    }
+  ],
+  "meta": {
+    "collector": "perf_stage_fingerprint.py v1.0.1",
+    "definitionCount": 20,
+    "excludeWhitelistVersion": "ew2",
+    "generatedAt": "2026-12-03T16:00:34+08:00",
+    "gitHead": "41766426f7f76dd8422ba2bab8dccc40bf8357cf",
+    "layerOrder": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5",
+      "L6",
+      "L7",
+      "L8"
+    ],
+    "method": "离线只读解析 .prefab/.unity/.asset/.meta/.cs.meta 文本；不打开 Unity、不修改 Assets",
+    "normalizationVersion": "n2",
+    "note_L5": "L5 使用『层级路径 + 本地坐标』而非世界坐标（离线不做矩阵变换，避免臆造）",
+    "note_L6": "本工程 MeshCompression 开启：m_VertexData._typelessdata 与 m_IndexBuffer 为空，几何数据位于 m_CompressedMesh.m_Vertices/m_Triangles.m_Data；L6 对原始声明 + 压缩几何 hex + 文件字节 sha256 做组合指纹",
+    "note_stripped": "计入 `--- !u!<cls> &<fid> stripped` 剥离块（PrefabInstance 引用）；因此 Transform/MonoBehaviour 计数可能略高于不含 stripped 的手工统计，以本采集器为准。n1/ew1 因遗漏此类块已废弃。",
+    "sharedPrefabCount": 8,
+    "stageCount": 20
+  },
+  "shared": [
+    {
+      "counts": {
+        "bytes": 60252,
+        "colliders2D": 1,
+        "gameObjects": 25,
+        "lines": 2192,
+        "mechanismScripts": {
+          "87b4fb54b4985e1439ef1a92efbb5baa": 1,
+          "bd4546ec191884645a11706434ea9466": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 8
+        },
+        "monoBehaviours": 10,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 6,
+        "tilemaps": 0,
+        "transforms": 25,
+        "uniqueGuidRefs": 9
+      },
+      "fingerprint": "4a9ec788dc337ecc4b741e7108e398f5a6d2f0538d228db97eba93ee3f72fed5",
+      "layerHashes": {
+        "L1": "ef4ddabc4b3b7f4fe898419431aa2192be1d1d5698406dae4d85fa0a47ae63e2",
+        "L2": "0e09c9dca0e2f754ac83b00fe6e8493b32f35b866fef38dc791a29797972784b",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "244bd439600c2f5353d6f83dab334dd1b0ad0fd7a80b15feea5845ecee99854c",
+        "L5": "1f5266c64ad0f74a616f3303261d7c01e8818654ec7a3b23425a563c8a2095b4",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "19aa3163e52e9d26822411a3c43fb72936ad7c7475c47b483bb36a330cc40cd0",
+        "L8": "fec4d2e6ec40a6b0a0bface1b19dfecc82f1fe8dae3be3ed5fac989238b67f6f"
+      },
+      "name": "StreetSkate/Campaign/Hazards/Crane Hazard.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 167072,
+        "colliders2D": 1,
+        "gameObjects": 21,
+        "lines": 6666,
+        "mechanismScripts": {
+          "4f3d0f88e7607f943bcbdc8b1bf4fae3": 1,
+          "87b4fb54b4985e1439ef1a92efbb5baa": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 8
+        },
+        "monoBehaviours": 10,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 2,
+        "tilemaps": 0,
+        "transforms": 21,
+        "uniqueGuidRefs": 9
+      },
+      "fingerprint": "4e6af944a2bc709a16b6e3d15e7b6aa1e620f667acfff9bf8604eee7c45de024",
+      "layerHashes": {
+        "L1": "887caaa95ccdc7ae7ed8596f8869c4c544ccd3d56c99b9ab1f0e3e900b014c3e",
+        "L2": "d146cb291a9d02565862c9f97b9a9f5ce7eac74941626458ce518a1488d9330d",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "c86d6e557e51dd7e782cf57bbc217dbaedd7b5f996242fbc8cacec5da8ed5c6d",
+        "L5": "6767cd63918db9ba5fec5260dfee4c06f47034df4a36b47da85dab6f599f78c8",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "8b6dae768d57fda2b168e19fbd02fd407b1db7bf25830ffde095924b8cd2eea1",
+        "L8": "7c4b988d3b720a1de425e33de7aa545efc0c6ea06b1a6b24ae30379e29cd2ea8"
+      },
+      "name": "StreetSkate/Campaign/Hazards/Electric Arc Hazard.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 44332,
+        "colliders2D": 0,
+        "gameObjects": 18,
+        "lines": 1600,
+        "mechanismScripts": {
+          "14925cf0c95e92f478a2f547d8f22edd": 1,
+          "87b4fb54b4985e1439ef1a92efbb5baa": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 8
+        },
+        "monoBehaviours": 10,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 2,
+        "tilemaps": 0,
+        "transforms": 18,
+        "uniqueGuidRefs": 12
+      },
+      "fingerprint": "099e4668a748725bc72a5e7d1d5a3fa7bf3cdb7393a0680a0f4eaa5fa966ea21",
+      "layerHashes": {
+        "L1": "6cc43296f06f78eb26c10592063e034df2385553a454d68041c95d43cd1ca5da",
+        "L2": "74c25ff322ec23e464a50e7cc7e233f053f0d59447a3f23b1b63035015789f05",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L5": "3cdd71461c9dbfa39eb5884c8a6bdc902581e3d7139ec34cde35ae55cbce5f42",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "9e7e23e48ac360aed442b68037b81b497e6c613959d685ddda1414977e6693ea",
+        "L8": "2baff390fbaa61bdb29ca9dcb8a519229156b9d8750461a583b0727634432bc6"
+      },
+      "name": "StreetSkate/Campaign/Hazards/Falling Object Hazard.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 2398,
+        "colliders2D": 0,
+        "gameObjects": 1,
+        "lines": 87,
+        "mechanismScripts": {},
+        "monoBehaviours": 0,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 1,
+        "tilemaps": 0,
+        "transforms": 1,
+        "uniqueGuidRefs": 1
+      },
+      "fingerprint": "217288181d4d11b9212003ae44ea94a6736cc6eb9a059470ddbfd33f71b7ee45",
+      "layerHashes": {
+        "L1": "a7f2459f4794c6e50d4caf38f7c81e3dafa56d6dbe0dc6be501f5ab172b2c6dc",
+        "L2": "37b25954554561b1439f8b8d779daf2d95f95fd6e795a8c1e53ee5b92135f461",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L5": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "1912c70a909cfd5079619be3e58215e6a93d909ae4b5e6d522d7c1ed39cc3bac",
+        "L8": "f94cf947f355ee6916548d7380fa3f2dc6a9b1ad3cee36c91f22561e2761df14"
+      },
+      "name": "StreetSkate/Campaign/Hazards/Pooled Hazard Projectile.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 41795,
+        "colliders2D": 0,
+        "gameObjects": 17,
+        "lines": 1513,
+        "mechanismScripts": {
+          "87b4fb54b4985e1439ef1a92efbb5baa": 1,
+          "ade615ba05a50b04390d1ac05f320551": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 8
+        },
+        "monoBehaviours": 10,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 1,
+        "tilemaps": 0,
+        "transforms": 17,
+        "uniqueGuidRefs": 10
+      },
+      "fingerprint": "3ace85c52e281fdc12325b97376a944b571cd63b3ea7bbe5996d670ec6f7fa73",
+      "layerHashes": {
+        "L1": "cfbe37814893d543ef0a89fea38773b3b8139fdc5b3aeca1ee8a713aacc9508a",
+        "L2": "d496d6ab8459e59749e1b8c02f16b4a2fc651ef634f92c395d8cd2b3ae795d32",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L5": "85fb70acbfd871965f33955f1af3602e3fca63de11bd182fa78f2e086ec66b47",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "5a50f78d2dbd20783d7945ade42e3d536316ed0b778558a4cda4e6e413f8eb7e",
+        "L8": "26db7d2f2e460240b902082a93b726532741233e0b2fc170546afde467c0c027"
+      },
+      "name": "StreetSkate/Campaign/Hazards/Skateboard Hazard.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 284656,
+        "colliders2D": 1,
+        "gameObjects": 23,
+        "lines": 11504,
+        "mechanismScripts": {
+          "2fdbf07c789c82a4da907e45685b5787": 1,
+          "87b4fb54b4985e1439ef1a92efbb5baa": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 8
+        },
+        "monoBehaviours": 10,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 4,
+        "tilemaps": 0,
+        "transforms": 23,
+        "uniqueGuidRefs": 9
+      },
+      "fingerprint": "bce7130ded28005a665edb36c1cfe815f112f0706dd877d5e27939054c6f6aa4",
+      "layerHashes": {
+        "L1": "ad76d5379d121d12b6aaaf7b55d5693e3b7f11d4bed70905e470483ea7cc7567",
+        "L2": "0761e5157465e5768f218abc6d147c9e9ea831a949c0e138b3cd20e93cebe61b",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "881cf16b2f9803587048698d22574317d3b31cd2b9217c25e628280eb37da49b",
+        "L5": "9eee6a8b941c1d09f5f9b409ba0b92fec5e1332d7f6af8dbd7b205032f085780",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "7266a8ebf32606214d800506bd14298cb7723bad01bdab0cade3d417f80a0b14",
+        "L8": "31795635e91c7ff95f0fbbca70167038e23e49e546564b025bf4496426b569b4"
+      },
+      "name": "StreetSkate/Campaign/Hazards/Steam Hazard.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 514724,
+        "colliders2D": 0,
+        "gameObjects": 204,
+        "lines": 17276,
+        "mechanismScripts": {
+          "0761bf49529926344bd1540ac960cdce": 1,
+          "0cd44c1031e13a943bb63640046fad76": 1,
+          "4e29b1a8efbd4b44bb3f3716e73f07ff": 29,
+          "4e66d3ff4dd1c885e62bd8cb950e0423": 2,
+          "5f7201a12d95ffc409449d95f23cf332": 65,
+          "d145737d85561d74d8e41fa2c80cca20": 4,
+          "d792b592f56640b44b79168d7322a956": 1,
+          "db6b72c4bab9c508345e6a771b00f459": 4,
+          "dc42784cf147c0c48a680349fa168899": 1,
+          "fe87c0e1cc204ed48ad3b37840f39efc": 135
+        },
+        "monoBehaviours": 243,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 0,
+        "tilemaps": 0,
+        "transforms": 204,
+        "uniqueGuidRefs": 32
+      },
+      "fingerprint": "4a7d5c67260d8c814836a949c87715827ae21fb91f23096f0b72305c8eca030d",
+      "layerHashes": {
+        "L1": "0d63bc6487036dbd48b13f780f98a979bcc2b7b295ee0bfacd753a3125e518e2",
+        "L2": "3264da890a7e85bf18215e1f56cd2278ba8b9fa000e66fb641d8062d7d0bee39",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L5": "740bf59a93c7d0c2bb55863b35a678ce0e044624d962a5f3628df0f6bfaa0415",
+        "L6": "cfbe9f01095ad8e15e31ee3fc69b0e63758a16e1fb7253abafa658ff825f81be",
+        "L7": "5c5f2e42c6a5ebccef7800db0c0d3fc473ff846a94052ab3e33953386144ffdd",
+        "L8": "0cb33c22fab75ac8ccd5aa77447a27e9bcbaa9777e8158f5e9e5193769857369"
+      },
+      "name": "StreetSkate/Campaign/Shared/Campaign HUD.prefab"
+    },
+    {
+      "counts": {
+        "bytes": 40942,
+        "colliders2D": 4,
+        "gameObjects": 16,
+        "lines": 1463,
+        "mechanismScripts": {
+          "01bfb57cdb7984f499009943bbc65a0c": 1
+        },
+        "monoBehaviours": 1,
+        "sourcePrefabRefs": 0,
+        "spriteRenderers": 13,
+        "tilemaps": 0,
+        "transforms": 16,
+        "uniqueGuidRefs": 12
+      },
+      "fingerprint": "0746fbfab24877159f56efc809bae04632de097c0c70b5884eebad51143b5b1d",
+      "layerHashes": {
+        "L1": "7dd159b3db6e22d84f5dc0a0db75618d128338bf22f4f2b396249eb6e7ecd591",
+        "L2": "6c8e5c54281c0f60112500c7335598e6296bb332b5fe11017e1dbd9c354373ca",
+        "L3": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+        "L4": "117c90610553b8fb15d09148155ca2d2dc7758924dcdf408b90ebc32cd94e3ee",
+        "L5": "972894a123114a75947e0008093acb08a352b7aa3ed2cb91c097f36f16f527da",
+        "L6": "6bd958f9e298cc8676aba0f49b0e32ea27d9d9218e6e74bd225c404e6c413a88",
+        "L7": "5d698a2c0af118d417756baabc994a3a239f76cb495f9e705cdae963f905336b",
+        "L8": "3d33bb3a6a6865d69df7a0ebe0f087d0556980947e48dce59c6cc802958be8ad"
+      },
+      "name": "StreetSkate/Campaign/Shared/Player.prefab"
+    }
+  ],
+  "totals": {
+    "globalLayerHashes": {
+      "L1": "db6678ef62df19d26787e7f1875071a62571ae089410288c6894d532c653a9d6",
+      "L2": "7eaa91fcee440f2ec7e5bef2bb654f8c2a4c161479c785c44cabfd450850920e",
+      "L3": "e537648152c55d3c12293324fe208ed430a8d1177efcbf3683bbea42aa0cfc06",
+      "L4": "638e0cb81223927d2d81bfc3c788d1743f56fd2aab28d2b2b75c45125d314d95",
+      "L5": "0eeda757b6696fdb2253020e3a64bc4d4235a861efe33893e6ba9cd2cc1f0196",
+      "L6": "047c2742e09b7b5663b2034af998f7153b2029afb265caf5ac6161c5d721a684",
+      "L7": "0c8d226b12bc385c23270b4c14cb5015b88760718cc0de683655d2a54fbcd580",
+      "L8": "37c8ae1d7caf589d200add843106d4c9a75f89f333590a784880ae5c20455a88"
+    },
+    "overallFingerprint": "9becab4d4cdc1b35a84dfade8248e734ede9fae2f2961220bacdd658035718de"
+  }
+}

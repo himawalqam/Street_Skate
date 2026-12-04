@@ -24,14 +24,6 @@ namespace StreetSkate
             string action = StreetLineGuide(position) ?? GantryGuide(position);
             if (action != null) return action;
 
-            foreach (RooftopStampBridge bridge in stampBridges)
-            {
-                if (!bridge.isActiveAndEnabled) continue;
-
-                action = bridge.RouteGuide(position);
-                if (action != null) return action;
-            }
-
             foreach (RooftopMechanism mechanism in routeMechanisms)
             {
                 if (mechanism == null || !mechanism.isActiveAndEnabled) continue;

@@ -130,7 +130,6 @@ namespace StreetSkate
         internal event System.Action<Vector2> RouteSampled;
         internal event System.Action OllieLaunched;
         internal event System.Action<float> BoardLanded;
-        internal event System.Action AirStampPressed;
 
         public float Speed => trackControls ? body.velocity.magnitude : Mathf.Abs(body.velocity.x);
         public bool UsesTrackControls => trackControls;
@@ -151,15 +150,6 @@ namespace StreetSkate
         public bool HitBarrier { get; private set; }
 
         internal bool IsHoldingBrake => braking;
-        internal bool CanAirStamp => trackControls && IsRiding && !paused && !IsGuided && !OnStreetLine &&
-            !HitBarrier && !FlipBailed && IsOllieAirborne;
-
-        internal void PressBoardForStamp()
-        {
-            Vector2 velocity = body.velocity;
-            velocity.y = Mathf.Min(velocity.y, -3.1f);
-            body.velocity = velocity;
-        }
 
         private Vector2 pendingSpringLaunch;
 
@@ -437,7 +427,6 @@ namespace StreetSkate
                 ReleaseStreetLine(true, true);
             }
             jump.SetJumpHeld(held, Time.time, chargeDuration, IsGuided || OnStreetLine);
-            if (pressed && CanAirStamp) AirStampPressed?.Invoke();
         }
 
         private int ReadDirection()

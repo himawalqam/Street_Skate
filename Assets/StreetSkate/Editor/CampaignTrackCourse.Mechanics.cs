@@ -44,7 +44,6 @@ namespace StreetSkate.Editor
         private void CrackedRoofs(float entryGap, float runway, params CrackedSpan[] spans)
         {
             Vector2 lip = cursor;
-            MarkGapTakeoff(alternateTiming: true, charged: false);
             FlushDeck("Rideable deck - Breakaway approach");
             hazardEdges.Add(lip);
             mainJumpEdges.Add(lip);
@@ -82,7 +81,6 @@ namespace StreetSkate.Editor
             data.FindProperty("deckArt").objectReferenceValue = renderer;
             data.FindProperty("supportSeconds").floatValue = delay;
             data.ApplyModifiedPropertiesWithoutUndo();
-            Arrow(end - new Vector2(0.95f, 0.14f), 0f);
         }
 
         private void MaintenanceTrolley(Vector2 floor, float travel, float period, float phase, bool crashOnImpact = true)
@@ -151,7 +149,6 @@ namespace StreetSkate.Editor
             Plate(pad - Vector2.right * 9.5f);
             Plate(pad - Vector2.right * 6.5f);
 
-            if (!safeWait) MarkGapTakeoff(alternateTiming: true, charged: true);
             FlushDeck("Rideable deck - Brake bridge approach");
             float step = safeWait ? 0.1f : 0.38f;
             Vector2 start = lip + new Vector2(entryGap, -step);
@@ -184,7 +181,6 @@ namespace StreetSkate.Editor
                 AddCrossingTags(end, landing, 0.8f);
             }
             RecordLanding(landing);
-            Arrow(end - new Vector2(0.9f, 0.13f), 0f);
             FrameTerrain(pad.x - 8f, landing.x + 6f, lip.y - 4f, lip.y + 5.5f, 8.1f, 0.25f);
             ResumeDeck(landing, exitX - landing.x, 0f);
         }
@@ -213,7 +209,6 @@ namespace StreetSkate.Editor
         private void WindCrossing(float exitX, float gap, float drop, float calmCycle, float activeSeconds)
         {
             Vector2 lip = cursor;
-            MarkGapTakeoff(alternateTiming: true, charged: true);
             FlushDeck("Rideable deck - Wind launch");
 
             Vector2 start = lip + new Vector2(2.9f, -1.25f);
@@ -236,29 +231,12 @@ namespace StreetSkate.Editor
             vent.transform.localPosition = start;
             SpriteRenderer fan = MechanismArt(vent.transform, "Updraft vent", new Vector2(width + 0.2f, 2.6f), 4,
                 new Vector2(width * 0.5f, -1.45f), 1f, tileX: true);
-            var air = new SpriteRenderer[6];
-            for (int i = 0; i < air.Length; i++)
-            {
-                var liftArrow = new GameObject("Airflow arrow");
-                liftArrow.transform.SetParent(vent.transform, false);
-                liftArrow.transform.localPosition = new Vector2(width * (0.15f + (i % 3) * 0.35f), 0.85f + (i / 3) * 3.9f);
-                liftArrow.transform.localRotation = Quaternion.Euler(0f, 0f, 75f);
-                FitArtwork(liftArrow.transform, boostArrow, new Vector2(1.45f, 0.78f), 6);
-                air[i] = liftArrow.GetComponentInChildren<SpriteRenderer>();
-            }
-
             var data = new SerializedObject(vent.AddComponent<RooftopUpdraft>());
             data.FindProperty("fan").objectReferenceValue = fan;
             data.FindProperty("size").vector2Value = new Vector2(width, 23f);
             data.FindProperty("acceleration").vector2Value = new Vector2(6.7f, lift);
             data.FindProperty("cycleSeconds").floatValue = calmCycle;
             data.FindProperty("activeSeconds").floatValue = activeSeconds;
-            SerializedProperty arrows = data.FindProperty("airflow");
-            arrows.arraySize = air.Length;
-            for (int i = 0; i < air.Length; i++)
-            {
-                arrows.GetArrayElementAtIndex(i).objectReferenceValue = air[i];
-            }
             data.ApplyModifiedPropertiesWithoutUndo();
 
         }
@@ -325,7 +303,6 @@ namespace StreetSkate.Editor
         private void SpringCrossing(float exitX, float entryGap, params SpringSpan[] spans)
         {
             Vector2 lip = cursor;
-            MarkGapTakeoff(alternateTiming: true, charged: true);
             FlushDeck("Rideable deck - Spring approach");
             hazardEdges.Add(lip);
             mainJumpEdges.Add(lip);

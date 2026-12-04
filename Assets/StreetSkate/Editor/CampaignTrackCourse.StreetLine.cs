@@ -24,7 +24,7 @@ namespace StreetSkate.Editor
             return logicalX;
         }
 
-        private void AddFlat(float width, bool track)
+        private void AddFlat(float width, bool track = false)
         {
             Vector2 end = cursor + Vector2.right * width;
             while (streetLines.NextSplice > cursor.x + 0.5f && streetLines.NextSplice < end.x - 0.5f)
@@ -39,7 +39,7 @@ namespace StreetSkate.Editor
                 routePart.SetParent(root, false);
                 streetLineSplices.Add((cursor.x, offset, routePart));
                 structure.OffsetX = surfaces.OffsetX = markings.OffsetX = roofs.OffsetX = offset;
-                Add(cursor, track);
+                Add(cursor);
             }
             AddDensityRoof(end, track);
         }

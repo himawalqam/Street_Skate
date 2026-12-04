@@ -105,7 +105,7 @@ namespace StreetSkate
             Log("Start", $"正式位={adUnitId} 测试位={testAdUnitId} 当前位={ActiveAdUnitId} " +
                          $"预加载={preloadOnStart} 超时={requestTimeoutSeconds:0}s");
 #if UNITY_WEBGL && !UNITY_EDITOR
-            if (preloadOnStart) StartCoroutine(PreloadAfterFirstFrame());
+            if (preloadOnStart) StartCoroutine(PreloadAfterHomeRender());
 #endif
         }
 
@@ -216,9 +216,11 @@ namespace StreetSkate
 #endif
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-        private IEnumerator PreloadAfterFirstFrame()
+        private IEnumerator PreloadAfterHomeRender()
         {
             yield return null;
+            // Give the home screen its first rendered frames before calling the host SDK.
+            yield return new WaitForSecondsRealtime(0.5f);
             if (isActiveAndEnabled) Preload();
         }
 

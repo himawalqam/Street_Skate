@@ -11,13 +11,11 @@ namespace StreetSkate.Editor
         private readonly PhysicsMaterial2D contact;
         private readonly int stageIndex;
         private readonly Sprite hazard;
-        private readonly Sprite boostArrow;
         private readonly Sprite railCap;
         private readonly Sprite railBeam;
         private readonly Sprite platformPanel;
         private readonly Sprite gateShutter;
         private readonly List<Vector2> deck = new List<Vector2>();
-        private readonly List<bool> trackSegments = new List<bool>();
         private readonly List<Vector2[]> mainDecks = new List<Vector2[]>();
         private readonly CampaignTrackMesh structure = new CampaignTrackMesh();
         private readonly CampaignTrackMesh surfaces = new CampaignTrackMesh();
@@ -61,13 +59,12 @@ namespace StreetSkate.Editor
         private readonly List<(float from, float to, float height, float size, float lead)> cameraZones =
             new List<(float from, float to, float height, float size, float lead)>();
 
-        public CampaignTrackCourse(Transform root, PhysicsMaterial2D contact, int index, Sprite hazard, Sprite boostArrow)
+        public CampaignTrackCourse(Transform root, PhysicsMaterial2D contact, int index, Sprite hazard)
         {
             this.root = root;
             this.contact = contact;
             stageIndex = index;
             this.hazard = hazard;
-            this.boostArrow = boostArrow;
             streetLines = new CampaignStreetLineSections(root, contact, stageIndex);
             const string variantFolder = "Assets/StreetSkate/Art/Rail Variants/";
             railCap = AssetDatabase.LoadAssetAtPath<Sprite>(variantFolder + "Rail Cap.png");
@@ -117,6 +114,7 @@ namespace StreetSkate.Editor
             FlushDeck();
             FinishStreetLineSplices();
             BuildKineticSections(spawnX);
+            if (stageIndex == 2) ConnectRooftopSteps();
             return structure.Build(roofs, surfaces, markings);
         }
 
@@ -218,7 +216,7 @@ namespace StreetSkate.Editor
             float height = radius * (1f - Mathf.Cos(radians));
             ArcSlope(width, height);
             // Clear the rising surface before switching from the rolling hull to the air hull.
-            Add(cursor + Vector2.right * 1.65f, track: true);
+            Add(cursor + Vector2.right * 1.65f);
             Plate(start);
         }
 
@@ -305,13 +303,12 @@ namespace StreetSkate.Editor
             }
         }
 
-        private Surface UpperDeck(string name, Vector2 start, Vector2 end, Color32? tint = null, bool track = false)
+        private Surface UpperDeck(string name, Vector2 start, Vector2 end, Color32? tint = null)
         {
             Vector2[] points = { start, end };
             EdgeCollider2D edge = OneWayEdge(name, points, 0.022f);
             Color32 color = tint ?? new Color32(214, 236, 249, 255);
-            CampaignTrackMesh mesh = track ? surfaces : roofs;
-            mesh.Ribbon(points, 0.46f, track ? 1.15f : 5.5f, color, edge.edgeRadius, vertical: true, roof: !track);
+            roofs.Ribbon(points, 0.46f, 5.5f, color, edge.edgeRadius, vertical: true, roof: true);
             Support(Vector2.Lerp(start, end, 0.24f), Mathf.Min(start.y, end.y) - 2.8f);
             Support(Vector2.Lerp(start, end, 0.82f), Mathf.Min(start.y, end.y) - 2.8f);
             Plate(start + Vector2.right * 0.38f);
@@ -393,7 +390,6 @@ namespace StreetSkate.Editor
             bool charged = alternateTiming && mainJumpEdges.Count % 2 == 0;
             if (alternateTiming) tallShots[tallShots.Count - 1] = true;
 
-            MarkGapTakeoff(alternateTiming, charged);
             float width = GapWidth(distance, drop, alternateTiming, charged);
             float tagHeight = alternateTiming ? (charged ? 2.75f : 2.3f) : Mathf.Lerp(1.24f, 2.2f, stageIndex / 12f);
             Vector2 landing = cursor + new Vector2(width, -drop);
@@ -456,39 +452,6 @@ namespace StreetSkate.Editor
             return Mathf.Max(baseWidth + 0.7f, target + Mathf.Clamp(drop, -0.95f, 0.95f) * 0.75f);
         }
 
-        private void MarkGapTakeoff(bool alternateTiming, bool charged)
-        {
-            if (charged)
-            {
-                GapArrow(6.95f);
-                GapArrow(6.35f);
-                GapArrow(0.85f);
-                return;
-            }
-
-            float nearest = alternateTiming ? 0.35f : 1.3f;
-            for (int i = 0; i < 3; i++)
-            {
-                GapArrow(nearest + i * 0.43f);
-            }
-        }
-
-        private void GapArrow(float offset)
-        {
-            float x = cursor.x - offset;
-            for (int i = deck.Count - 1; i > 0; i--)
-            {
-                Vector2 start = deck[i - 1];
-                Vector2 end = deck[i];
-                if (x < start.x || end.x <= start.x) continue;
-
-                Vector2 point = Vector2.Lerp(start, end, (x - start.x) / (end.x - start.x));
-                Vector2 forward = (end - start).normalized;
-                Arrow(point - Vector2.Perpendicular(forward) * 0.12f, Mathf.Atan2(forward.y, forward.x) * Mathf.Rad2Deg);
-                return;
-            }
-        }
-
         private void RecordLanding(Vector2 landing)
         {
             landings.Add(landing);
@@ -543,7 +506,7 @@ namespace StreetSkate.Editor
                 Vector2 upperStart = approach + new Vector2(5.1f, elevation);
                 strip = upperStart + Vector2.right * 0.6f;
                 Vector2 entry = strip + Vector2.right * (stripLength + 2f);
-                UpperDeck("Elevated steel loop runway", upperStart, entry + Vector2.right * (radius + 6f), track: true);
+                UpperDeck("Elevated steel loop runway", upperStart, entry + Vector2.right * (radius + 6f));
                 Slope(10f, -0.65f);
                 Flat(entry.x + radius + 7f - cursor.x);
                 BoostStrip(strip, stripLength);
@@ -687,15 +650,6 @@ namespace StreetSkate.Editor
 
             Plate(origin - Vector2.right * 1.2f);
             Support(lip - new Vector2(0.45f, 0.82f), origin.y - 2.15f);
-            for (int i = 1; i <= 3; i++)
-            {
-                float t = 0.32f + i * 0.17f;
-                Vector2 point = origin + new Vector2(run * t, wallHeight * t * t);
-                Vector2 tangent = new Vector2(run, 2f * wallHeight * t);
-                Vector2 normal = Vector2.Perpendicular(tangent.normalized);
-                float angle = Mathf.Atan2(tangent.y, tangent.x) * Mathf.Rad2Deg;
-                Arrow(point - normal * 0.31f, angle);
-            }
 
             Vector2 landing = lip + new Vector2(gap, landingHeight - wallHeight);
             FrameTerrain(origin.x - 11f, landing.x + 4f, Mathf.Min(origin.y, landing.y) - 0.35f,
@@ -850,15 +804,6 @@ namespace StreetSkate.Editor
             return renderer;
         }
 
-        private void RailSchoolTakeoff(Vector2 lip, float angle = 0f)
-        {
-            Vector2 direction = new Vector2(Mathf.Cos(angle * Mathf.Deg2Rad), Mathf.Sin(angle * Mathf.Deg2Rad));
-            for (int i = 1; i <= 3; i++)
-            {
-                Arrow(lip - direction * (0.22f + 0.43f * i) + Vector2.down * 0.12f, angle);
-            }
-        }
-
         private SpriteRenderer RailSchoolSprite(GameObject target, string spriteName, Vector2 size)
         {
             const string atlas = "Assets/StreetSkate/Art/RailSchoolHazards.png";
@@ -889,15 +834,6 @@ namespace StreetSkate.Editor
         {
             Vector2 edge = start + Vector2.down * 0.16f;
             markings.Beam(edge, edge + Vector2.right * length, 0.24f, Color.white);
-            for (float x = 0.6f; x < length - 0.35f; x += 1.1f)
-            {
-                Arrow(edge + Vector2.right * x, 0f);
-            }
-        }
-
-        private void Arrow(Vector2 point, float angle)
-        {
-            Decal("Track direction arrow", boostArrow, point, new Vector2(0.64f, 0.43f), angle);
         }
 
         private void Decal(string name, Sprite sprite, Vector2 point, Vector2 scale, float angle)
@@ -932,15 +868,14 @@ namespace StreetSkate.Editor
             for (int i = 1; i <= samples; i++)
             {
                 float t = i / (float)samples;
-                Add(start + new Vector2(width * t, height(t)), track: true);
+                Add(start + new Vector2(width * t, height(t)));
             }
         }
 
-        private void Add(Vector2 point, bool track = false)
+        private void Add(Vector2 point)
         {
             cursor = point;
             deck.Add(point);
-            trackSegments.Add(track);
         }
 
         private EdgeCollider2D FlushDeck(string name = "Rideable deck")
@@ -951,21 +886,9 @@ namespace StreetSkate.Editor
                 Vector2[] points = deck.ToArray();
                 mainDecks.Add(Array.ConvertAll(points, point => point + Vector2.right * structure.OffsetX));
                 edge = Edge(name, points, 0.018f);
-                int start = 0;
-                for (int i = 1; i < deck.Count; i++)
-                {
-                    bool track = trackSegments[i];
-                    if (i < deck.Count - 1 && track == trackSegments[i + 1]) continue;
-
-                    var section = deck.GetRange(start, i - start + 1);
-                    CampaignTrackMesh mesh = track ? surfaces : roofs;
-                    mesh.Ribbon(section, 0.78f, track ? 2.05f : 5.5f, Color.white, edge.edgeRadius,
-                        vertical: true, roof: !track);
-                    start = i;
-                }
+                roofs.Ribbon(points, 0.78f, 5.5f, Color.white, edge.edgeRadius, vertical: true, roof: true);
             }
             deck.Clear();
-            trackSegments.Clear();
             return edge;
         }
 
@@ -976,6 +899,38 @@ namespace StreetSkate.Editor
             edge.edgeRadius = radius;
             edge.sharedMaterial = contact;
             return edge;
+        }
+
+        private void ConnectRooftopSteps()
+        {
+            var decks = root.GetComponentsInChildren<EdgeCollider2D>(true);
+            Transform part = routePart != null ? routePart : root;
+            foreach (string deckName in new[] { "Rideable deck1", "Rideable deck6" })
+            {
+                EdgeCollider2D source = Array.Find(decks, edge => edge.name == deckName && !edge.usedByEffector);
+                if (source == null) throw new InvalidOperationException($"Missing roof connection approach {deckName}.");
+
+                Vector2[] sourcePoints = source.points;
+                Vector2 lip = part.InverseTransformPoint(source.transform.TransformPoint(sourcePoints[sourcePoints.Length - 1]));
+                Vector2 landing = Vector2.positiveInfinity;
+                foreach (EdgeCollider2D deckEdge in decks)
+                {
+                    if (deckEdge.usedByEffector || !deckEdge.name.StartsWith("Rideable deck", StringComparison.Ordinal)) continue;
+
+                    Vector2 point = part.InverseTransformPoint(deckEdge.transform.TransformPoint(deckEdge.points[0]));
+                    if (point.x > lip.x + 0.1f && point.x < landing.x) landing = point;
+                }
+                if (float.IsPositiveInfinity(landing.x)) throw new InvalidOperationException($"Missing landing after {deckName}.");
+
+                AddRoofConnection(lip, landing);
+            }
+        }
+
+        private void AddRoofConnection(Vector2 lip, Vector2 landing)
+        {
+            var points = new[] { lip, landing };
+            EdgeCollider2D edge = Edge("Fixed roof connection", points, 0.018f);
+            roofs.Ribbon(points, 0.78f, 5.5f, Color.white, edge.edgeRadius, vertical: true, roof: true);
         }
 
         private GameObject Child(string name)
