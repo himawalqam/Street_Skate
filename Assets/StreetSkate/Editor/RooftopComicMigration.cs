@@ -25,18 +25,17 @@ namespace StreetSkate.Editor
         private const string BackgroundName = "Comic - Background";
         private const string LegacyBackgroundName = "Comic - Static Background";
         private const string SharedSkyline = Art + "Terrace Scrolling Skyline.png";
-        private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown", "Night" };
-        private static readonly string[] Backgrounds = { "Terrace", "Sundown", "Night" };
+        private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown" };
+        private static readonly string[] Backgrounds = { "Terrace", "Sundown" };
         private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
 
-        // Sky, shadow and highlight for the five district themes.
+        // Sky, shadow and highlight for each district theme.
         private static readonly string[][] Colors =
         {
             new[] { "71C5EE", "344A70", "F5CE48" },
             new[] { "71C5EE", "344A70", "F5CE48" },
             new[] { "71C5EE", "284E70", "F07A60" },
-            new[] { "F8AC79", "403656", "F8D197" },
-            new[] { "202B50", "19243B", "63E1DF" }
+            new[] { "F8AC79", "403656", "F8D197" }
         };
 
         public static string PrepareAssets()
@@ -100,7 +99,7 @@ namespace StreetSkate.Editor
             }
             PrepareFacadeAtlas();
             AssetDatabase.SaveAssets();
-            return "Five themes, six facade modules and two shared materials.";
+            return "Four themes, six facade modules and two shared materials.";
         }
 
         public static string PrepareBackgroundAssets()
@@ -119,7 +118,7 @@ namespace StreetSkate.Editor
                 EditorUtility.SetDirty(theme);
                 AssetDatabase.SaveAssetIfDirty(theme);
             }
-            return "Imported three sky sprites and three seamless skyline textures.";
+            return "Imported two sky sprites and the shared skyline texture.";
         }
 
         private static void AssignBackdrop(RooftopComicTheme theme)
@@ -130,7 +129,6 @@ namespace StreetSkate.Editor
             theme.skylineTint = background switch
             {
                 "Sundown" => new Color32(185, 136, 162, 255),
-                "Night" => new Color32(63, 72, 124, 255),
                 _ => new Color32(129, 190, 215, 255)
             };
         }

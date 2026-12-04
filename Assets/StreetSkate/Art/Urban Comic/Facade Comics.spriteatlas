@@ -55,7 +55,6 @@ SpriteAtlas:
     - {fileID: 21300000, guid: e7fc6e17d58c02f43a09d4c2c0fe37de, type: 3}
     - {fileID: 21300000, guid: b3bea2325a3780744902f9bb17dd155a, type: 3}
     - {fileID: 21300000, guid: 6f26df9a095d45b4d802a5b614816ac9, type: 3}
-    - {fileID: 21300000, guid: bd96fd4ce888f0f47966b254e747f86e, type: 3}
     bindAsDefault: 1
     isAtlasV2: 0
     cachedData: {fileID: 0}
@@ -68,7 +67,6 @@ SpriteAtlas:
     - 8b1bae6a82ae8a840a881148a23f2a35: 21300000
     - 6f26df9a095d45b4d802a5b614816ac9: 21300000
     - f2a09feafa1f4a7439476e0b65cb1f55: 21300000
-    - bd96fd4ce888f0f47966b254e747f86e: 21300000
     - d927195c5f1d4ee44849f62b87ffc36a: 21300000
     - bb9efc3de5fec82429d51a6b20115db0: 21300000
   m_MasterAtlas: {fileID: 0}
@@ -81,7 +79,6 @@ SpriteAtlas:
   - {fileID: 21300000, guid: 8b1bae6a82ae8a840a881148a23f2a35, type: 3}
   - {fileID: 21300000, guid: 6f26df9a095d45b4d802a5b614816ac9, type: 3}
   - {fileID: 21300000, guid: f2a09feafa1f4a7439476e0b65cb1f55, type: 3}
-  - {fileID: 21300000, guid: bd96fd4ce888f0f47966b254e747f86e, type: 3}
   - {fileID: 21300000, guid: d927195c5f1d4ee44849f62b87ffc36a, type: 3}
   - {fileID: 21300000, guid: bb9efc3de5fec82429d51a6b20115db0, type: 3}
   m_PackedSpriteNamesToIndex:
@@ -93,7 +90,6 @@ SpriteAtlas:
   - Wide bay
   - Sundown Mark
   - Blank bay
-  - Night Mark
   - Dock grille
   - Double bay
   m_RenderDataMap: {}

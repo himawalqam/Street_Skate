@@ -9,6 +9,9 @@ namespace StreetSkate
         [SerializeField] private Vector2 landing;
         [SerializeField, Min(1f)] private float usableLanding = 12f;
 
+        [SerializeField, Min(0f)] private float catchBeforeLip = 3.1f;
+        [SerializeField, Min(0f)] private float catchBelowLip = 1.75f;
+
         public Vector2 Takeoff => takeoff;
         public Vector2 Landing => landing;
         public Vector2 Pivot => transform.position;
@@ -17,8 +20,8 @@ namespace StreetSkate
 
         internal bool InReach(Vector2 board)
         {
-            return board.x >= takeoff.x - 3.1f && board.x <= LastCatchX &&
-                board.y >= takeoff.y - 1.75f && board.y <= Pivot.y - 0.85f &&
+            return board.x >= takeoff.x - catchBeforeLip && board.x <= LastCatchX &&
+                board.y >= takeoff.y - catchBelowLip && board.y <= Pivot.y - 0.85f &&
                 (Pivot - board).sqrMagnitude <= 22f * 22f;
         }
 

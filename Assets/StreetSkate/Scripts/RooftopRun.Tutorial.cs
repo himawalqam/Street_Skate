@@ -28,14 +28,17 @@ namespace StreetSkate
             {
                 if (mechanism == null || !mechanism.isActiveAndEnabled) continue;
 
-                action = MechanismGuide(mechanism, position);
+                action = MechanismGuide(mechanism, position, stageIndex < 4);
                 if (action != null) return action;
             }
 
             foreach (RooftopLift lift in lifts)
             {
                 if (lift != null && lift.isActiveAndEnabled && NearGuide(position, lift.transform.position, 14f, 2f, 7f))
-                    return "升降台 · 等平台接近屋沿高度，再起跳";
+                {
+                    return stageIndex == 1 ? "矮升降台 · 可借平台落脚，也可跳到对面宽屋顶" :
+                        "升降台 · 等平台接近屋沿高度，再起跳";
+                }
             }
 
             foreach (BoxCollider2D hurdle in tutorialHurdles)
@@ -79,7 +82,7 @@ namespace StreetSkate
             return rider.IsManual ? "平衡滑行 · 保持到分数亮起" : "落上吊梁前按住平衡键（E）";
         }
 
-        private static string MechanismGuide(RooftopMechanism mechanism, Vector2 position)
+        private static string MechanismGuide(RooftopMechanism mechanism, Vector2 position, bool introductory)
         {
             Vector2 point = mechanism.transform.position;
             return mechanism switch
@@ -94,7 +97,8 @@ namespace StreetSkate
                     strip.RequiresCharge ? "蓄能踏板 · 按住跳跃滑过踏板，再松手起跳" : "滚轮加速带 · 保持加速，滑过滚轮",
                 RooftopGrindInterlock interlock when !interlock.IsOpen &&
                     NearGuide(position, interlock.NextContactStart, 13f, 4f, 4f) =>
-                    "磨杆供电 · 跳上金杆，磨行直到触点亮起",
+                    introductory ? "磨杆供电 · 上层磨杆开闸，下层可以直接通过" :
+                        "磨杆供电 · 跳上金杆，磨行直到触点亮起",
                 RooftopMaintenanceTrolley trolley when
                     NearGuide(position, trolley.Dock, 14f + trolley.PatrolDistance, trolley.PatrolDistance) =>
                     "巡逻车 · 提前蓄力，接近时松手跳过",

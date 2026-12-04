@@ -171,7 +171,8 @@ namespace StreetSkate.Editor
         private static string[] StageDefinitionPaths()
         {
             var campaign = AssetDatabase.LoadAssetAtPath<RooftopCampaign>(CampaignPath);
-            if (campaign == null || campaign.Count != 20) throw new InvalidOperationException("Expected the 20-stage campaign.");
+            if (campaign == null || campaign.Count != RooftopCampaign.PublishedStageCount)
+                throw new InvalidOperationException($"Expected {RooftopCampaign.PublishedStageCount} campaign stages.");
 
             var paths = new string[campaign.Count];
             for (int index = 0; index < campaign.Count; index++)
@@ -190,6 +191,14 @@ namespace StreetSkate.Editor
                     throw new InvalidOperationException($"Invalid prefab reference for {id}.");
 
                 paths[index] = localDefinition != null ? local : remote;
+            }
+            foreach (string folder in new[] { LocalFolder, RemoteFolder })
+            {
+                if (!AssetDatabase.IsValidFolder(folder)) continue;
+
+                string unexpected = AssetDatabase.FindAssets($"t:{nameof(RooftopStageDefinition)}", new[] { folder })
+                    .Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(path => !paths.Contains(path));
+                if (unexpected != null) throw new InvalidOperationException($"Unexpected stage definition: {unexpected}");
             }
             return paths;
         }

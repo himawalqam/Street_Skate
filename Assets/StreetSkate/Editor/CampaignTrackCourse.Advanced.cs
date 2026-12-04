@@ -750,7 +750,14 @@ namespace StreetSkate.Editor
 
         private void VentRoof(float gap, float rise, float runway, float period = 0f, float active = 2.55f)
         {
-            WindCrossing(cursor.x + gap + runway, gap, -rise, period, active);
+            float end = cursor.x + gap + runway;
+            if (stageIndex == 11)
+            {
+                // Keep the harbor route length and give the landing deck more of the flight corridor.
+                gap = Mathf.Min(37f, gap);
+                rise = Mathf.Min(1.15f, rise);
+            }
+            WindCrossing(end, gap, -rise, period, active);
         }
 
         private void SpringRelay(float entryGap, float runout, params SpringSpan[] spans)

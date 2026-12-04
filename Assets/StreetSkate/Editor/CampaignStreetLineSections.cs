@@ -29,6 +29,7 @@ namespace StreetSkate.Editor
             }
         }
 
+        private static readonly Crossing Practice = new Crossing(20f, -0.45f, 9.6f, 7.35f);
         private static readonly Crossing Wide = new Crossing(24f, 0f, 10.5f, 8.3f);
         private static readonly Crossing Raised = new Crossing(25.5f, 0.5f, 11.5f, 9.3f);
         private static readonly Crossing Long = new Crossing(27f, -0.9f, 12.2f, 9.3f);
@@ -39,8 +40,8 @@ namespace StreetSkate.Editor
         // Distances refer to the existing rooftop, before the inserted track is counted.
         private static readonly (float at, Crossing[] crossings)[][] Plans =
         {
-            new[] { (159.6f, new[] { Wide }) },
-            new[] { (265.1f, new[] { Raised }), (510.4f, new[] { High }) },
+            new[] { (159.6f, new[] { Practice }) },
+            new[] { (265.1f, new[] { Practice }), (510.4f, new[] { Practice }) },
             new[] { (482.1f, new[] { High }) },
             new[] { (478.8f, new[] { Wide, Raised }) },
             new[] { (380.7f, new[] { Long }), (559.8f, new[] { High }) },
@@ -48,7 +49,7 @@ namespace StreetSkate.Editor
             new[] { (436.4f, new[] { Wide }), (766.4f, new[] { High }) },
             new[] { (507f, new[] { Raised, Long }) },
             new[] { (464.9f, new[] { High }), (870.7f, new[] { Long, Wide }) },
-            new[] { (574.6f, new[] { Long }), (976.3f, new[] { Raised }) },
+            new[] { (557f, new[] { Long }), (976.3f, new[] { Raised }) },
             new[] { (825.8f, new[] { High, Wide, Taller }) },
             new[] { (555.2f, new[] { Raised, High }), (1125.7f, new[] { Wide }) },
             new[] { (737.3f, new[] { High, Long }) },
@@ -62,6 +63,7 @@ namespace StreetSkate.Editor
         private readonly Transform course;
         private readonly PhysicsMaterial2D contact;
         private Transform group;
+        private readonly bool practice;
         private int next;
         internal float NextSplice => next < plan.Length ? plan[next].at : float.PositiveInfinity;
 
@@ -69,12 +71,13 @@ namespace StreetSkate.Editor
         {
             this.course = course;
             this.contact = contact;
-            plan = stage >= 15 ? Array.Empty<(float at, Crossing[] crossings)>() : Plans[stage];
+            plan = Plans[stage];
+            practice = stage < 2;
         }
 
         internal float InsertAt(Vector2 start, float lastDuctExitX)
         {
-            return BuildCrossings(start, lastDuctExitX, plan[next++].crossings, Approach, Island, Exit, true).x - start.x;
+            return BuildCrossings(start, lastDuctExitX, plan[next++].crossings, Approach, Island, practice ? 36f : Exit, true).x - start.x;
         }
 
         internal Vector2 BuildEndgameCrossing(Vector2 start, float lastDuctExitX, int variant, bool relay)
@@ -110,7 +113,7 @@ namespace StreetSkate.Editor
                 bool last = i == crossings.Length - 1;
                 Vector2 landing = lip + crossing.Span;
                 Vector2 end = landing + Vector2.right * (last ? exit : island);
-                anchors.Add(CreateAnchor(group, sprite, lip, landing, crossing, anchors.Count + 1, end.x - landing.x - 2f));
+                anchors.Add(CreateAnchor(group, sprite, lip, landing, crossing, anchors.Count + 1, end.x - landing.x - 2f, practice));
 
                 AddDeck(group, new[] { landing, end }, contact, oneWay: true);
                 if (i == 1 && crossings.Length == 4) AddCheckpoint(landing + Vector2.right * 7.5f);
@@ -299,7 +302,7 @@ namespace StreetSkate.Editor
         }
 
         private static RooftopStreetLineCrossing CreateAnchor(Transform group, Sprite sprite, Vector2 lip, Vector2 landing,
-            Crossing crossing, int number, float usableLanding)
+            Crossing crossing, int number, float usableLanding, bool practice)
         {
             Transform marker = CreateMarker(group, "Street line anchor " + number, lip + crossing.Pivot);
             var art = marker.gameObject.AddComponent<SpriteRenderer>();
@@ -311,6 +314,11 @@ namespace StreetSkate.Editor
             fields.FindProperty("takeoff").vector2Value = lip;
             fields.FindProperty("landing").vector2Value = landing;
             fields.FindProperty("usableLanding").floatValue = usableLanding;
+            if (practice)
+            {
+                fields.FindProperty("catchBeforeLip").floatValue = 5.6f;
+                fields.FindProperty("catchBelowLip").floatValue = 2.6f;
+            }
             fields.ApplyModifiedPropertiesWithoutUndo();
             return anchor;
         }

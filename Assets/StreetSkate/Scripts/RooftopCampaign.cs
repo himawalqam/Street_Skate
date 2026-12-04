@@ -5,6 +5,8 @@ namespace StreetSkate
 {
     public sealed class RooftopCampaign : ScriptableObject
     {
+        public const int PublishedStageCount = 15;
+
         [Serializable]
         public sealed class Level
         {

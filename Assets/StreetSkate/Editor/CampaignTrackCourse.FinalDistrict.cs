@@ -1,94 +1,83 @@
-using System;
 using UnityEngine;
 
 namespace StreetSkate.Editor
 {
     internal sealed partial class CampaignTrackCourse
     {
-        private enum EndgameSection
-        {
-            SpringBreakaway, GrabLoop, WindRamp, PatrolDuct, PoweredHoists, BrakeRoofConnection,
-            StuntWall, GravityVent, SpringsToRails, MovingCargo, BreakawayBridge, DuctStunt
-        }
+        private enum EndgameSection { GrabLoop, WindRamp, BrakeRoofConnection }
 
         private static readonly float[] LoopRadii = { 2.48f, 3.16f, 2.77f, 3.48f, 2.62f, 3.32f };
 
-        private static readonly EndgameSection[][] EndgameRoutes =
+        private void BuildRebalancedSections(CampaignStageTuning.Plan plan)
         {
-            // Each row is an authored route. A section joins two or more mechanics on the main line.
-            new[]
+            switch (stageIndex)
             {
-                EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.WindRamp, EndgameSection.PatrolDuct,
-                EndgameSection.PoweredHoists, EndgameSection.BrakeRoofConnection, EndgameSection.StuntWall, EndgameSection.SpringsToRails,
-                EndgameSection.MovingCargo, EndgameSection.BreakawayBridge, EndgameSection.GravityVent, EndgameSection.DuctStunt,
-                EndgameSection.SpringBreakaway, EndgameSection.WindRamp, EndgameSection.GrabLoop, EndgameSection.MovingCargo,
-                EndgameSection.PoweredHoists, EndgameSection.StuntWall, EndgameSection.BrakeRoofConnection, EndgameSection.SpringsToRails,
-                EndgameSection.PatrolDuct, EndgameSection.GravityVent, EndgameSection.BreakawayBridge, EndgameSection.WindRamp,
-                EndgameSection.SpringsToRails, EndgameSection.MovingCargo, EndgameSection.DuctStunt, EndgameSection.GrabLoop,
-                EndgameSection.PoweredHoists, EndgameSection.SpringBreakaway, EndgameSection.StuntWall, EndgameSection.GravityVent
-            },
-            new[]
-            {
-                EndgameSection.WindRamp, EndgameSection.GrabLoop, EndgameSection.PoweredHoists, EndgameSection.PatrolDuct,
-                EndgameSection.BreakawayBridge, EndgameSection.SpringsToRails, EndgameSection.GravityVent, EndgameSection.BrakeRoofConnection,
-                EndgameSection.StuntWall, EndgameSection.MovingCargo, EndgameSection.SpringBreakaway, EndgameSection.DuctStunt,
-                EndgameSection.GrabLoop, EndgameSection.GravityVent, EndgameSection.PoweredHoists, EndgameSection.WindRamp,
-                EndgameSection.PatrolDuct, EndgameSection.StuntWall, EndgameSection.BreakawayBridge, EndgameSection.MovingCargo,
-                EndgameSection.BrakeRoofConnection, EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.SpringsToRails,
-                EndgameSection.WindRamp, EndgameSection.DuctStunt, EndgameSection.MovingCargo, EndgameSection.PoweredHoists,
-                EndgameSection.SpringBreakaway, EndgameSection.StuntWall, EndgameSection.GravityVent, EndgameSection.GrabLoop
-            },
-            new[]
-            {
-                EndgameSection.MovingCargo, EndgameSection.PatrolDuct, EndgameSection.SpringsToRails, EndgameSection.BrakeRoofConnection,
-                EndgameSection.GrabLoop, EndgameSection.BreakawayBridge, EndgameSection.WindRamp, EndgameSection.PoweredHoists,
-                EndgameSection.StuntWall, EndgameSection.GravityVent, EndgameSection.SpringBreakaway, EndgameSection.DuctStunt,
-                EndgameSection.MovingCargo, EndgameSection.SpringsToRails, EndgameSection.GrabLoop, EndgameSection.BrakeRoofConnection,
-                EndgameSection.PatrolDuct, EndgameSection.PoweredHoists, EndgameSection.WindRamp, EndgameSection.BreakawayBridge,
-                EndgameSection.GravityVent, EndgameSection.StuntWall, EndgameSection.MovingCargo, EndgameSection.SpringBreakaway,
-                EndgameSection.DuctStunt, EndgameSection.GrabLoop, EndgameSection.SpringsToRails, EndgameSection.WindRamp,
-                EndgameSection.BrakeRoofConnection, EndgameSection.PoweredHoists, EndgameSection.BreakawayBridge, EndgameSection.StuntWall
-            },
-            new[]
-            {
-                EndgameSection.GravityVent, EndgameSection.GrabLoop, EndgameSection.StuntWall, EndgameSection.SpringsToRails,
-                EndgameSection.WindRamp, EndgameSection.BreakawayBridge, EndgameSection.BrakeRoofConnection, EndgameSection.PoweredHoists,
-                EndgameSection.PatrolDuct, EndgameSection.SpringBreakaway, EndgameSection.DuctStunt, EndgameSection.MovingCargo,
-                EndgameSection.StuntWall, EndgameSection.GravityVent, EndgameSection.GrabLoop, EndgameSection.BreakawayBridge,
-                EndgameSection.PoweredHoists, EndgameSection.SpringsToRails, EndgameSection.WindRamp, EndgameSection.BrakeRoofConnection,
-                EndgameSection.PatrolDuct, EndgameSection.MovingCargo, EndgameSection.GrabLoop, EndgameSection.SpringBreakaway,
-                EndgameSection.GravityVent, EndgameSection.DuctStunt, EndgameSection.WindRamp, EndgameSection.StuntWall,
-                EndgameSection.SpringsToRails, EndgameSection.GrabLoop, EndgameSection.MovingCargo, EndgameSection.GravityVent
-            },
-            new[]
-            {
-                EndgameSection.StuntWall, EndgameSection.SpringBreakaway, EndgameSection.GrabLoop, EndgameSection.PoweredHoists,
-                EndgameSection.BrakeRoofConnection, EndgameSection.WindRamp, EndgameSection.GravityVent, EndgameSection.PatrolDuct,
-                EndgameSection.MovingCargo, EndgameSection.DuctStunt, EndgameSection.SpringsToRails, EndgameSection.BreakawayBridge,
-                EndgameSection.StuntWall, EndgameSection.GrabLoop, EndgameSection.SpringBreakaway, EndgameSection.BrakeRoofConnection,
-                EndgameSection.PoweredHoists, EndgameSection.MovingCargo, EndgameSection.GravityVent, EndgameSection.WindRamp,
-                EndgameSection.BreakawayBridge, EndgameSection.PatrolDuct, EndgameSection.SpringsToRails, EndgameSection.DuctStunt,
-                EndgameSection.GrabLoop, EndgameSection.StuntWall, EndgameSection.PoweredHoists, EndgameSection.SpringsToRails,
-                EndgameSection.WindRamp, EndgameSection.SpringBreakaway, EndgameSection.GravityVent, EndgameSection.GrabLoop
+                case 0:
+                    Segment("落上橙色弹簧板会自动弹起。下方屋顶一直通向前方。", false, new Vector2(15f, 1.2f));
+                    ArcSlope(10f, -0.55f);
+                    Vector2 spring = cursor;
+                    SpringPlate(spring + new Vector2(2f, 0.38f), spring + new Vector2(11f, 0.38f),
+                        new Vector2(12f, 8f));
+                    QuietFlat(28f);
+                    Roller(16f, 0.7f);
+                    break;
+                case 1:
+                    Segment("矮升降台始终在短巷内。落上平台再跳，或直接短跳到宽屋顶。", true,
+                        new Vector2(24f, 2f));
+                    Roller(16f, 0.72f);
+                    MovingPlatform(cursor + new Vector2(1.05f, -0.85f), 4.8f, 0.6f, 7f);
+                    GapTo(cursor + new Vector2(6.9f, -0.55f), 25f, tagHeight: 0.72f);
+                    break;
+                case 2:
+                    Segment("裂板落脚后才会松动。滑过板面，再跨一条短缝。", true, new Vector2(19f, 1.6f));
+                    QuietFlat(13f);
+                    CrackedRoofs(3.4f, 20f, new CrackedSpan(11f, 3.6f, -0.35f, 1.6f));
+                    Segment("看清巡检车的行进方向。它到一侧时再短跳，落地后沿缓坡前进。", false,
+                        new Vector2(22f, 1f));
+                    PatrolBay(3.5f, 7f, 0.3f, 15f);
+                    break;
+                case 3:
+                    Segment("在橙色条上刹住，看到绿灯再上桥。桥面宽，桥两端只是短缝。", false,
+                        new Vector2(36f, 1.5f));
+                    SwitchBridge(2.6f, 16f, 2.9f, 9f, 22f);
+                    Segment("磨过金色电轨可打开上层闸门。也可以直接从下层通过。", true, new Vector2(23f, 3f), 6f);
+                    BuildPracticeInterlock();
+                    break;
+                case 4:
+                    Segment("坡顶起跳可以试做空翻。宽屋顶能接住普通跳和空翻。", true, new Vector2(30f, 5f));
+                    TrickLanding(13f, 10f, 1.8f, 8.6f, 1.95f, 4.7f, 16f);
+                    Segment("保持推蹬沿弧墙滑到坡顶。离墙后前方是宽落地区。", true, new Vector2(38f, 4f));
+                    WallTransfer(1.8f, 4.5f, 25f, 0.6f, takeoffVelocity: new Vector2(11f, 5.4f));
+                    break;
+                case 12:
+                    Segment("从坡顶压低越过巡检车。落稳后再过两块裂板。", true, new Vector2(37f, 3f));
+                    CrownedRoof(7.4f, 28f);
+                    PatrolBay(3.8f, 5.7f, 0.32f, 13f);
+                    CrackedRoofs(4.5f, 17f, new CrackedSpan(10f, 4.8f, -0.23f, 0.96f),
+                        new CrackedSpan(9.5f, 4.5f, -0.42f, 0.85f));
+                    break;
+                case 13:
+                    BuildEndgameSection(EndgameSection.WindRamp, plan.Demand, 1);
+                    break;
+                case 14:
+                    BuildEndgameSection(EndgameSection.GrabLoop, plan.Demand, 0);
+                    BuildEndgameSection(EndgameSection.BrakeRoofConnection, plan.Demand, 2);
+                    break;
             }
-        };
+        }
 
-        private void BuildFinalDistrict(float spawnX, float remainingRunout)
+        private void BuildPracticeInterlock()
         {
-            int districtStage = stageIndex - 15;
-            EndgameSection[] route = EndgameRoutes[districtStage];
-            for (int index = 0; index < route.Length; index++)
-            {
-                float demand = Mathf.Clamp01(0.67f + 0.045f * districtStage + index * 0.004f);
-                int variant = (index + districtStage * 2) % LoopRadii.Length;
-                if (cursor.y > 10f) ArcSlope(18f, -4.5f);
-                if (cursor.y < -8f) ArcSlope(16f, 3.3f);
-                BuildEndgameSection(route[index], demand, variant);
-            }
-
-            float span = cursor.x + remainingRunout - spawnX;
-            if (span + 0.01f < CampaignStageTuning.For(stageIndex + 1).TargetSpan)
-                throw new InvalidOperationException($"Stage {stageIndex + 1} endgame route only covers {span:0.00} m.");
+            Vector2 start = cursor;
+            int firstContact = TransferRails.Count;
+            Surface contactRail = Rail("Practice power rail", start + new Vector2(11f, 1.6f),
+                start + new Vector2(27f, 2.8f), start.y, applyStageLift: false);
+            TransferRails.Add(contactRail.Collider);
+            UpperDeck("Practice interlock upper route", contactRail.End, start + new Vector2(43f, 2.8f));
+            GrindInterlock(start + new Vector2(33f, 2.8f), 0.10f, firstContact);
+            ArcSlope(16f, -0.55f);
+            ArcSlope(16f, 0.55f);
+            QuietFlat(16f);
         }
 
         private void BuildEndgameSection(EndgameSection section, float demand, int variant)
@@ -97,16 +86,6 @@ namespace StreetSkate.Editor
             float landing = Mathf.Lerp(12f, 9.3f, demand);
             switch (section)
             {
-                case EndgameSection.SpringBreakaway:
-                    Segment("顺弧坡攒速，起跳落上弹板。回到裂板区域就继续跳，别等板塌。", true,
-                        new Vector2(48f, 7f));
-                    ArcSlope(12.5f + step, -2.05f - step);
-                    SpringRelay(10.05f + step, 9.6f,
-                        new SpringSpan(6.9f, 30.4f + step * 2f, -0.65f, 19.7f, 24.8f));
-                    CrackedRoofs(8.25f + step, 7f,
-                        new CrackedSpan(7.7f, 7.8f + step, 0.15f, Mathf.Lerp(0.73f, 0.51f, demand)),
-                        new CrackedSpan(6.9f, 8.35f + step, -0.65f, 0.53f));
-                    break;
                 case EndgameSection.GrabLoop:
                     Segment("从短拱探出屋檐再挂线。松手落板后，直接借加速带入环。", true,
                         new Vector2(38f, 8f), checkpoint: false);
@@ -123,24 +102,6 @@ namespace StreetSkate.Editor
                     VentRoof(37.7f + variant * 0.86f, 0.1f + step, 11f);
                     BuildCounterweightLane(0.62f + step * 0.16f, 0.73f + step * 0.2f, Mathf.Lerp(3.75f, 3.05f, demand));
                     break;
-                case EndgameSection.PatrolDuct:
-                    Segment("越过巡逻机器人，压低钻棚后马上接下一跳。", false,
-                        new Vector2(25f, 1f));
-                    PatrolBay(7.3f + step * 2f, 4.2f - step * 0.55f, 0.23f + step * 0.42f, 5f);
-                    QuietFlat(8f);
-                    DuctExit(11f + step * 3f, 7.9f + step, -0.35f, landing);
-                    CrownedRoof(6.8f + variant * 0.67f, 29f);
-                    EndgameGap(8.6f + step, -0.95f, 10f, true);
-                    break;
-                case EndgameSection.PoweredHoists:
-                    Segment("磨过两根供电栏，在闸后贴唇跳到升降台。换舱前看准高低差。", true,
-                        new Vector2(40f, 5.3f));
-                    QuietFlat(8f);
-                    PoweredRelay(0.5f, 8.45f, Mathf.Lerp(0.15f, 0.2f, demand),
-                        new RailSpan(5.6f, 17.9f + step, 0.92f, 1.4f),
-                        new RailSpan(24.2f + step, 37.6f + step * 2f, 1.05f, 1.76f));
-                    TightHoists(landing, variant);
-                    break;
                 case EndgameSection.BrakeRoofConnection:
                     Segment("刹住让短桥扣合。转过弧坡后沿固定屋面滑向对面的屋檐。", true,
                         new Vector2(27f, 4.5f));
@@ -149,64 +110,14 @@ namespace StreetSkate.Editor
                     BuildFinalDistrictRoofConnection(9.15f + step, landing + 2f);
                     EndgameGap(8.3f + step, -0.3f, landing, true);
                     break;
-                case EndgameSection.StuntWall:
-                    Segment("翻板落在验招线内，顺势滑到墙面助跑坡，从墙顶飞过下一座屋顶。", true,
-                        new Vector2(53f, 7f));
-                    TrickLanding(10.9f + step * 1.6f, 9.9f + step, 2.53f, 13.45f + step, 2.25f,
-                        Mathf.Lerp(2.9f, 2.3f, demand), Mathf.Lerp(8.4f, 7.15f, demand));
-                    WallTransfer(3.64f + step, 4.2f + step, 12.1f, 1.17f, 0.95f, -0.48f, 16f + step);
-                    EndgameGap(8.4f + step, 0.27f, landing, true);
-                    break;
-                case EndgameSection.GravityVent:
-                    Segment("沿落差冲入重力环。出环弧坡就接风井，保持朝远落点滑行。", true,
-                        new Vector2(55f, 8f));
-                    GravityLoop(LoopRadii[(variant + 2) % LoopRadii.Length], false, 0.35f + step);
-                    RoundLaunch(10.2f + variant * 0.74f, 14f + variant * 1.2f);
-                    VentRoof(38.3f + variant * 0.77f, 0.55f + step, landing);
-                    break;
-                case EndgameSection.SpringsToRails:
-                    Segment("进场落在弹板前半，第二次高抛后准备接低杆，再跳到后面的斜杆。", true,
-                        new Vector2(65f, 12f));
-                    CrownedRoof(7.4f + variant * 0.83f, 25f);
-                    SpringRelay(10.2f + step, 11f,
-                        new SpringSpan(7.15f, 30.9f + step * 2f, -1.05f, 19.8f, 25f),
-                        new SpringSpan(7.2f, 33.2f + step * 2f, 0.25f, 20.7f, 25.4f));
-                    RailRelay(0.6f, 8.2f + step, landing,
-                        new RailSpan(5.8f, 19.5f, 0.82f, 1.38f),
-                        new RailSpan(26.4f + step, 39.65f + step, 0.99f, 1.82f));
-                    break;
-                case EndgameSection.MovingCargo:
-                    Segment("从拱顶看清机器人行进方向。越过后立刻对准正在移动的货舱。", true,
-                        new Vector2(45f, 4.5f));
-                    CrownedRoof(9.2f + variant * 0.9f, 31f);
-                    PatrolBay(6.2f + step, 4.3f, 0.6f - step * 0.36f, 4f);
-                    TightHoists(landing, variant);
-                    CrownedRoof(7.1f + variant * 0.77f, 25f);
-                    EndgameGap(7.3f + step, -0.62f, landing, false);
-                    break;
-                case EndgameSection.BreakawayBridge:
-                    Segment("两块裂板之间不能停。过裂板再刹停开桥，抓住桥闭合前的起跳窗口。", true,
-                        new Vector2(30f, 3.5f));
-                    RoundLaunch(9.3f + variant * 0.75f, 14f);
-                    CrackedRoofs(8.2f + step, 8f, new CrackedSpan(7.4f, 8.1f + step, -0.1f, 0.61f),
-                        new CrackedSpan(6.9f, 8.15f + step, -0.63f, 0.55f));
-                    TightBrakeBridge((variant + 2) % LoopRadii.Length);
-                    break;
-                case EndgameSection.DuctStunt:
-                    Segment("压低穿棚，出棚就越断口。摆正板头再进验招坡。", true, new Vector2(48f, 4.5f));
-                    CrownedRoof(9f + variant * 0.64f, 25f);
-                    DuctExit(10.4f + step * 2f, 8.15f + step, 0.05f, 10f);
-                    TrickLanding(9.8f + step, 10.35f, 2.58f, 13.4f + step, 2.25f, 2.6f,
-                        Mathf.Lerp(8.5f, 7.1f, demand));
-                    EndgameGap(8.3f + step, -1.1f, landing, true);
-                    break;
             }
         }
 
         private void JoinEndgameStreetLine(int variant, bool relay)
         {
             FlushDeck("Rideable deck - Street line approach");
-            cursor = streetLines.BuildEndgameCrossing(cursor, lastDuctExitX, variant, relay);
+            Vector2 offset = Vector2.right * AddedStreetLineLength;
+            cursor = streetLines.BuildEndgameCrossing(cursor + offset, lastDuctExitX, variant, relay) - offset;
             Add(cursor);
         }
 
@@ -237,14 +148,6 @@ namespace StreetSkate.Editor
         {
             Vector2 landing = cursor + new Vector2(width, rise);
             GapTo(landing, runway, tagHeight: charged ? 1.75f : 0.82f);
-        }
-
-        private void TightHoists(float runway, int variant)
-        {
-            float step = variant * 0.14f;
-            HoistRelay(9.05f + step, 6.15f + step, 8.75f + step, 0.42f, runway,
-                new LiftSpan(8.85f - step, 3.1f + step, 4.9f, 0.25f + step * 0.35f, 0.75f, 0.35f),
-                new LiftSpan(9.1f - step, 3.55f + step, 5.15f, 0.79f, -1.03f, 0.81f));
         }
 
         private void TightBrakeBridge(int variant)

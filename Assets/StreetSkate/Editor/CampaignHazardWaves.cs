@@ -16,7 +16,6 @@ namespace StreetSkate.Editor
         private const float ChargeSeconds = 0.7f;      // RooftopSkater.chargeDuration
         private const float AirSeconds = 0.908f;       // 峰值跳滞空
         private const float StanceSeconds = 0.42f;     // 下蹲↔起跳姿态切换 + 落地恢复
-        private const float WarningSeconds = 1.2f;     // 生成时使用的最长预警
         private const float MaxJumpSpan = 11.2f;       // 满蓄水平跨距
 
         private enum Attack { Low, High, Drop, Cable, Crane, Steam }
@@ -53,37 +52,32 @@ namespace StreetSkate.Editor
 
         private static float MinSwitchDistance => CruiseSpeed * (AirSeconds + StanceSeconds);
 
-        private static float ActionClearance(Attack kind, bool forward)
+        private static float ActionClearance(Attack kind, bool forward, float warningSeconds)
         {
             float lead = FlightLead(kind);
             float time = forward
                 ? ActiveSeconds(kind) + StanceSeconds
-                : WarningSeconds + lead + StanceSeconds + ChargeSeconds * 0.5f;
+                : warningSeconds + lead + StanceSeconds + ChargeSeconds * 0.5f;
             return CruiseSpeed * time;
         }
 
         private static readonly string[][] Waves =
         {
             Array.Empty<string>(),
-            new[] { "L", "D", "LH", "S", "DL", "SL" },
-            new[] { "L", "DD", "HLD", "L" },
-            new[] { "DL", "HL", "EL", "DD", "HE" },
-            new[] { "L", "EL", "D", "EH", "LHD" },
-            new[] { "DL", "C", "CH", "LD", "CLH" },
-            new[] { "LH", "S", "SL", "EH", "SHL" },
-            new[] { "DD", "SLH", "SS", "HL", "SHD", "DL" },
+            new[] { "D", "L" },
+            new[] { "S", "H", "D", "L" },
+            new[] { "E", "C", "D", "S", "H" },
+            new[] { "SL", "D", "EH", "C" },
+            new[] { "DL", "C", "CH", "S", "EL" },
+            new[] { "LH", "S", "SL", "EH", "SH" },
+            new[] { "DD", "SL", "SS", "HL", "SH", "DL" },
             new[] { "HL", "DE", "E", "CD", "EL", "DLH" },
             new[] { "L", "SHL", "EL", "CLH", "HL", "SE" },
             new[] { "CL", "DHD", "SD", "HL", "CH", "CLD" },
-            new[] { "E", "S", "SHD", "LHL", "DE", "ELH", "S" },
+            new[] { "E", "S", "D", "L", "C", "H" },
             new[] { "LD", "EH", "C", "SHL", "DH", "ELD", "LHL" },
             new[] { "DHL", "S", "CL", "EH", "DD", "CLH", "SLD" },
-            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" },
-            new[] { "SH", "DLL", "CLH", "EL", "SDD", "CH", "LHD", "EH" },
-            new[] { "ELH", "DLD", "C", "SDL", "LHL", "CH", "SE", "EDH", "SL" },
-            new[] { "DHD", "CLH", "EH", "S", "LHL", "CD", "EL", "SHL", "DLH" },
-            new[] { "SDH", "LHL", "E", "CDL", "HLH", "ELD", "SE", "CHL", "DHL" },
-            new[] { "LHD", "ED", "CLH", "SDL", "HLH", "C", "ELD", "SDH", "CHL", "LDH" }
+            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" }
         };
 
         internal static void Bind(RooftopRun run, Transform parent, CampaignTrackCourse course, int stage, float spawn)
@@ -98,9 +92,10 @@ namespace StreetSkate.Editor
                     .Select(duct => (start: duct.transform.position.x, end: duct.transform.position.x +
                         new SerializedObject(duct).FindProperty("length").floatValue)).ToArray();
 
-                float first = spawn + (stage == 1 ? 205f : 64f);
+                CampaignStageTuning.Plan plan = CampaignStageTuning.For(stage + 1);
+                float first = spawn + (stage == 1 ? 330f : 78f);
                 float last = course.Finish.x - 35f;
-                float spacing = stage < 4 ? 122f : stage < 12 ? 107f : 113f;
+                float spacing = plan.WaveSpacing;
                 int waveCount = Mathf.CeilToInt((last - first) / spacing) + 1;
                 float previousEncounter = first - 95f;
                 Attack previousKind = Attack.Drop;
@@ -113,7 +108,7 @@ namespace StreetSkate.Editor
                     float right = Mathf.Min(last, desired + spacing * 0.42f);
                     Attack firstKind = Parse(recipe[0]);
                     Vector2? anchor = FindSite(roofs, ducts, firstKind, desired, left, right,
-                        previousEncounter, previousKind);
+                        previousEncounter, previousKind, plan.WarningSeconds);
                     if (!anchor.HasValue) continue;
 
                     var encounters = new List<(Attack kind, Vector2 site)> { (firstKind, anchor.Value) };
@@ -126,7 +121,7 @@ namespace StreetSkate.Editor
                         Attack kind = Parse(recipe[step]);
                         float maximum = Mathf.Min(next + 25f, last, desired + spacing - 33f);
                         Vector2? site = FindSite(roofs, ducts, kind, next, next - 3f,
-                            maximum, previousEncounter, previousKind);
+                            maximum, previousEncounter, previousKind, plan.WarningSeconds);
                         if (!site.HasValue || (IsExclusivePair(previousKind, kind) &&
                             site.Value.x - previousEncounter < MinSwitchDistance))
                         {
@@ -134,7 +129,7 @@ namespace StreetSkate.Editor
                             Attack replacement = kind is Attack.Low or Attack.High or Attack.Cable
                                 ? Attack.Drop : Attack.Steam;
                             Vector2? alternative = FindSite(roofs, ducts, replacement, next, next - 3f,
-                                maximum, previousEncounter, previousKind);
+                                maximum, previousEncounter, previousKind, plan.WarningSeconds);
                             if (!alternative.HasValue) continue;
                             kind = replacement;
                             site = alternative;
@@ -147,7 +142,8 @@ namespace StreetSkate.Editor
                     waves.Add(encounters);
                 }
 
-                FillLongIntervals(waves, roofs, ducts, stage, first, last);
+                if (plan.Difficulty >= 6f && stage != 11)
+                    FillLongIntervals(waves, roofs, ducts, stage, first, last, plan.WarningSeconds);
                 for (int i = 0; i < waves.Count; i++) triggers.Add(MakeWave(group, waves[i], stage, i));
             }
 
@@ -160,7 +156,7 @@ namespace StreetSkate.Editor
 
         private static void FillLongIntervals(List<List<(Attack kind, Vector2 site)>> waves,
             List<(Vector2 center, bool wide)> roofs,
-            (float start, float end)[] ducts, int stage, float first, float last)
+            (float start, float end)[] ducts, int stage, float first, float last, float warningSeconds)
         {
             Attack[] allowed = Waves[stage].SelectMany(recipe => recipe).Select(Parse).Distinct().ToArray();
             float limit = stage < 4 ? 150f : 145f;
@@ -180,7 +176,7 @@ namespace StreetSkate.Editor
                 for (int candidate = 0; candidate < allowed.Length; candidate++)
                 {
                     Attack kind = allowed[(candidate + stage + i) % allowed.Length];
-                    Vector2? roof = FindSite(roofs, ducts, kind, middle, min, max, previousX, previousKind);
+                    Vector2? roof = FindSite(roofs, ducts, kind, middle, min, max, previousX, previousKind, warningSeconds);
                     if (!roof.HasValue) continue;
                     if (i < waves.Count && IsExclusivePair(kind, waves[i][0].kind) &&
                         waves[i][0].site.x - roof.Value.x < MinSwitchDistance) continue;
@@ -237,13 +233,13 @@ namespace StreetSkate.Editor
         private static Vector2? FindSite(List<(Vector2 center, bool wide)> roofs,
             (float start, float end)[] ducts, Attack kind,
             float desiredX, float minimumX, float maximumX,
-            float previousX = float.NaN, Attack previous = Attack.Drop)
+            float previousX, Attack previous, float warningSeconds)
         {
             Vector2? chosen = null;
             float bestDistance = float.PositiveInfinity;
             bool board = kind is Attack.Low or Attack.High;
-            float before = ActionClearance(kind, false);
-            float after = ActionClearance(kind, true) + MaxJumpSpan * 0.5f;
+            float before = ActionClearance(kind, false, warningSeconds);
+            float after = ActionClearance(kind, true, warningSeconds) + MaxJumpSpan * 0.5f;
             foreach (var roof in roofs)
             {
                 if ((board || kind == Attack.Crane) && !roof.wide) continue;
@@ -327,7 +323,7 @@ namespace StreetSkate.Editor
             if (kind == Attack.Steam) pose.position += Vector3.up * 0.23f;
             var hazard = instance.GetComponent<HazardBase>();
             var data = new SerializedObject(hazard);
-            data.FindProperty("warningTime").floatValue = stage <= 3 ? 1.2f : 1.02f;
+            data.FindProperty("warningTime").floatValue = CampaignStageTuning.For(stage + 1).WarningSeconds;
             data.FindProperty("cooldownTime").floatValue = 0.14f;
             if (kind == Attack.Low || kind == Attack.High)
             {
@@ -342,7 +338,7 @@ namespace StreetSkate.Editor
             }
             else if (kind == Attack.Cable)
             {
-                bool high = (variation & 1) != 0;
+                bool high = stage < 4 || (variation & 1) != 0;
                 data.FindProperty("startsHigh").boolValue = high;
                 data.FindProperty("lowHeight").floatValue = 0.58f;
                 // 2.44 高于站立受击范围（2.04），高位电弧永远打不到站立角色；

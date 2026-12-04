@@ -14,7 +14,6 @@ const palette = [
     ['Foundry', '85BFE0', 'D6E7E2', 'FFE7A7', '88ACBE', '557D92', 'E9B949', 'C96B45'],
     ['Harbor', '77D5DD', 'D9EFDB', 'FFF2C5', '91CBD1', '459AA5', 'EDDBAC', 'F07A60'],
     ['Sundown', 'F8AC79', 'FBD39C', 'FFE1A1', 'C18B9C', '79618F', 'E8A36F', 'D96B7E'],
-    ['Night', '202B50', '415779', 'B4DFE4', '353D68', '424C84', 'F1D87E', '40CFD0'],
 ];
 
 const crcTable = Array.from({ length: 256 }, (_, value) => {
@@ -302,7 +301,7 @@ function extras() {
 
 palette.forEach(([name, ...colors], district) => {
     const parsed = colors.map(rgb);
-    if (name === 'Terrace' || name === 'Sundown' || name === 'Night') {
+    if (name === 'Terrace' || name === 'Sundown') {
         staticBackground(name, parsed, district);
     }
     streetMark(name, parsed, district);

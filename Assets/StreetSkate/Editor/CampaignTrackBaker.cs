@@ -18,7 +18,7 @@ namespace StreetSkate.Editor
         private const string MeshFolder = Campaign + "/Track Geometry";
         private const string RouteName = "02  Skatepark course";
         private const string BackupFolder = "Library/StreetSkateBeforeCampaignRedesign";
-        private const int StageCount = 20;
+        private const int StageCount = RooftopCampaign.PublishedStageCount;
         private static readonly Vector2 Spawn = new Vector2(2.4f, 0.05f);
         private static string bakeSessionFolder;
 
@@ -108,10 +108,10 @@ namespace StreetSkate.Editor
                 {
                     int index = first + i - 1;
                     int tags = BakeStage(sceneNames[i], index, material, roof, contact, tag, hazard, cityArt);
-                    float demand = CampaignStageTuning.For(index + 1).Demand;
+                    CampaignStageTuning.Plan plan = CampaignStageTuning.For(index + 1);
                     SerializedProperty level = levels.GetArrayElementAtIndex(index);
-                    level.FindPropertyRelative("twoStars").intValue = Mathf.RoundToInt(tags * Mathf.Lerp(0.34f, 0.44f, demand)) * 100;
-                    level.FindPropertyRelative("threeStars").intValue = Mathf.RoundToInt(tags * Mathf.Lerp(0.60f, 0.75f, demand)) * 100;
+                    level.FindPropertyRelative("twoStars").intValue = ScoreThreshold(tags, plan.ThreeStarTagShare - 0.24f);
+                    level.FindPropertyRelative("threeStars").intValue = ScoreThreshold(tags, plan.ThreeStarTagShare);
                 }
 
                 campaignData.ApplyModifiedPropertiesWithoutUndo();
@@ -131,6 +131,8 @@ namespace StreetSkate.Editor
                 }
             }
         }
+
+        private static int ScoreThreshold(int tags, float share) => Mathf.Max(1, Mathf.CeilToInt(tags * share)) * 100;
 
         private static void RestoreSceneSetupAfterUpdate(SceneSetup[] setup)
         {

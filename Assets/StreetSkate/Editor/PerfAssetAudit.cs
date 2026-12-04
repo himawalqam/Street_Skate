@@ -178,7 +178,7 @@ namespace StreetSkate.Editor
         }
 
         // ---------------------------------------------------------------------
-        // 2. 20 关 Prefab：组件数量、Prefab 实例、Override
+        // 2. 战役 Prefab：组件数量、Prefab 实例、Override
         // ---------------------------------------------------------------------
 
         private static void StageSnapshot()

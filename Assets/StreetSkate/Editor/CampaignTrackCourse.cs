@@ -84,7 +84,7 @@ namespace StreetSkate.Editor
             Action buildRoute = stageIndex switch
             {
                 0 => () => FirstPush(finalRunoutStart),
-                1 => () => RailSchool(finalRunoutStart),
+                1 => RailSchool,
                 2 => () => RooftopSteps(finalRunoutStart),
                 3 => () => MorningCircuit(finalRunoutStart),
                 4 => () => LoadingDocks(finalRunoutStart),
@@ -98,10 +98,10 @@ namespace StreetSkate.Editor
                 12 => AmberLine,
                 13 => SunsetRelay,
                 14 => LongShadows,
-                >= 15 and <= 19 => () => BuildFinalDistrict(spawnX, finishOffset + finishRunout),
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
+            BuildRebalancedSections(plan);
             float unextendedFinish = cursor.x + AddedStreetLineLength + FinishRhythmLength + finishRunout + finishOffset;
             ExtendChaosRoute(spawnX + CampaignStageTuning.ChaosTargetSpan(stageIndex) - unextendedFinish);
             BuildFinishRhythm();

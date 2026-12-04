@@ -17,7 +17,7 @@ namespace StreetSkate.Editor
         {
             System.Array.Empty<float>(),
             System.Array.Empty<float>(),
-            System.Array.Empty<float>(),
+            new[] { 0.45f, 0.87f },
             new[] { 0.31f, 0.65f },
             new[] { 0.27f, 0.57f },
             new[] { 0.36f, 0.78f },
@@ -29,12 +29,7 @@ namespace StreetSkate.Editor
             new[] { 0.21f, 0.42f, 0.73f, 0.87f },
             new[] { 0.14f, 0.38f, 0.64f, 0.83f },
             new[] { 0.18f, 0.45f, 0.72f, 0.89f },
-            new[] { 0.16f, 0.38f, 0.61f, 0.81f },
-            new[] { 0.15f, 0.34f, 0.53f, 0.71f, 0.9f },
-            new[] { 0.18f, 0.37f, 0.58f, 0.77f, 0.89f },
-            new[] { 0.13f, 0.32f, 0.56f, 0.73f, 0.88f },
-            new[] { 0.16f, 0.39f, 0.51f, 0.68f, 0.84f },
-            new[] { 0.12f, 0.34f, 0.54f, 0.76f, 0.9f }
+            new[] { 0.16f, 0.38f, 0.61f, 0.81f }
         };
 
         internal float FinishRhythmLength => stageIndex < 6 ? 12f : 16f;
@@ -75,7 +70,7 @@ namespace StreetSkate.Editor
             var chosen = new List<Vector2>();
             for (int i = 0; i < progression.Length; i++)
             {
-                bool charge = stageIndex >= 3 && i % 2 == 1;
+                bool charge = i % 2 == 1;
                 float width = charge ? TreadleLength : RollersLength;
                 float target = Mathf.Lerp(spawnX, Finish.x, progression[i]);
                 Vector2? site = FindKineticSite(flatRoofs, blockers, chosen, width, target, spawnX);

@@ -5,27 +5,26 @@ namespace StreetSkate.Editor
 {
     internal sealed partial class CampaignTrackCourse
     {
-        private void RailSchool(float runoutStart)
+        private void RailSchool()
         {
-            Segment("短跳越过黄色路障，沿坡道滑上屋顶。", false, new Vector2(10f, 0.5f), checkpoint: false);
+            Segment("看到黄色路障先短跳，落稳后沿缓坡上屋顶。", false, new Vector2(10f, 0.5f), checkpoint: false);
             Flat(10f);
-            RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.57f);
+            RailSchoolBarrier("Low yellow hurdle", cursor, 0.88f, 0.42f);
             QuietFlat(3.4f);
             ArcSlope(24.5f - cursor.x, -0.55f);
             ArcSlope(38.212f - cursor.x, 2.65f);
             Slope(44.66f - cursor.x, 1.973f - cursor.y);
 
-            Segment("可以滑下等高楼梯，也可以上金色滑杆。过巷道前先蓄力。", true,
+            Segment("金杆和配重坡可选。从低处滑下缓坡，看到箭头再短跳。", true,
                 new Vector2(22f, 1.2f), 6f);
             Flat(51.166f - cursor.x);
             Vector2 crest = cursor;
             const float stairFloor = -0.2803f;
-            const int steps = 3;
-            Stairs(steps, (crest.y - stairFloor) / steps, 1.384f);
+            ArcSlope(8f, stairFloor - crest.y);
             Rail("Gold stair rail", crest + new Vector2(-1.5f, 0.96f),
                 new Vector2(60.62f, stairFloor + 0.96f), stairFloor);
             Flat(66.70786f - cursor.x);
-            Crossing alley = GapTo(new Vector2(73.209465f, -0.65f), 18f);
+            Crossing alley = GapTo(new Vector2(70.40786f, -0.65f), 20.801605f);
             Surface awning = UpperDeck("Gold awning", alley.Landing + new Vector2(-0.4f, 1.42f),
                 alley.Landing + new Vector2(7.1f, 1.42f), new Color32(249, 226, 167, 255));
             Rail("Bonus rooftop rail", awning.End + new Vector2(2.55f, -0.29f),
@@ -36,15 +35,15 @@ namespace StreetSkate.Editor
             Segment("持续推板滑过深碗，再沿加速带进入圆环。", true, new Vector2(26f, -7f));
             Flat(107.6f - cursor.x);
             QuietFlat(110.0f - cursor.x);
-            RailSchoolBowl(new Vector2(128.882324f, -9.593859f), 1.2f, 147.72f);
-            BoostLoop(2.65f, false);
+            RailSchoolBowl(new Vector2(128.882324f, -5.0f), 4f, 147.72f);
+            BoostLoop(2.45f, false, 15.5f);
 
-            Segment("出环后沿缓坡落到低屋顶，蓄力跳上对面。", false, new Vector2(14f, 0.65f));
+            Segment("出环后让滑板顺着缓坡走，前方短巷落点比起跳点低。", false, new Vector2(14f, 0.65f));
             QuietFlat(177.92627f - cursor.x);
             ArcSlope(182.238037f - cursor.x, -2.02907944f - cursor.y);
             Slope(188.02739f - cursor.x, -1.94810855f - cursor.y);
-            GapTo(new Vector2(195.37813f, -1.3700001f), 16f);
-            ExtendRailSchool(runoutStart);
+            GapTo(new Vector2(192.23f, -2.30f), 19.14813f);
+            ExtendRailSchool();
         }
 
         private void RailSchoolBowl(Vector2 bottom, float floorWidth, float exitX)
@@ -63,7 +62,7 @@ namespace StreetSkate.Editor
             Segment("沿长坡加速。看到第一组箭头就蓄力，到断口前松手。", true, new Vector2(19f, -1.1f));
             ArcSlope(20.85f - cursor.x, -1.657f);
             Flat(24.348f - cursor.x);
-            RooftopStepsGap("Rideable deck1", new Vector2(33.729f, -2f), 42.9f, charged: true);
+            RooftopStepsGap("Rideable deck1", new Vector2(33.729f, -2f), 42.9f);
 
             Segment("沿凹坡滑到坡底，再持续推蹬上坡。下坡后朝屋檐起跳。", true, new Vector2(23f, 1f));
             ArcSlope(49.695f - cursor.x, -2.894f - cursor.y);
@@ -151,7 +150,7 @@ namespace StreetSkate.Editor
             RooftopStepsGap("Rideable deck - Rail bridge exit", new Vector2(722.7f, 0.053f), 732.5f, charged: true);
             RooftopStepsGap("Rideable deck - Narrow rooftop", new Vector2(741.6f, -0.847f), 752f, charged: true);
 
-            Segment("中等蓄力上第一根滑杆。到杆尾跳向第二根，再从第二根杆尾跳上屋顶。", true,
+            Segment("上层可磨两段滑杆，下层检修线留给想直接滑过的滑手。", true,
                 new Vector2(27f, 2f));
             Flat(761f - cursor.x);
             BuildRooftopStepsRailRelay();
@@ -179,19 +178,26 @@ namespace StreetSkate.Editor
             TransferRails.Add(first.Collider);
             TransferRails.Add(second.Collider);
             Vector2 landing = lip + new Vector2(36.3f, 1.85f);
+            PracticeRailRecovery(lip, landing);
             FrameTerrain(lip.x - 12f, landing.x + 4f, lip.y - 1f, landing.y + 2.7f, 8.6f, 0.28f);
             GapTo(landing, 13.2f, tagHeight: 0.6f, deckName: "Rideable deck - Rail relay approach");
         }
 
         private void RooftopStepsGap(string deckName, Vector2 landing, float runwayEnd, bool charged = false)
         {
+            if (stageIndex is 2 or 3)
+            {
+                float height = Mathf.Max(0f, landing.y - cursor.y);
+                float gapLimit = Mathf.Lerp(6.2f, 4.8f, Mathf.InverseLerp(0f, 1f, height));
+                QuietFlat(landing.x - cursor.x - gapLimit);
+            }
             GapTo(landing, runwayEnd - landing.x, tagHeight: charged ? 2.1f : 1.25f, deckName: deckName);
         }
 
         private void RooftopStepsBowl(Vector2 bottom, Vector2 exit)
         {
             Vector2 entry = cursor;
-            const float floorWidth = 1.2f;
+            float floorWidth = stageIndex is 2 or 3 ? 3.5f : 1.2f;
             ArcSlope(bottom.x - floorWidth * 0.5f - cursor.x, bottom.y - cursor.y);
             Flat(floorWidth, track: true);
             ArcSlope(exit.x - cursor.x, exit.y - cursor.y);
@@ -275,7 +281,7 @@ namespace StreetSkate.Editor
 
         private void BuildMorningRailTransfer()
         {
-            Segment("在屋顶边缘蓄力跳上长滑杆，落杆后再蓄力，从杆尾跳回右侧屋顶。", true, new Vector2(34f, 2.5f));
+            Segment("可以磨长杆，在杆尾跳回右侧屋顶。也可以滑到下方检修线。", true, new Vector2(34f, 2.5f));
             Flat(489.68982f - cursor.x);
             Vector2 lip = cursor;
             Vector2 railStart = new Vector2(499.8187f, -2.8382f);
@@ -283,6 +289,7 @@ namespace StreetSkate.Editor
             Surface rail = Rail("Rooftop relay - second rail4", railStart, railEnd, lip.y - 4.5f, applyStageLift: false);
             TransferRails.Add(rail.Collider);
             Vector2 landing = new Vector2(521.3f, -3f);
+            PracticeRailRecovery(lip, landing);
             FrameTerrain(lip.x - 13f, landing.x + 4f, lip.y - 1f, landing.y + 2.7f, 8.6f, 0.28f);
             GapTo(landing, 13.2f, tagHeight: 0.6f, deckName: "Rideable deck - Rail relay approach");
         }
@@ -294,6 +301,7 @@ namespace StreetSkate.Editor
             const float lipWidth = 3.3f;
             // 第 8 关起收紧精度：同一段窄台的有效落面从约 3.5 m 收到约 2.3 m。
             if (stageIndex >= 7) platform *= 0.84f;
+            if (stageIndex == 3) platform += 2f;
             Vector2 shortLanding = cursor + new Vector2(shortGap + platformShiftX, stepUp);
             GapTo(shortLanding, platform - lipWidth, tagHeight: 0.45f, deckName: approachDeck);
             ArcLaunch(lipWidth, 0.65f, longGap, drop, exitX, platform - 0.6f, platformDeck, releaseLead);
@@ -302,6 +310,7 @@ namespace StreetSkate.Editor
         private void ArcLaunch(float width, float rise, float gap, float drop, float exitX, float chargeLead,
             string deckName = "Rideable deck", float releaseLead = 0.8f)
         {
+            if (stageIndex == 3) gap = Mathf.Min(gap, 7.2f);
             Vector2 start = cursor;
             float radius = (width * width + rise * rise) / (2f * rise);
             Profile(width, t =>

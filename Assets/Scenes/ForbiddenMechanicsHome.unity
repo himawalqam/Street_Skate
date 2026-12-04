@@ -310,7 +310,6 @@ MonoBehaviour:
   adUnitId: 1078553
   testAdUnitId: 
   useTestAdUnitInDebug: 1
-  preloadOnStart: 1
   requestTimeoutSeconds: 30
 --- !u!4 &38122239
 Transform:

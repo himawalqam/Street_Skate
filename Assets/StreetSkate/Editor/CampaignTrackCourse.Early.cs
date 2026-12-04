@@ -16,69 +16,48 @@ namespace StreetSkate.Editor
             EarlyStreetSeam(159.6f, 168f);
             EarlyRoofChain(226f, "出挂钩后落稳，越过前面的错层屋顶。",
                 (5.1f, -0.7f, -0.35f), (6.8f, 0.95f, 0.15f));
-            EarlyBowlExit(285f, 8.4f, 6.7f);
+            EarlyBowlExit(285f, 5.8f, 4.3f);
             EarlyLandingSwitch(350f);
             EarlyRoofChain(end, "接住翻桥后的速度，跨过最后几栋屋顶。",
                 (6.2f, -0.5f, -0.55f), (7.5f, 1f, -0.1f), (5.4f, -0.6f, -0.25f));
         }
 
-        private void ExtendRailSchool(float end)
+        private void ExtendRailSchool()
         {
-            Segment("出环后顺着弧面下到低屋顶，前面是挂钩。", true, new Vector2(23f, -3f));
-            ArcSlope(17f, -3.1f);
-            ArcSlope(21f, 3.1f);
+            Segment("出环后顺着弧面下到低屋顶。接近粉色锚点时短跳，再按住跳跃挂线。", true,
+                new Vector2(23f, -3f));
+            ArcSlope(17f, -2.1f);
+            ArcSlope(21f, 2.1f);
             QuietFlat(259f - cursor.x);
             EarlyStreetSeam(265.1f, 272f);
 
-            EarlyRoofChain(337f, "落回屋顶后顺背坡提速，三次跨过高低短巷。",
-                (5.2f, -0.85f, -0.35f), (5.8f, 0.8f, -0.2f), (3.7f, -0.25f, 0.05f));
-            Segment("上方长杆可以磨过去。低处留给想稳住速度的滑手。", false, new Vector2(24f, 1.1f));
+            EarlyRoofChain(337f, "落回屋顶后顺坡滑行，越过两条低落差短巷。",
+                (3.3f, -0.8f, -0.35f), (3.6f, 0.7f, -0.2f));
+            Segment("上方长杆可以磨过去。低处可以顺坡滑行。", false, new Vector2(24f, 1.1f));
             QuietFlat(355f - cursor.x);
-            Rail("Rooftop grind rail", new Vector2(360.142761f, cursor.y + 1.4f),
-                new Vector2(384.508453f, cursor.y + 1.52f), cursor.y, applyStageLift: false);
+            Rail("Rooftop grind rail", new Vector2(360.142761f, cursor.y + 0.95f),
+                new Vector2(384.508453f, cursor.y + 1.05f), cursor.y, applyStageLift: false);
             QuietFlat(389f - cursor.x);
 
-            EarlyRoofChain(470f, "沿下坡接低屋顶，上坡末端再蓄力。",
-                (5.8f, -1.1f, -0.35f), (6.4f, 0.95f, -0.2f), (3.8f, 0.22f, -0.1f));
-            Segment("先跨低檐，再短跳到中间屋面。挂钩在第二道短巷之后。", false, new Vector2(21f, 1f));
-            QuietFlat(479.8817f - cursor.x);
-            GapTo(new Vector2(487.6711f, -1.0066359f), 498.049225f - 487.6711f, 0.0266358f, slopedLanding: true);
-            GapTo(new Vector2(502.3063f, -0.424656153f), 16.16f);
+            EarlyRoofChain(470f, "沿下坡接低屋顶。落稳后再准备下一次起跳。",
+                (3.6f, -1.1f, -0.35f), (3.8f, 0.7f, -0.2f));
+            Segment("短跳跨过低檐。落稳后看粉色锚点，再练一次挂线。", false, new Vector2(21f, 1f));
+            QuietFlat(479.88f - cursor.x);
+            GapTo(cursor + new Vector2(3.8f, -0.35f), 16f, addTagArc: false);
+            EarlyStreetSeam(510.4f, 520f);
 
-            EarlyRoofChain(552f, "出挂钩后跨上加速带前的屋顶。", (6.8f, -0.75f, -0.25f));
-            Segment("顺着加速带进环。出环后沿下坡进入第二个深碗。", true, new Vector2(19f, 3.8f));
-            BoostLoop(2.65f, false);
+            EarlyRoofChain(552f, "出挂钩后跨上加速带前的屋顶。", (3.6f, -0.55f, -0.25f));
+            Segment("松开刹车，顺着加速带进环。出环后沿弧面滑下。", true, new Vector2(19f, 3.8f));
+            BoostLoop(2.45f, false, 15.5f);
             QuietFlat(589.55f - cursor.x);
-            Segment("压过碗底，再沿外侧弧面冲回屋顶。", true, new Vector2(15f, -7f));
-            RailSchoolBowl(new Vector2(604.7495f, cursor.y - 8.8f), 2.4f, 619.95f);
-
-            EarlyRoofChain(691f, "出碗后留住速度。先跨三个低落差短缝，再准备宽跳台。",
-                (5.6f, -0.9f, -0.4f), (6.5f, 0.9f, -0.2f), (4.15f, 0.15f, -0.05f));
-            Segment("跳上加速带，沿弧形跳台向上飞，落到街对面的屋顶。", true, new Vector2(34f, 3.8f));
-            QuietFlat(708.6569f - cursor.x);
-            GapTo(new Vector2(715.404663f, 0.325343847f), 730.705f - 715.404663f);
-            BuildRailSchoolLaunch();
-            EarlyRoofChain(end, "长跳落稳后，再跨最后一道短缝。", (5.3f, 0.45f, -0.35f));
-        }
-
-        private void BuildRailSchoolLaunch()
-        {
-            Vector2 boostStart = cursor;
-            const float rampX = 746.727844f;
-            Vector2 lip = new Vector2(757.1921f, 4.766188f);
-            Slope(rampX - cursor.x, 0.249538f - cursor.y);
-            BoostStrip(boostStart, rampX - boostStart.x);
-            float width = lip.x - cursor.x;
-            float rise = lip.y - cursor.y;
-            float radius = (width * width + rise * rise) / (2f * rise);
-            Profile(width, t =>
-            {
-                float x = t * width;
-                return radius - Mathf.Sqrt(radius * radius - x * x);
-            }, 0.12f);
-            Vector2 landing = new Vector2(781.502441f, -0.0293567f);
-            GapTo(landing, 791.794f - landing.x, 0.13470055f, slopedLanding: true, boostStart: boostStart, boostSpeed: 23.75f);
-            FrameTerrain(boostStart.x, landing.x + 6f, landing.y, lip.y + 6f, 8.6f, 0.23f);
+            RailSchoolBowl(new Vector2(604.75f, cursor.y - 5.4f), 4f, 619.95f);
+            EarlyRoofChain(691f, "顺着碗壁出碗，落稳后再跨下一条短巷。",
+                (3.6f, -0.75f, -0.4f), (4f, 0.65f, -0.2f));
+            Segment("沿加速带滑过弧形坡，前方是宽屋顶。", true, new Vector2(19f, 1.8f));
+            Vector2 strip = cursor;
+            QuietFlat(15f);
+            BoostStrip(strip, 15f);
+            Roller(25f, 1.6f);
         }
 
         private void EarlyStreetSeam(float splice, float end)
@@ -148,18 +127,19 @@ namespace StreetSkate.Editor
         {
             Segment("黄栏前短蓄力，滑到箭头松手。", false, new Vector2(10.5f, 1.2f));
             QuietFlat(10.5f);
-            RailSchoolBarrier("Low yellow hurdle", cursor, 1.64f, 1.10f);
+            RailSchoolBarrier("Low yellow hurdle", cursor, 0.95f, 0.52f);
             FillEarlyRoof(end);
         }
 
         private void EarlyRoofChain(float end, string cue, params (float gap, float slope, float landingRise)[] hops)
         {
-            const float landingRun = 5.5f;
+            float landingRun = stageIndex == 1 ? 9f : 7f;
             const float takeoffRun = 4f;
             Vector2 start = cursor;
             Segment(cue, false, new Vector2(15f, 1f));
             float roofWidth = end - start.x;
-            foreach (var hop in hops) roofWidth -= hop.gap;
+            float gapLimit = stageIndex == 0 ? 4.4f : 4.2f;
+            foreach (var hop in hops) roofWidth -= Mathf.Min(gapLimit, hop.gap);
             roofWidth /= hops.Length + 1;
             if (roofWidth <= landingRun + takeoffRun)
                 throw new InvalidOperationException($"Stage {stageIndex + 1:00} needs a wider run-up at {start.x:0.0}.");
@@ -170,7 +150,7 @@ namespace StreetSkate.Editor
                 float approach = roofWidth - takeoffRun - (i == 0 ? 0f : landingRun);
                 ArcSlope(approach, hop.slope);
                 QuietFlat(takeoffRun);
-                GapTo(cursor + new Vector2(hop.gap, hop.landingRise), landingRun, addTagArc: false);
+                GapTo(cursor + new Vector2(Mathf.Min(gapLimit, hop.gap), Mathf.Min(0f, hop.landingRise)), landingRun, addTagArc: false);
             }
 
             ArcSlope(end - cursor.x, start.y - cursor.y);
