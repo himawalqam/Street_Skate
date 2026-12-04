@@ -30,14 +30,49 @@ mergeInto(LibraryManager.library, {
         }
     },
 
-    StreetSkateReportHomeReady: function () {
-        if (typeof window === "undefined" || !window.TJWASMSDK ||
-            typeof window.TJWASMSDK.TJReportGameStart !== "function") return;
+    StreetSkatePresentHome: function () {
+        var game = typeof GameGlobal !== "undefined" ? GameGlobal : null;
+        var browser = typeof window !== "undefined" ? window : null;
+        var sdk = (game && game.TJWASMSDK) || (browser && browser.TJWASMSDK);
+        var manager = (game && game.manager) || (browser && browser.manager);
+        if (game && !manager) return 0;
+        if (!sdk && !manager) return typeof tap === "undefined" && typeof tj === "undefined" ? 1 : 0;
+
+        var host = game || browser;
+        var state = host.StreetSkateStartup || (host.StreetSkateStartup = { shown: false, reported: false });
+        try {
+            if (!state.shown) {
+                if (sdk && typeof sdk.TJHideLoadingPage === "function") {
+                    sdk.TJHideLoadingPage();
+                } else if (manager && typeof manager.hideLoadingPage === "function") {
+                    manager.hideLoadingPage();
+                } else {
+                    return 0;
+                }
+                state.shown = true;
+            }
+        } catch (error) {
+            if (!state.warnedHide) console.warn("[StreetSkate] Loading cover could not be closed yet", error);
+            state.warnedHide = true;
+            return 0;
+        }
 
         try {
-            window.TJWASMSDK.TJReportGameStart();
+            if (!state.reported) {
+                if (sdk && typeof sdk.TJReportGameStart === "function") {
+                    sdk.TJReportGameStart();
+                } else if (manager && typeof manager.reportCustomLaunchInfo === "function") {
+                    manager.reportCustomLaunchInfo();
+                } else {
+                    return 0;
+                }
+                state.reported = true;
+            }
+            return 1;
         } catch (error) {
-            console.warn("[StreetSkate] Startup report unavailable", error);
+            if (!state.warnedReport) console.warn("[StreetSkate] Startup report unavailable", error);
+            state.warnedReport = true;
+            return 0;
         }
     }
 });

@@ -24,8 +24,8 @@ MonoBehaviour:
     bundlePathIdentifier: StreamingAssets;
     bundleExcludeExtensions: json;
     AssetsUrl: 
-    MemorySize: 496
-    HideAfterCallMain: 1
+    MemorySize: 256
+    HideAfterCallMain: 0
     preloadFiles: 
     Orientation: 1
     bgImageSrc: Assets/TapTapMiniGame/Runtime/minigame-default/images/background.png

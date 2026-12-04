@@ -22,14 +22,14 @@ namespace StreetSkate
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         private static bool reportedHomeReady;
-#if DEVELOPMENT_BUILD
         private double startedAwake;
+#if DEVELOPMENT_BUILD
         private double finishedAwake;
         private double startDuration;
 #endif
 
         [DllImport("__Internal")]
-        private static extern void StreetSkateReportHomeReady();
+        private static extern int StreetSkatePresentHome();
 #endif
 
         [SerializeField] private RooftopCampaign campaign;
@@ -89,7 +89,7 @@ namespace StreetSkate
         private void Awake()
         {
             using var sample = InitializeHome.Auto();
-#if UNITY_WEBGL && !UNITY_EDITOR && DEVELOPMENT_BUILD
+#if UNITY_WEBGL && !UNITY_EDITOR
             startedAwake = Time.realtimeSinceStartupAsDouble;
 #endif
             ApplyWebFont(gameObject, includeInactive: false);
@@ -166,11 +166,30 @@ namespace StreetSkate
         }
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-        private static IEnumerator ReportHomeReady()
+        private IEnumerator ReportHomeReady()
         {
+            // Give Unity a frame to present the laid-out menu before handing over the display.
+            while (lastCanvasSize.x <= 0f || lastCanvasSize.y <= 0f) yield return null;
             yield return null;
-            reportedHomeReady = true;
-            StreetSkateReportHomeReady();
+
+            double elapsed = Time.realtimeSinceStartupAsDouble - startedAwake;
+            Debug.Log($"[StreetSkate][Startup] Home frame ready, homeToFrameMs={elapsed * 1000:F0}");
+
+            const int maxAttempts = 12;
+            var retryDelay = new WaitForSecondsRealtime(0.25f);
+            for (int attempt = 0; attempt < maxAttempts && !reportedHomeReady; attempt++)
+            {
+                if (StreetSkatePresentHome() != 0)
+                {
+                    reportedHomeReady = true;
+                    yield break;
+                }
+
+                yield return retryDelay;
+            }
+
+            if (!reportedHomeReady)
+                Debug.LogWarning("[StreetSkate][Startup] TapTap did not acknowledge the home frame.");
         }
 
 #if DEVELOPMENT_BUILD
