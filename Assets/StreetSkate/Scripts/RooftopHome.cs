@@ -22,9 +22,11 @@ namespace StreetSkate
 
 #if UNITY_WEBGL && !UNITY_EDITOR
         private static bool reportedHomeReady;
+#if DEVELOPMENT_BUILD
         private double startedAwake;
         private double finishedAwake;
         private double startDuration;
+#endif
 
         [DllImport("__Internal")]
         private static extern void StreetSkateReportHomeReady();
@@ -87,7 +89,7 @@ namespace StreetSkate
         private void Awake()
         {
             using var sample = InitializeHome.Auto();
-#if UNITY_WEBGL && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR && DEVELOPMENT_BUILD
             startedAwake = Time.realtimeSinceStartupAsDouble;
 #endif
             ApplyWebFont(gameObject, includeInactive: false);
@@ -110,13 +112,9 @@ namespace StreetSkate
                 screenBackdrop.SetAsFirstSibling();
             }
 
-            levelsCard = PrepareOverlay(levels, canvasFrame);
-            settingsCard = PrepareOverlay(settings, canvasFrame);
-            exitCard = PrepareOverlay(exitScreen, canvasFrame);
-            confirmationCard = PrepareOverlay(levelConfirmation, (RectTransform)levels.transform);
             if (controlLayoutSource != null && controlLayoutButton != null && controlLayoutEditor != null)
                 controlLayoutButton.onClick.AddListener(OpenControlLayout);
-#if UNITY_WEBGL && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR && DEVELOPMENT_BUILD
             finishedAwake = Time.realtimeSinceStartupAsDouble;
 #endif
         }
@@ -144,21 +142,26 @@ namespace StreetSkate
         private void Start()
         {
             using var sample = StartHome.Auto();
-#if UNITY_WEBGL && !UNITY_EDITOR
+#if UNITY_WEBGL && !UNITY_EDITOR && DEVELOPMENT_BUILD
             double started = Time.realtimeSinceStartupAsDouble;
 #endif
             if (canvasFrame.rect.width <= 0f || canvasFrame.rect.height <= 0f) Canvas.ForceUpdateCanvases();
             LateUpdate();
             audioFeedback.Bind(gameplay: false);
             Focus(startButton);
-            AnimateHome();
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (!reportedHomeReady)
             {
+#if DEVELOPMENT_BUILD
                 startDuration = Time.realtimeSinceStartupAsDouble - started;
+#endif
                 StartCoroutine(ReportHomeReady());
+#if DEVELOPMENT_BUILD
                 StartCoroutine(MeasureStartupFrames());
+#endif
             }
+#else
+            AnimateHome();
 #endif
         }
 
@@ -170,6 +173,7 @@ namespace StreetSkate
             StreetSkateReportHomeReady();
         }
 
+#if DEVELOPMENT_BUILD
         private IEnumerator MeasureStartupFrames()
         {
             double previous = Time.realtimeSinceStartupAsDouble;
@@ -194,6 +198,7 @@ namespace StreetSkate
                       $"homeStartMs={startDuration * 1000:F1} longestFrameMs={longest * 1000:F1} " +
                       $"longestAfterHomeAwakeMs={longestAt * 1000:F1} framesOver50ms={longFrames}");
         }
+#endif
 #endif
 
         private void LateUpdate()
@@ -284,6 +289,10 @@ namespace StreetSkate
             PlayClick();
             if (!levelBrowserPrepared)
             {
+                levelsCard = PrepareOverlay(levels, canvasFrame);
+                confirmationCard = PrepareOverlay(levelConfirmation, (RectTransform)levels.transform);
+                FitOverlay(levelsCard, 1.15f);
+                FitOverlay(confirmationCard);
                 ApplyWebFont(levels);
                 RooftopComicUi.SkinOverlay(levels);
                 RooftopComicUi.SkinOverlay(levelConfirmation);
@@ -328,6 +337,8 @@ namespace StreetSkate
             PlayClick();
             if (!settingsPrepared)
             {
+                settingsCard = PrepareOverlay(settings, canvasFrame);
+                FitOverlay(settingsCard);
                 ApplyWebFont(settings);
                 RooftopComicUi.SkinOverlay(settings);
                 settingsPrepared = true;
@@ -378,6 +389,8 @@ namespace StreetSkate
             {
                 if (!exitPrepared)
                 {
+                    exitCard = PrepareOverlay(exitScreen, canvasFrame);
+                    FitOverlay(exitCard);
                     ApplyWebFont(exitScreen);
                     RooftopComicUi.SkinOverlay(exitScreen);
                     exitPrepared = true;
@@ -563,6 +576,12 @@ namespace StreetSkate
         {
             audioFeedback.StartMusic();
             audioFeedback.PlayMenuClick();
+        }
+
+        private void FitOverlay(RectTransform card, float largerScale = 1.25f)
+        {
+            float scale = RooftopScreenLayout.UseLargerControls ? largerScale : 1f;
+            RooftopScreenLayout.FitCard(card, RooftopScreenLayout.SafeArea(), canvasFrame.rect.size, scale);
         }
 
         private void SetScreen(GameObject active)

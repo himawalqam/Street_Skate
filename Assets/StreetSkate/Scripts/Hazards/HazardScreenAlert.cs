@@ -14,7 +14,8 @@ namespace StreetSkate
         private int waves;
         private bool paused;
         private float dodgeUntil;
-        private float energy;
+        private byte rimAlpha;
+        private byte stripeAlpha;
         private bool dodge;
 
         internal Canvas Overlay => overlay;
@@ -79,23 +80,43 @@ namespace StreetSkate
         private void LateUpdate()
         {
             bool showWarning = warnings.Count != 0;
-            dodge = !showWarning && Time.time < dodgeUntil;
-            bool show = !paused && (showWarning || waves > 0 || dodge);
+            bool showDodge = !showWarning && Time.time < dodgeUntil;
+            bool show = !paused && (showWarning || waves > 0 || showDodge);
             if (overlay.enabled != show) overlay.enabled = show;
             if (!show) return;
 
             float progress = 0f;
             foreach (HazardWarning warning in warnings) progress = Mathf.Max(progress, warning.Progress);
-            float pulse = 0.5f - 0.5f * Mathf.Cos(progress * (7f + progress * 8f));
-            energy = showWarning ? Mathf.Lerp(0.24f, 0.77f, progress) + pulse * 0.11f : 0.16f;
-            if (dodge) energy = Mathf.InverseLerp(0f, 0.55f, dodgeUntil - Time.time) * 0.55f;
-            banner.enabled = showWarning || dodge;
+            float energy = 0.16f;
+            if (showWarning)
+            {
+                float pulse = 0.5f - 0.5f * Mathf.Cos(progress * (7f + progress * 8f));
+                energy = Mathf.Lerp(0.24f, 0.77f, progress) + pulse * 0.11f;
+            }
+            else if (showDodge)
+            {
+                energy = Mathf.InverseLerp(0f, 0.55f, dodgeUntil - Time.time) * 0.55f;
+            }
+
+            byte nextRimAlpha = (byte)(energy * 195f);
+            byte nextStripeAlpha = (byte)(energy * 175f);
+            if (nextRimAlpha != rimAlpha || nextStripeAlpha != stripeAlpha || showDodge != dodge)
+            {
+                rimAlpha = nextRimAlpha;
+                stripeAlpha = nextStripeAlpha;
+                dodge = showDodge;
+                SetVerticesDirty();
+            }
+
+            bool showBanner = showWarning || dodge;
+            if (banner.enabled != showBanner) banner.enabled = showBanner;
+            if (!showBanner) return;
+
             banner.text = dodge ? "PERFECT DODGE" : progress > 0.84f ? "DANGER" : "WARNING";
             banner.color = dodge ? (Color)DodgeGold : new Color(1f, 0.73f - progress * 0.21f, 0.6f, 0.93f);
             Rect safe = Screen.safeArea;
             banner.fontSize = Mathf.Clamp(Mathf.RoundToInt(safe.height * 0.033f), 16, 40);
             banner.rectTransform.anchoredPosition = new Vector2(safe.center.x, safe.yMin + safe.height * 0.82f);
-            SetVerticesDirty();
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -104,7 +125,7 @@ namespace StreetSkate
             Rect rect = GetPixelAdjustedRect();
             float edge = Mathf.Min(rect.width, rect.height) * 0.085f;
             Color32 rim = dodge ? DodgeGold : WarningRed;
-            rim.a = (byte)(energy * 195f);
+            rim.a = rimAlpha;
             Color32 fade = rim;
             fade.a = 0;
             float x = rect.xMin, y = rect.yMin, right = rect.xMax, top = rect.yMax;
@@ -115,7 +136,7 @@ namespace StreetSkate
             if (dodge) return;
 
             float stripe = Mathf.Max(5f, edge * 0.15f);
-            Color32 paint = new Color32(255, 170, 79, (byte)(energy * 175f));
+            Color32 paint = new Color32(255, 170, 79, stripeAlpha);
             for (int i = 0; i < 7; i++)
             {
                 float offset = (i * 2 + 1) * stripe;

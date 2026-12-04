@@ -9,6 +9,9 @@ namespace StreetSkate
         private readonly RooftopRelay relay = new RooftopRelay();
         private RelayMove pendingFlightMove;
         private RooftopMechanismEffects relayEffects;
+        private Vector2 drawnRelayCenter;
+        private int drawnRelayCharge = -1;
+        private float drawnRelayTime;
         private bool relayEnabled;
         private int sealedSections;
         private int savedSealedSections;
@@ -89,15 +92,30 @@ namespace StreetSkate
         {
             if (relayEffects == null) return;
 
-            Transform marker = NextRelayMarker;
-            if (!visible || Mathf.Abs(marker.position.x - rider.TrackPosition.x) > 32f)
+            if (!visible)
             {
                 relayEffects.Hide();
                 return;
             }
 
+            Transform marker = NextRelayMarker;
             Vector2 center = RelayLightPosition(marker, marker == finish);
+            if (Mathf.Abs(center.x - 0.27f - rider.TrackPosition.x) > 32f)
+            {
+                relayEffects.Hide();
+                return;
+            }
+
             int charge = relay.Charge;
+            if (center.Equals(drawnRelayCenter) && charge == drawnRelayCharge && (charge != 2 || elapsed == drawnRelayTime))
+            {
+                relayEffects.Show();
+                return;
+            }
+            drawnRelayCenter = center;
+            drawnRelayCharge = charge;
+            drawnRelayTime = elapsed;
+
             Color live = charge == 2 ? Mint : Amber;
             relayEffects.Begin();
             for (int i = 0; i < 2; i++)

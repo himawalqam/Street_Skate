@@ -53,6 +53,7 @@ namespace StreetSkate
         {
             float x = Rider.TrackPosition.x;
             eligibleFlight = x >= takeoffWindow.x && x <= takeoffWindow.y;
+            InvalidateEffects();
         }
 
         private void OnSomersault()
@@ -63,6 +64,7 @@ namespace StreetSkate
             if (!IsArmed) armedAt = EffectTime;
             IsArmed = true;
             signal.color = new Color(0.60f, 1f, 0.74f);
+            InvalidateEffects();
         }
 
         private protected override void DrawEffects(RooftopMechanismEffects layer)

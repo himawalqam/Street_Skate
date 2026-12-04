@@ -5,15 +5,10 @@ namespace StreetSkate
 {
     /// <summary>
     /// 全项目统一的屏幕 / 安全区 / 画布缩放口径。
-    /// 设计基准恒为 16:9 横屏（首页 1920x1080、局内 HUD 1280x720），
-    /// 缩放只允许等比，任何非等比拉伸都要在诊断日志里报出来。
+    /// 设计基准为 16:9 横屏（首页 1920x1080、局内 HUD 1280x720），等比缩放。
     /// </summary>
     internal static class RooftopScreenLayout
     {
-        internal const float ReferenceAspect = 16f / 9f;
-        internal const float MinSupportedAspect = 4f / 3f;   // 偏方屏 / 老设备
-        internal const float MaxSupportedAspect = 2.4f;      // 20:9 以上的长屏
-
         private static bool? cachedLargerControls;
 
         /// <summary>
@@ -120,24 +115,6 @@ namespace StreetSkate
             scaler.screenMatchMode = CanvasScaler.ScreenMatchMode.Expand;
             // Expand 下该值不参与计算，但统一为 0.5 可避免序列化里残留「纯宽度匹配」的误导值。
             scaler.matchWidthOrHeight = 0.5f;
-        }
-
-        internal static string Describe()
-        {
-            float aspect = Screen.height > 0 ? (float)Screen.width / Screen.height : 0f;
-            Rect safe = SafeArea();
-            return $"Screen={Screen.width}x{Screen.height} aspect={aspect:F3} " +
-                   $"safeArea=({safe.xMin:F3},{safe.yMin:F3})-({safe.xMax:F3},{safe.yMax:F3}) " +
-                   $"orientation={Screen.orientation} dpi={Screen.dpi:F0}";
-        }
-
-        internal static bool IsAspectSupported(float aspect)
-            => aspect >= MinSupportedAspect - 0.01f && aspect <= MaxSupportedAspect + 0.01f;
-
-        internal static bool HasNonUniformScale(Transform root, out Vector3 scale)
-        {
-            scale = root != null ? root.localScale : Vector3.one;
-            return Mathf.Abs(scale.x - scale.y) > 0.001f || Mathf.Abs(scale.x - scale.z) > 0.001f;
         }
     }
 }

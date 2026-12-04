@@ -44,7 +44,10 @@ namespace StreetSkate
         private enum RunState { Ready, Riding, Fell, Finished }
 
         private const float CameraHeight = 1.55f;
+        private const float PickupRadiusSquared = 0.65f;
+        private const float RouteGuideInterval = 0.08f;
         private const int TagPoints = 100;
+        private static readonly float PickupRadius = Mathf.Sqrt(PickupRadiusSquared);
         private readonly HashSet<Collider2D> scoredRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> chainRails = new HashSet<Collider2D>();
         private readonly HashSet<Collider2D> savedRails = new HashSet<Collider2D>();
@@ -65,6 +68,7 @@ namespace StreetSkate
         private int checkpointAdRequestId;
         private bool checkpointAdPending;
         private bool[] savedPickups;
+        private (Vector2 position, GameObject target)[] pickupsByX;
         private bool loading;
         private float elapsed;
         private float cameraVelocity;
@@ -77,6 +81,8 @@ namespace StreetSkate
         private RooftopAudio audioFeedback;
         private string trickText;
         private float trickTimer;
+        private float nextRouteGuideTime;
+        private string routeGuide;
 
         private int RatingScore => collected * TagPoints + trickScore;
         private int Score => RatingScore + comboScore;
@@ -105,6 +111,14 @@ namespace StreetSkate
             InitializeRouteGuide();
             InitializeHazards();
             savedPickups = new bool[pickups.Length];
+            pickupsByX = new (Vector2, GameObject)[pickups.Length];
+            for (int i = 0; i < pickups.Length; i++)
+            {
+                Transform pickup = pickups[i];
+                pickupsByX[i] = (pickup.position, pickup.gameObject);
+            }
+            Array.Sort(pickupsByX, (left, right) => left.position.x.CompareTo(right.position.x));
+
             legacyCameraSize = routeCamera.orthographicSize;
             cameraStart = spawn.position.x + LegacyCameraLead;
             cameraEnd = finish.position.x - 2f;
@@ -237,7 +251,14 @@ namespace StreetSkate
                 trackProgress = Mathf.Max(trackProgress, progress);
                 progress = trackProgress;
             }
-            string actionStatus = RouteGuide(position) ?? (trickTimer > 0f ? trickText : RelayGuide(position));
+            float now = Time.time;
+            if (now >= nextRouteGuideTime)
+            {
+                nextRouteGuideTime = now + RouteGuideInterval;
+                routeGuide = RouteGuide(position);
+            }
+
+            string actionStatus = routeGuide ?? (trickTimer > 0f ? trickText : RelayGuide(position));
             hud.SetTelemetry(rider.Speed, progress, rider.IsGrinding, rider.IsCharging, rider.JumpCharge,
                 actionStatus, rider.RelayBoost, rider.OnStreetLine);
             hud.SetScore(Score, ChainPoints + GantryPendingPoints);
@@ -540,6 +561,12 @@ namespace StreetSkate
         private void LateUpdate()
         {
             PresentHighlight();
+            float riderX = rider.TrackPosition.x;
+            foreach (RooftopMechanism mechanism in routeMechanisms)
+            {
+                if (mechanism != null && mechanism.isActiveAndEnabled) mechanism.RenderEffects(riderX);
+            }
+
             bool moving = state == RunState.Riding && !loading && !hud.MapOpen;
             DrawRelayMarker(moving || (state == RunState.Ready && !loading && !hud.MapOpen));
             DrawStreetLines(moving || (state == RunState.Ready && !loading && !hud.MapOpen));
@@ -596,6 +623,8 @@ namespace StreetSkate
             cameraVelocity = 0f;
             verticalVelocity = 0f;
             trickTimer = 0f;
+            nextRouteGuideTime = 0f;
+            routeGuide = null;
             Vector3 beforeReset = rider.transform.position;
             rider.ResetRider(restart);
             ResetStreetLines();
@@ -607,7 +636,7 @@ namespace StreetSkate
             foreach (RooftopMechanism mechanism in routeMechanisms)
             {
                 mechanism.SetPaused(true);
-                mechanism.ResetCycle();
+                mechanism.ResetForRun();
             }
             for (int i = 0; i < pickups.Length; i++)
             {
@@ -641,14 +670,28 @@ namespace StreetSkate
 
         private void CollectNearby(Vector2 riderCenter)
         {
-            foreach (Transform pickup in pickups)
+            float left = riderCenter.x - PickupRadius;
+            float right = riderCenter.x + PickupRadius;
+            int first = 0;
+            int end = pickupsByX.Length;
+            while (first < end)
             {
-                if (!pickup.gameObject.activeSelf || ((Vector2)pickup.position - riderCenter).sqrMagnitude > 0.65f) continue;
-
-                pickup.gameObject.SetActive(false);
-                collected++;
-                hud.SetCollection(collected, pickups.Length);
+                int middle = first + (end - first) / 2;
+                if (pickupsByX[middle].position.x < left) first = middle + 1;
+                else end = middle;
             }
+
+            int previousCount = collected;
+            for (int i = first; i < pickupsByX.Length && pickupsByX[i].position.x <= right; i++)
+            {
+                (Vector2 position, GameObject target) = pickupsByX[i];
+                if ((position - riderCenter).sqrMagnitude > PickupRadiusSquared || !target.activeSelf) continue;
+
+                target.SetActive(false);
+                collected++;
+            }
+
+            if (collected != previousCount) hud.SetCollection(collected, pickups.Length);
         }
 
         private void PlayMenuAudio()
@@ -727,6 +770,7 @@ namespace StreetSkate
                 prop.sprite = index % 3 == 0 ? vent : rail;
                 prop.sortingOrder = 18;
                 prop.sharedMaterial = skyline != null ? skyline.sharedMaterial : prop.sharedMaterial;
+                prop.color = new Color(0.34f, 0.31f, 0.42f, foregroundOpacity);
                 prop.transform.localScale = Vector3.one * (index % 3 == 0 ? 0.85f : 1.25f);
                 foreground[index] = prop;
             }
@@ -793,7 +837,6 @@ namespace StreetSkate
                 SpriteRenderer prop = foreground[index];
                 float offset = Mathf.Repeat(index * spacing - travel * foregroundScroll + span * 0.5f, span) - span * 0.5f;
                 prop.transform.position = new Vector3(x + offset, bottom - 0.05f, 0f);
-                prop.color = new Color(0.34f, 0.31f, 0.42f, foregroundOpacity);
             }
         }
 

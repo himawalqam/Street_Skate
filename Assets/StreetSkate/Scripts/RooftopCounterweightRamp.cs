@@ -13,6 +13,7 @@ namespace StreetSkate
         [SerializeField] private Vector2 liftAngles = new Vector2(8f, 17f);
 
         private Vector3 pedalRest;
+        private Vector2 localRampTip;
         private float targetAngle;
         private float elapsed;
 
@@ -21,6 +22,7 @@ namespace StreetSkate
         private void Awake()
         {
             pedalRest = pedal.transform.localPosition;
+            localRampTip = ramp.points[1];
         }
 
         public override void ResetCycle()
@@ -58,7 +60,7 @@ namespace StreetSkate
         private protected override void DrawEffects(RooftopMechanismEffects layer)
         {
             Vector2 axle = ramp.transform.position;
-            Vector2 tip = ramp.transform.TransformPoint(ramp.points[1]);
+            Vector2 tip = ramp.transform.TransformPoint(localRampTip);
             Color tint = ramp.enabled ? Mint : Amber;
             layer.Stroke(axle, tip, 0.065f, Opacity(tint, 0.7f));
             layer.Ring(axle, Vector2.one * 0.21f, 0.062f, tint);

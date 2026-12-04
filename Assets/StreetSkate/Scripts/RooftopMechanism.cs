@@ -11,6 +11,7 @@ namespace StreetSkate
 
         protected RooftopSkater Rider => rider;
         private bool paused = true;
+        private bool effectsDirty = true;
         private RooftopMechanismEffects effects;
 
         protected float EffectTime { get; private set; }
@@ -22,21 +23,37 @@ namespace StreetSkate
 
         public abstract void ResetCycle();
 
+        internal void ResetForRun()
+        {
+            ResetCycle();
+            InvalidateEffects();
+        }
+
+        protected void InvalidateEffects() => effectsDirty = true;
+
         private void FixedUpdate()
         {
             if (!paused && rider != null && rider.IsRiding)
             {
-                EffectTime += Time.fixedDeltaTime;
-                Step(Time.fixedDeltaTime);
+                float step = Time.fixedDeltaTime;
+                EffectTime += step;
+                Step(step);
+                InvalidateEffects();
             }
         }
 
-        private void LateUpdate()
+        internal void RenderEffects(float riderX)
         {
             SpriteRenderer anchor = EffectAnchor;
-            if (anchor == null || rider == null || Mathf.Abs(anchor.transform.position.x - rider.TrackPosition.x) > 60f)
+            if (anchor == null || rider == null || Mathf.Abs(anchor.transform.position.x - riderX) > 60f)
             {
                 effects?.Hide();
+                return;
+            }
+
+            if (!effectsDirty)
+            {
+                effects.Show();
                 return;
             }
 
@@ -44,9 +61,14 @@ namespace StreetSkate
             effects.Begin();
             DrawEffects(effects);
             effects.Submit();
+            effectsDirty = false;
         }
 
-        protected virtual void OnDisable() => effects?.Hide();
+        protected virtual void OnDisable()
+        {
+            effects?.Hide();
+            InvalidateEffects();
+        }
 
         private void OnDestroy() => effects?.Dispose();
 
@@ -75,6 +97,8 @@ namespace StreetSkate
         private readonly List<Vector2> edgePoints = new List<Vector2>();
         private Matrix4x4 worldToLocal;
         private float depth;
+        private bool hasGeometry;
+        private bool visible = true;
 
         internal RooftopMechanismEffects(Transform owner, SpriteRenderer source)
         {
@@ -98,24 +122,57 @@ namespace StreetSkate
             worldToLocal = renderer.transform.worldToLocalMatrix;
             depth = renderer.transform.position.z;
             vertices.Clear();
-            uv.Clear();
             colors.Clear();
-            indices.Clear();
         }
 
         internal void Submit()
         {
-            renderer.enabled = vertices.Count != 0;
-            if (!renderer.enabled) return;
+            hasGeometry = vertices.Count != 0;
+            SetVisible(hasGeometry);
+            if (!hasGeometry) return;
 
-            mesh.Clear(false);
+            bool topologyChanged = mesh.vertexCount != vertices.Count;
+            if (topologyChanged) mesh.Clear(false);
+
             mesh.SetVertices(vertices);
-            mesh.SetUVs(0, uv);
             mesh.SetColors(colors);
-            mesh.SetTriangles(indices, 0);
+            if (topologyChanged)
+            {
+                uv.Clear();
+                var center = new Vector2(0.5f, 0.5f);
+                for (int i = 0; i < vertices.Count; i++)
+                {
+                    uv.Add(center);
+                }
+
+                indices.Clear();
+                // 每条线段都使用同样的四边形索引。
+                for (int start = 0; start < vertices.Count; start += 4)
+                {
+                    indices.Add(start);
+                    indices.Add(start + 1);
+                    indices.Add(start + 2);
+                    indices.Add(start);
+                    indices.Add(start + 2);
+                    indices.Add(start + 3);
+                }
+                mesh.SetUVs(0, uv);
+                mesh.SetTriangles(indices, 0, calculateBounds: false);
+            }
+            mesh.RecalculateBounds();
         }
 
-        internal void Hide() => renderer.enabled = false;
+        internal void Hide() => SetVisible(false);
+
+        internal void Show() => SetVisible(hasGeometry);
+
+        private void SetVisible(bool value)
+        {
+            if (value == visible) return;
+
+            visible = value;
+            renderer.enabled = value;
+        }
 
         internal void Dispose()
         {
@@ -133,17 +190,10 @@ namespace StreetSkate
             Vector2 normal = Vector2.Perpendicular(to - from).normalized * 0.5f;
             Vector2 headSide = normal * headWidth;
             Vector2 tailSide = normal * tailWidth;
-            int start = vertices.Count;
             Vertex(from - headSide, head);
             Vertex(from + headSide, head);
             Vertex(to + tailSide, tail);
             Vertex(to - tailSide, tail);
-            indices.Add(start);
-            indices.Add(start + 1);
-            indices.Add(start + 2);
-            indices.Add(start);
-            indices.Add(start + 2);
-            indices.Add(start + 3);
         }
 
         internal void Chevron(Vector2 tip, Vector2 direction, float size, float width, Color tint)
@@ -192,7 +242,6 @@ namespace StreetSkate
         private void Vertex(Vector2 position, Color tint)
         {
             vertices.Add(worldToLocal.MultiplyPoint3x4(new Vector3(position.x, position.y, depth)));
-            uv.Add(new Vector2(0.5f, 0.5f));
             colors.Add(tint);
         }
     }

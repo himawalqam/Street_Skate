@@ -35,9 +35,6 @@ namespace StreetSkate
         [Tooltip("Development Build / 测试包自动优先使用测试广告位。")]
         [SerializeField] private bool useTestAdUnitInDebug = true;
 
-        [Tooltip("启动即创建并预加载广告实例，TapTap 官方建议「及早初始化」以提升填充成功率。")]
-        [SerializeField] private bool preloadOnStart = true;
-
         [SerializeField, Min(5f)] private float requestTimeoutSeconds = 30f;
 
         /// <summary>运行时临时覆盖广告位，便于扫码真机排查时切换测试位（不写回资源）。</summary>
@@ -70,6 +67,7 @@ namespace StreetSkate
         private readonly Queue<string> diagnosticLog = new Queue<string>(DiagnosticLogCapacity);
         private TapRewardedVideoAd ad;
         private Request activeRequest;
+        private Coroutine requestTimeout;
         private bool adLoaded;
         private bool initialLoadPending;
         private string createdAdUnitId;
@@ -97,16 +95,6 @@ namespace StreetSkate
 
             Instance = this;
             DontDestroyOnLoad(gameObject);
-            Log("Awake", "广告管理器就绪");
-        }
-
-        private void Start()
-        {
-            Log("Start", $"正式位={adUnitId} 测试位={testAdUnitId} 当前位={ActiveAdUnitId} " +
-                         $"预加载={preloadOnStart} 超时={requestTimeoutSeconds:0}s");
-#if UNITY_WEBGL && !UNITY_EDITOR
-            if (preloadOnStart) StartCoroutine(PreloadAfterHomeRender());
-#endif
         }
 
         private void OnDestroy()
@@ -140,7 +128,7 @@ namespace StreetSkate
 
                 if (adLoaded)
                 {
-                    Log("Load", "复用启动时预加载的广告素材");
+                    Log("Load", "展示已加载的广告素材");
                     ShowLoadedAd(request);
                 }
                 else if (initialLoadPending)
@@ -152,6 +140,9 @@ namespace StreetSkate
                 {
                     LoadForRequest(request);
                 }
+
+                if (activeRequest == request && !request.ShowConfirmed)
+                    requestTimeout = StartCoroutine(WaitForRequestTimeout(request));
             }
             catch (Exception exception)
             {
@@ -216,36 +207,6 @@ namespace StreetSkate
 #endif
 
 #if UNITY_WEBGL && !UNITY_EDITOR
-        private IEnumerator PreloadAfterHomeRender()
-        {
-            yield return null;
-            // Give the home screen its first rendered frames before calling the host SDK.
-            yield return new WaitForSecondsRealtime(0.5f);
-            if (isActiveAndEnabled) Preload();
-        }
-
-        private void Preload()
-        {
-            if (ad != null) return;
-
-            try
-            {
-                if (CreateAd())
-                {
-                    Log("Preload", "等待宿主自动加载素材");
-                }
-                else
-                {
-                    Log("Preload", LastError);
-                }
-            }
-            catch (Exception exception)
-            {
-                DestroyAd();
-                Log("Preload", $"预加载异常（点击时重试）：{exception.Message}");
-            }
-        }
-
         private bool CreateAd()
         {
             ReadHostEnvironment();
@@ -386,14 +347,27 @@ namespace StreetSkate
             }
         }
 
-        private void Update()
+        private IEnumerator WaitForRequestTimeout(Request request)
         {
-            var request = activeRequest;
-            if (request == null || request.ShowConfirmed || Time.realtimeSinceStartup < request.Deadline) return;
+            // 素材就绪后，展示阶段有自己的超时期限。
+            do
+            {
+                yield return new WaitForSecondsRealtime(Mathf.Max(0f, request.Deadline - Time.realtimeSinceStartup));
+            }
+            while (Time.realtimeSinceStartup < request.Deadline);
 
+            requestTimeout = null;
             string phase = request.ShowRequested ? "展示" : "加载";
             if (request.EventError == null) Fail(request, $"激励视频{phase}超时（宿主未回调）。");
             else FailSdk(request, phase);
+        }
+
+        private void StopRequestTimeout()
+        {
+            if (requestTimeout == null) return;
+
+            StopCoroutine(requestTimeout);
+            requestTimeout = null;
         }
 
         private void OnDisable() => ReleaseAd();
@@ -420,6 +394,7 @@ namespace StreetSkate
                 {
                     if (activeRequest != request) return;
                     request.ShowConfirmed = true;
+                    StopRequestTimeout();
                     Log("Show", "宿主确认展示");
                 }, error => OnAdShowFailed(request, error));
             }
@@ -454,6 +429,7 @@ namespace StreetSkate
 
             // 先结束请求，避免重复的关闭回调重复发奖。
             activeRequest = null;
+            StopRequestTimeout();
             adLoaded = false;
             var closedAd = ad;
             if (closedAd != null) DetachCloseHandler(closedAd, request);
@@ -516,6 +492,7 @@ namespace StreetSkate
         {
             var releasedRequest = activeRequest;
             activeRequest = null;
+            StopRequestTimeout();
             if (ad != null && releasedRequest != null) DetachCloseHandler(ad, releasedRequest);
             DestroyAd();
         }

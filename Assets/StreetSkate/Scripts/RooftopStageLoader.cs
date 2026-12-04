@@ -1,6 +1,5 @@
 using System;
 using System.Collections;
-using System.Collections.Generic;
 using Unity.Profiling;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -112,7 +111,7 @@ namespace StreetSkate
 
         private static IEnumerator SetupStage(GameObject prefab)
         {
-            // Unity 2022 clones the prefab synchronously. Move and prepare inactive roots over subsequent frames.
+            // Restore presentation while the clone is inactive, then activate the whole stage together.
             GameObject stage;
             using (CloneStage.Auto())
             {
@@ -134,41 +133,13 @@ namespace StreetSkate
                     yield return null;
                     facadeDeadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
                 }
+                Destroy(packed);
             }
 
-            int childCount = stage.transform.childCount;
-            var roots = new GameObject[childCount];
-            var enabled = new bool[childCount];
-            var scalers = new List<CanvasScaler>();
-            double deadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
-            for (int i = 0; i < childCount; i++)
-            {
-                Transform child = stage.transform.GetChild(0);
-                roots[i] = child.gameObject;
-                enabled[i] = child.gameObject.activeSelf;
-                child.gameObject.SetActive(false);
-                child.SetParent(null, true);
-                child.GetComponentsInChildren(true, scalers);
-                foreach (CanvasScaler scaler in scalers)
-                {
-                    RooftopScreenLayout.ConfigureScaler(scaler);
-                }
-                if (i + 1 < childCount && Time.realtimeSinceStartupAsDouble >= deadline)
-                {
-                    yield return null;
-                    deadline = Time.realtimeSinceStartupAsDouble + SetupFrameBudget;
-                }
-            }
-
-            Destroy(stage);
-            // Activate in the same frame and order so no gameplay Start observes a partial scene.
             yield return null;
             using (ActivateStage.Auto())
             {
-                for (int i = 0; i < roots.Length; i++)
-                {
-                    if (enabled[i]) roots[i].SetActive(true);
-                }
+                stage.SetActive(true);
             }
         }
 
