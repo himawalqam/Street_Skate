@@ -82,7 +82,7 @@ namespace StreetSkate.Editor
         {
             this.course = course;
             this.contact = contact;
-            plan = Plans[stage];
+            plan = stage < Plans.Length ? Plans[stage] : Array.Empty<(float, Crossing[])>();
             practice = stage < 2;
         }
 
@@ -152,6 +152,8 @@ namespace StreetSkate.Editor
         {
             if (next != plan.Length)
                 throw new InvalidOperationException($"{run.gameObject.scene.name} has no flat rooftop at {NextSplice:0.0} m.");
+
+            if (anchors.Count == 0) return;
 
             var settings = new SerializedObject(run);
             SerializedProperty serializedLines = settings.FindProperty("streetLines");

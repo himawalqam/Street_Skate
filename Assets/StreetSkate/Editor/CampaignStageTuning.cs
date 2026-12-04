@@ -12,7 +12,8 @@ namespace StreetSkate.Editor
         {
             527.390f, 1004.926f, 1000.180f, 1045.880f, 1087.180f,
             1003.130f, 1386.250f, 1321.850f, 1523.950f, 1650.762f,
-            1791.600f, 1824.824f, 1642.700f, 2087.900f, 2004.600f
+            1791.600f, 1824.824f, 1642.700f, 2087.900f, 2004.600f,
+            420f, 445f, 490f
         };
 
         internal static float ChaosTargetSpan(int index) => OriginalSpans[index] * ChaosRouteMultiplier;
@@ -57,7 +58,10 @@ namespace StreetSkate.Editor
             new Plan(1340f / LengthMultiplier, 0.87f, 7f, 4.7f, 1.22f, 151f, 0.63f),
             new Plan(1420f / LengthMultiplier, 0.92f, 7.5f, 5.3f, 1.14f, 125f, 0.67f),
             new Plan(1500f / LengthMultiplier, 0.96f, 8f, 5.8f, 1.08f, 119f, 0.69f),
-            new Plan(1600f / LengthMultiplier, 1f, 9f, 6.35f, 1.02f, 114f, 0.72f)
+            new Plan(1600f / LengthMultiplier, 1f, 9f, 6.35f, 1.02f, 114f, 0.72f),
+            new Plan(420f, 0.74f, 5.5f, 4f, 1.45f, 145f, 0.58f),
+            new Plan(445f, 0.8f, 6f, 4.5f, 1.35f, 140f, 0.60f),
+            new Plan(490f, 0.85f, 6.5f, 4.7f, 1.3f, 135f, 0.62f)
         };
 
         public static Plan For(int stage)

@@ -5,7 +5,7 @@ namespace StreetSkate
 {
     public sealed class RooftopCampaign : ScriptableObject
     {
-        public const int PublishedStageCount = 15;
+        public const int PublishedStageCount = 18;
 
         [Serializable]
         public sealed class Level
@@ -30,8 +30,7 @@ namespace StreetSkate
         public bool UnlockAllLevels => unlockAllLevels;
         public Level GetLevel(int index) => levels[index];
 
-        /// <summary>索引越界读星数一律返回 0：地图面板的按钮数量来自旧场景（20 个），
-        /// 而战役只有 15 关，越界访问曾经直接抛 IndexOutOfRangeException。</summary>
+        // 地图按钮的数量可以大于已发布关卡数。
         internal bool HasLevel(int index) => index >= 0 && index < levels.Length;
 
         public int GetStars(int index)

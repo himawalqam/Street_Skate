@@ -9,18 +9,16 @@ namespace StreetSkate.Editor
         private const string MechanismArtPath = "Assets/StreetSkate/Art/Rooftop Mechanics.png";
 
         private SpriteRenderer MechanismArt(Transform parent, string spriteName, Vector2 size, int order,
-            Vector2 center, float verticalAnchor, bool tileX = false)
+            Vector2 center, float verticalAnchor, bool tileX = false, bool proportional = false)
         {
             const float scale = 2f / 3f;
             foreach (UnityEngine.Object asset in AssetDatabase.LoadAllAssetsAtPath(MechanismArtPath))
             {
                 if (asset is not Sprite sprite || sprite.name != spriteName) continue;
 
-                FitArtwork(parent, sprite, size * scale, order, tileX);
-                Transform art = parent.GetChild(parent.childCount - 1);
-                var renderer = art.GetComponent<SpriteRenderer>();
-                float height = stageIndex < 3 ? renderer.bounds.size.y : size.y * scale;
-                art.localPosition = center + Vector2.up * ((size.y - height) * 0.5f * verticalAnchor);
+                SpriteRenderer renderer = FitArtwork(parent, sprite, size * scale, order, tileX, proportional);
+                float height = stageIndex < 3 || proportional ? renderer.bounds.size.y : size.y * scale;
+                renderer.transform.localPosition = center + Vector2.up * ((size.y - height) * 0.5f * verticalAnchor);
                 return renderer;
             }
 
@@ -234,20 +232,20 @@ namespace StreetSkate.Editor
             ResumeDeck(landing, exitX - landing.x, 0f);
         }
 
-        private void BuildUpdraft(Vector2 start, float width, float lift, float calmCycle, float activeSeconds)
+        private void BuildUpdraft(Vector2 start, float width, float lift, float calmCycle, float activeSeconds,
+            float height = 23f)
         {
             GameObject vent = Child("Roof exhaust updraft");
             vent.transform.localPosition = start;
             SpriteRenderer fan = MechanismArt(vent.transform, "Updraft vent", new Vector2(width + 0.2f, 2.6f), 4,
-                new Vector2(width * 0.5f, -1.45f), 1f, tileX: true);
+                new Vector2(width * 0.5f, -1.45f), 1f, tileX: true, proportional: true);
             var data = new SerializedObject(vent.AddComponent<RooftopUpdraft>());
             data.FindProperty("fan").objectReferenceValue = fan;
-            data.FindProperty("size").vector2Value = new Vector2(width, 23f);
+            data.FindProperty("size").vector2Value = new Vector2(width, height);
             data.FindProperty("acceleration").vector2Value = new Vector2(6.7f, lift);
             data.FindProperty("cycleSeconds").floatValue = calmCycle;
             data.FindProperty("activeSeconds").floatValue = activeSeconds;
             data.ApplyModifiedPropertiesWithoutUndo();
-
         }
 
         private void GrindInterlock(Vector2 floor, float contactSeconds, int firstContact)

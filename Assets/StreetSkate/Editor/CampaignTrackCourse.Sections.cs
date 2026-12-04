@@ -107,7 +107,10 @@ namespace StreetSkate.Editor
             // 15 长影：全部机关进入组合，断口逼近包络。
             new[] { SectionKind.GravityLoopDrop, SectionKind.WallKicker, SectionKind.SpringTower,
                     SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.BoostLoopBowl,
-                    SectionKind.CrownedHookLoop }
+                    SectionKind.CrownedHookLoop },
+            new[] { SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.SpringTower, SectionKind.CounterweightFork },
+            new[] { SectionKind.MovingSpan, SectionKind.CrackedRun, SectionKind.BrakeBridgeLane, SectionKind.CounterweightFork },
+            new[] { SectionKind.RailRelay, SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.SpringTower }
         };
 
         /// <summary>普通断口宽度：满蓄包络 15.3 m 的 56%–88%。</summary>
@@ -168,6 +171,7 @@ namespace StreetSkate.Editor
 
         /// <summary>审计用：手工路由结束、合成路段开始的位置。</summary>
         internal float AuthoredEndX { get; private set; }
+        private bool usedSpringDraftSection;
 
         private void ExtendChaosRoute(float length, CampaignStageTuning.Plan plan)
         {
@@ -255,6 +259,17 @@ namespace StreetSkate.Editor
         private void BuildSection(SectionKind kind, CampaignStageTuning.Plan plan, float end, int index)
         {
             float difficulty = plan.Difficulty;
+            if (stageIndex is > 0 and < 15 && !usedSpringDraftSection &&
+                (kind is SectionKind.WindBuilding or SectionKind.SpringTower) && end - cursor.x >= 60f)
+            {
+                usedSpringDraftSection = true;
+                Segment("短跳踩中弹簧，再顺着金标借风越过楼缝。落稳后继续推板。", true, new Vector2(34f, 6f));
+                QuietFlat(12f);
+                float gap = Mathf.Lerp(30f, 32f, difficulty / 9f);
+                SpringDraftCrossing(gap, end - cursor.x - gap);
+                return;
+            }
+
             switch (kind)
             {
                 case SectionKind.ArcBuilding: BuildArcBuilding(end, difficulty, index); break;
@@ -469,19 +484,13 @@ namespace StreetSkate.Editor
             Vector2 pad = cursor;
             BuildCounterweight(pad + new Vector2(1.6f, 0f), pad + new Vector2(10.2f, 0.03f), 5.6f, 6.8f);
 
-            // 上层线的高度必须相对「本段屋顶基准高度」算。旧实现把 1.7–2.4 当成世界 Y，
-            // 屋顶在 y=-3 或 y=+8 时磨栏和 UpperDeck 会整段悬空 / 埋进建筑。
             float high = pad.y + Mathf.Lerp(1.7f, 2.4f, difficulty / 9f);
             float railStartX = pad.x + 18.4f;
-            // UpperDeck 的合流坡要落在本段之内，不能伸进下一段（会与下一个机关穿插）。
             float railEndX = Mathf.Min(Mathf.Max(pad.x + 24f, end - 8f), end - 7.5f);
             if (railEndX < railStartX + 4f) railEndX = railStartX + 4f;
 
             Rail("Counterweight upper rail", new Vector2(railStartX, high),
                 new Vector2(railEndX, high - 0.12f), pad.y, applyStageLift: false);
-            UpperDeck("Counterweight high merge",
-                new Vector2(railEndX - 1.5f, high - 0.35f),
-                new Vector2(Mathf.Min(railEndX + 7f, end - 0.5f), high - 0.95f));
             QuietFlat(Mathf.Max(4f, end - cursor.x));
         }
 

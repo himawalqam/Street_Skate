@@ -14,14 +14,5 @@ namespace StreetSkate.Editor
             Add(end);
         }
 
-        /// <summary>屋脊弹板 + 可选出口磨杆。Kinetic 段的加分点也复用它。</summary>
-        private void SpringRoof(Vector2 point, bool rail, float variation)
-        {
-            SpringPlate(point, point + Vector2.right * 8f, new Vector2(11.4f, 7f + variation));
-            if (!rail) return;
-
-            Rail("Spring exit rail", point + new Vector2(11.5f, 1.55f), point + new Vector2(26f, 1.25f),
-                point.y - 0.4f, applyStageLift: false);
-        }
     }
 }

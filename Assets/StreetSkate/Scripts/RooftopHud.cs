@@ -342,7 +342,7 @@ namespace StreetSkate
 
             if (open)
             {
-                // 地图面板的按钮是旧场景里的 20 个，而战役只有 15 关；
+                // 地图面板可能有尚未使用的关卡按钮。
                 // 越界的按钮必须隐藏，否则点击会走到不存在的关卡（IndexOutOfRangeException）。
                 int count = campaign != null ? campaign.Count : 0;
                 for (int i = 0; i < levelButtons.Length; i++)

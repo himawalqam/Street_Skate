@@ -35,7 +35,6 @@ namespace StreetSkate.Editor
         public IReadOnlyList<string> Cues => cues;
         public IReadOnlyList<bool> TallShots => tallShots;
         public IReadOnlyList<Vector2> Landmarks => landmarks;
-        public IReadOnlyList<Vector2> Branches => branches;
         public IReadOnlyList<Vector2> HazardEdges => hazardEdges;
         public IReadOnlyList<Vector2> Landings => landings;
         public IReadOnlyList<Vector2> MainJumpEdges => mainJumpEdges;
@@ -51,7 +50,6 @@ namespace StreetSkate.Editor
         private readonly List<string> cues = new List<string>();
         private readonly List<bool> tallShots = new List<bool>();
         private readonly List<Vector2> landmarks = new List<Vector2>();
-        private readonly List<Vector2> branches = new List<Vector2>();
         private readonly List<Vector2> hazardEdges = new List<Vector2>();
         private readonly List<Vector2> landings = new List<Vector2>();
         private readonly List<Vector2> mainJumpEdges = new List<Vector2>();
@@ -98,6 +96,9 @@ namespace StreetSkate.Editor
                 12 => AmberLine,
                 13 => SunsetRelay,
                 14 => LongShadows,
+                15 => DraftRelay,
+                16 => HoistCircuit,
+                17 => SkylineTransfer,
                 _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
             };
             buildRoute();
@@ -107,10 +108,10 @@ namespace StreetSkate.Editor
             QuietFlat(finishRunout);
 
             Finish = cursor + Vector2.right * finishOffset;
-            PlaceCheckpoints(spawnX);
             Marker(Finish, true);
             Flat(10f);
             FlushDeck();
+            PlaceCheckpoints(spawnX);
             FinishStreetLineSplices();
             BuildKineticSections(spawnX);
             return structure.Build(roofs, surfaces, markings);
@@ -147,48 +148,91 @@ namespace StreetSkate.Editor
                 checkpointCandidates.Add(cursor);
             }
 
-            if (branchOffset >= 0f)
-            {
-                branches.Add(cursor + Vector2.right * branchOffset);
-            }
         }
+
+        /// <summary>复活后必须留出的助跑距离：从静止推到能满蓄起跳（约 13 m/s）所需的路面。</summary>
+        private const float CheckpointRunUp = 24f;
 
         private void PlaceCheckpoints(float spawnX)
         {
+            var final = new List<Vector2>(pendingCheckpoints);
+            pendingCheckpoints.Clear();
+
             if (stageIndex >= 3 && stageIndex <= 6)
             {
-                foreach (Vector2 point in checkpointCandidates) AddCheckpoint(point);
-                return;
+                final.AddRange(checkpointCandidates);
             }
-
-            float span = Finish.x - spawnX;
-            int legs = Mathf.Max(2, Mathf.RoundToInt(span / 190f));
-            int next = 0;
-            var selected = new List<Vector2>();
-            for (int leg = 1; leg < legs && next < checkpointCandidates.Count; leg++)
+            else
             {
-                float target = spawnX + span * leg / legs;
-                while (next + 1 < checkpointCandidates.Count &&
-                    Mathf.Abs(checkpointCandidates[next + 1].x - target) < Mathf.Abs(checkpointCandidates[next].x - target))
+                float span = Finish.x - spawnX;
+                int legs = Mathf.Max(2, Mathf.RoundToInt(span / 190f));
+                int next = 0;
+                for (int leg = 1; leg < legs && next < checkpointCandidates.Count; leg++)
                 {
-                    next++;
+                    float target = spawnX + span * leg / legs;
+                    while (next + 1 < checkpointCandidates.Count &&
+                        Mathf.Abs(checkpointCandidates[next + 1].x - target) < Mathf.Abs(checkpointCandidates[next].x - target))
+                    {
+                        next++;
+                    }
+
+                    final.Add(checkpointCandidates[next++]);
                 }
 
-                selected.Add(checkpointCandidates[next++]);
+                if (earlyCombinationCheckpoint.HasValue) final.Add(earlyCombinationCheckpoint.Value);
             }
 
-            if (earlyCombinationCheckpoint.HasValue && !selected.Contains(earlyCombinationCheckpoint.Value))
-                selected.Add(earlyCombinationCheckpoint.Value);
+            final.Sort((left, right) => left.x.CompareTo(right.x));
 
-            selected.Sort((left, right) => left.x.CompareTo(right.x));
-            foreach (Vector2 point in selected) AddCheckpoint(point);
+            float previousX = spawnX + 6f;
+            var placed = new List<Vector2>();
+            foreach (Vector2 candidate in final)
+            {
+                if (!TryPlaceCheckpoint(candidate, out Vector2 point) || point.x < previousX + 12f) continue;
+
+                placed.Add(point);
+                previousX = point.x;
+            }
+
+            // 检查点必须在此时一次性生成 Marker：Marker 直接写进已合并的网格，
+            // 之后再改坐标会导致「复活点和旗子对不上」。
+            foreach (Vector2 point in placed)
+            {
+                Checkpoints.Add(point + Vector2.up * 0.05f);
+                Marker(point, false);
+            }
         }
 
-        private void AddCheckpoint(Vector2 point)
+        private bool TryPlaceCheckpoint(Vector2 candidate, out Vector2 point)
         {
-            Checkpoints.Add(point + Vector2.up * 0.05f);
-            Marker(point, false);
+            point = candidate;
+            float offset = RouteX(candidate.x) - candidate.x;
+            float x = candidate.x + offset;
+            foreach (Vector2[] path in mainDecks)
+            {
+                float start = path[0].x;
+                float end = path[path.Length - 1].x;
+                if (x < start || x > end) continue;
+
+                // 只有终止在实际断口的屋面需要往回移复活点。
+                if (end - x < CheckpointRunUp &&
+                    hazardEdges.Exists(edge => Mathf.Abs(RouteX(edge.x) - end) < 0.15f))
+                {
+                    if (end - start < CheckpointRunUp + 2f) return false;
+                    x = end - CheckpointRunUp;
+                }
+
+                point = new Vector2(x - offset, DeckHeightAt(x, candidate.y));
+                return true;
+            }
+
+            return false;
         }
+
+        private readonly List<Vector2> pendingCheckpoints = new List<Vector2>();
+
+        /// <summary>登记检查点候选。真正生成在 PlaceCheckpoints 里统一做（需要全量 hazardEdges）。</summary>
+        private void AddCheckpoint(Vector2 point) => pendingCheckpoints.Add(point);
 
         private void Slope(float width, float change)
         {
@@ -307,8 +351,6 @@ namespace StreetSkate.Editor
             EdgeCollider2D edge = OneWayEdge(name, points, 0.022f);
             Color32 color = tint ?? new Color32(214, 236, 249, 255);
             roofs.Ribbon(points, 0.46f, 5.5f, color, edge.edgeRadius, vertical: true, roof: true);
-            Support(Vector2.Lerp(start, end, 0.24f), Mathf.Min(start.y, end.y) - 2.8f);
-            Support(Vector2.Lerp(start, end, 0.82f), Mathf.Min(start.y, end.y) - 2.8f);
             Plate(start + Vector2.right * 0.38f);
             Tags.Add(Vector2.Lerp(start, end, 0.32f) + Vector2.up * 0.64f);
             Tags.Add(Vector2.Lerp(start, end, 0.72f) + Vector2.up * 0.64f);
@@ -551,9 +593,6 @@ namespace StreetSkate.Editor
             upper[samples + 1] = end;
             EdgeCollider2D edge = OneWayEdge("High gravity approach and loop floor", upper, 0.018f);
             surfaces.Ribbon(upper, 0.58f, 1.15f, Color.white, edge.edgeRadius, vertical: true);
-            Support(upper[12], basePoint.y - 2.5f);
-            Support(upper[46], basePoint.y - 2.5f);
-            Support(upper[76], basePoint.y - 2.5f);
             Plate(upperStart + Vector2.right * 0.44f);
             Tags.Add(upperStart + Vector2.up * 0.65f);
 
@@ -637,8 +676,6 @@ namespace StreetSkate.Editor
                 Tags.Add(ribbon[sample] + inward * 0.67f);
             }
 
-            Support(entry + Vector2.right * (radius + 0.28f), entry.y - 2.3f);
-            Support(entry - Vector2.right * (radius + 0.28f), entry.y - 2.3f);
             Plate(entry - Vector2.right * 0.65f);
             return loop;
         }
@@ -660,7 +697,6 @@ namespace StreetSkate.Editor
             AddWallTrack(surface, crest, lip, takeoffVelocity: takeoffVelocity);
 
             Plate(origin - Vector2.right * 1.2f);
-            Support(lip - new Vector2(0.45f, 0.82f), origin.y - 2.15f);
 
             Vector2 landing = lip + new Vector2(gap, landingHeight - wallHeight);
             FrameTerrain(origin.x - 11f, landing.x + 4f, Mathf.Min(origin.y, landing.y) - 0.35f,
@@ -708,17 +744,6 @@ namespace StreetSkate.Editor
             edge.edgeRadius = 0.018f;
             edge.sharedMaterial = contact;
             return edge;
-        }
-
-        private void Support(Vector2 top, float floor)
-        {
-            Color32 steel = new Color32(72, 107, 133, 255);
-            Color32 footing = new Color32(58, 84, 108, 255);
-            structure.Beam(new Vector2(top.x, floor - 7f), new Vector2(top.x, floor), 0.57f, footing);
-            structure.Beam(new Vector2(top.x + 1.7f, floor - 7f), new Vector2(top.x + 1.7f, floor), 0.46f, footing);
-            structure.Beam(new Vector2(top.x, floor), top, 0.34f, steel);
-            structure.Beam(new Vector2(top.x + 1.7f, floor), top - Vector2.up * 0.7f, 0.19f, steel);
-            structure.Beam(new Vector2(top.x - 0.45f, floor + 0.09f), new Vector2(top.x + 2.0f, floor + 0.09f), 0.2f, steel);
         }
 
         private Vector2 GravityRunIn(float height, float climb, float runOut)
@@ -779,7 +804,7 @@ namespace StreetSkate.Editor
             body.bodyType = RigidbodyType2D.Kinematic;
             body.interpolation = RigidbodyInterpolation2D.Interpolate;
             var box = platform.AddComponent<BoxCollider2D>();
-            box.size = new Vector2(width, 0.3f);
+            box.size = new Vector2(width < 4f ? width + 0.55f : width, 0.3f);
             box.sharedMaterial = contact;
             if (oneWay)
             {
@@ -797,19 +822,19 @@ namespace StreetSkate.Editor
             data.FindProperty("phaseOffset").floatValue = phaseOffset;
             data.ApplyModifiedPropertiesWithoutUndo();
             Lifts.Add(lift);
-            Support(floor, floor.y - 2.1f);
             Tags.Add(floor + new Vector2(horizontalTravel, travel + 0.85f));
             return lift;
         }
 
-        private SpriteRenderer FitArtwork(Transform parent, Sprite sprite, Vector2 size, int order, bool tileX = false)
+        private SpriteRenderer FitArtwork(Transform parent, Sprite sprite, Vector2 size, int order, bool tileX = false,
+            bool proportional = false)
         {
             var art = new GameObject(sprite.name);
             art.transform.SetParent(parent, false);
             var renderer = art.AddComponent<SpriteRenderer>();
             renderer.sprite = sprite;
             renderer.sortingOrder = order;
-            if (stageIndex < 3)
+            if (stageIndex < 3 || proportional)
             {
                 CampaignNativeArtwork.Fit(renderer, size, tileX);
                 return renderer;

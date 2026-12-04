@@ -16,76 +16,91 @@ MonoBehaviour:
   - sceneName: 01_FIRSTPUSH
     title: "\u521D\u6B21\u6ED1\u884C"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 2100
-    threeStars: 3900
+    twoStars: 2000
+    threeStars: 3700
   - sceneName: 02_RAILSCHOOL
     title: "\u6ED1\u6746\u8BAD\u7EC3"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 5000
-    threeStars: 9300
+    twoStars: 5100
+    threeStars: 9500
   - sceneName: 03_ROOFTOPSTEPS
     title: "\u5C4B\u9876\u9636\u68AF"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 5900
-    threeStars: 10400
+    twoStars: 5800
+    threeStars: 10300
   - sceneName: 04_MORNINGCIRCUIT
     title: "\u6668\u95F4\u56DE\u8DEF"
     district: "\u6668\u5149\u8857\u533A"
-    twoStars: 6600
-    threeStars: 11700
+    twoStars: 6500
+    threeStars: 11500
   - sceneName: 05_LOADINGDOCKS
     title: "\u88C5\u5378\u7801\u5934"
     district: "\u5DE5\u4E1A\u533A"
-    twoStars: 6200
-    threeStars: 10500
+    twoStars: 6300
+    threeStars: 10700
   - sceneName: 06_CRANEYARD
     title: "\u8D77\u91CD\u673A\u5DE5\u5730"
     district: "\u5DE5\u4E1A\u533A"
     twoStars: 6500
-    threeStars: 11000
+    threeStars: 11100
   - sceneName: 07_SCAFFOLDLINE
     title: "\u811A\u624B\u67B6\u8DEF\u7EBF"
     district: "\u5DE5\u4E1A\u533A"
-    twoStars: 13700
-    threeStars: 22600
+    twoStars: 13100
+    threeStars: 21600
   - sceneName: 08_SHIFTCHANGE
     title: "\u4EA4\u73ED\u65F6\u523B"
     district: "\u5DE5\u4E1A\u533A"
-    twoStars: 11600
-    threeStars: 19100
+    twoStars: 11500
+    threeStars: 19000
   - sceneName: 09_WATERFRONT
     title: "\u6EE8\u6C34\u6B65\u9053"
     district: "\u9AD8\u6E2F\u533A"
-    twoStars: 8500
-    threeStars: 13600
+    twoStars: 9000
+    threeStars: 14300
   - sceneName: 10_BREAKWATER
     title: "\u9632\u6CE2\u5824"
     district: "\u9AD8\u6E2F\u533A"
-    twoStars: 11200
-    threeStars: 17900
+    twoStars: 12000
+    threeStars: 19200
   - sceneName: 11_CONTAINERROOFS
     title: "\u96C6\u88C5\u7BB1\u5C4B\u9876"
     district: "\u9AD8\u6E2F\u533A"
-    twoStars: 14600
-    threeStars: 22400
+    twoStars: 14700
+    threeStars: 22500
   - sceneName: 12_HARBORCIRCUIT
     title: "\u6E2F\u53E3\u56DE\u8DEF"
     district: "\u9AD8\u6E2F\u533A"
-    twoStars: 12300
-    threeStars: 19800
+    twoStars: 12200
+    threeStars: 19600
   - sceneName: 13_AMBERLINE
     title: "\u7425\u73C0\u8DEF\u7EBF"
     district: "\u65E5\u843D\u57CE"
-    twoStars: 15100
-    threeStars: 23600
+    twoStars: 14900
+    threeStars: 23200
   - sceneName: 14_SUNSETRELAY
     title: "\u65E5\u843D\u63A5\u529B"
     district: "\u65E5\u843D\u57CE"
-    twoStars: 15500
-    threeStars: 23800
+    twoStars: 15100
+    threeStars: 23100
   - sceneName: 15_LONGSHADOWS
     title: "\u957F\u5F71\u533A"
     district: "\u65E5\u843D\u57CE"
-    twoStars: 16500
-    threeStars: 24700
+    twoStars: 16400
+    threeStars: 24500
+  - sceneName: 16_DRAFTRELAY
+    title: "\u4E58\u98CE\u63A5\u529B"
+    district: "\u65E5\u843D\u57CE"
+    twoStars: 3000
+    threeStars: 5000
+  - sceneName: 17_HOISTCIRCUIT
+    title: "\u540A\u53F0\u6362\u5C42"
+    district: "\u65E5\u843D\u57CE"
+    twoStars: 3600
+    threeStars: 6100
+  - sceneName: 18_SKYLINETRANSFER
+    title: "\u5929\u9645\u8F6C\u6746"
+    district: "\u65E5\u843D\u57CE"
+    twoStars: 4400
+    threeStars: 7100
   unlockAllLevels: 1

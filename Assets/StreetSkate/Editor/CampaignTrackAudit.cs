@@ -21,7 +21,6 @@ namespace StreetSkate.Editor
     /// </summary>
     internal static class CampaignTrackAudit
     {
-        private const string StageFolder = "Assets/StreetSkate/Campaign/Stages/";
         private const string HazardSprite = "Assets/StreetSkate/Art/Track Tiles/Detail_Hazard.png";
         private const string ContactMaterial = "Assets/StreetSkate/Art/SkateContact.physicsMaterial2D";
 
@@ -56,7 +55,7 @@ namespace StreetSkate.Editor
             int errors = 0;
             int warnings = 0;
             var log = new StringBuilder("=== Campaign static audit ===\n");
-            for (int stage = 0; stage < 15; stage++)
+            for (int stage = 0; stage < RooftopCampaign.PublishedStageCount; stage++)
             {
                 Report report = AuditStage(stage, contact, hazard);
                 errors += report.Errors.Count;
@@ -237,7 +236,7 @@ namespace StreetSkate.Editor
             int materialRefs = 0;
             int spriteRefs = 0;
 
-            foreach (string path in StagePrefabPaths())
+            foreach (string path in CampaignStageAssets.Paths())
             {
                 var prefab = AssetDatabase.LoadAssetAtPath<GameObject>(path);
                 if (prefab == null)
@@ -318,23 +317,5 @@ namespace StreetSkate.Editor
             return log.ToString();
         }
 
-        private static IEnumerable<string> StagePrefabPaths()
-        {
-            yield return StageFolder + "01_FIRSTPUSH.prefab";
-            yield return StageFolder + "02_RAILSCHOOL.prefab";
-            yield return StageFolder + "03_ROOFTOPSTEPS.prefab";
-            yield return StageFolder + "04_MORNINGCIRCUIT.prefab";
-            yield return StageFolder + "05_LOADINGDOCKS.prefab";
-            yield return StageFolder + "06_CRANEYARD.prefab";
-            yield return StageFolder + "07_SCAFFOLDLINE.prefab";
-            yield return StageFolder + "08_SHIFTCHANGE.prefab";
-            yield return StageFolder + "09_WATERFRONT.prefab";
-            yield return StageFolder + "10_BREAKWATER.prefab";
-            yield return StageFolder + "11_CONTAINERROOFS.prefab";
-            yield return StageFolder + "12_HARBORCIRCUIT.prefab";
-            yield return StageFolder + "13_AMBERLINE.prefab";
-            yield return StageFolder + "14_SUNSETRELAY.prefab";
-            yield return StageFolder + "15_LONGSHADOWS.prefab";
-        }
     }
 }

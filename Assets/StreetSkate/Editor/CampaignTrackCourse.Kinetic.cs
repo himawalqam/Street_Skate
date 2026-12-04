@@ -9,8 +9,6 @@ namespace StreetSkate.Editor
     internal sealed partial class CampaignTrackCourse
     {
         private const float RollersLength = 5.4f;
-        private const float TreadleLength = 7.2f;
-        private const string KineticArtFolder = "Assets/StreetSkate/Art/";
 
         // Target positions follow the route's existing progression. Each strip snaps to a clear rooftop.
         private static readonly float[][] KineticProgress =
@@ -29,7 +27,10 @@ namespace StreetSkate.Editor
             new[] { 0.21f, 0.42f, 0.73f, 0.87f },
             new[] { 0.14f, 0.38f, 0.64f, 0.83f },
             new[] { 0.18f, 0.45f, 0.72f, 0.89f },
-            new[] { 0.16f, 0.38f, 0.61f, 0.81f }
+            new[] { 0.16f, 0.38f, 0.61f, 0.81f },
+            new[] { 0.12f, 0.66f, 0.87f },
+            new[] { 0.12f, 0.58f, 0.87f },
+            new[] { 0.12f, 0.70f, 0.89f }
         };
 
         internal float FinishRhythmLength => stageIndex < 6 ? 12f : 16f;
@@ -58,7 +59,7 @@ namespace StreetSkate.Editor
                 foreach (RooftopStreetLineCrossing anchor in streetLines.Anchors)
                 {
                     Vector2 exitStrip = anchor.Landing + Vector2.right * 22f;
-                    PlaceKineticStrip(exitStrip, false);
+                    PlaceKineticStrip(exitStrip);
                 }
             }
 
@@ -79,41 +80,85 @@ namespace StreetSkate.Editor
             var chosen = new List<Vector2>();
             for (int i = 0; i < progression.Length; i++)
             {
-                bool charge = i % 2 == 1;
-                float width = charge ? TreadleLength : RollersLength;
+                if (i % 2 == 1) continue;
+
                 float target = Mathf.Lerp(spawnX, Finish.x, progression[i]);
-                Vector2? site = FindKineticSite(flatRoofs, blockers, chosen, width, target, spawnX);
-                if (!site.HasValue)
-                    throw new InvalidOperationException($"Stage {stageIndex + 1:00} has no clear roof for kinetic section {i + 1}.");
+                Vector2? site = FindKineticSite(flatRoofs, blockers, chosen, RollersLength, target, spawnX);
+                if (!site.HasValue) continue;
 
                 chosen.Add(site.Value);
-                PlaceKineticStrip(site.Value, charge);
-                AddKineticExitTags(site.Value, width, charge);
+                PlaceKineticStrip(site.Value);
+                Vector2 exit = site.Value + Vector2.right * RollersLength;
+                Tags.Add(exit + new Vector2(0.6f, 0.95f));
+                Tags.Add(exit + new Vector2(2f, 1.38f));
+                Tags.Add(exit + new Vector2(3.6f, 1.65f));
             }
 
-            // Spread a few optional transfers across the authored roofs as well as the extension.
-            // The original deck remains underneath, and planting an assist never changes the seam.
-            for (int i = 0; i < progression.Length; i++)
+            if (stageIndex is > 0 and < 15)
+                BuildOptionalSpringDrafts(flatRoofs, blockers, chosen, spawnX);
+
+            BreakUpLongRoofs(flatRoofs, chosen, spawnX);
+        }
+
+        private void BuildOptionalSpringDrafts(List<(Vector2 start, float end)> flatRoofs,
+            Bounds[] blockers, List<Vector2> chosen, float spawnX)
+        {
+            // 宽平屋顶上留低线直通，弹簧借风飞行只用于拾取高处金标。
+            int combos = 0;
+            foreach (var roof in flatRoofs.OrderByDescending(roof => roof.end - roof.start.x))
             {
-                bool wind = i % 2 == stageIndex % 2;
-                float target = Mathf.Lerp(spawnX, Finish.x, progression[i] - 0.045f);
-                Vector2? world = FindKineticSite(flatRoofs, blockers, chosen, wind ? 12f : 20f, target, spawnX);
-                if (!world.HasValue || Mathf.Abs(world.Value.x - target) > 115f) continue;
+                if (roof.end - roof.start.x < 42f || combos >= 3) break;
+
+                float target = (roof.start.x + roof.end) * 0.5f;
+                Vector2? world = FindKineticSite(new[] { roof }, blockers, chosen, 33f, target, spawnX);
+                if (!world.HasValue) continue;
 
                 chosen.Add(world.Value);
+                combos++;
                 Vector2 point = world.Value - Vector2.right * AddedStreetLineLength;
-                if (wind)
-                {
-                    BuildUpdraft(point - Vector2.up * 0.35f, 8.4f, 11.5f, 0f, 0f);
-                }
-                else
-                {
-                    SpringRoof(point + Vector2.up * 0.33f, false, 0f);
-                }
+                SpringPlate(point + Vector2.up * 0.32f, point + new Vector2(4.8f, 0.32f), new Vector2(16.4f, 11.8f));
+                BuildUpdraft(point + new Vector2(13.8f, -0.45f), 7.5f, 21f, 0f, 0f, height: 8f);
+                Tags.Add(world.Value + new Vector2(8f, 2.6f));
+                Tags.Add(world.Value + new Vector2(14.8f, 3.5f));
+                Tags.Add(world.Value + new Vector2(21f, 2.5f));
             }
         }
 
-        private Vector2? FindKineticSite(List<(Vector2 start, float end)> roofs, Bounds[] blockers,
+        private void BreakUpLongRoofs(List<(Vector2 start, float end)> roofs, List<Vector2> chosen, float spawnX)
+        {
+            Bounds[] blockers = KineticBlockers();
+            Vector2 routeOffset = Vector2.right * AddedStreetLineLength;
+            foreach (var roof in roofs)
+            {
+                float length = roof.end - roof.start.x;
+                if (length < 40f) continue;
+
+                // 屋檐前后留出落地和蓄力距离，已有机关的屋面不叠加障碍。
+                var interior = (roof.start + Vector2.right * 9f, roof.end - 12f);
+                float target = (interior.Item1.x + interior.Item2) * 0.5f;
+                Vector2? site = FindKineticSite(new[] { interior }, blockers, chosen, 8f, target, spawnX);
+                if (!site.HasValue) continue;
+
+                Vector2 point = site.Value - routeOffset;
+                if ((FlatFeatureAnchors.Count + stageIndex) % 2 == 0)
+                {
+                    RailSchoolBarrier("Low yellow hurdle", point + Vector2.right * 4f, 0.72f, 0.45f);
+                    Tags.Add(site.Value + new Vector2(4f, 1.15f));
+                }
+                else
+                {
+                    int firstTag = Tags.Count;
+                    Rail("Open rooftop grind rail", point + Vector2.up * 1.45f,
+                        point + new Vector2(8f, 1.18f), point.y, applyStageLift: false);
+                    for (int i = firstTag; i < Tags.Count; i++) Tags[i] += routeOffset;
+                }
+
+                chosen.Add(site.Value);
+                flatFeatureAnchors.Add(site.Value);
+            }
+        }
+
+        private Vector2? FindKineticSite(IEnumerable<(Vector2 start, float end)> roofs, Bounds[] blockers,
             List<Vector2> chosen, float width, float target, float spawnX)
         {
             Vector2? site = null;
@@ -126,9 +171,12 @@ namespace StreetSkate.Editor
                     float distance = Mathf.Abs(x + width * 0.5f - target);
                     if (distance >= bestDistance || chosen.Any(prior => Mathf.Abs(prior.x - x) < 35f)) continue;
                     if (stageIndex == 1 && x < 118f && x + width > 80f) continue;
+                    if (Loops.Any(loop => loop.IsApproaching(new Vector2(x, roof.start.y)) ||
+                        loop.IsApproaching(new Vector2(x + width, roof.start.y)) ||
+                        (loop.Entry.x >= x && loop.Entry.x <= x + width + loop.Radius + 4f))) continue;
 
-                    var clearance = new Bounds(new Vector3(x + width * 0.5f, roof.start.y + 0.7f),
-                        new Vector3(width + 9f, 2.7f, 8f));
+                    var clearance = new Bounds(new Vector3(x + width * 0.5f, roof.start.y + 3f),
+                        new Vector3(width + 9f, 8f, 8f));
                     if (blockers.Any(blocker => blocker.Intersects(clearance))) continue;
 
                     site = new Vector2(x, roof.start.y);
@@ -157,51 +205,22 @@ namespace StreetSkate.Editor
             return bounds.ToArray();
         }
 
-        private void PlaceKineticStrip(Vector2 point, bool charge)
+        private void PlaceKineticStrip(Vector2 point)
         {
-            float width = charge ? TreadleLength : RollersLength;
-            string name = charge ? "Charge Treadle" : "Kinetic Rollers";
-            // 只有蓄能踏板需要贴图；滚轮加速带完全由运行时箭头组成，不再依赖任何图片资源。
-            Sprite sprite = charge ? AssetDatabase.LoadAssetAtPath<Sprite>(KineticArtFolder + name + ".png") : null;
-            if (charge && sprite == null) throw new InvalidOperationException("Missing kinetic rooftop art: " + name);
-
-            var strip = new GameObject(name);
+            var strip = new GameObject("Kinetic Rollers");
             strip.transform.SetParent(root, false);
             strip.transform.localPosition = point;
-            float height = sprite != null ? width * sprite.rect.height / sprite.rect.width : 0.6f;
-            SpriteRenderer art;
-            if (charge)
-            {
-                FitArtwork(strip.transform, sprite, new Vector2(width, height), 6);
-                art = strip.GetComponentInChildren<SpriteRenderer>();
-                art.transform.localPosition = new Vector2(width * 0.5f, 0.05f - height * 0.5f);
-            }
-            else
-            {
-                // 加速带只保留运行时绘制的三个箭头。这里刻意不创建任何带贴图的渲染器：
-                // 把 SpriteRenderer 的 sprite 置空、或只 enabled=false 都仍然会序列化贴图引用，
-                // 资源会被打进包体。空 renderer 只作为 EffectAnchor 的锚点。
-                var anchor = new GameObject("Kinetic arrow anchor").AddComponent<SpriteRenderer>();
-                anchor.transform.SetParent(strip.transform, false);
-                anchor.transform.localPosition = new Vector2(width * 0.5f, 0f);
-                anchor.sortingOrder = 6;
-                art = anchor;
-            }
+            var anchor = new GameObject("Kinetic arrow anchor").AddComponent<SpriteRenderer>();
+            anchor.transform.SetParent(strip.transform, false);
+            anchor.transform.localPosition = new Vector2(RollersLength * 0.5f, 0f);
+            anchor.sortingOrder = 6;
 
             var data = new SerializedObject(strip.AddComponent<RooftopKineticStrip>());
-            data.FindProperty("stripArt").objectReferenceValue = art;
-            data.FindProperty("length").floatValue = width;
-            data.FindProperty("speedGain").floatValue = charge ? 2.65f : stageIndex < 6 ? 1.4f : 1.9f;
-            data.FindProperty("requiresCharge").boolValue = charge;
+            data.FindProperty("stripArt").objectReferenceValue = anchor;
+            data.FindProperty("length").floatValue = RollersLength;
+            data.FindProperty("speedGain").floatValue = stageIndex < 6 ? 1.4f : 1.9f;
+            data.FindProperty("requiresCharge").boolValue = false;
             data.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private void AddKineticExitTags(Vector2 point, float width, bool charge)
-        {
-            Vector2 exit = point + Vector2.right * width;
-            Tags.Add(exit + new Vector2(0.6f, 0.95f));
-            Tags.Add(exit + new Vector2(2f, charge ? 1.9f : 1.38f));
-            Tags.Add(exit + new Vector2(3.6f, charge ? 2.4f : 1.65f));
         }
     }
 }

@@ -703,13 +703,8 @@ namespace StreetSkate.Editor
 
         private void RaisedScaffold(float rise, bool descending)
         {
-            Vector2 start = cursor;
             float change = descending ? -rise : rise;
             Slope(16f, change);
-            Vector2 end = cursor;
-            Color32 galvanizedSteel = new Color32(120, 158, 171, 255);
-            UpperDeck("Scaffold catwalk", start + new Vector2(2f, 1.35f), end + new Vector2(5f, 1.64f),
-                galvanizedSteel);
             Flat(7f);
         }
 

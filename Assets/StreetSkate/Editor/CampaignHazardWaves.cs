@@ -77,7 +77,10 @@ namespace StreetSkate.Editor
             new[] { "E", "S", "D", "L", "C", "H" },
             new[] { "LD", "EH", "C", "SHL", "DH", "ELD", "LHL" },
             new[] { "DHL", "S", "CL", "EH", "DD", "CLH", "SLD" },
-            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" }
+            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" },
+            new[] { "D", "E" },
+            new[] { "L", "D" },
+            new[] { "D", "E", "L" }
         };
 
         internal static void Bind(RooftopRun run, Transform parent, CampaignTrackCourse course, int stage, float spawn)

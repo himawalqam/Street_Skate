@@ -312,7 +312,7 @@ namespace StreetSkate.Editor
             return string.Join("\n", summary);
         }
 
-        private static void ConfigureBackdrop(RooftopRun run, SerializedObject data, RooftopComicTheme theme)
+        internal static void ConfigureBackdrop(RooftopRun run, SerializedObject data, RooftopComicTheme theme)
         {
             if (theme == null || theme.background == null || theme.skyline == null)
                 throw new InvalidOperationException("Import the background artwork first.");

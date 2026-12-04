@@ -21,9 +21,12 @@ namespace StreetSkate.Editor
             RailSchoolBarrier("Low yellow hurdle", cursor, 0.9f, 0.44f);
             QuietFlat(4f);
 
-            Segment("长下坡把速度攒起来，别在坡底松手，顺势推上公园屋顶。", true, new Vector2(20f, 1.6f));
-            ArcSlope(24f, -1.45f);
-            ArcSlope(30f, 2.65f);
+            Segment("下坡攒速，回坡可以短跳接磨杆，杆尾落回屋顶。", true, new Vector2(21f, 1.6f));
+            Vector2 approach = cursor;
+            ArcSlope(15f, -1.45f);
+            ArcSlope(19f, 2.65f);
+            Rail("Park approach rail", approach + new Vector2(16f, -0.08f),
+                approach + new Vector2(27f, 1.7f), approach.y - 1.45f, applyStageLift: false);
             QuietFlat(6f);
 
             Segment("持续推板滑进深碗，池底保持速度，沿对侧碗壁甩出来。", true, new Vector2(30f, -8f));
@@ -45,9 +48,8 @@ namespace StreetSkate.Editor
             Vector2 spring = cursor + new Vector2(3f, 0f);
             SpringPlate(spring, spring + Vector2.right * 7f, new Vector2(12.5f, 16f));
             Vector2 highStart = spring + new Vector2(14f, 4.9f);
-            Surface highDeck = UpperDeck("Spring tower high deck", highStart, highStart + new Vector2(16f, -0.3f));
-            Rail("Spring tower grind rail", highDeck.Start + new Vector2(0.9f, 0.72f),
-                highDeck.End + new Vector2(-1.2f, 0.42f), highStart.y - 0.6f, applyStageLift: false);
+            Rail("Spring tower grind rail", highStart + new Vector2(0.9f, 0.72f),
+                highStart + new Vector2(14.8f, 0.12f), highStart.y - 0.6f, applyStageLift: false);
             QuietFlat(31f);
 
             Segment("青色风口前抬板，气流把板顶过两栋楼之间的空档。", true, new Vector2(34f, 10f));
@@ -61,7 +63,6 @@ namespace StreetSkate.Editor
             BuildCounterweight(pad + new Vector2(1.6f, 0f), pad + new Vector2(10.2f, 0.03f), 5.6f, 6.8f);
             Rail("Park fork upper rail", pad + new Vector2(18.4f, 1.95f),
                 pad + new Vector2(31f, 1.83f), pad.y, applyStageLift: false);
-            UpperDeck("Park fork upper merge", pad + new Vector2(31.2f, 1.55f), pad + new Vector2(39f, 0.95f));
             QuietFlat(40f);
 
             Segment("平台在楼缝里上下换层，等它靠近落脚高度再过去。", true, new Vector2(22f, 3.5f));
@@ -87,14 +88,15 @@ namespace StreetSkate.Editor
                 relayLip + new Vector2(26.4f, 1.62f), relayLip.y - 4.4f);
             GapTo(relayLip + new Vector2(30.5f, 1.2f), 14f, tagHeight: 0.6f,
                 deckName: "Rideable deck - Park relay exit");
-            PracticeRailRecovery(relayLip, relayLip + new Vector2(30.5f, 1.2f));
             FrameTerrain(relayLip.x - 12f, relayLip.x + 46f, relayLip.y - 1.2f, relayLip.y + 4.2f, 8.6f, 0.28f);
             QuietFlat(16f);
         }
 
         private void RooftopSteps(float runoutStart)
         {
-            Segment("沿长坡加速。看到第一组箭头就蓄力，到断口前松手。", true, new Vector2(19f, -1.1f));
+            Segment("短跳接下坡磨杆，落到屋顶后越过黄栏。", true, new Vector2(19f, -1.1f));
+            Rail("Rooftop steps opening rail", new Vector2(10f, 1.12f), new Vector2(19f, -0.33f),
+                -1.7f, applyStageLift: false);
             ArcSlope(20.85f - cursor.x, -1.657f);
             Flat(24.348f - cursor.x);
             // deck1 / deck6 是「同一栋连续建筑的两个屋顶段」，不是断口：
@@ -102,15 +104,13 @@ namespace StreetSkate.Editor
             // 导致碰撞体连续、建筑立面却缺一大块，空中还留着跳跃金标。
             // 现在从源头生成一段连续坡屋面，端点 X/Y 与原来完全一致。
             RooftopStepsContinuous("Rideable deck1", new Vector2(33.729f, -2f), 42.9f);
+            RailSchoolBarrier("Low yellow hurdle", new Vector2(37f, -2f), 0.7f, 0.43f);
 
             Segment("沿凹坡滑到坡底，再持续推蹬上坡。下坡后朝屋檐起跳。", true, new Vector2(23f, 1f));
             ArcSlope(49.695f - cursor.x, -2.894f - cursor.y);
             ArcSlope(69.355f - cursor.x, 3.123f - cursor.y);
             ArcSlope(81.9f - cursor.x, 0.88f - cursor.y);
             Flat(84.8f - cursor.x);
-            Vector2 eaveStart = new Vector2(89.942f, 0.260f);
-            UpperDeck("Upper eave5", eaveStart, new Vector2(102.237f, -0.720f));
-            RecordLanding(eaveStart);
             RooftopStepsGap("Rideable deck2", new Vector2(95.037f, -1.940f), 111.537f, charged: true);
 
             Segment("沿深碗的圆弧下滑，持续推板到出口。到下一组箭头准备跨过巷道。", true,
@@ -124,17 +124,17 @@ namespace StreetSkate.Editor
             Segment("踩住加速，沿金色加速带进入钢制圆环。", true, new Vector2(16f, 3.7f), checkpoint: false);
             BoostLoop(2.65f, false);
             QuietFlat(219.231f - cursor.x);
-            Segment("出环后沿低层屋顶滑行。右前方有一座可选的高位桥。", false, new Vector2(19f, 0.75f), 22f);
+            Segment("出环后短跳越过黄栏，再为下一座屋顶蓄力。", false, new Vector2(19f, 0.75f));
+            RailSchoolBarrier("Low yellow hurdle", new Vector2(227f, cursor.y), 0.72f, 0.48f);
             Flat(232.297f - cursor.x);
             Flat(244.4f - cursor.x);
-            Vector2 bridgeStart = new Vector2(241.541f, -1.789f);
-            UpperDeck("Optional rooftop bridge8", bridgeStart, new Vector2(250.541f, -1.659f));
-            RecordLanding(bridgeStart);
             RooftopStepsGap("Rideable deck7", new Vector2(252.793f, -3.039f), 260.0f, charged: true);
 
             Segment("保持推蹬登上高屋顶，沿背坡滑到边缘后跳向低处屋顶。", true,
                 new Vector2(31f, 11f), checkpoint: false);
             ArcSlope(292.240f - cursor.x, 8.689f - cursor.y);
+            Rail("Rooftop steps ridge rail", cursor + new Vector2(2f, 1.18f),
+                cursor + new Vector2(14f, 0.28f), cursor.y - 2.2f, applyStageLift: false);
             ArcSlope(335.9f - cursor.x, 3.734f - cursor.y);
             Flat(338.433f - cursor.x);
             FrameTerrain(328f, 351f, -2.553f, 5.7f, 7.25f, 0.24f);
@@ -189,7 +189,7 @@ namespace StreetSkate.Editor
             RooftopStepsGap("Rideable deck - Rail bridge exit", new Vector2(722.7f, 0.053f), 732.5f, charged: true);
             RooftopStepsGap("Rideable deck - Narrow rooftop", new Vector2(741.6f, -0.847f), 752f, charged: true);
 
-            Segment("上层可磨两段滑杆，下层检修线留给想直接滑过的滑手。", true,
+            Segment("跳上第一根滑杆，接第二根过楼缝，杆尾再起跳落到对面。", true,
                 new Vector2(27f, 2f));
             Flat(761f - cursor.x);
             BuildRooftopStepsRailRelay();
@@ -217,7 +217,6 @@ namespace StreetSkate.Editor
             TransferRails.Add(first.Collider);
             TransferRails.Add(second.Collider);
             Vector2 landing = lip + new Vector2(36.3f, 1.85f);
-            PracticeRailRecovery(lip, landing);
             FrameTerrain(lip.x - 12f, landing.x + 4f, lip.y - 1f, landing.y + 2.7f, 8.6f, 0.28f);
             GapTo(landing, 13.2f, tagHeight: 0.6f, deckName: "Rideable deck - Rail relay approach");
         }
@@ -347,7 +346,6 @@ namespace StreetSkate.Editor
             Surface rail = Rail("Rooftop relay - second rail4", railStart, railEnd, lip.y - 4.5f, applyStageLift: false);
             TransferRails.Add(rail.Collider);
             Vector2 landing = new Vector2(521.3f, -3f);
-            PracticeRailRecovery(lip, landing);
             FrameTerrain(lip.x - 13f, landing.x + 4f, lip.y - 1f, landing.y + 2.7f, 8.6f, 0.28f);
             GapTo(landing, 13.2f, tagHeight: 0.6f, deckName: "Rideable deck - Rail relay approach");
         }
@@ -577,7 +575,7 @@ namespace StreetSkate.Editor
 
         private void CraneGantrySplit()
         {
-            Segment("金色箭头指向吊梁。蓄到绿色贴边跳上高线，短蓄力走青色检修道。", true,
+            Segment("金色箭头指向吊梁。蓄到绿色贴边跳上高线，短蓄力走检修道。", true,
                 new Vector2(31f, 4f), branchOffset: 17f);
             float floor = cursor.y;
             Flat(331f - cursor.x);
@@ -597,57 +595,6 @@ namespace StreetSkate.Editor
             GantryEntryRail = entry.Collider;
             GantryExitRail = exit.Collider;
             FrameTerrain(330f, 402f, floor - 2f, lip.y + 7.8f, 8.9f, 0.26f);
-            BuildGantrySilhouette(entry, exit, floor);
-        }
-
-        private void BuildGantrySilhouette(Surface entry, Surface exit, float floor)
-        {
-            var darkSteel = new Color32(57, 76, 94, 255);
-            var edgeSteel = new Color32(108, 144, 164, 255);
-            var amber = new Color32(255, 196, 94, 255);
-            var cyan = new Color32(113, 231, 218, 255);
-            Sprite lens = Resources.Load<Sprite>("Rooftop District/IceSpark");
-            float top = floor + 7.37f;
-            var beamStart = new Vector2(348.3f, top);
-            var beamEnd = new Vector2(388.25f, top);
-            structure.Beam(beamStart, beamEnd, 0.33f, darkSteel);
-            structure.Beam(beamStart + Vector2.up * 1.12f, beamEnd + Vector2.up * 1.12f, 0.25f, edgeSteel);
-            for (int panel = 0; panel < 10; panel++)
-            {
-                Vector2 foot = Vector2.Lerp(beamStart, beamEnd, panel / 10f);
-                Vector2 next = Vector2.Lerp(beamStart, beamEnd, (panel + 1f) / 10f);
-                Vector2 peak = (foot + next) * 0.5f + Vector2.up * 1.12f;
-                structure.Beam(foot, peak, 0.14f, edgeSteel);
-                structure.Beam(peak, next, 0.14f, edgeSteel);
-            }
-
-            foreach (Vector2 tower in new[] { beamStart, beamEnd })
-            {
-                Vector2 foot = new Vector2(tower.x, floor - 1.7f);
-                structure.Beam(foot, tower + Vector2.up * 0.55f, 0.36f, darkSteel);
-                structure.Beam(foot + Vector2.left * 0.9f, tower - Vector2.up * 1.3f, 0.15f, edgeSteel);
-                structure.Beam(foot + Vector2.right * 1.05f, tower - Vector2.up * 1.3f, 0.15f, edgeSteel);
-                Plate(tower + Vector2.up * 0.36f);
-            }
-
-            foreach (Vector2 anchor in new[] { entry.Start + Vector2.right * 1.4f, exit.Start })
-            {
-                Vector2 overhead = new Vector2(anchor.x, top);
-                structure.Beam(overhead, anchor + Vector2.up * 0.35f, 0.11f, darkSteel);
-                markings.Beam(overhead - Vector2.right * 0.32f, overhead + Vector2.right * 0.32f, 0.15f, amber, true);
-            }
-
-            foreach (float x in new[] { 350f, 355f, 360f, 365f, 372f, 381f, 386f })
-            {
-                Vector2 point = new Vector2(x, DeckHeightAt(x, floor) - 0.25f);
-                structure.Beam(point - Vector2.right * 0.42f, point + Vector2.right * 0.42f, 0.15f, darkSteel);
-                if (lens == null) continue;
-
-                GameObject lamp = Child("Cyan service marker");
-                lamp.transform.localPosition = point;
-                FitArtwork(lamp.transform, lens, new Vector2(1.15f, 0.42f), 5);
-                lamp.GetComponentInChildren<SpriteRenderer>().color = cyan;
-            }
         }
 
         private void CraneRailRelay()

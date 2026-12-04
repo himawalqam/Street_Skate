@@ -81,7 +81,6 @@ namespace StreetSkate.Editor
             ShiftRoutePoints(Tags);
             ShiftRoutePoints(Checkpoints);
             ShiftRoutePoints(landmarks);
-            ShiftRoutePoints(branches);
             ShiftRoutePoints(hazardEdges);
             ShiftRoutePoints(landings);
             ShiftRoutePoints(mainJumpEdges);

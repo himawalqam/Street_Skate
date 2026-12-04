@@ -341,7 +341,6 @@ namespace StreetSkate.Editor
                 if (Mathf.Abs(span - targetSpan) > 0.06f)
                     throw new InvalidOperationException($"{stage.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
 
-                CampaignRouteArt.Decorate(root.transform, course.Branches, course.DeckHeightAt);
                 CampaignHazardWaves.Bind(run, root.transform, course, index, spawnPoint.x);
                 mesh = SaveMesh(stage.name, generated);
                 art = cityArt.Build(root.transform, run, course, index);

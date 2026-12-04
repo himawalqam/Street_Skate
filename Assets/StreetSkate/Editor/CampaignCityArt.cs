@@ -51,7 +51,6 @@ namespace StreetSkate.Editor
         private readonly Tile service;
         private readonly Tile cornice;
         private readonly Dictionary<string, Sprite> fixtures;
-        private readonly Sprite truss;
         private readonly Material wallMaterial;
         private bool nativeArtwork;
 
@@ -63,7 +62,6 @@ namespace StreetSkate.Editor
             service = LoadTile("Service bay");
             cornice = LoadTile("Capped bay");
             fixtures = ReferenceSprites("Rooftop Props");
-            truss = ReferenceSprites("Rooftop Supports")["Girder cross brace"];
 
             const string path = Folder + "Masonry.mat";
             wallMaterial = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -125,9 +123,6 @@ namespace StreetSkate.Editor
                 float right = deck[deck.Length - 1].x;
                 if (right - left < 7.5f && Mathf.Abs(deck[0].y - deck[deck.Length - 1].y) < 0.3f)
                 {
-                    float y = deck[0].y - 0.53f;
-                    PutSprite(blocks, "Braced roof connection", truss, new Vector2((left + right) * 0.5f, y - 1.07f),
-                        right - left, 2.14f, -3, WallTint);
                     continue;
                 }
 
@@ -144,7 +139,25 @@ namespace StreetSkate.Editor
             SaveBackingMesh(blocks, masonry.Build(), route.root.name);
             float skyCeiling = stage == 5 || stage >= 7 ?
                 course.CameraZones.Max(zone => zone.height + zone.size + 2f) : 0f;
-            LayoutBackdrop(art, run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
+            var runData = new SerializedObject(run);
+            var comicTheme = (RooftopComicTheme)runData.FindProperty("comicTheme").objectReferenceValue;
+            if (comicTheme != null)
+            {
+                RooftopComicMigration.ConfigureBackdrop(run, runData, comicTheme);
+            }
+            else
+            {
+                LayoutBackdrop(art, run, district, stage % 4, course.MainDecks[0][0].x, course.Finish.x, minY, maxY, skyCeiling);
+            }
+
+            foreach (GameObject stageRoot in CampaignStageAssets.Roots(run.transform.root.gameObject))
+            {
+                if (!stageRoot.TryGetComponent(out Light2D light) || light.lightType != Light2D.LightType.Global) continue;
+
+                light.color = LightTints[district];
+                light.intensity = Mathf.Lerp(1.04f, 0.88f, district / 4f) - (stage % 4) * 0.01f;
+            }
+
             return art.gameObject.AddComponent<RooftopDistrictArt>();
         }
 
@@ -228,6 +241,17 @@ namespace StreetSkate.Editor
                 return;
             }
 
+            MeshFilter wall = blocks.Find(WallMeshObject).GetComponent<MeshFilter>();
+            float bottom = viewportBottom - Storey;
+            ExtendWallColumns(wall.sharedMesh, bottom);
+            if (crossings == null)
+            {
+                EditorUtility.SetDirty(wall.sharedMesh);
+                AssetDatabase.SaveAssetIfDirty(wall.sharedMesh);
+                ExtendWindowTiles(blocks, viewportBottom);
+                return;
+            }
+
             Transform frontage = Child(blocks, StreetLineFacades, Vector2.zero);
             var newMasonry = new CampaignTrackMesh();
             var mode = stage >= 2 && stage <= 4 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
@@ -239,10 +263,7 @@ namespace StreetSkate.Editor
                     index++, stage / 4, Array.Empty<Bounds>(), mode);
             }
 
-            MeshFilter wall = blocks.Find(WallMeshObject).GetComponent<MeshFilter>();
             Mesh additions = newMasonry.Build();
-            float bottom = viewportBottom - Storey;
-            ExtendWallColumns(wall.sharedMesh, bottom);
             ExtendWallColumns(additions, bottom);
             var complete = new Mesh();
             if (wall.sharedMesh.vertexCount + additions.vertexCount > ushort.MaxValue)
@@ -408,13 +429,6 @@ namespace StreetSkate.Editor
                 new Vector2(start + 19f + chapterAct * 7.2f, Mathf.Lerp(5.5f, 3.9f, districtIndex / 4f)),
                 diameter, diameter, -45, discTint);
 
-            foreach (GameObject root in CampaignStageAssets.Roots(run.transform.root.gameObject))
-            {
-                if (!root.TryGetComponent(out Light2D light) || light.lightType != Light2D.LightType.Global) continue;
-
-                light.color = LightTints[districtIndex];
-                light.intensity = Mathf.Lerp(1.04f, 0.88f, districtIndex / 4f) - chapterAct * 0.01f;
-            }
         }
 
         private static Tile LoadTile(string name)
@@ -478,7 +492,7 @@ namespace StreetSkate.Editor
             ConfigureSprite(renderer, sprite, (Vector2)parent.TransformPoint(position - offset), width, height, order, tint);
             if (!nativeArtwork) return;
 
-            bool repeat = sprite == brick.sprite || sprite == cornice.sprite || sprite == truss;
+            bool repeat = sprite == brick.sprite || sprite == cornice.sprite;
             CampaignNativeArtwork.Fit(renderer, new Vector2(width, height), repeat);
             Vector3 offsetFromPivot = renderer.bounds.center - renderer.transform.position;
             renderer.transform.position = parent.TransformPoint(position) - offsetFromPivot;
