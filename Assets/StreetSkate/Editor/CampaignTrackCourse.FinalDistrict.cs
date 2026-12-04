@@ -8,64 +8,6 @@ namespace StreetSkate.Editor
 
         private static readonly float[] LoopRadii = { 2.48f, 3.16f, 2.77f, 3.48f, 2.62f, 3.32f };
 
-        private void BuildRebalancedSections(CampaignStageTuning.Plan plan)
-        {
-            switch (stageIndex)
-            {
-                case 0:
-                    Segment("落上橙色弹簧板会自动弹起。下方屋顶一直通向前方。", false, new Vector2(15f, 1.2f));
-                    ArcSlope(10f, -0.55f);
-                    Vector2 spring = cursor;
-                    SpringPlate(spring + new Vector2(2f, 0.38f), spring + new Vector2(11f, 0.38f),
-                        new Vector2(12f, 8f));
-                    QuietFlat(28f);
-                    Roller(16f, 0.7f);
-                    break;
-                case 1:
-                    Segment("矮升降台始终在短巷内。落上平台再跳，或直接短跳到宽屋顶。", true,
-                        new Vector2(24f, 2f));
-                    Roller(16f, 0.72f);
-                    MovingPlatform(cursor + new Vector2(1.05f, -0.85f), 4.8f, 0.6f, 7f);
-                    GapTo(cursor + new Vector2(6.9f, -0.55f), 25f, tagHeight: 0.72f);
-                    break;
-                case 2:
-                    Segment("裂板落脚后才会松动。滑过板面，再跨一条短缝。", true, new Vector2(19f, 1.6f));
-                    QuietFlat(13f);
-                    CrackedRoofs(3.4f, 20f, new CrackedSpan(11f, 3.6f, -0.35f, 1.6f));
-                    Segment("看清巡检车的行进方向。它到一侧时再短跳，落地后沿缓坡前进。", false,
-                        new Vector2(22f, 1f));
-                    PatrolBay(3.5f, 7f, 0.3f, 15f);
-                    break;
-                case 3:
-                    Segment("在橙色条上刹住，看到绿灯再上桥。桥面宽，桥两端只是短缝。", false,
-                        new Vector2(36f, 1.5f));
-                    SwitchBridge(2.6f, 16f, 2.9f, 9f, 22f);
-                    Segment("磨过金色电轨可打开上层闸门。也可以直接从下层通过。", true, new Vector2(23f, 3f), 6f);
-                    BuildPracticeInterlock();
-                    break;
-                case 4:
-                    Segment("坡顶起跳可以试做空翻。宽屋顶能接住普通跳和空翻。", true, new Vector2(30f, 5f));
-                    TrickLanding(13f, 10f, 1.8f, 8.6f, 1.95f, 4.7f, 16f);
-                    Segment("保持推蹬沿弧墙滑到坡顶。离墙后前方是宽落地区。", true, new Vector2(38f, 4f));
-                    WallTransfer(1.8f, 4.5f, 25f, 0.6f, takeoffVelocity: new Vector2(11f, 5.4f));
-                    break;
-                case 12:
-                    Segment("从坡顶压低越过巡检车。落稳后再过两块裂板。", true, new Vector2(37f, 3f));
-                    CrownedRoof(7.4f, 28f);
-                    PatrolBay(3.8f, 5.7f, 0.32f, 13f);
-                    CrackedRoofs(4.5f, 17f, new CrackedSpan(10f, 4.8f, -0.23f, 0.96f),
-                        new CrackedSpan(9.5f, 4.5f, -0.42f, 0.85f));
-                    break;
-                case 13:
-                    BuildEndgameSection(EndgameSection.WindRamp, plan.Demand, 1);
-                    break;
-                case 14:
-                    BuildEndgameSection(EndgameSection.GrabLoop, plan.Demand, 0);
-                    BuildEndgameSection(EndgameSection.BrakeRoofConnection, plan.Demand, 2);
-                    break;
-            }
-        }
-
         private void BuildPracticeInterlock()
         {
             Vector2 start = cursor;

@@ -44,7 +44,7 @@ namespace StreetSkate.Editor
         private static readonly Plan[] Stages =
         {
             new Plan(169.3f + 42f / LengthMultiplier, 0f, 3f, 2.5f, 1.65f, 190f, 0.5f),
-            new Plan(358.0984f, 0.12f, 3.5f, 3f, 1.6f, 180f, 0.52f),
+            new Plan(358.0984f, 0.12f, 3.5f, 3f, 1.6f, 128f, 0.52f),
             new Plan(262.139f * 1.5f, 0.29f, 4f, 3.4f, 1.5f, 168f, 0.55f),
             new Plan(262.139f * 1.5f, 0.49f, 4f, 3.4f, 1.5f, 165f, 0.55f),
             new Plan(262.139f * 1.5f, 0.64f, 5f, 4f, 1.37f, 153f, 0.58f),

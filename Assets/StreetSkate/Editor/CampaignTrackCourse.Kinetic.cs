@@ -15,8 +15,8 @@ namespace StreetSkate.Editor
         // Target positions follow the route's existing progression. Each strip snaps to a clear rooftop.
         private static readonly float[][] KineticProgress =
         {
-            System.Array.Empty<float>(),
-            System.Array.Empty<float>(),
+            new[] { 0.19f, 0.61f, 0.86f },
+            new[] { 0.14f, 0.28f, 0.41f, 0.55f, 0.71f, 0.88f },
             new[] { 0.45f, 0.87f },
             new[] { 0.31f, 0.65f },
             new[] { 0.27f, 0.57f },
@@ -53,6 +53,15 @@ namespace StreetSkate.Editor
             float[] progression = KineticProgress[stageIndex];
             if (progression.Length == 0) return;
 
+            if (stageIndex < 2)
+            {
+                foreach (RooftopStreetLineCrossing anchor in streetLines.Anchors)
+                {
+                    Vector2 exitStrip = anchor.Landing + Vector2.right * 22f;
+                    PlaceKineticStrip(exitStrip, false);
+                }
+            }
+
             var blockers = KineticBlockers();
             var flatRoofs = new List<(Vector2 start, float end)>();
             foreach (Vector2[] path in mainDecks)
@@ -81,6 +90,27 @@ namespace StreetSkate.Editor
                 PlaceKineticStrip(site.Value, charge);
                 AddKineticExitTags(site.Value, width, charge);
             }
+
+            // Spread a few optional transfers across the authored roofs as well as the extension.
+            // The original deck remains underneath, and planting an assist never changes the seam.
+            for (int i = 0; i < progression.Length; i++)
+            {
+                bool wind = i % 2 == stageIndex % 2;
+                float target = Mathf.Lerp(spawnX, Finish.x, progression[i] - 0.045f);
+                Vector2? world = FindKineticSite(flatRoofs, blockers, chosen, wind ? 12f : 20f, target, spawnX);
+                if (!world.HasValue || Mathf.Abs(world.Value.x - target) > 115f) continue;
+
+                chosen.Add(world.Value);
+                Vector2 point = world.Value - Vector2.right * AddedStreetLineLength;
+                if (wind)
+                {
+                    BuildUpdraft(point - Vector2.up * 0.35f, 8.4f, 11.5f, 0f, 0f);
+                }
+                else
+                {
+                    SpringRoof(point + Vector2.up * 0.33f, false, 0f);
+                }
+            }
         }
 
         private Vector2? FindKineticSite(List<(Vector2 start, float end)> roofs, Bounds[] blockers,
@@ -95,6 +125,7 @@ namespace StreetSkate.Editor
                 {
                     float distance = Mathf.Abs(x + width * 0.5f - target);
                     if (distance >= bestDistance || chosen.Any(prior => Mathf.Abs(prior.x - x) < 35f)) continue;
+                    if (stageIndex == 1 && x < 118f && x + width > 80f) continue;
 
                     var clearance = new Bounds(new Vector3(x + width * 0.5f, roof.start.y + 0.7f),
                         new Vector3(width + 9f, 2.7f, 8f));

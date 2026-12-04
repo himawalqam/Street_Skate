@@ -64,7 +64,7 @@ namespace StreetSkate.Editor
         private static readonly string[][] Waves =
         {
             Array.Empty<string>(),
-            new[] { "D", "L" },
+            new[] { "D", "D", "L" },
             new[] { "S", "H", "D", "L" },
             new[] { "E", "C", "D", "S", "H" },
             new[] { "SL", "D", "EH", "C" },
@@ -87,13 +87,13 @@ namespace StreetSkate.Editor
             {
                 var group = new GameObject("Urban hazard waves").transform;
                 group.SetParent(parent, false);
-                List<(Vector2 center, bool wide)> roofs = FindCandidateRoofs(course);
+                List<(Vector2 center, bool wide)> roofs = FindCandidateRoofs(course, stage);
                 var ducts = parent.GetComponentsInChildren<RooftopCrouchDuct>()
                     .Select(duct => (start: duct.transform.position.x, end: duct.transform.position.x +
                         new SerializedObject(duct).FindProperty("length").floatValue)).ToArray();
 
                 CampaignStageTuning.Plan plan = CampaignStageTuning.For(stage + 1);
-                float first = spawn + (stage == 1 ? 330f : 78f);
+                float first = spawn + (stage == 1 ? 98f : 78f);
                 float last = course.Finish.x - 35f;
                 float spacing = plan.WaveSpacing;
                 int waveCount = Mathf.CeilToInt((last - first) / spacing) + 1;
@@ -106,10 +106,20 @@ namespace StreetSkate.Editor
                     float desired = Mathf.Lerp(first, last, index / (float)(waveCount - 1));
                     float left = Mathf.Max(first, previousEncounter + 41f, desired - spacing * 0.48f);
                     float right = Mathf.Min(last, desired + spacing * 0.42f);
+                    if (stage == 1 && index == 0)
+                    {
+                        left = spawn + 80f;
+                        right = spawn + 120f;
+                    }
                     Attack firstKind = Parse(recipe[0]);
                     Vector2? anchor = FindSite(roofs, ducts, firstKind, desired, left, right,
                         previousEncounter, previousKind, plan.WarningSeconds);
-                    if (!anchor.HasValue) continue;
+                    if (!anchor.HasValue)
+                    {
+                        if (stage == 1 && index == 0)
+                            throw new InvalidOperationException("Rail School has no safe roof for its first falling-object warning.");
+                        continue;
+                    }
 
                     var encounters = new List<(Attack kind, Vector2 site)> { (firstKind, anchor.Value) };
                     previousEncounter = anchor.Value.x;
@@ -193,7 +203,7 @@ namespace StreetSkate.Editor
             }
         }
 
-        private static List<(Vector2 center, bool wide)> FindCandidateRoofs(CampaignTrackCourse course)
+        private static List<(Vector2 center, bool wide)> FindCandidateRoofs(CampaignTrackCourse course, int stage)
         {
             Bounds[] blockers = course.KineticBlockers().Concat(course.Loops.Select(loop =>
                 new Bounds(loop.Center - Vector2.right * 2f,
@@ -205,6 +215,7 @@ namespace StreetSkate.Editor
                 float end = roof[roof.Length - 1].x;
                 for (float x = start + 6f; x < end - 5.5f; x += 2.5f)
                 {
+                    if (stage == 1 && (x < start + 9f || x > end - 14f)) continue;
                     float y = course.DeckHeightAt(x, float.NaN);
                     float before = course.DeckHeightAt(x - 5.5f, float.NaN);
                     float after = course.DeckHeightAt(x + 5f, float.NaN);

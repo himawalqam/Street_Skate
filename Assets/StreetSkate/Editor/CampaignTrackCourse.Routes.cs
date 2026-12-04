@@ -42,7 +42,10 @@ namespace StreetSkate.Editor
             QuietFlat(177.92627f - cursor.x);
             ArcSlope(182.238037f - cursor.x, -2.02907944f - cursor.y);
             Slope(188.02739f - cursor.x, -1.94810855f - cursor.y);
+            MovingPlatform(cursor + new Vector2(2.0f, -0.95f), 2.7f, 0.48f, 6.7f, oneWay: true);
             GapTo(new Vector2(192.23f, -2.30f), 19.14813f);
+            Vector2 spring = new Vector2(199f, cursor.y + 0.3f);
+            SpringPlate(spring, spring + Vector2.right * 7f, new Vector2(10.2f, 6.2f));
             ExtendRailSchool();
         }
 

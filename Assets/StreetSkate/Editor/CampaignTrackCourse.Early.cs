@@ -27,7 +27,9 @@ namespace StreetSkate.Editor
             Segment("出环后顺着弧面下到低屋顶。接近粉色锚点时短跳，再按住跳跃挂线。", true,
                 new Vector2(23f, -3f));
             ArcSlope(17f, -2.1f);
+            BuildUpdraft(cursor + new Vector2(2.3f, -0.35f), 8.2f, 12f, 0f, 0f);
             ArcSlope(21f, 2.1f);
+            PlaceKineticStrip(cursor + Vector2.right * 1.3f, false);
             QuietFlat(259f - cursor.x);
             EarlyStreetSeam(265.1f, 272f);
 
@@ -38,6 +40,7 @@ namespace StreetSkate.Editor
             Rail("Rooftop grind rail", new Vector2(360.142761f, cursor.y + 0.95f),
                 new Vector2(384.508453f, cursor.y + 1.05f), cursor.y, applyStageLift: false);
             QuietFlat(389f - cursor.x);
+            BuildUpdraft(cursor + new Vector2(3f, -0.38f), 7.4f, 12.5f, 0f, 0f);
 
             EarlyRoofChain(470f, "沿下坡接低屋顶。落稳后再准备下一次起跳。",
                 (3.6f, -1.1f, -0.35f), (3.8f, 0.7f, -0.2f));

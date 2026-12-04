@@ -65,6 +65,7 @@ namespace StreetSkate.Editor
         private Transform group;
         private readonly bool practice;
         private int next;
+        internal IReadOnlyList<RooftopStreetLineCrossing> Anchors => anchors;
         internal float NextSplice => next < plan.Length ? plan[next].at : float.PositiveInfinity;
 
         internal CampaignStreetLineSections(Transform course, PhysicsMaterial2D contact, int stage)
