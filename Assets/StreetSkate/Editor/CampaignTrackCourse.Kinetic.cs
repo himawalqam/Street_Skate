@@ -161,16 +161,32 @@ namespace StreetSkate.Editor
         {
             float width = charge ? TreadleLength : RollersLength;
             string name = charge ? "Charge Treadle" : "Kinetic Rollers";
-            Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(KineticArtFolder + name + ".png");
-            if (sprite == null) throw new InvalidOperationException("Missing kinetic rooftop art: " + name);
+            // 只有蓄能踏板需要贴图；滚轮加速带完全由运行时箭头组成，不再依赖任何图片资源。
+            Sprite sprite = charge ? AssetDatabase.LoadAssetAtPath<Sprite>(KineticArtFolder + name + ".png") : null;
+            if (charge && sprite == null) throw new InvalidOperationException("Missing kinetic rooftop art: " + name);
 
             var strip = new GameObject(name);
             strip.transform.SetParent(root, false);
             strip.transform.localPosition = point;
-            float height = width * sprite.rect.height / sprite.rect.width;
-            FitArtwork(strip.transform, sprite, new Vector2(width, height), 6);
-            var art = strip.GetComponentInChildren<SpriteRenderer>();
-            art.transform.localPosition = new Vector2(width * 0.5f, 0.05f - height * 0.5f);
+            float height = sprite != null ? width * sprite.rect.height / sprite.rect.width : 0.6f;
+            SpriteRenderer art;
+            if (charge)
+            {
+                FitArtwork(strip.transform, sprite, new Vector2(width, height), 6);
+                art = strip.GetComponentInChildren<SpriteRenderer>();
+                art.transform.localPosition = new Vector2(width * 0.5f, 0.05f - height * 0.5f);
+            }
+            else
+            {
+                // 加速带只保留运行时绘制的三个箭头。这里刻意不创建任何带贴图的渲染器：
+                // 把 SpriteRenderer 的 sprite 置空、或只 enabled=false 都仍然会序列化贴图引用，
+                // 资源会被打进包体。空 renderer 只作为 EffectAnchor 的锚点。
+                var anchor = new GameObject("Kinetic arrow anchor").AddComponent<SpriteRenderer>();
+                anchor.transform.SetParent(strip.transform, false);
+                anchor.transform.localPosition = new Vector2(width * 0.5f, 0f);
+                anchor.sortingOrder = 6;
+                art = anchor;
+            }
 
             var data = new SerializedObject(strip.AddComponent<RooftopKineticStrip>());
             data.FindProperty("stripArt").objectReferenceValue = art;

@@ -122,6 +122,13 @@ namespace StreetSkate
             if (homeButton != null) homeButton.onClick.AddListener(run.ReturnHome);
             for (int i = 0; i < levelButtons.Length; i++)
             {
+                // 场景里的按钮比战役关卡多（旧版 20 关），多出来的直接隐藏，不要接线。
+                if (i >= campaign.Count)
+                {
+                    levelButtons[i].gameObject.SetActive(false);
+                    continue;
+                }
+
                 int level = i;
                 levelButtons[i].onClick.AddListener(() => run.LoadLevel(level));
             }
@@ -335,8 +342,16 @@ namespace StreetSkate
 
             if (open)
             {
+                // 地图面板的按钮是旧场景里的 20 个，而战役只有 15 关；
+                // 越界的按钮必须隐藏，否则点击会走到不存在的关卡（IndexOutOfRangeException）。
+                int count = campaign != null ? campaign.Count : 0;
                 for (int i = 0; i < levelButtons.Length; i++)
                 {
+                    bool exists = i < count;
+                    if (levelButtons[i].gameObject.activeSelf != exists)
+                        levelButtons[i].gameObject.SetActive(exists);
+                    if (!exists) continue;
+
                     bool unlocked = campaign.IsUnlocked(i);
                     int stars = campaign.GetStars(i);
                     levelButtons[i].interactable = unlocked;
@@ -347,8 +362,12 @@ namespace StreetSkate
                         StyleMapLevel(i, unlocked, stars);
                         continue;
                     }
-                    levelLabels[i].text = $"{number}   {label}";
-                    levelLabels[i].color = i == stageIndex ? ChargeGold : new Color32(236, 240, 226, 255);
+
+                    if (i < levelLabels.Length && levelLabels[i] != null)
+                    {
+                        levelLabels[i].text = $"{number}   {label}";
+                        levelLabels[i].color = i == stageIndex ? ChargeGold : new Color32(236, 240, 226, 255);
+                    }
                 }
             }
 

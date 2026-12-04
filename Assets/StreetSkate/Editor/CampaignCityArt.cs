@@ -40,7 +40,10 @@ namespace StreetSkate.Editor
             new Color32(230, 248, 255, 255), new Color32(255, 227, 223, 255),
             new Color32(215, 230, 255, 255)
         };
-        private static readonly string[] PlantRooms = { "Tank loft", "Twin AC fan", "Tank walk", "Fan intake", "Tank service ladder" };
+        // 屋顶设备：不再放装饰性风扇（Twin AC fan / Fan intake）。
+        // 场景里已经有两种风扇造型——装饰用的城市设备 + 真正起作用的 Updraft vent，
+        // 同一个屏幕上出现两种风扇会让玩家分不清哪个能进气流。
+        private static readonly string[] PlantRooms = { "Tank loft", "Tank walk", "Tank service ladder", "Tank loft", "Tank walk" };
 
         private readonly Tile window;
         private readonly Tile brick;

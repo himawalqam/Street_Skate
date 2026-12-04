@@ -747,8 +747,13 @@ namespace StreetSkate.Editor
             structure.OffsetX = markings.OffsetX = savedOffset;
         }
 
+        /// <summary>地面上的黄黑警示贴片。按美术反馈整套移除（它读起来像散落的小箱子，
+        /// 不是起跳提示）；真要恢复，把 ShowHazardPlates 改回 true 即可。</summary>
+        private static readonly bool ShowHazardPlates = false;
+
         private void Plate(Vector2 point)
         {
+            if (!ShowHazardPlates) return;
             Decal("Hazard stripe", hazard, point + Vector2.down * 0.13f, new Vector2(1.05f, 0.64f), 0f);
         }
 

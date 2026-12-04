@@ -120,8 +120,17 @@ namespace StreetSkate.Editor
             // 通道下沿 1.39m：站立 Hurtbox 2.04 会撞、下蹲 1.22 可通过。
             // 与 HazardFairnessAudit 的场景修复保持一致，避免重新生成时恢复旧净空。
             const float clearance = 1.39f;
-            SpriteRenderer sprite = MechanismArt(root.transform, "Crouch duct", new Vector2(length, artHeight), 6,
-                new Vector2(length * 0.5f, clearance + artHeight * 0.5f), -1f, tileX: true);
+            // 长管道不再用 Tiled 拉伸一张贴图（在 1–3 关的原生美术路径下会拉出斜切的白条）。
+            // 改成按 7 m 一段拼同一张管道图，视觉上是「一段段接起来的低顶管」，也不会变形。
+            int segments = Mathf.Clamp(Mathf.CeilToInt(length / 7f), 1, 4);
+            float segmentLength = length / segments;
+            SpriteRenderer sprite = null;
+            for (int segment = 0; segment < segments; segment++)
+            {
+                SpriteRenderer piece = MechanismArt(root.transform, "Crouch duct", new Vector2(segmentLength, artHeight), 6,
+                    new Vector2(segmentLength * (segment + 0.5f), clearance + artHeight * 0.5f), -1f);
+                if (sprite == null) sprite = piece;
+            }
             var data = new SerializedObject(root.AddComponent<RooftopCrouchDuct>());
             data.FindProperty("length").floatValue = length;
             data.FindProperty("indicator").objectReferenceValue = sprite;

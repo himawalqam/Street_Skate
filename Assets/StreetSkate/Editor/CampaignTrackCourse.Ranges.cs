@@ -58,7 +58,13 @@ namespace StreetSkate.Editor
         private const float FlatRunTrigger = 34f;
         private const float FlatRunMinimumWindow = 11f;
 
-        private bool decorateAuthoredFlat = true;
+        /// <summary>
+        /// 自动改造总开关。默认关闭：实测会在机关入口前插入落差，导致
+        /// 「刚出碗就要跳 9.6 m 到刹停桥」这种跳不上去的地方（11 关开场）。
+        /// 保留实现是为了以后按「机关前方留出 20 m 净空」的规则再启用；
+        /// 目前只保留手工设计的段落（09 关车-碗-车、10 关管道落差碗）。
+        /// </summary>
+        private bool decorateAuthoredFlat = false;
         private bool buildingFlatFeature;
         private float flatRun;
         private int flatFeatureCount;

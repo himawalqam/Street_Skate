@@ -55,7 +55,7 @@ namespace StreetSkate
             Color status = powered ? Mint : Amber;
             for (int i = 0; i < 3; i++)
             {
-                Vector2 tip = origin + new Vector2(length * (0.23f + i * 0.27f), 0.16f);
+                Vector2 tip = origin + new Vector2(length * (0.23f + i * 0.27f), 0.09f);
                 Vector2 direction = requiresCharge && !powered ? Vector2.down : Vector2.right;
                 float alpha = powered || !requiresCharge || charge / ChargeSeconds >= (i + 1f) / 3f ? 0.86f : 0.34f;
                 layer.Chevron(tip, direction, 0.18f, 0.045f, Opacity(status, alpha));

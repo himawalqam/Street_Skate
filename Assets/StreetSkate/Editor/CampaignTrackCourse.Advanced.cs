@@ -807,15 +807,14 @@ namespace StreetSkate.Editor
             Vector2 rampStart = cursor;
             Vector2 lip = rampStart + new Vector2(ramp, rampRise);
             float landingX = lip.x + gap;
-            const float landingInset = 0.15f;
             float endMarker = landingX + scoringWidth + 4.5f;
             ArcLaunch(ramp, rampRise, gap, drop, endMarker + 3.5f, 7.9f,
                 "Rideable deck - Stunt landing", releaseLead: 0.65f);
             Plate(new Vector2(landingX + 0.35f, cursor.y));
             Plate(new Vector2(landingX + scoringWidth, cursor.y));
-            return StuntBeacon(rampStart + Vector2.right * 1.8f,
-                new Vector2(lip.x - takeoffWidth, lip.x + 0.75f),
-                new Vector2(landingX - landingInset, landingX + scoringWidth), endMarker);
+            // 「花式跳台信标」按美术反馈从所有关卡移除：它站在屋面中间既不像机关也不像建筑，
+            // 玩家会误以为是可交互物。坡台 / 断口 / 落地区几何全部保留，不影响这条线本身的可玩性。
+            return null;
         }
 
         private int suspendedLiftCount;

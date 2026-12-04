@@ -30,14 +30,18 @@ namespace StreetSkate
         public bool UnlockAllLevels => unlockAllLevels;
         public Level GetLevel(int index) => levels[index];
 
+        /// <summary>索引越界读星数一律返回 0：地图面板的按钮数量来自旧场景（20 个），
+        /// 而战役只有 15 关，越界访问曾经直接抛 IndexOutOfRangeException。</summary>
+        internal bool HasLevel(int index) => index >= 0 && index < levels.Length;
+
         public int GetStars(int index)
         {
-            return RooftopPreferences.GetInt(Key(index, "stars"), 0);
+            return HasLevel(index) ? RooftopPreferences.GetInt(Key(index, "stars"), 0) : 0;
         }
 
         public int GetBestScore(int index)
         {
-            return RooftopPreferences.GetInt(Key(index, "score"), 0);
+            return HasLevel(index) ? RooftopPreferences.GetInt(Key(index, "score"), 0) : 0;
         }
 
         /// <summary>最佳通关时间（秒）；未通关返回正无穷。</summary>
