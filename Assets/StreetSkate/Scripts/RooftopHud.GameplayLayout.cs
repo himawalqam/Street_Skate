@@ -14,8 +14,10 @@ namespace StreetSkate
 
         // 顶部信息簇的设计尺寸（scale = 1 时，单位与 HUD 1280x720 基准一致）。
         private const float HeaderMargin = 24f;
-        private const float HeaderLevelsWidth = 66f;
-        private const float HeaderMastheadWidth = 272f;
+        private const float HeaderLevelsWidth = 86f;
+        private const float HeaderLevelsHeight = 52f;
+        private const float HeaderMastheadWidth = 153f;
+        private const float HeaderLevelsGap = 10f;
         private const float HeaderRouteWidth = 238f;
         private const float HeaderPanelHeight = 68f;
         private const float HeaderRowTop = 20f;
@@ -25,7 +27,7 @@ namespace StreetSkate
         private const float HeaderMinScale = 0.5f;
 
         // 左簇右缘（Masthead 结束）与 Route 半宽之和，用于计算不重叠的最大缩放。
-        private const float HeaderLeftExtent = HeaderMargin + HeaderMastheadWidth;
+        private const float HeaderLeftExtent = HeaderMargin + HeaderLevelsWidth + HeaderLevelsGap + HeaderMastheadWidth;
         private const float HeaderRouteHalf = HeaderRouteWidth * 0.5f;
 
         private RooftopControlLayout controlLayout;
@@ -113,8 +115,10 @@ namespace StreetSkate
             if (gameplayHeader != null) gameplayHeader.localScale = Vector3.one;
 
             float top = -HeaderRowTop * scale;
-            PlaceHeader(mastheadBlock, new Vector2(HeaderMargin * scale, top), scale);
-            PlaceHeader(levelsBlock, new Vector2((HeaderMargin + 7f) * scale, top - 16f * scale), scale);
+            float mastheadLeft = HeaderMargin + HeaderLevelsWidth + HeaderLevelsGap;
+            PlaceHeader(mastheadBlock, new Vector2(mastheadLeft * scale, top), scale);
+            float levelsInset = (HeaderPanelHeight - HeaderLevelsHeight) * 0.5f;
+            PlaceHeader(levelsBlock, new Vector2(HeaderMargin * scale, top - levelsInset * scale), scale);
             if (statusBlock != null)
             {
                 float width = Mathf.Clamp(availableWidth / scale - HeaderMargin * 2f, 0f, TutorialBarWidth);

@@ -333,13 +333,8 @@ namespace StreetSkate.Editor
             {
                 Mesh generated = course.Build(spawnPoint.x);
                 ValidateCourse(course, stage.name);
-                float targetSpan = CampaignStageTuning.ChaosTargetSpan(index);
                 float span = course.Finish.x - spawnPoint.x;
-                if (span < previousSpan - 0.02f)
-                    throw new InvalidOperationException($"{stage.name} would shrink from {previousSpan:0.00} to {span:0.00} m.");
-
-                if (Mathf.Abs(span - targetSpan) > 0.06f)
-                    throw new InvalidOperationException($"{stage.name} does not meet its route length requirement ({span:0.00} / {targetSpan:0.00} m).");
+                ValidatePlannedCourse(course, root.transform, stage.name, spawnPoint.x, span, previousSpan);
 
                 CampaignHazardWaves.Bind(run, root.transform, course, index, spawnPoint.x);
                 mesh = SaveMesh(stage.name, generated);
@@ -369,7 +364,7 @@ namespace StreetSkate.Editor
             runSettings.ApplyModifiedPropertiesWithoutUndo();
             BindRider(rider, course, spawnPoint);
             if (camera != null) BindCamera(roots, camera, course, index);
-            else if (index == 0) BindFirstPushCamera(run, spawnPoint.x);
+            else if (index == 0) BindFirstPushCamera(run, course, spawnPoint);
             course.BindStreetLines(run);
             float viewportBottom = run.LegacyViewportBottom;
             if (camera != null)
@@ -411,6 +406,66 @@ namespace StreetSkate.Editor
 
                 previous = checkpoint.x;
             }
+        }
+
+        /// <summary>
+        /// 检查路线接缝、落点和机关坐标。路线长度由编排的模块决定。
+        /// </summary>
+        private static void ValidatePlannedCourse(CampaignTrackCourse course, Transform routeRoot, string name,
+            float spawnX, float span, float previousSpan)
+        {
+            if (float.IsNaN(span) || float.IsInfinity(span) || span <= 60f || span > 6000f)
+                throw new InvalidOperationException($"{name}: invalid route length {span:0.00} m.");
+            if (course.Finish.x <= spawnX + 30f)
+                throw new InvalidOperationException($"{name}: finish is not ahead of spawn.");
+            if (course.ModuleKinds.Count == 0 || course.ModuleKinds.Count != course.SectionLog.Count)
+                throw new InvalidOperationException($"{name}: incomplete explicit module sequence.");
+            if (course.UnconsumedSplicePlans != 0)
+                throw new InvalidOperationException($"{name}: {course.UnconsumedSplicePlans} unconsumed hook plans.");
+
+            var decks = course.MainDecks;
+            for (int i = 0; i < decks.Count; i++)
+            {
+                Vector2[] deck = decks[i];
+                if (deck.Length < 2)
+                    throw new InvalidOperationException($"{name}: deck {i} has no usable span.");
+                if (i > 0 && deck[0].x < decks[i - 1][decks[i - 1].Length - 1].x - 0.05f)
+                    throw new InvalidOperationException($"{name}: deck {i} overlaps the previous deck.");
+
+                for (int k = 1; k < deck.Length; k++)
+                {
+                    if (float.IsNaN(deck[k].x) || float.IsNaN(deck[k].y) ||
+                        float.IsInfinity(deck[k].x) || float.IsInfinity(deck[k].y))
+                        throw new InvalidOperationException($"{name}: deck {i} point {k} is not finite.");
+                    if (deck[k].x < deck[k - 1].x - 0.05f)
+                        throw new InvalidOperationException($"{name}: deck {i} point {k} runs backwards.");
+                }
+            }
+
+            const float PlainEnvelope = 15.28f;
+            int mechanisms = routeRoot.GetComponentsInChildren<RooftopMechanism>(true).Length;
+            for (int i = 1; i < decks.Count; i++)
+            {
+                float previousEnd = decks[i - 1][decks[i - 1].Length - 1].x;
+                float start = decks[i][0].x;
+                float gap = start - previousEnd;
+                if (gap <= 3f || course.IsStreetLineRejoin(start)) continue;
+
+                if (!course.Landings.Any(point => Mathf.Abs(point.x - start) < 2.5f))
+                    throw new InvalidOperationException($"{name}: a {gap:0.0} m gap at x={start:0.0} has no recorded landing.");
+                if (gap > PlainEnvelope + 2f && mechanisms == 0)
+                    throw new InvalidOperationException($"{name}: a {gap:0.0} m gap exceeds the jump envelope with no mechanism.");
+            }
+
+            foreach (Vector2 point in course.HazardEdges.Concat(course.Landings).Concat(course.Checkpoints))
+            {
+                if (float.IsNaN(point.x) || float.IsNaN(point.y) || float.IsInfinity(point.x) || float.IsInfinity(point.y) ||
+                    point.x < spawnX - 20f || point.x > course.Finish.x + 50f)
+                    throw new InvalidOperationException($"{name}: invalid mechanism coordinate at {point.x:0.0}.");
+            }
+
+            Debug.Log($"[StreetSkate] {name} planned route {span:0.0} m (was {previousSpan:0.0} m), " +
+                $"{course.ModuleKinds.Count} modules, {mechanisms} mechanisms.");
         }
 
         private static bool IsOldRouteRoot(GameObject root)
@@ -523,19 +578,32 @@ namespace StreetSkate.Editor
             return board != null ? (Vector2)rider.transform.InverseTransformPoint(board.position) : Vector2.zero;
         }
 
-        private static void BindFirstPushCamera(RooftopRun run, float spawnX)
+        private static void BindFirstPushCamera(RooftopRun run, CampaignTrackCourse course, Vector2 spawn)
         {
-            const float openingSize = 6.3f;
-            const float riderScreenX = 0.35f;
+            const float openingSize = 6.15f;
+            const float riderScreenX = 0.34f;
             const float previewAspect = 16f / 9f;
             var settings = new SerializedObject(run);
             settings.FindProperty("legacyRiderScreenX").floatValue = riderScreenX;
+            SerializedProperty shots = settings.FindProperty("legacyTerrainShots");
+            shots.arraySize = course.CameraZones.Count;
+            for (int i = 0; i < shots.arraySize; i++)
+            {
+                var zone = course.CameraZones[i];
+                SerializedProperty shot = shots.GetArrayElementAtIndex(i);
+                shot.FindPropertyRelative("from").floatValue = zone.from;
+                shot.FindPropertyRelative("to").floatValue = zone.to;
+                shot.FindPropertyRelative("size").floatValue = zone.size;
+                shot.FindPropertyRelative("focusY").floatValue = zone.height;
+                shot.FindPropertyRelative("focusWeight").floatValue = 0.72f;
+            }
             settings.ApplyModifiedPropertiesWithoutUndo();
 
             var camera = (Camera)settings.FindProperty("routeCamera").objectReferenceValue;
             camera.orthographicSize = openingSize;
             Vector3 center = camera.transform.position;
-            center.x = spawnX + (0.5f - riderScreenX) * 2f * openingSize * previewAspect;
+            center.x = spawn.x + (0.5f - riderScreenX) * 2f * openingSize * previewAspect;
+            center.y = spawn.y + 1.8f;
             camera.transform.position = center;
             EditorUtility.SetDirty(camera);
         }

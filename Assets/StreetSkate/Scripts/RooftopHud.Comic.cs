@@ -95,31 +95,16 @@ namespace StreetSkate
 
         private void BakeGameplayPanels(IReadOnlyDictionary<string, Sprite> artwork)
         {
-            levelsBlock.sizeDelta = new Vector2(HeaderLevelsWidth, 34f);
-            levelsBlock.SetAsLastSibling();
-            RooftopComicUi.Flat(mapButton.image, new Color32(70, 112, 117, 32));
-            mastheadBlock.sizeDelta = new Vector2(HeaderMastheadWidth, HeaderPanelHeight);
-            routeBlock.sizeDelta = new Vector2(HeaderRouteWidth, HeaderPanelHeight);
-            scoreboardBlock.sizeDelta = new Vector2(198f, HeaderPanelHeight);
-            SetPanelArtwork(mastheadBlock, artwork["Stage"]);
-            SetPanelArtwork(routeBlock, artwork["Route"]);
-            SetPanelArtwork(scoreboardBlock, artwork["Score"]);
+            BakeStageHeader();
             SetPanelArtwork(statusBlock, artwork["Hint"]);
             statusBlock.GetComponent<Image>().type = Image.Type.Sliced;
             statusBlock.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
 
             ApplyHeaderModules(1f, 1280f);
             ConfigureTutorialBar();
-            Text mapLabel = levelsBlock.GetComponentInChildren<Text>(true);
-            mapLabel.fontSize = 17;
-            mapLabel.fontStyle = FontStyle.Bold;
-            mapLabel.color = RooftopComicUi.HudInk;
             statusLabel.color = RooftopComicUi.HudInk;
             statusLabel.fontStyle = FontStyle.Bold;
 
-            RooftopComicUi.PlaceText(stageTitle, new Vector2(78f, -15f), new Vector2(109f, 25f), 18, RooftopComicUi.Paper);
-            RooftopComicUi.PlaceText(districtLabel, new Vector2(79f, -36f), new Vector2(104f, 24f), 14, RooftopComicUi.HudTeal);
-            districtLabel.verticalOverflow = VerticalWrapMode.Overflow;
             var routeLabel = routeBlock.Find("Route label").GetComponent<Text>();
             RooftopComicUi.PlaceText(routeLabel, new Vector2(23f, -13f), new Vector2(88f, 25f), 15, RooftopComicUi.Paper);
             RooftopComicUi.PlaceText(speedLabel, new Vector2(110f, -12f), new Vector2(105f, 27f), 19, RooftopComicUi.Paper);
@@ -127,9 +112,42 @@ namespace StreetSkate
             var routeTrack = (RectTransform)routeFill.parent;
             routeTrack.anchoredPosition = new Vector2(24f, 16f);
             routeTrack.sizeDelta = new Vector2(188f, 9f);
-            RooftopComicUi.Flat(routeTrack.GetComponent<Image>(), Color.clear);
+            RooftopComicUi.Flat(routeTrack.GetComponent<Image>(), new Color32(58, 105, 114, 255));
             BakeScoreboard();
             BakeChargeMeter(artwork["Charge"]);
+        }
+
+        public void BakeStageHeader()
+        {
+            ResolveHeaderModules();
+            levelsBlock.sizeDelta = new Vector2(HeaderLevelsWidth, HeaderLevelsHeight);
+            RooftopComicUi.Button(mapButton, RooftopComicUi.Paper);
+            Text mapLabel = levelsBlock.GetComponentInChildren<Text>(true);
+            mapLabel.fontSize = 21;
+            mapLabel.fontStyle = FontStyle.Bold;
+            mapLabel.color = RooftopComicUi.HudInk;
+            mapLabel.alignment = TextAnchor.MiddleCenter;
+            mapLabel.raycastTarget = false;
+            mapLabel.rectTransform.anchorMin = Vector2.zero;
+            mapLabel.rectTransform.anchorMax = Vector2.one;
+            mapLabel.rectTransform.offsetMin = Vector2.zero;
+            mapLabel.rectTransform.offsetMax = Vector2.zero;
+
+            mastheadBlock.sizeDelta = new Vector2(HeaderMastheadWidth, HeaderPanelHeight);
+            RooftopComicUi.Plate(mastheadBlock.GetComponent<Image>(), RooftopComicUi.HudInk);
+            RooftopComicUi.PlaceText(stageTitle, new Vector2(13f, -12f), new Vector2(127f, 25f), 17, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(districtLabel, new Vector2(13f, -35f), new Vector2(127f, 23f), 14, RooftopComicUi.HudTeal);
+            districtLabel.verticalOverflow = VerticalWrapMode.Overflow;
+
+            Transform thumbnail = mastheadBlock.Find("Stage illustration");
+            if (thumbnail != null) DestroyImmediate(thumbnail.gameObject);
+
+            routeBlock.sizeDelta = new Vector2(HeaderRouteWidth, HeaderPanelHeight);
+            scoreboardBlock.sizeDelta = new Vector2(198f, HeaderPanelHeight);
+            RooftopComicUi.Plate(routeBlock.GetComponent<Image>(), RooftopComicUi.HudInk);
+            RooftopComicUi.Plate(scoreboardBlock.GetComponent<Image>(), RooftopComicUi.HudInk);
+            RooftopComicUi.Flat(routeFill.parent.GetComponent<Image>(), new Color32(58, 105, 114, 255));
+            ApplyHeaderModules(1f, 1280f);
         }
 
         private void BakeScoreboard()

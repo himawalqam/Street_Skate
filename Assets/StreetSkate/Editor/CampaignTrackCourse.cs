@@ -77,33 +77,8 @@ namespace StreetSkate.Editor
             Flat(13f);
             const float finishOffset = 3.5f;
             const float finishRunout = 6f;
-            CampaignStageTuning.Plan plan = CampaignStageTuning.For(stageIndex + 1);
-            float finalRunoutStart = spawnX + plan.TargetSpan - finishOffset - finishRunout;
-            Action buildRoute = stageIndex switch
-            {
-                0 => () => FirstPush(finalRunoutStart),
-                1 => RailSchool,
-                2 => () => RooftopSteps(finalRunoutStart),
-                3 => () => MorningCircuit(finalRunoutStart),
-                4 => () => LoadingDocks(finalRunoutStart),
-                5 => () => CraneYard(finalRunoutStart),
-                6 => ScaffoldLine,
-                7 => ShiftChange,
-                8 => Waterfront,
-                9 => Breakwater,
-                10 => ContainerRoofs,
-                11 => HarborCircuit,
-                12 => AmberLine,
-                13 => SunsetRelay,
-                14 => LongShadows,
-                15 => DraftRelay,
-                16 => HoistCircuit,
-                17 => SkylineTransfer,
-                _ => throw new ArgumentOutOfRangeException(nameof(stageIndex))
-            };
-            buildRoute();
-            float unextendedFinish = cursor.x + AddedStreetLineLength + FinishRhythmLength + finishRunout + finishOffset;
-            ExtendChaosRoute(spawnX + CampaignStageTuning.ChaosTargetSpan(stageIndex) - unextendedFinish, plan);
+            BuildPlannedRoute(spawnX, FinishRhythmLength + finishRunout + finishOffset);
+
             BuildFinishRhythm();
             QuietFlat(finishRunout);
 
@@ -214,14 +189,20 @@ namespace StreetSkate.Editor
                 float end = path[path.Length - 1].x;
                 if (x < start || x > end) continue;
 
-                // 只有终止在实际断口的屋面需要往回移复活点。
-                if (end - x < CheckpointRunUp &&
+                // 教学短跳允许用较短的复活助跑，机关跨楼仍需要完整助跑。
+                float runUp = CheckpointRunUp;
+                if (stageIndex == 0 && landings.Exists(landing => RouteX(landing.x) - end is >= 7f and <= 10.6f))
+                    runUp = 11f;
+                if (stageIndex == 1 && Loops.Exists(loop => x - RouteX(loop.Center.x) - loop.Radius is >= 2f and <= 5f))
+                    runUp = 14f;
+                if (end - x < runUp &&
                     hazardEdges.Exists(edge => Mathf.Abs(RouteX(edge.x) - end) < 0.15f))
                 {
-                    if (end - start < CheckpointRunUp + 2f) return false;
-                    x = end - CheckpointRunUp;
+                    if (end - start < runUp + 2f) return false;
+                    x = end - runUp;
                 }
 
+                if (Loops.Exists(loop => Mathf.Abs(RouteX(loop.Center.x) - x) < loop.Radius + 2f)) return false;
                 point = new Vector2(x - offset, DeckHeightAt(x, candidate.y));
                 return true;
             }
@@ -357,7 +338,8 @@ namespace StreetSkate.Editor
             return new Surface(start, end, edge);
         }
 
-        private Surface Rail(string name, Vector2 start, Vector2 end, float floor, bool applyStageLift = true)
+        private Surface Rail(string name, Vector2 start, Vector2 end, float floor, bool applyStageLift = true,
+            bool rooftopPosts = true)
         {
             if (applyStageLift && stageIndex >= 2)
             {
@@ -374,12 +356,15 @@ namespace StreetSkate.Editor
             for (int post = 0; post < 4; post++)
             {
                 Vector2 top = Vector2.Lerp(start, end, post / 3f);
-                structure.Beam(new Vector2(top.x, Mathf.Min(top.y - 0.25f, floor)), top, 0.095f,
-                    new Color32(95, 128, 152, 255));
-                Tags.Add(top + Vector2.up * 0.64f);
+                if (rooftopPosts)
+                {
+                    structure.Beam(new Vector2(top.x, Mathf.Min(top.y - 0.25f, floor)), top, 0.095f,
+                        new Color32(95, 128, 152, 255));
+                }
+                if (rooftopPosts || post is 1 or 2) Tags.Add(top + Vector2.up * 0.64f);
             }
 
-            if (railCap != null)
+            if (rooftopPosts && railCap != null)
             {
                 Decal("Rail cap", railCap, start, new Vector2(0.6f, 0.6f), 0f);
                 Decal("Rail cap", railCap, end, new Vector2(0.6f, 0.6f), 0f);
@@ -784,6 +769,8 @@ namespace StreetSkate.Editor
 
         private void RailSchoolBarrier(string name, Vector2 floor, float width, float height)
         {
+            width = Mathf.Max(width, 1.28f);
+            height = Mathf.Max(height, 0.64f);
             GameObject obstacle = Child(name);
             obstacle.transform.localPosition = floor + Vector2.up * (height * 0.5f);
             var box = obstacle.AddComponent<BoxCollider2D>();
@@ -812,7 +799,8 @@ namespace StreetSkate.Editor
                 var effector = platform.AddComponent<PlatformEffector2D>();
                 effector.surfaceArc = 145f;
             }
-            FitArtwork(platform.transform, platformPanel, box.size, 4);
+            SpriteRenderer art = FitArtwork(platform.transform, platformPanel, box.size, 4, tileX: true, proportional: true);
+            FitWholeMechanismTiles(art);
 
             var lift = platform.AddComponent<RooftopLift>();
             var data = new SerializedObject(lift);
@@ -856,12 +844,6 @@ namespace StreetSkate.Editor
                 art.transform.SetParent(target.transform, false);
                 var renderer = art.AddComponent<SpriteRenderer>();
                 renderer.sprite = sprite;
-                if (stageIndex < 3)
-                {
-                    CampaignNativeArtwork.Fit(renderer, size);
-                    return renderer;
-                }
-
                 Vector3 bounds = sprite.bounds.size;
                 art.transform.localScale = new Vector3(size.x / bounds.x, size.y / bounds.y, 1f);
                 renderer.sortingOrder = 5;

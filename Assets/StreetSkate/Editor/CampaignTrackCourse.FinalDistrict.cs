@@ -110,11 +110,11 @@ namespace StreetSkate.Editor
                     EndgameGap(7.1f + step, -0.7f, landing, false);
                     break;
                 case EndgameSection.WindRamp:
-                    Segment("沿挑坡进风区。顺着落点向下踩中配重踏板，借坡接上高栏。", true,
+                    Segment("沿挑坡进风区，落地后短跳接磨栏。", true,
                         new Vector2(33f, 8f), branchOffset: 49f);
                     RoundLaunch(10.5f + variant * 1.15f, 17f + variant * 1.05f);
                     VentRoof(37.7f + variant * 0.86f, 0.1f + step, 11f);
-                    BuildCounterweightLane(0.62f + step * 0.16f, 0.73f + step * 0.2f, Mathf.Lerp(3.75f, 3.05f, demand));
+                    BuildRailPractice(cursor.x + 58f, demand * 9f);
                     break;
                 case EndgameSection.BrakeRoofConnection:
                     Segment("刹住让短桥扣合。转过弧坡后沿固定屋面滑向对面的屋檐。", true,

@@ -8,6 +8,7 @@ namespace StreetSkate
         [SerializeField] private Vector2 takeoff;
         [SerializeField] private Vector2 landing;
         [SerializeField, Min(1f)] private float usableLanding = 12f;
+        [SerializeField] private string approachGuide;
 
         [SerializeField, Min(0f)] private float catchBeforeLip = 3.1f;
         [SerializeField, Min(0f)] private float catchBelowLip = 1.75f;
@@ -15,6 +16,7 @@ namespace StreetSkate
         public Vector2 Takeoff => takeoff;
         public Vector2 Landing => landing;
         public Vector2 Pivot => transform.position;
+        internal string ApproachGuide => approachGuide;
         internal float LastCatchX => Mathf.Min(takeoff.x + 6.8f, Pivot.x - 1.5f);
         public float LandingEndX => landing.x + usableLanding;
 

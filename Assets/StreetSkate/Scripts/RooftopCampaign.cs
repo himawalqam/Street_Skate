@@ -5,7 +5,9 @@ namespace StreetSkate
 {
     public sealed class RooftopCampaign : ScriptableObject
     {
-        public const int PublishedStageCount = 18;
+        // 正式关卡永久固定为 15。存档 Key 以 SceneName 为索引，前 15 关的 ID 未变，
+        // 因此已有存档继续有效；16–18 关的历史记录只是不再被关卡列表引用的孤立键。
+        public const int PublishedStageCount = 15;
 
         [Serializable]
         public sealed class Level
@@ -32,6 +34,13 @@ namespace StreetSkate
 
         // 地图按钮的数量可以大于已发布关卡数。
         internal bool HasLevel(int index) => index >= 0 && index < levels.Length;
+
+        /// <summary>
+        /// 旧存档若保存了指向 16–18 关的「当前关卡索引」，安全回退到首关；
+        /// 不改动任何已有成绩 / 星数记录，也不清空存档。
+        /// </summary>
+        internal static int ClampPublishedIndex(int index) =>
+            index >= 0 && index < PublishedStageCount ? index : 0;
 
         public int GetStars(int index)
         {

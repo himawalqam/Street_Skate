@@ -45,7 +45,7 @@ namespace StreetSkate.Editor
 
         private static IReadOnlyList<Vector2> SimplifyRoofProfile(IReadOnlyList<Vector2> points)
         {
-            const float toleranceSquared = 0.01f * 0.01f;
+            const float toleranceSquared = 0.025f * 0.025f;
             var ranges = new Stack<(int first, int last)>();
             var kept = new bool[points.Count];
             kept[0] = true;

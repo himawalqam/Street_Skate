@@ -65,9 +65,10 @@ namespace StreetSkate
             int index = FindStreetLine(position, 13f);
             if (index < 0) return null;
 
-            return FindCatchableStreetLine(position) == index
-                ? "挂点已就绪 · 再次按住跳跃挂线"
-                : "前方甩线 · 屋檐前起跳，离地后再长按跳跃";
+            if (FindCatchableStreetLine(position) == index) return "挂点已就绪 · 再次按住跳跃挂线";
+
+            string approachGuide = streetLines[index].ApproachGuide;
+            return string.IsNullOrEmpty(approachGuide) ? "前方甩线 · 屋檐前起跳，离地后再长按跳跃" : approachGuide;
         }
 
         private string GantryGuide(Vector2 position)
@@ -91,8 +92,6 @@ namespace StreetSkate
                     "低顶管道 · 按住跳跃蹲下，滑出后再松手",
                 RooftopBrakeBridge bridge when NearGuide(position, bridge.BrakePadStart, 14f, bridge.BrakePadWidth) =>
                     bridge.IsOpen ? "刹车桥已展开 · 加速跳上桥，再跳到对面" : "刹车桥 · 按住刹车停在橙色感应条上",
-                RooftopCounterweightRamp when NearGuide(position, point, 12f, 2f) =>
-                    "配重坡 · 跳过矮箱，落在踏板上抬起坡道",
                 RooftopKineticStrip strip when NearGuide(position, point, 10f, strip.Length) =>
                     strip.RequiresCharge ? "蓄能踏板 · 按住跳跃滑过踏板，再松手起跳" : "滚轮加速带 · 保持加速，滑过滚轮",
                 RooftopGrindInterlock interlock when !interlock.IsOpen &&

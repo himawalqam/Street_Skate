@@ -30,6 +30,7 @@ namespace StreetSkate
         [SerializeField] private RooftopComicTheme comicTheme;
         [SerializeField] private float fallHeight = -4f;
         [SerializeField, Range(0.2f, 0.5f)] private float legacyRiderScreenX = RooftopCamera.DefaultRiderScreenX;
+        [SerializeField] private RooftopCamera.Shot[] legacyTerrainShots = Array.Empty<RooftopCamera.Shot>();
 
         [Header("Speed presentation")]
         [SerializeField, Range(0f, 1f)] private float farCityScroll = 0.18f;
@@ -531,7 +532,10 @@ namespace StreetSkate
 
         public void LoadLevel(int index)
         {
-            if (loading || campaign == null || !campaign.IsUnlocked(index)) return;
+            if (loading || campaign == null) return;
+
+            index = RooftopCampaign.ClampPublishedIndex(index);
+            if (!campaign.IsUnlocked(index)) return;
 
             if (!RooftopStageLoader.TryLoad(campaign.GetLevel(index), hud.HazardFont, ResumeAfterFailedLoad)) return;
             loading = true;
@@ -588,17 +592,21 @@ namespace StreetSkate
                 Vector2? pivot = moving ? StreetLineCameraFocus() : null;
                 bool wide = moving && HoldStreetLineWide;
                 float speed = Mathf.Clamp01(Mathf.Abs(rider.HorizontalSpeed) / RooftopSkater.TopSpeed);
-                float size = legacyCameraSize * (1f + RooftopCamera.HighSpeedZoom * speed);
+                Vector2 board = rider.TrackPosition;
+                RooftopCamera.Shot terrain = LegacyTerrainShot(board.x);
+                float size = Mathf.Max(legacyCameraSize, terrain.size) * (1f + RooftopCamera.HighSpeedZoom * speed);
                 if (wide) size = Mathf.Max(size, RooftopCamera.StreetLineLandingSize);
                 if (pivot.HasValue)
-                    size = Mathf.Max(size, Mathf.Min(13.5f, (pivot.Value.y - rider.TrackPosition.y + 1.5f) / 1.2f));
+                    size = Mathf.Max(size, Mathf.Min(13.5f, (pivot.Value.y - board.y + 1.5f) / 1.2f));
                 routeCamera.orthographicSize = Mathf.SmoothDamp(routeCamera.orthographicSize, size, ref legacyZoomVelocity, 0.42f);
                 float lookAhead = rider.FacingDirection * LegacyCameraLead;
                 float target = Mathf.Clamp(rider.transform.position.x + lookAhead, cameraStart - 14f, cameraEnd);
                 float x = Mathf.SmoothDamp(routeCamera.transform.position.x, target, ref cameraVelocity, 0.12f);
-                float targetY = LegacyFollowY(rider.TrackPosition.y);
-                if (wide || pivot.HasValue) targetY = Mathf.Max(targetY, rider.TrackPosition.y + 0.9f);
+                float targetY = LegacyFollowY(board.y, terrain);
+                if (wide || pivot.HasValue) targetY = Mathf.Max(targetY, board.y + 0.9f);
                 float y = Mathf.SmoothDamp(routeCamera.transform.position.y, targetY, ref verticalVelocity, 0.32f);
+                if (stageIndex == 0)
+                    y = Mathf.Clamp(y, board.y - routeCamera.orthographicSize * 0.50f, board.y + routeCamera.orthographicSize * 0.62f);
                 FrameRoute(x, y);
             }
         }
@@ -653,9 +661,11 @@ namespace StreetSkate
 
             if (shotCamera == null)
             {
-                routeCamera.orthographicSize = legacyCameraSize;
+                RooftopCamera.Shot terrain = LegacyTerrainShot(restart.x);
+                routeCamera.orthographicSize = Mathf.Max(legacyCameraSize, terrain.size);
                 legacyZoomVelocity = 0f;
-                float cameraY = stageIndex == 0 ? LegacyFollowY(restart.y) : CameraHeight + Mathf.Max(0f, restart.y - 0.8f);
+                verticalVelocity = 0f;
+                float cameraY = stageIndex == 0 ? LegacyFollowY(restart.y, terrain) : CameraHeight + Mathf.Max(0f, restart.y - 0.8f);
                 FrameRoute(restart.x + LegacyCameraLead, cameraY);
             }
             else
@@ -735,7 +745,23 @@ namespace StreetSkate
         private float LegacyCameraLead => (0.5f - legacyRiderScreenX) *
             2f * routeCamera.orthographicSize * routeCamera.aspect;
 
-        private float LegacyFollowY(float boardY) => CameraHeight + Mathf.Clamp(boardY - 0.8f, stageIndex == 0 ? -12f : 0f, 4.3f);
+        private RooftopCamera.Shot LegacyTerrainShot(float x)
+        {
+            for (int i = legacyTerrainShots.Length - 1; i >= 0; i--)
+            {
+                RooftopCamera.Shot shot = legacyTerrainShots[i];
+                if (x >= shot.from && x < shot.to) return shot;
+            }
+
+            return default;
+        }
+
+        private float LegacyFollowY(float boardY, RooftopCamera.Shot terrain)
+        {
+            if (stageIndex == 0) return Mathf.Lerp(boardY + 1.8f, terrain.focusY, terrain.focusWeight);
+
+            return CameraHeight + Mathf.Clamp(boardY - 0.8f, 0f, 4.3f);
+        }
 
         private bool UsesSimpleCity => stageIndex >= 0 && stageIndex < 3 && distanceLayer != null &&
             distanceLayer.sprite != null && distanceLayer.drawMode == SpriteDrawMode.Tiled;

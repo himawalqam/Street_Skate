@@ -11,7 +11,7 @@ namespace StreetSkate
         internal const float HighSpeedZoom = 0.12f;
 
         [Serializable]
-        private struct Shot
+        internal struct Shot
         {
             public float from;
             public float to;

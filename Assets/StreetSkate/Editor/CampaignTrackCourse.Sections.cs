@@ -30,32 +30,60 @@ namespace StreetSkate.Editor
             BoostLoopBowl,      // 大碗池 → 加速带 → 大半径圆环
             GravityLoopDrop,    // 高位落差 → 重力环 → 下坡出环
             RailRelay,          // 两到三段转杆跨越大断口
-            CounterweightFork,  // 配重翻板分流：上层高分线 / 下层通过线
+            RailPractice,
             MovingSpan,         // 移动平台承担跨楼连接
             CrackedRun,         // 连续裂板，读塌陷节奏
             PatrolLane,         // 巡检车预警 + 窄落点
             DuctLaunch,         // 低顶通道出口立刻起跳
             BrakeBridgeLane,    // 刹停开桥的限时窗口
             WallKicker,          // 弧墙弹射跨楼
-            CrownedHookLoop      // 拱形屋面 → 挂钩 → 大环 → 拱形屋面（旧 20 关版本的招牌组合）
+            CrownedHookLoop,     // 拱形屋面 → 挂钩 → 大环 → 拱形屋面（旧 20 关版本的招牌组合）
+
+            // 以下五种只是「已有机关方法」的编排入口，不是新运行时机关。
+            QuickOpener,         // Q：低矮黄栏 + 短坡 + 短跳
+            SimpleJump,          // J：RoofJump / GapTo 构成的两三段错层跳跃
+            SpringDraft,         // SD：SpringDraftCrossing（弹簧 → 风扇 → 宽落台）
+            PracticeInterlock,   // E：BuildPracticeInterlock（磨栏供电）
+            PracticeHook,
+            WindSpring,
+            WindHook,
+            SpringHook,
+            SpringRail,
+            WindRail,
+            LiftRail,
+            TutorialRoofs,
+            DuctLift,
+            CrackedWind,
+            SoloWind,
+            SpringLanding,
+            WindLanding
         }
+
+        /// <summary>本关是否使用显式模块编排（02–15）。显式路线禁止一切隐式替换与尾部扩展。</summary>
+        private bool explicitRoutePlan;
 
         /// <summary>单段名义宽度。只用于切分剩余长度，落地区会吃掉全部余量。</summary>
         private static float NominalWidth(SectionKind kind) => kind switch
         {
             SectionKind.CrownedHookLoop => 158f,
-            SectionKind.WallKicker => 74f,
-            SectionKind.BoostLoopBowl => 82f,
-            SectionKind.WindBuilding => 68f,
-            SectionKind.SpringTower => 64f,
-            SectionKind.GravityLoopDrop => 64f,
-            SectionKind.CrackedRun => 64f,
-            SectionKind.BrakeBridgeLane => 60f,
-            SectionKind.RailRelay => 58f,
-            SectionKind.CounterweightFork => 58f,
-            SectionKind.MovingSpan => 58f,
-            SectionKind.PatrolLane => 56f,
-            SectionKind.ArcBuilding => 56f,
+            SectionKind.PracticeHook => 68f,
+            SectionKind.WallKicker => 92f,
+            SectionKind.BoostLoopBowl => 92f,
+            SectionKind.BrakeBridgeLane => 84f,
+            SectionKind.GravityLoopDrop => 84f,
+            SectionKind.SpringTower => 78f,
+            SectionKind.CrackedRun => 78f,
+            SectionKind.WindBuilding => 74f,
+            SectionKind.ArcBuilding => 72f,
+            SectionKind.RailRelay => 70f,
+            SectionKind.DuctLaunch => 66f,
+            SectionKind.PatrolLane => 66f,
+            SectionKind.RailPractice => 64f,
+            SectionKind.MovingSpan => 64f,
+            SectionKind.PracticeInterlock => 58f,
+            SectionKind.SpringDraft => 62f,
+            SectionKind.SimpleJump => 40f,
+            SectionKind.QuickOpener => 34f,
             _ => 60f
         };
 
@@ -64,10 +92,10 @@ namespace StreetSkate.Editor
         {
             // 01 教学关：只上看得懂的机关，断口保持在包络 60% 左右。
             new[] { SectionKind.ArcBuilding, SectionKind.CrackedRun, SectionKind.RailRelay,
-                    SectionKind.CounterweightFork, SectionKind.SpringTower },
+                    SectionKind.RailPractice, SectionKind.SpringTower },
             // 02 滑板公园：碗池圆环与弧形跨楼交替，机关密度最高、落地区最宽。
             new[] { SectionKind.BoostLoopBowl, SectionKind.ArcBuilding, SectionKind.WindBuilding,
-                    SectionKind.SpringTower, SectionKind.CounterweightFork, SectionKind.MovingSpan },
+                    SectionKind.SpringTower, SectionKind.RailPractice, SectionKind.MovingSpan },
             // 03 屋顶台阶：连续沟槽 + 风扇跨楼。
             new[] { SectionKind.CrackedRun, SectionKind.WindBuilding, SectionKind.RailRelay,
                     SectionKind.WallKicker, SectionKind.PatrolLane },
@@ -78,7 +106,7 @@ namespace StreetSkate.Editor
             new[] { SectionKind.WallKicker, SectionKind.BrakeBridgeLane, SectionKind.WindBuilding,
                     SectionKind.CrackedRun, SectionKind.ArcBuilding },
             // 06 起重机区：移动吊舱与配重分流。
-            new[] { SectionKind.MovingSpan, SectionKind.CounterweightFork, SectionKind.WallKicker,
+            new[] { SectionKind.MovingSpan, SectionKind.RailPractice, SectionKind.WallKicker,
                     SectionKind.SpringTower, SectionKind.RailRelay },
             // 07 脚手架：高低线 + 转杆接力。
             new[] { SectionKind.RailRelay, SectionKind.MovingSpan, SectionKind.CrackedRun,
@@ -87,7 +115,7 @@ namespace StreetSkate.Editor
             new[] { SectionKind.CrackedRun, SectionKind.PatrolLane, SectionKind.MovingSpan,
                     SectionKind.BoostLoopBowl, SectionKind.ArcBuilding },
             // 09 海滨：巡检车 + 高低线。
-            new[] { SectionKind.PatrolLane, SectionKind.CounterweightFork, SectionKind.WallKicker,
+            new[] { SectionKind.PatrolLane, SectionKind.RailPractice, SectionKind.WallKicker,
                     SectionKind.SpringTower, SectionKind.RailRelay },
             // 10 防波堤：低顶通道与风扇。
             new[] { SectionKind.DuctLaunch, SectionKind.WindBuilding, SectionKind.CrackedRun,
@@ -96,21 +124,18 @@ namespace StreetSkate.Editor
             new[] { SectionKind.BrakeBridgeLane, SectionKind.MovingSpan, SectionKind.WallKicker,
                     SectionKind.GravityLoopDrop, SectionKind.RailRelay },
             // 12 海港环线（呼吸关）：风扇跨楼为主，断口放宽但落点宽容。
-            new[] { SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.CounterweightFork,
+            new[] { SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.RailPractice,
                     SectionKind.BoostLoopBowl, SectionKind.SpringTower },
             // 13 琥珀线：通电磨栏与弹簧。
             new[] { SectionKind.SpringTower, SectionKind.RailRelay, SectionKind.PatrolLane,
                     SectionKind.ArcBuilding, SectionKind.BrakeBridgeLane, SectionKind.CrownedHookLoop },
             // 14 落日接力：弹簧接力 + 风扇。
-            new[] { SectionKind.SpringTower, SectionKind.WindBuilding, SectionKind.CounterweightFork,
+            new[] { SectionKind.SpringTower, SectionKind.WindBuilding, SectionKind.RailPractice,
                     SectionKind.CrackedRun, SectionKind.GravityLoopDrop, SectionKind.CrownedHookLoop },
             // 15 长影：全部机关进入组合，断口逼近包络。
             new[] { SectionKind.GravityLoopDrop, SectionKind.WallKicker, SectionKind.SpringTower,
                     SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.BoostLoopBowl,
-                    SectionKind.CrownedHookLoop },
-            new[] { SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.SpringTower, SectionKind.CounterweightFork },
-            new[] { SectionKind.MovingSpan, SectionKind.CrackedRun, SectionKind.BrakeBridgeLane, SectionKind.CounterweightFork },
-            new[] { SectionKind.RailRelay, SectionKind.WindBuilding, SectionKind.ArcBuilding, SectionKind.SpringTower }
+                    SectionKind.CrownedHookLoop }
         };
 
         /// <summary>普通断口宽度：满蓄包络 15.3 m 的 56%–88%。</summary>
@@ -238,8 +263,8 @@ namespace StreetSkate.Editor
         /// <summary>
         /// 落地区余量收口。宽落台优先（容错）；超过 12 m 时给一段缓下坡保住速度，
         /// 不再用「Roller + 平路」把长度摊平。
-        /// 注意：这里必须吃掉全部余量（哪怕不足 1 m），否则长度会逐段漂移，
-        /// 最终命中不了 ChaosTargetSpan 的 ±0.06 m 校验（S04 曾少 0.20 m、S05 少 0.45 m）。
+        /// 显式模块路线仍要求吃掉全部余量，但只是为了让每个模块的边界与预算一致，
+        /// 不再是为了命中任何固定关卡总长。
         /// </summary>
         private void CloseSection(float remaining)
         {
@@ -259,7 +284,9 @@ namespace StreetSkate.Editor
         private void BuildSection(SectionKind kind, CampaignStageTuning.Plan plan, float end, int index)
         {
             float difficulty = plan.Difficulty;
-            if (stageIndex is > 0 and < 15 && !usedSpringDraftSection &&
+            // 隐式「弹簧 + 风扇」替换只属于旧的按长度填充路线；显式编排的关卡
+            // 必须严格按计划的模块顺序生成，不能被替身打乱。
+            if (!explicitRoutePlan && stageIndex is > 0 and < 15 && !usedSpringDraftSection &&
                 (kind is SectionKind.WindBuilding or SectionKind.SpringTower) && end - cursor.x >= 60f)
             {
                 usedSpringDraftSection = true;
@@ -278,7 +305,7 @@ namespace StreetSkate.Editor
                 case SectionKind.BoostLoopBowl: BuildBoostLoopBowl(end, difficulty, index); break;
                 case SectionKind.GravityLoopDrop: BuildGravityLoopDrop(end, difficulty, index); break;
                 case SectionKind.RailRelay: BuildRailRelaySection(end, difficulty); break;
-                case SectionKind.CounterweightFork: BuildCounterweightFork(end, difficulty); break;
+                case SectionKind.RailPractice: BuildRailPractice(end, difficulty); break;
                 case SectionKind.MovingSpan: BuildMovingSpan(end, difficulty); break;
                 case SectionKind.CrackedRun: BuildCrackedRun(end, difficulty); break;
                 case SectionKind.PatrolLane: BuildPatrolLane(end, difficulty); break;
@@ -286,6 +313,27 @@ namespace StreetSkate.Editor
                 case SectionKind.BrakeBridgeLane: BuildBrakeBridgeLane(end, difficulty); break;
                 case SectionKind.WallKicker: BuildWallKicker(end, difficulty); break;
                 case SectionKind.CrownedHookLoop: BuildCrownedHookLoop(end, plan, index); break;
+                case SectionKind.QuickOpener: BuildQuickOpener(end, difficulty); break;
+                case SectionKind.SimpleJump: BuildSimpleJump(end, difficulty); break;
+                case SectionKind.SpringDraft: BuildSpringDraft(end, difficulty); break;
+                case SectionKind.PracticeInterlock: BuildPracticeInterlockSection(end, difficulty); break;
+                case SectionKind.WindSpring: BuildWindSpring(end); break;
+                case SectionKind.TutorialRoofs: BuildTutorialRoofs(end, index); break;
+                case SectionKind.DuctLift: BuildDuctLift(end, difficulty); break;
+                case SectionKind.CrackedWind: BuildCrackedWind(end, difficulty); break;
+                case SectionKind.SoloWind: BuildSoloWind(end); break;
+                case SectionKind.SpringRail:
+                case SectionKind.WindRail:
+                case SectionKind.LiftRail:
+                case SectionKind.SpringLanding:
+                case SectionKind.WindLanding:
+                    BuildRailCombination(kind, end);
+                    break;
+                case SectionKind.PracticeHook:
+                case SectionKind.WindHook:
+                case SectionKind.SpringHook:
+                    BuildPracticeHook(kind, end);
+                    break;
                 default: throw new ArgumentOutOfRangeException(nameof(kind));
             }
         }
@@ -317,11 +365,12 @@ namespace StreetSkate.Editor
         private void BuildArcBuilding(float end, float difficulty, int index)
         {
             float remain = end - cursor.x;
-            SectionRunIn(remain * 0.4f);
+            if (stageIndex is 1 or 2) QuietFlat(6f);
+            else SectionRunIn(remain * 0.4f);
             // 助跑已经吃掉一段长度，预算必须按「当前」游标重算，否则落地区会被算成负值。
             float room = end - cursor.x;
             float arcWidth = Mathf.Clamp(room * 0.24f, 11f, 15.5f);
-            float span = ArcSpan(difficulty);
+            float span = ArcSpan(difficulty) - (stageIndex == 2 ? 1.6f : 0f);
             if (room - arcWidth - span < 9f)
             {
                 // 预算不足时优先保落地区（容错），先缩弧坡再缩断口。
@@ -331,10 +380,10 @@ namespace StreetSkate.Editor
 
             float arcRise = arcWidth * Mathf.Lerp(0.19f, 0.23f, difficulty / 9f);
             float drop = index % 2 == 0 ? 1.15f : 2.35f;
-            Segment("下坡攒速，贴着弧坡口起跳，越过整栋楼落在斜屋面上。", true, new Vector2(24f, 4.5f));
+            Segment("贴着弧坡口起跳，越过楼缝，落稳后再继续推板。", true, new Vector2(24f, 4.5f));
             Crossing landing = ArcLaunch(arcWidth, arcRise, span, drop, end, 8.6f,
                 "Rideable deck - Arc building landing", 0.62f);
-            AddLandingRail(landing, end);
+            if (stageIndex != 1) AddLandingRail(landing, end);
         }
 
         /// <summary>
@@ -405,7 +454,11 @@ namespace StreetSkate.Editor
             float depthMax = (bowlBudget - BowlFloorWidth - 0.9f) / (2f * BowlArcFactor) / (1f + extra);
             float depth = Mathf.Clamp(Mathf.Lerp(6.2f, 8.6f, difficulty / 9f), 5.2f, Mathf.Max(5.2f, depthMax));
             BowlWithin(bowlBudget, depth);
-            BoostLoop(radius, false, strip);
+            RooftopLoopTrack loop = BoostLoop(radius, false, strip);
+            if (stageIndex == 0)
+                FrameTerrain(loop.Center.x - 13f, loop.Center.x + radius + 5f,
+                    loop.Center.y - radius, loop.Center.y + radius + 1.2f, 7.1f, 0.27f);
+            if (stageIndex == 1) AddCheckpoint(cursor - Vector2.right * 2f);
             QuietFlat(1f);
         }
 
@@ -475,23 +528,20 @@ namespace StreetSkate.Editor
                 new RailSpan(secondStart, secondStart + secondLength, 0.62f, 1.35f));
         }
 
-        private void BuildCounterweightFork(float end, float difficulty)
+        private void BuildRailPractice(float end, float difficulty)
         {
-            float remain = end - cursor.x;
-            SectionRunIn(remain * 0.42f);
-            Segment("踩过配重踏板抬高坡板接上层磨栏；不上板就沿下层屋顶直接通过。", true,
-                new Vector2(24f, 3.2f), Mathf.Max(6f, remain * 0.42f));
-            Vector2 pad = cursor;
-            BuildCounterweight(pad + new Vector2(1.6f, 0f), pad + new Vector2(10.2f, 0.03f), 5.6f, 6.8f);
-
-            float high = pad.y + Mathf.Lerp(1.7f, 2.4f, difficulty / 9f);
-            float railStartX = pad.x + 18.4f;
-            float railEndX = Mathf.Min(Mathf.Max(pad.x + 24f, end - 8f), end - 7.5f);
-            if (railEndX < railStartX + 4f) railEndX = railStartX + 4f;
-
-            Rail("Counterweight upper rail", new Vector2(railStartX, high),
-                new Vector2(railEndX, high - 0.12f), pad.y, applyStageLift: false);
-            QuietFlat(Mathf.Max(4f, end - cursor.x));
+            Segment("短跳上黄杆，杆尾落回连续的屋面。", false, new Vector2(19f, 1.8f));
+            Vector2 entry = cursor;
+            if (stageIndex == 0) AddCheckpoint(entry + Vector2.right * 3f);
+            float high = Mathf.Lerp(0.85f, 1.45f, difficulty / 9f);
+            Rail("Practice rail entry", entry + new Vector2(6f, 0.75f),
+                entry + new Vector2(17f, 0.7f), entry.y, applyStageLift: false);
+            QuietFlat(19f);
+            ArcSlope(9f, -0.85f);
+            Rail("Practice rail exit", cursor + new Vector2(3f, high),
+                cursor + new Vector2(16f, high - 0.12f), cursor.y, applyStageLift: false);
+            QuietFlat(18f);
+            ArcSlope(end - cursor.x, 0.85f);
         }
 
         private void BuildMovingSpan(float end, float difficulty)
@@ -502,8 +552,8 @@ namespace StreetSkate.Editor
             float room = end - cursor.x;
             float gap = Mathf.Clamp(PlainSpan(difficulty) + 4.5f, 11f, Mathf.Max(11f, room - 14f));
             Vector2 lip = cursor;
-            float width = Mathf.Lerp(3.4f, 2.6f, difficulty / 9f);
-            Vector2 floor = lip + new Vector2(gap * 0.5f - width * 0.5f, -Mathf.Lerp(0.9f, 1.6f, difficulty / 9f));
+            float width = Mathf.Lerp(6f, 5f, difficulty / 9f);
+            Vector2 floor = lip + new Vector2(gap * 0.5f, -Mathf.Lerp(0.9f, 1.6f, difficulty / 9f));
             MovingPlatform(floor, width, Mathf.Lerp(1.4f, 2.1f, difficulty / 9f), 6.4f, 0.35f, true,
                 "Crossing lift", Mathf.Lerp(0.5f, 1.1f, difficulty / 9f));
             Vector2 landing = lip + new Vector2(gap, -0.35f);

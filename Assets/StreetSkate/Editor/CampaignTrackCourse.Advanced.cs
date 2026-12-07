@@ -750,7 +750,15 @@ namespace StreetSkate.Editor
         /// </summary>
         private void DuctExit(float length, float gap, float rise, float runway, bool openRoof = false, float dip = 0f)
         {
-            AddFlat(9f);
+            if (explicitRoutePlan)
+            {
+                ArcSlope(6f, -0.65f);
+                QuietFlat(3f);
+            }
+            else
+            {
+                AddFlat(9f);
+            }
             if (!openRoof) CrouchDuct(cursor, length);
             float body = length + DuctExitRunway;
             if (dip >= 12f && dip < body - 5f)
@@ -911,7 +919,7 @@ namespace StreetSkate.Editor
             {
                 RailSpan span = spans[index];
                 Surface rail = Rail($"Transfer rail {++transferRailCount}", lip + span.Start, lip + span.End, lip.y - 4.35f,
-                    applyStageLift: false);
+                    applyStageLift: false, rooftopPosts: false);
                 TransferRails.Add(rail.Collider);
             }
 

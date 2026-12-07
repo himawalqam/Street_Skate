@@ -25,17 +25,32 @@ namespace StreetSkate.Editor
             throw new InvalidOperationException("Missing rooftop mechanism sprite: " + spriteName);
         }
 
+        private static void FitWholeMechanismTiles(SpriteRenderer renderer)
+        {
+            if (renderer.drawMode != SpriteDrawMode.Tiled) return;
+
+            Vector2 size = renderer.size;
+            float tileWidth = renderer.sprite.bounds.size.x;
+            float repeatWidth = Mathf.Max(1, Mathf.RoundToInt(size.x / tileWidth)) * tileWidth;
+            Vector3 scale = renderer.transform.localScale;
+            scale.x *= size.x / repeatWidth;
+            renderer.transform.localScale = scale;
+            renderer.size = new Vector2(repeatWidth, size.y);
+        }
+
         private readonly struct CrackedSpan
         {
             public readonly float Width;
             public readonly Vector2 Exit;
             public readonly float Hold;
+            public readonly float ExitArc;
 
-            public CrackedSpan(float width, float exitGap, float exitRise, float hold)
+            public CrackedSpan(float width, float exitGap, float exitRise, float hold, float exitArc = 0.85f)
             {
                 Width = width;
                 Exit = new Vector2(exitGap, exitRise);
                 Hold = hold;
+                ExitArc = exitArc;
             }
         }
 
@@ -55,7 +70,7 @@ namespace StreetSkate.Editor
                 BreakawayDeck(start, span.Width, span.Hold);
                 Vector2 end = start + Vector2.right * span.Width;
                 start = end + span.Exit;
-                AddCrossingTags(end, start, 0.85f);
+                AddCrossingTags(end, start, span.ExitArc);
                 bottom = Mathf.Min(bottom, start.y);
                 top = Mathf.Max(top, start.y);
             }
@@ -72,8 +87,9 @@ namespace StreetSkate.Editor
             var mount = new GameObject("Drop panel artwork");
             mount.transform.SetParent(floor.transform, false);
             mount.transform.localPosition = (start + end) * 0.5f - Vector2.up * 0.53f;
-            SpriteRenderer renderer = MechanismArt(mount.transform, "Breakaway deck", new Vector2(width, 1.12f), 5,
-                Vector2.zero, 1f);
+            SpriteRenderer renderer = MechanismArt(mount.transform, "Breakaway deck", new Vector2(width * 1.5f, 1.12f), 5,
+                Vector2.zero, 1f, tileX: true, proportional: true);
+            FitWholeMechanismTiles(renderer);
             var data = new SerializedObject(floor.gameObject.AddComponent<RooftopBreakawayDeck>());
             data.FindProperty("floor").objectReferenceValue = floor;
             data.FindProperty("deckArt").objectReferenceValue = renderer;
@@ -164,10 +180,12 @@ namespace StreetSkate.Editor
             EdgeCollider2D bridge = OneWayEdge("Rideable deck - Brake bridge", new[] { start, end }, 0.04f);
             GameObject artRoot = Child("Timed bridge track");
             artRoot.transform.localPosition = (start + end) * 0.5f - Vector2.up * 0.23f;
-            FitArtwork(artRoot.transform, platformPanel, new Vector2(bridgeWidth, 0.48f), 5, tileX: true);
+            SpriteRenderer bridgeArt = FitArtwork(artRoot.transform, platformPanel, new Vector2(bridgeWidth, 0.48f), 5,
+                tileX: true, proportional: true);
+            FitWholeMechanismTiles(bridgeArt);
             var data = new SerializedObject(root.AddComponent<RooftopBrakeBridge>());
             data.FindProperty("bridge").objectReferenceValue = bridge;
-            data.FindProperty("bridgeArt").objectReferenceValue = artRoot.GetComponentInChildren<SpriteRenderer>();
+            data.FindProperty("bridgeArt").objectReferenceValue = bridgeArt;
             data.FindProperty("switchArt").objectReferenceValue = switchArt;
             data.FindProperty("padHalfWidth").floatValue = padHalfWidth;
             data.FindProperty("brakeSeconds").floatValue = stopSeconds;
@@ -239,6 +257,7 @@ namespace StreetSkate.Editor
             vent.transform.localPosition = start;
             SpriteRenderer fan = MechanismArt(vent.transform, "Updraft vent", new Vector2(width + 0.2f, 2.6f), 4,
                 new Vector2(width * 0.5f, -1.45f), 1f, tileX: true, proportional: true);
+            FitWholeMechanismTiles(fan);
             var data = new SerializedObject(vent.AddComponent<RooftopUpdraft>());
             data.FindProperty("fan").objectReferenceValue = fan;
             data.FindProperty("size").vector2Value = new Vector2(width, height);
@@ -333,8 +352,10 @@ namespace StreetSkate.Editor
         private void SpringPlate(Vector2 start, Vector2 end, Vector2 launchVelocity, float upperLandingOffset = 0f)
         {
             EdgeCollider2D plate = OneWayEdge("Rideable deck - Spring plate", new[] { start, end }, 0.045f);
-            SpriteRenderer art = MechanismArt(plate.transform, "Spring plate", new Vector2(end.x - start.x, 1.62f), 6,
-                (start + end) * 0.5f - Vector2.up * 0.77f, 1f, tileX: true);
+            Vector2 artSize = new Vector2((end.x - start.x) * 1.5f, 1.62f);
+            SpriteRenderer art = MechanismArt(plate.transform, "Spring plate", artSize, 6,
+                (start + end) * 0.5f - Vector2.up * 0.77f, 1f, tileX: true, proportional: true);
+            FitWholeMechanismTiles(art);
             var data = new SerializedObject(plate.gameObject.AddComponent<RooftopSpringPlate>());
             data.FindProperty("plate").objectReferenceValue = plate;
             data.FindProperty("springArt").objectReferenceValue = art;

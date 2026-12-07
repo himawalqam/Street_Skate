@@ -56,14 +56,7 @@ namespace StreetSkate.Editor
             QuietFlat(8f);
             VentRoof(42f, 1.4f, 18f);
 
-            Segment("踩过配重踏板抬高坡板接上层磨栏；不上板就沿下层屋顶直接通过。", true,
-                new Vector2(24f, 3f), 14f);
-            QuietFlat(6f);
-            Vector2 pad = cursor;
-            BuildCounterweight(pad + new Vector2(1.6f, 0f), pad + new Vector2(10.2f, 0.03f), 5.6f, 6.8f);
-            Rail("Park fork upper rail", pad + new Vector2(18.4f, 1.95f),
-                pad + new Vector2(31f, 1.83f), pad.y, applyStageLift: false);
-            QuietFlat(40f);
+            BuildRailPractice(cursor.x + 58f, 3.5f);
 
             Segment("平台在楼缝里上下换层，等它靠近落脚高度再过去。", true, new Vector2(22f, 3.5f));
             QuietFlat(7f);

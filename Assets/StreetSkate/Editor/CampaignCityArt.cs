@@ -13,7 +13,6 @@ namespace StreetSkate.Editor
     internal sealed class CampaignCityArt
     {
         private const string Folder = "Assets/StreetSkate/Art/City Rooftops/";
-        private const string ReferenceFolder = "Assets/StreetSkate/Resources/Rooftop District/";
         private const float Storey = 1.85f;
         internal const string StreetLineFacades = "Street line facades";
         private const string WallMeshObject = "Walls fitted to the roof contours";
@@ -40,28 +39,21 @@ namespace StreetSkate.Editor
             new Color32(230, 248, 255, 255), new Color32(255, 227, 223, 255),
             new Color32(215, 230, 255, 255)
         };
-        // 屋顶设备：不再放装饰性风扇（Twin AC fan / Fan intake）。
-        // 场景里已经有两种风扇造型——装饰用的城市设备 + 真正起作用的 Updraft vent，
-        // 同一个屏幕上出现两种风扇会让玩家分不清哪个能进气流。
-        private static readonly string[] PlantRooms = { "Tank loft", "Tank walk", "Tank service ladder", "Tank loft", "Tank walk" };
-
         private readonly Tile window;
         private readonly Tile brick;
         private readonly Tile end;
         private readonly Tile service;
         private readonly Tile cornice;
-        private readonly Dictionary<string, Sprite> fixtures;
         private readonly Material wallMaterial;
         private bool nativeArtwork;
 
         public CampaignCityArt()
         {
-            window = LoadTile("Window bay");
-            brick = LoadTile("Brick bay");
+            window = LoadTile("Wide bay");
+            brick = LoadTile("Blank bay");
             end = LoadTile("End bay");
-            service = LoadTile("Service bay");
+            service = LoadTile("Dock grille");
             cornice = LoadTile("Capped bay");
-            fixtures = ReferenceSprites("Rooftop Props");
 
             const string path = Folder + "Masonry.mat";
             wallMaterial = AssetDatabase.LoadAssetAtPath<Material>(path);
@@ -97,12 +89,9 @@ namespace StreetSkate.Editor
         {
             nativeArtwork = stage < 3;
             int district = stage / 4;
-            TilemapRenderer.Mode facadeMode = stage >= 2 && stage <= 4 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
             Transform art = Child(route, "Rooftop buildings and surfaces", Vector2.zero);
             Transform blocks = Child(art, "Masonry facades", Vector2.zero);
-            Transform rear = Child(art, "Recessed roof equipment", Vector2.zero);
             var masonry = new CampaignTrackMesh();
-            Bounds[] objects = RouteObjects(route);
             int building = 0;
             float minY = float.PositiveInfinity;
             float maxY = float.NegativeInfinity;
@@ -130,7 +119,7 @@ namespace StreetSkate.Editor
                 {
                     float width = 18f + ((building * 7 + stage * 3) % 5) * 3.5f;
                     float next = right - left < width + 9f ? right : left + width;
-                    AddBuilding(blocks, rear, masonry, deck, left, next, building, district, objects, facadeMode);
+                    AddBuilding(blocks, masonry, deck, left, next, building);
                     building++;
                     left = next;
                 }
@@ -161,8 +150,8 @@ namespace StreetSkate.Editor
             return art.gameObject.AddComponent<RooftopDistrictArt>();
         }
 
-        private void AddBuilding(Transform blocks, Transform rear, CampaignTrackMesh masonry, Vector2[] deck,
-            float start, float endX, int index, int district, Bounds[] objects, TilemapRenderer.Mode facadeMode)
+        private void AddBuilding(Transform blocks, CampaignTrackMesh masonry, Vector2[] deck,
+            float start, float endX, int index)
         {
             const float join = 0.07f;
             float left = start + join;
@@ -182,9 +171,8 @@ namespace StreetSkate.Editor
             Tilemap map = Child(grid.transform, "Window bays and cornices", Vector2.zero).gameObject.AddComponent<Tilemap>();
             map.color = tint;
             var renderer = map.gameObject.AddComponent<TilemapRenderer>();
-            renderer.mode = facadeMode;
+            renderer.mode = TilemapRenderer.Mode.Chunk;
             renderer.sortingOrder = -3;
-            Matrix4x4 scale = Matrix4x4.Scale(new Vector3(bay / window.sprite.bounds.size.x, Storey / window.sprite.bounds.size.y, 1f));
 
             for (int column = 0; column < columns; column++)
             {
@@ -201,33 +189,10 @@ namespace StreetSkate.Editor
 
                     var cell = new Vector3Int(column, row, 0);
                     map.SetTile(cell, tile);
-                    Matrix4x4 cellScale = scale;
-                    if (nativeArtwork)
-                    {
-                        Vector2 size = tile.sprite.bounds.size;
-                        float factor = Mathf.Min(1f, bay / size.x, Storey / size.y);
-                        cellScale = Matrix4x4.Scale(new Vector3(factor, factor, 1f));
-                    }
-                    map.SetTransformMatrix(cell, cellScale);
+                    Vector2 size = tile.sprite.bounds.size;
+                    map.SetTransformMatrix(cell, Matrix4x4.Scale(new Vector3(bay / size.x, Storey / size.y, 1f)));
                 }
             }
-
-            if (nativeArtwork || rear == null || (index + district) % 3 != 0 || right - left < 15f) return;
-
-            float x = Mathf.Lerp(left, right, index % 2 == 0 ? 0.40f : 0.62f);
-            float y = HeightAt(profile, x);
-            if (Blocked(objects, x, y, 4f)) return;
-            if (Mathf.Abs(HeightAt(profile, x - 3.1f) - y) > 0.16f ||
-                Mathf.Abs(HeightAt(profile, x + 3.1f) - y) > 0.16f) return;
-
-            Transform setback = Child(rear, "Roof service bay", new Vector2(x, y));
-            var slate = new Color(0.70f, 0.69f, 0.77f) * tint;
-            PutSprite(setback, "Service wall", service.sprite, new Vector2(-0.9f, 0.57f), 2.65f, 1.55f, -10, slate);
-            PutSprite(setback, "Stone lintel", cornice.sprite, new Vector2(-0.9f, 1.36f), 2.83f, 0.19f, -9, slate);
-            Sprite fixture = fixtures[PlantRooms[district]];
-            float h = 1.8f / fixture.bounds.size.x * fixture.bounds.size.y;
-            PutSprite(setback, fixture.name, fixture, new Vector2(1.3f, h * 0.5f - 0.12f), 1.8f, h, -10, slate);
-            PutSprite(setback, "Setback parapet", brick.sprite, new Vector2(0f, -0.01f), 6.9f, 0.42f, -8, tint);
         }
 
         internal void ExtendFacadeCoverage(Transform route, float viewportBottom, int stage)
@@ -254,13 +219,11 @@ namespace StreetSkate.Editor
 
             Transform frontage = Child(blocks, StreetLineFacades, Vector2.zero);
             var newMasonry = new CampaignTrackMesh();
-            var mode = stage >= 2 && stage <= 4 ? TilemapRenderer.Mode.Individual : TilemapRenderer.Mode.Chunk;
             int index = 0;
             foreach (var deck in crossings.GetComponentsInChildren<EdgeCollider2D>())
             {
                 Vector2[] profile = CampaignStreetLineSections.DeckProfile(deck);
-                AddBuilding(frontage, null, newMasonry, profile, profile[0].x, profile[profile.Length - 1].x,
-                    index++, stage / 4, Array.Empty<Bounds>(), mode);
+                AddBuilding(frontage, newMasonry, profile, profile[0].x, profile[profile.Length - 1].x, index++);
             }
 
             Mesh additions = newMasonry.Build();
@@ -313,24 +276,6 @@ namespace StreetSkate.Editor
             mesh.vertices = vertices;
             mesh.uv = uv;
             mesh.RecalculateBounds();
-        }
-
-        private static Bounds[] RouteObjects(Transform route)
-        {
-            Physics2D.SyncTransforms();
-            var occupied = route.GetComponentsInChildren<Collider2D>()
-                .Where(collider => collider.enabled && !collider.name.StartsWith("Rideable deck", StringComparison.Ordinal))
-                .Select(collider => collider.bounds).ToList();
-            foreach (RooftopLoopTrack loop in route.GetComponentsInChildren<RooftopLoopTrack>())
-                occupied.Add(new Bounds(loop.Center, Vector3.one * (loop.Radius * 2f + 2f)));
-
-            return occupied.Where(bounds => bounds.size.x > 0.001f).ToArray();
-        }
-
-        private static bool Blocked(Bounds[] objects, float x, float y, float margin)
-        {
-            return objects.Any(bounds => x + margin > bounds.min.x && x - margin < bounds.max.x &&
-                y + 3f > bounds.min.y && y - 1f < bounds.max.y);
         }
 
         private static Vector2[] TrimProfile(Vector2[] path, float left, float right)
@@ -433,16 +378,10 @@ namespace StreetSkate.Editor
 
         private static Tile LoadTile(string name)
         {
-            string path = Folder + name + ".asset";
+            string path = "Assets/StreetSkate/Art/Urban Comic/Facade " + name + ".asset";
             var tile = AssetDatabase.LoadAssetAtPath<Tile>(path);
-            if (tile != null) return tile;
-
-            tile = ScriptableObject.CreateInstance<Tile>();
-            tile.name = name;
-            tile.sprite = LoadSprite(name);
-            tile.colliderType = Tile.ColliderType.None;
-            tile.flags = TileFlags.None;
-            AssetDatabase.CreateAsset(tile, path);
+            if (tile == null || tile.sprite == null)
+                throw new InvalidOperationException("Missing facade atlas tile " + path);
             return tile;
         }
 
@@ -475,11 +414,6 @@ namespace StreetSkate.Editor
             importer.SetTextureSettings(settings);
             importer.SaveAndReimport();
             return AssetDatabase.LoadAssetAtPath<Sprite>(path);
-        }
-
-        private static Dictionary<string, Sprite> ReferenceSprites(string sheet)
-        {
-            return AssetDatabase.LoadAllAssetsAtPath(ReferenceFolder + sheet + ".png").OfType<Sprite>().ToDictionary(sprite => sprite.name);
         }
 
         private void PutSprite(Transform parent, string name, Sprite sprite, Vector2 position, float width, float height,

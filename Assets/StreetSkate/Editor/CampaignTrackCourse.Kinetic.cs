@@ -27,10 +27,7 @@ namespace StreetSkate.Editor
             new[] { 0.21f, 0.42f, 0.73f, 0.87f },
             new[] { 0.14f, 0.38f, 0.64f, 0.83f },
             new[] { 0.18f, 0.45f, 0.72f, 0.89f },
-            new[] { 0.16f, 0.38f, 0.61f, 0.81f },
-            new[] { 0.12f, 0.66f, 0.87f },
-            new[] { 0.12f, 0.58f, 0.87f },
-            new[] { 0.12f, 0.70f, 0.89f }
+            new[] { 0.16f, 0.38f, 0.61f, 0.81f }
         };
 
         internal float FinishRhythmLength => stageIndex < 6 ? 12f : 16f;
@@ -51,6 +48,11 @@ namespace StreetSkate.Editor
 
         private void BuildKineticSections(float spawnX)
         {
+            // 显式模块路线（02–15）已经把安全窗口排满；后处理再插入弹簧借风、
+            // 黄栏或磨栏会落在机关保护区里，制造「刚出碗就要跳」这类无解组合。
+            // 直接跳过，只保留 Build() 里必要的 FinishRhythm。
+            if (explicitRoutePlan) return;
+
             float[] progression = KineticProgress[stageIndex];
             if (progression.Length == 0) return;
 

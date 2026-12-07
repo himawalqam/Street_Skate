@@ -61,26 +61,26 @@ namespace StreetSkate.Editor
             return CruiseSpeed * time;
         }
 
+        // 02–15 关的候选攻击顺序（D 坠物 / L 低位飞袭 / H 高位飞袭 / E 电缆 / C 起重机 / S 蒸汽）。
+        // 一个配方里的多个字母由 Bind 按安全间隔顺序选址，不是同一时刻叠加互斥姿态。
+        // 低难度关以单次攻击为主，高难度关才出现顺序双 / 三连。
         private static readonly string[][] Waves =
         {
-            Array.Empty<string>(),
-            new[] { "D", "D", "L" },
-            new[] { "S", "H", "D", "L" },
-            new[] { "E", "C", "D", "S", "H" },
-            new[] { "SL", "D", "EH", "C" },
-            new[] { "DL", "C", "CH", "S", "EL" },
-            new[] { "LH", "S", "SL", "EH", "SH" },
-            new[] { "DD", "SL", "SS", "HL", "SH", "DL" },
-            new[] { "HL", "DE", "E", "CD", "EL", "DLH" },
-            new[] { "L", "SHL", "EL", "CLH", "HL", "SE" },
-            new[] { "CL", "DHD", "SD", "HL", "CH", "CLD" },
-            new[] { "E", "S", "D", "L", "C", "H" },
-            new[] { "LD", "EH", "C", "SHL", "DH", "ELD", "LHL" },
-            new[] { "DHL", "S", "CL", "EH", "DD", "CLH", "SLD" },
-            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" },
-            new[] { "D", "E" },
-            new[] { "L", "D" },
-            new[] { "D", "E", "L" }
+            Array.Empty<string>(),                                              // 01 教学关
+            new[] { "D", "H", "S", "L", "E", "C", "DH" },                     // 02
+            new[] { "S", "D", "H", "E", "L", "C", "SL" },                     // 03
+            new[] { "H", "D", "S", "E", "C", "DL", "SH" },                    // 04
+            new[] { "C", "S", "DL", "E", "H", "SL", "D" },                    // 05
+            new[] { "C", "D", "EH", "S", "L", "CH", "DL" },                   // 06
+            new[] { "E", "H", "DL", "S", "CH", "L", "ED" },                   // 07
+            new[] { "D", "SL", "C", "EH", "DL", "S", "HL" },                  // 08
+            new[] { "HL", "D", "E", "CH", "SD", "L", "DH" },                  // 09
+            new[] { "H", "S", "ED", "L", "CH", "D", "SL" },                   // 10
+            new[] { "CL", "DH", "E", "SD", "HL", "CH", "DHD" },               // 11
+            new[] { "D", "H", "S", "E", "C", "L", "SH" },                     // 12
+            new[] { "EH", "LD", "C", "SH", "DH", "ELD", "HL" },               // 13
+            new[] { "DL", "S", "CH", "EH", "DD", "CLH", "SD" },               // 14
+            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" }            // 15
         };
 
         internal static void Bind(RooftopRun run, Transform parent, CampaignTrackCourse course, int stage, float spawn)
@@ -96,10 +96,11 @@ namespace StreetSkate.Editor
                         new SerializedObject(duct).FindProperty("length").floatValue)).ToArray();
 
                 CampaignStageTuning.Plan plan = CampaignStageTuning.For(stage + 1);
-                float first = spawn + (stage == 1 ? 98f : 78f);
+                // 首次预警不再固定落在 spawn+98 / +78：缩短后的路线要在开场就有反应挑战。
+                float first = spawn + (stage == 1 ? 62f : 58f);
                 float last = course.Finish.x - 35f;
                 float spacing = plan.WaveSpacing;
-                int waveCount = Mathf.CeilToInt((last - first) / spacing) + 1;
+                int waveCount = Mathf.Max(2, Mathf.CeilToInt((last - first) / spacing) + 1);
                 float previousEncounter = first - 95f;
                 Attack previousKind = Attack.Drop;
                 var waves = new List<List<(Attack kind, Vector2 site)>>();
@@ -107,22 +108,17 @@ namespace StreetSkate.Editor
                 {
                     string recipe = Waves[stage][index % Waves[stage].Length];
                     float desired = Mathf.Lerp(first, last, index / (float)(waveCount - 1));
-                    float left = Mathf.Max(first, previousEncounter + 41f, desired - spacing * 0.48f);
-                    float right = Mathf.Min(last, desired + spacing * 0.42f);
+                    float left = Mathf.Max(first, previousEncounter + 41f, desired - spacing * 0.70f);
+                    float right = Mathf.Min(last, desired + spacing * 0.70f);
                     if (stage == 1 && index == 0)
                     {
-                        left = spawn + 80f;
-                        right = spawn + 120f;
+                        left = spawn + 44f;
+                        right = spawn + 96f;
                     }
                     Attack firstKind = Parse(recipe[0]);
                     Vector2? anchor = FindSite(roofs, ducts, firstKind, desired, left, right,
                         previousEncounter, previousKind, plan.WarningSeconds);
-                    if (!anchor.HasValue)
-                    {
-                        if (stage == 1 && index == 0)
-                            throw new InvalidOperationException("Rail School has no safe roof for its first falling-object warning.");
-                        continue;
-                    }
+                    if (!anchor.HasValue) continue;
 
                     var encounters = new List<(Attack kind, Vector2 site)> { (firstKind, anchor.Value) };
                     previousEncounter = anchor.Value.x;
@@ -155,8 +151,11 @@ namespace StreetSkate.Editor
                     waves.Add(encounters);
                 }
 
-                if (plan.Difficulty >= 6f && stage != 11)
-                    FillLongIntervals(waves, roofs, ducts, stage, first, last, plan.WarningSeconds);
+                // 第 2–15 关一律做长间隔检查：判断依据改为「该区间是否既无有效地形挑战、
+                // 也无预警攻击」，而不是关卡编号硬编码或难度门槛。
+                if (stage >= 1)
+                    FillLongIntervals(waves, roofs, ducts, course, stage, first, last, plan.WarningSeconds,
+                        Mathf.Lerp(148f, 100f, Mathf.InverseLerp(3.5f, 9f, plan.Difficulty)));
                 for (int i = 0; i < waves.Count; i++) triggers.Add(MakeWave(group, waves[i], stage, i));
             }
 
@@ -169,15 +168,18 @@ namespace StreetSkate.Editor
 
         private static void FillLongIntervals(List<List<(Attack kind, Vector2 site)>> waves,
             List<(Vector2 center, bool wide)> roofs,
-            (float start, float end)[] ducts, int stage, float first, float last, float warningSeconds)
+            (float start, float end)[] ducts, CampaignTrackCourse course, int stage,
+            float first, float last, float warningSeconds, float limit)
         {
             Attack[] allowed = Waves[stage].SelectMany(recipe => recipe).Select(Parse).Distinct().ToArray();
-            float limit = stage < 4 ? 150f : 145f;
             for (int i = 0; i <= waves.Count; i++)
             {
                 float from = i == 0 ? first - 41f : waves[i - 1].Last().site.x;
                 float to = i == waves.Count ? last + 41f : waves[i][0].site.x;
                 if (to - from <= limit) continue;
+                // 该区间只要已被任何显式玩法模块（风扇 / 圆环 / 裂板 / 挂钩 / 磨栏…）覆盖，
+                // 就允许较长的无攻击间隔，不再为了「每隔固定米数」硬塞一次攻击。
+                if (course.GameplayWindows.Any(window => window.from < to && window.to > from)) continue;
 
                 float middle = Mathf.Lerp(from, to, 0.5f);
                 float min = Mathf.Max(from + 41f, first);
@@ -218,7 +220,6 @@ namespace StreetSkate.Editor
                 float end = roof[roof.Length - 1].x;
                 for (float x = start + 6f; x < end - 5.5f; x += 2.5f)
                 {
-                    if (stage == 1 && (x < start + 9f || x > end - 14f)) continue;
                     float y = course.DeckHeightAt(x, float.NaN);
                     float before = course.DeckHeightAt(x - 5.5f, float.NaN);
                     float after = course.DeckHeightAt(x + 5f, float.NaN);

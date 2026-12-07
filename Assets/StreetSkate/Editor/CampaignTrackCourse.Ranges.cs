@@ -27,7 +27,6 @@ namespace StreetSkate.Editor
             TrolleyRun,         // 巡检车：读车头时机
             BowlRun,            // 落差的碗：速度管理，端点高度不变
             CrackedRun,         // 两块裂板：读塌陷节奏
-            CounterweightRun,   // 配重翻板：上层磨栏 / 下层直通
             HurdleRun           // 黄栏：连续短跳
         }
 
@@ -38,13 +37,13 @@ namespace StreetSkate.Editor
             new[] { FlatFeature.DuctRun, FlatFeature.BowlRun },
             new[] { FlatFeature.BowlRun, FlatFeature.HurdleRun },
             new[] { FlatFeature.DuctRun, FlatFeature.TrolleyRun },
-            new[] { FlatFeature.CounterweightRun, FlatFeature.DuctRun },
+            new[] { FlatFeature.RailLine, FlatFeature.DuctRun },
             new[] { FlatFeature.CrackedRun, FlatFeature.RailLine, FlatFeature.DuctRun },
             // 08 关原有 23 块裂板，这里只给磨栏 / 低顶 / 黄栏，避免继续堆裂板。
             new[] { FlatFeature.RailLine, FlatFeature.DuctRun, FlatFeature.HurdleRun },
             // 09 关原有 25 台巡检车，这里只给碗 / 低顶 / 磨栏。
             new[] { FlatFeature.BowlRun, FlatFeature.DuctRun, FlatFeature.RailLine },
-            new[] { FlatFeature.BowlRun, FlatFeature.DuctRun, FlatFeature.CounterweightRun },
+            new[] { FlatFeature.BowlRun, FlatFeature.DuctRun, FlatFeature.RailLine },
             // 11 关原有 14 座刹停桥，这里不再加限时机关。
             new[] { FlatFeature.BowlRun, FlatFeature.TrolleyRun, FlatFeature.DuctRun },
             // 12 关原有 21 个风口，这里不再加风扇相关。
@@ -132,7 +131,6 @@ namespace StreetSkate.Editor
             FlatFeature.DuctRun => width >= 16f,
             FlatFeature.TrolleyRun => width >= 18f,
             FlatFeature.CrackedRun => width >= 34f,
-            FlatFeature.CounterweightRun => width >= 30f,
             _ => width >= 11f
         };
 
@@ -145,7 +143,6 @@ namespace StreetSkate.Editor
                 case FlatFeature.TrolleyRun: BuildRangeTrolley(width, track); break;
                 case FlatFeature.BowlRun: BuildRangeBowl(width); break;
                 case FlatFeature.CrackedRun: BuildRangeCracked(width); break;
-                case FlatFeature.CounterweightRun: BuildRangeCounterweight(width, track); break;
                 case FlatFeature.HurdleRun: BuildRangeHurdles(width, track); break;
                 default: throw new ArgumentOutOfRangeException(nameof(feature));
             }
@@ -213,21 +210,6 @@ namespace StreetSkate.Editor
             CrackedRoofs(entry, runway,
                 new CrackedSpan(7.5f, gap, 0f, 0.62f),
                 new CrackedSpan(7.2f, gap, 0f, 0.52f));
-        }
-
-        /// <summary>配重翻板：上层磨栏 / 下层直通，两条线都落在同一高度上。</summary>
-        private void BuildRangeCounterweight(float width, bool track)
-        {
-            float baseY = cursor.y;
-            float startX = cursor.x;
-            AddFlat(width, track);
-            Vector2 pad = new Vector2(startX + 3.5f, baseY);
-            BuildCounterweight(pad + new Vector2(0f, 0f), pad + new Vector2(8.6f, 0.03f), 5.4f, 6.6f);
-            float railEnd = startX + width - 6f;
-            Rail("Long roof counterweight line", new Vector2(startX + 16.5f, baseY + 2.25f),
-                new Vector2(railEnd, baseY + 2.13f), baseY, applyStageLift: false);
-            UpperDeck("Counterweight merge", new Vector2(railEnd - 1.2f, baseY + 1.9f),
-                new Vector2(railEnd + 4.6f, baseY + 1.25f));
         }
 
         /// <summary>

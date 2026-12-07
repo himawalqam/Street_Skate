@@ -9,10 +9,14 @@ namespace StreetSkate.Editor
         private readonly CampaignStreetLineSections streetLines;
         private readonly List<(float x, float offset, Transform part)> streetLineSplices =
             new List<(float x, float offset, Transform part)>();
+        private readonly List<(float from, float to)> streetLineGameplayWindows = new List<(float from, float to)>();
         private Transform routePart;
         private float lastDuctExitX = float.NegativeInfinity;
 
         internal float AddedStreetLineLength => structure.OffsetX;
+
+        internal bool IsStreetLineRejoin(float x) =>
+            streetLineSplices.Exists(splice => Mathf.Abs(splice.x + splice.offset - x) < 0.08f);
 
         internal float RouteX(float logicalX)
         {
@@ -56,16 +60,17 @@ namespace StreetSkate.Editor
         /// 刻意不走「按绝对 X 找平屋面」的路径：02 关重写后没有任何绝对坐标，
         /// 挂钩位置由路段结构直接决定，避免出现「平屋面找不到锚点」的隐式耦合。
         /// </summary>
-        private void HookCrossing()
+        private RooftopStreetLineCrossing HookCrossing(Action<Vector2> buildApproach = null)
         {
             FlushDeck("Rideable deck - Street line approach");
             float prior = AddedStreetLineLength;
-            float offset = prior + streetLines.InsertAt(cursor + Vector2.right * prior, lastDuctExitX);
+            float offset = prior + streetLines.InsertAt(cursor + Vector2.right * prior, lastDuctExitX, buildApproach);
             routePart = new GameObject("Route after street line " + (streetLineSplices.Count + 1)).transform;
             routePart.SetParent(root, false);
             streetLineSplices.Add((cursor.x, offset, routePart));
             structure.OffsetX = surfaces.OffsetX = markings.OffsetX = roofs.OffsetX = offset;
             Add(cursor);
+            return streetLines.Anchors[streetLines.Anchors.Count - 1];
         }
 
         private void FinishStreetLineSplices()
@@ -89,7 +94,16 @@ namespace StreetSkate.Editor
                 var zone = cameraZones[i];
                 cameraZones[i] = (RouteX(zone.from), RouteX(zone.to), zone.height, zone.size, zone.lead);
             }
+            for (int i = 0; i < gameplayWindows.Count; i++)
+            {
+                var window = gameplayWindows[i];
+                gameplayWindows[i] = (RouteX(window.from), RouteX(window.to));
+            }
+            gameplayWindows.AddRange(streetLineGameplayWindows);
         }
+
+        /// <summary>静态审计用：Build 结束后仍未按顺序消费的挂钩计划数。</summary>
+        internal int UnconsumedSplicePlans => streetLines.UnconsumedPlans;
 
         private Vector2 ShiftRoutePoint(Vector2 point) => new Vector2(RouteX(point.x), point.y);
 

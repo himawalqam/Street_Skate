@@ -80,15 +80,36 @@ namespace StreetSkate.Editor
                 course.Build(2.4f);
 
                 float span = course.Finish.x - 2.4f;
-                float target = CampaignStageTuning.ChaosTargetSpan(stage);
-                report.Summary.Append($"S{stage + 1:00} {span,8:0.00} m")
+                int mechanismCount = root.GetComponentsInChildren<RooftopMechanism>(true).Length;
+                report.Summary.Append($"S{stage + 1:00} old={CampaignStageTuning.OriginalSpan(stage),8:0.00}m")
+                    .Append($" new={span,8:0.00}m")
                     .Append($" authored={course.AuthoredEndX - 2.4f,7:0} synth={course.Finish.x - course.AuthoredEndX,7:0}")
                     .Append($" flat={MeasureFlat(course, out float longestRun, out int longRuns),2:0}%")
-                    .Append($" longest={longestRun,3:0}m longRuns={longRuns,2}")
-                    .Append($" hooks={course.Checkpoints.Count,2} features={course.FlatFeatureAnchors.Count}");
+                    .Append($" longestFlat={longestRun,3:0}m longRuns={longRuns,2}")
+                    .Append($" checkpoints={course.Checkpoints.Count,2} mechanisms={mechanismCount,3}")
+                    .Append($" features={course.FlatFeatureAnchors.Count}");
 
-                if (Mathf.Abs(span - target) > 0.06f)
-                    report.Error($"length {span:0.00} != target {target:0.00}");
+                if (float.IsNaN(span) || float.IsInfinity(span) || span <= 60f)
+                    report.Error($"invalid route length {span:0.00}");
+                if (Mathf.Abs(span - CampaignTrackCourse.PlannedSpans[stage]) > 0.05f)
+                    report.Error($"route length {span:0.00} differs from its original span");
+                if (course.ModuleKinds.Count == 0)
+                    report.Error("no explicit module plan");
+                if (course.UnconsumedSplicePlans != 0)
+                    report.Error($"{course.UnconsumedSplicePlans} unconsumed hook plans");
+
+                int coverage = MeasureGameplay(course, out float longestGap, out float gapX);
+                float budget = stage <= 3 ? 20f : stage <= 7 ? 18f : stage <= 11 ? 16f : 14f;
+                report.Summary.Append($"\n    modules={course.ModuleKinds.Count,2}")
+                    .Append($" distinctKinds={course.ModuleKinds.Distinct().Count(),2}")
+                    .Append($" gameplay≈{coverage,2}% longestNoPlay={longestGap,3:0}m@{gapX,5:0}")
+                    .Append($" hooksLeft={course.UnconsumedSplicePlans}")
+                    .Append($"\n    seq={string.Join(">", course.ModuleKinds.Select(Abbrev))}\n");
+                if (longestGap > budget)
+                    report.Warn($"longest no-gameplay run {longestGap:0}m at x={gapX:0} exceeds the {budget:0}m design target");
+                if (coverage < 70)
+                    report.Warn($"gameplay coverage estimate {coverage}% is below the design target");
+                CheckModuleCombination(course, report);
 
                 CheckGeometry(course, report);
                 CheckCrossings(course, report);
@@ -136,14 +157,13 @@ namespace StreetSkate.Editor
                 }
             }
 
-            // 悬空 deck：只检查「像一次跳跃」的间距（3–22 m）。更大的间距是挂钩跨楼插入后
-            // 的街道级偏移或钢结构桥，不属于跳跃断口，不能按跳跃规则判断。
+            // 挂钩单独生成地面，只有挂钩接回主路的接缝可豁免普通断口的落点检查。
             for (int i = 1; i < decks.Count; i++)
             {
                 float previousEnd = decks[i - 1][decks[i - 1].Length - 1].x;
                 float start = decks[i][0].x;
                 float gap = start - previousEnd;
-                if (gap > 3f && gap < 22f)
+                if (gap > 3f && !course.IsStreetLineRejoin(start))
                 {
                     bool recorded = course.Landings.Any(point => Mathf.Abs(point.x - start) < 2.5f);
                     if (!recorded)
@@ -227,7 +247,84 @@ namespace StreetSkate.Editor
             return total <= 1.0 ? 0 : Mathf.RoundToInt((float)(flat / total * 100.0));
         }
 
-        /// <summary>烘焙后的资源检查：机关数量、缺失脚本、空引用、材质/精灵复用。</summary>
+        /// <summary>
+        /// 按显式模块记录的有效玩法区间估算覆盖率（重叠区间去重），并找出最长的无玩法路段与位置。
+        /// 这是静态估算，不是实机通关验证；必要助跑 / 落地区已由模块记录排除。
+        /// </summary>
+        private static int MeasureGameplay(CampaignTrackCourse course, out float longestGap, out float gapX)
+        {
+            // 终点缓冲（FinishRhythm 12–16 m + runout 6 m + finishOffset 3.5 m）属于必要安全区，
+            // 不计入「最长无挑战路段」，也不摊薄覆盖率。
+            float playableEnd = Mathf.Max(2.4f, course.Finish.x - 26f);
+            var windows = new List<(float from, float to)>();
+            foreach (var window in course.GameplayWindows)
+            {
+                float from = Mathf.Max(window.from, 2.4f);
+                float to = Mathf.Min(window.to, playableEnd);
+                if (to > from) windows.Add((from, to));
+            }
+            windows.Sort((a, b) => a.from.CompareTo(b.from));
+            var merged = new List<(float from, float to)>();
+            foreach (var window in windows)
+            {
+                if (merged.Count > 0 && window.from <= merged[merged.Count - 1].to)
+                {
+                    var last = merged[merged.Count - 1];
+                    merged[merged.Count - 1] = (last.from, Mathf.Max(last.to, window.to));
+                }
+                else merged.Add(window);
+            }
+
+            double covered = 0;
+            foreach (var window in merged) covered += window.to - window.from;
+
+            longestGap = 0f;
+            gapX = 2.4f;
+            float cursor = 2.4f;
+            foreach (var window in merged)
+            {
+                if (window.from - cursor > longestGap)
+                {
+                    longestGap = window.from - cursor;
+                    gapX = cursor;
+                }
+                cursor = Mathf.Max(cursor, window.to);
+            }
+            if (playableEnd - cursor > longestGap)
+            {
+                longestGap = playableEnd - cursor;
+                gapX = cursor;
+            }
+
+            float total = playableEnd - 2.4f;
+            return total <= 1f ? 0 : Mathf.Clamp(Mathf.RoundToInt((float)(covered / total * 100.0)), 0, 100);
+        }
+
+        private static string Abbrev(string kind) => kind switch
+        {
+            "ArcBuilding" => "A", "WindBuilding" => "W", "SpringTower" => "S", "SpringDraft" => "SD",
+            "BoostLoopBowl" => "B", "GravityLoopDrop" => "G", "RailRelay" => "R", "RailPractice" => "F",
+            "MovingSpan" => "M", "CrackedRun" => "C", "PatrolLane" => "P", "DuctLaunch" => "D",
+            "BrakeBridgeLane" => "T", "WallKicker" => "K", "PracticeHook" => "H",
+            "WindSpring" => "WS", "WindHook" => "WH", "SpringHook" => "SH",
+            "WindRail" => "WR", "SpringRail" => "SR", "LiftRail" => "LR",
+            "TutorialRoofs" => "TR", "DuctLift" => "DL", "CrackedWind" => "CW",
+            "CrownedHookLoop" => "H", "PracticeInterlock" => "E", "SimpleJump" => "J", "QuickOpener" => "Q",
+            _ => kind
+        };
+
+        /// <summary>不合理重复组合：相邻同型、单关同型出现超过两次。</summary>
+        private static void CheckModuleCombination(CampaignTrackCourse course, Report report)
+        {
+            var kinds = course.ModuleKinds;
+            for (int i = 1; i < kinds.Count; i++)
+                if (kinds[i] == kinds[i - 1])
+                    report.Warn($"adjacent duplicate module {kinds[i]} at #{i + 1}");
+            foreach (var group in kinds.GroupBy(kind => kind).Where(group => group.Count() > 2))
+                report.Warn($"module {group.Key} repeats {group.Count()} times in one stage");
+        }
+
+        /// <summary>烘焙后的资源检查：机关数量、缺失脚本、空引用、材质/精灵复用、实际预警攻击。</summary>
         private static string AuditPrefabs()
         {
             var log = new StringBuilder();
@@ -301,12 +398,31 @@ namespace StreetSkate.Editor
                     }
                 }
 
+                // 实际预警攻击类型与数量：以烘焙后 Prefab 里的 HazardTrigger 配置为准，
+                // 不在攻击尚未生成时输出虚假的覆盖率。
+                var attacks = new Dictionary<string, int>();
+                foreach (HazardTrigger trigger in prefab.GetComponentsInChildren<HazardTrigger>(true))
+                {
+                    var triggerData = new SerializedObject(trigger);
+                    SerializedProperty entries = triggerData.FindProperty("attacks");
+                    for (int i = 0; i < entries.arraySize; i++)
+                    {
+                        var hazard = entries.GetArrayElementAtIndex(i).FindPropertyRelative("hazard").objectReferenceValue;
+                        if (hazard == null) { nullRef++; continue; }
+                        string type = hazard.GetType().Name;
+                        attacks.TryGetValue(type, out int value);
+                        attacks[type] = value + 1;
+                    }
+                }
+
                 string top = string.Join(" ", counts.OrderByDescending(pair => pair.Value).Take(5)
                     .Select(pair => pair.Key.Replace("Rooftop", "") + "=" + pair.Value));
                 log.Append("  ").Append(System.IO.Path.GetFileNameWithoutExtension(path).PadRight(20))
                     .Append(top);
                 if (missing > 0) log.Append("  MISSING=").Append(missing);
                 if (nullRef > 0) log.Append("  NULLREF=").Append(nullRef);
+                log.Append("  attacks=").Append(attacks.Count == 0 ? "none" :
+                    string.Join(",", attacks.OrderBy(pair => pair.Key).Select(pair => pair.Key.Replace("Hazard", "") + "x" + pair.Value)));
                 log.Append('\n');
             }
 

@@ -9,9 +9,9 @@ namespace StreetSkate.Editor
 {
     public sealed class CampaignStreetLineSections
     {
-        internal const float Approach = 21f;
+        private const float Approach = 18f;
         private const float Island = 20f;
-        private const float Exit = 25f;
+        private const float Exit = 14f;
 
         /// <summary>
         /// 计划里的 at 取该值时表示「不参与按绝对 X 找平屋面」：位置由路段结构
@@ -36,7 +36,7 @@ namespace StreetSkate.Editor
             }
         }
 
-        private static readonly Crossing Practice = new Crossing(20f, -0.45f, 9.6f, 7.35f);
+        private static readonly Crossing Practice = new Crossing(20f, 0f, 9.6f, 7.35f);
         private static readonly Crossing Wide = new Crossing(24f, 0f, 10.5f, 8.3f);
         private static readonly Crossing Raised = new Crossing(25.5f, 0.5f, 11.5f, 9.3f);
         private static readonly Crossing Long = new Crossing(27f, -0.9f, 12.2f, 9.3f);
@@ -44,27 +44,24 @@ namespace StreetSkate.Editor
         private static readonly Crossing Taller = new Crossing(16.6f, 6.9f, 9.6f, 13.8f);
         private static readonly Crossing Tallest = new Crossing(18f, 7.3f, 10.4f, 14.5f);
 
-        // Distances refer to the existing rooftop, before the inserted track is counted.
+        // 现有关卡均由路线顺序安排挂钩位置。
         private static readonly (float at, Crossing[] crossings)[][] Plans =
         {
-            new[] { (159.6f, new[] { Practice }) },
-            // 02 关已改为相对坐标重写：这里的 at 取一个永远落在赛道之前的哨兵值，
-            // 使 AddFlat 的位置匹配永远不触发；两组挂钩跨楼只按顺序由 RailSchool 的
-            // HookCrossing() 在指定路段插入。
-            new[] { (SentinelSplice, new[] { Practice }), (SentinelSplice, new[] { Practice }) },
-            new[] { (482.1f, new[] { High }) },
-            new[] { (478.8f, new[] { Wide, Raised }) },
-            new[] { (380.7f, new[] { Long }), (559.8f, new[] { High }) },
-            new[] { (468f, new[] { Taller }) },
-            new[] { (436.4f, new[] { Wide }), (766.4f, new[] { High }) },
-            new[] { (507f, new[] { Raised, Long }) },
-            new[] { (464.9f, new[] { High }), (870.7f, new[] { Long, Wide }) },
-            new[] { (557f, new[] { Long }), (976.3f, new[] { Raised }) },
-            new[] { (825.8f, new[] { High, Wide, Taller }) },
-            new[] { (555.2f, new[] { Raised, High }), (1125.7f, new[] { Wide }) },
-            new[] { (737.3f, new[] { High, Long }) },
-            new[] { (716.9f, new[] { Long }), (1239.4f, new[] { Taller, Raised }) },
-            new[] { (948.5f, new[] { Wide, High, Long, Taller }) },
+            new[] { (SentinelSplice, new[] { Practice }) },
+            Array.Empty<(float, Crossing[])>(), // 02 滑杆训练
+            new[] { (SentinelSplice, new[] { Practice }) }, // 03 屋顶台阶
+            new[] { (SentinelSplice, new[] { Practice }) }, // 04 清晨环线
+            new[] { (SentinelSplice, new[] { Practice }) }, // 05 装卸码头
+            new[] { (SentinelSplice, new[] { Practice }) }, // 06 起重机区
+            new[] { (SentinelSplice, new[] { Practice }) }, // 07 脚手架
+            new[] { (SentinelSplice, new[] { Practice }) }, // 08 交接班
+            new[] { (SentinelSplice, new[] { Practice }) }, // 09 海滨
+            new[] { (SentinelSplice, new[] { Practice }) }, // 10 防波堤
+            new[] { (SentinelSplice, new[] { Practice }) }, // 11 集装箱顶
+            new[] { (SentinelSplice, new[] { Practice }) }, // 12 海港环线
+            new[] { (SentinelSplice, new[] { Practice }) }, // 13 琥珀线
+            new[] { (SentinelSplice, new[] { Practice }) }, // 14 落日接力
+            new[] { (SentinelSplice, new[] { Practice }) }  // 15 长影
         };
 
         private readonly List<RooftopStreetLineCrossing> anchors = new List<RooftopStreetLineCrossing>();
@@ -76,7 +73,11 @@ namespace StreetSkate.Editor
         private readonly bool practice;
         private int next;
         internal IReadOnlyList<RooftopStreetLineCrossing> Anchors => anchors;
+        private float LandingRunway => practice ? 16f : Exit;
+        internal float PlannedLength => plan.Length == 0 ? 0f : Approach + Practice.Span.x + LandingRunway;
         internal float NextSplice => next < plan.Length ? plan[next].at : float.PositiveInfinity;
+        /// <summary>静态审计用：尚未被 HookCrossing / InsertAt 消费的计划数。</summary>
+        internal int UnconsumedPlans => plan.Length - next;
 
         internal CampaignStreetLineSections(Transform course, PhysicsMaterial2D contact, int stage)
         {
@@ -86,9 +87,10 @@ namespace StreetSkate.Editor
             practice = stage < 2;
         }
 
-        internal float InsertAt(Vector2 start, float lastDuctExitX)
+        internal float InsertAt(Vector2 start, float lastDuctExitX, Action<Vector2> buildApproach = null)
         {
-            return BuildCrossings(start, lastDuctExitX, plan[next++].crossings, Approach, Island, practice ? 36f : Exit, true).x - start.x;
+            return BuildCrossings(start, lastDuctExitX, plan[next++].crossings, Approach, Island, LandingRunway,
+                true, buildApproach).x - start.x;
         }
 
         internal Vector2 BuildEndgameCrossing(Vector2 start, float lastDuctExitX, int variant, bool relay)
@@ -106,7 +108,7 @@ namespace StreetSkate.Editor
         }
 
         private Vector2 BuildCrossings(Vector2 start, float lastDuctExitX, Crossing[] crossings,
-            float approach, float island, float exit, bool returnToOriginalHeight)
+            float approach, float island, float exit, bool returnToOriginalHeight, Action<Vector2> buildApproach = null)
         {
             if (group == null) group = CreateMarker(course, "Street line crossings", Vector2.zero);
             Sprite sprite = AssetDatabase.LoadAssetAtPath<Sprite>(AnchorAsset);
@@ -117,6 +119,7 @@ namespace StreetSkate.Editor
             Vector2 lip = new Vector2(Mathf.Max(start.x + approach, checkpointX + 10f), start.y);
             AddDeck(group, new[] { start + Vector2.left * 0.04f, lip }, contact, oneWay: false);
             AddCheckpoint(new Vector2(checkpointX, start.y));
+            buildApproach?.Invoke(lip);
 
             for (int i = 0; i < crossings.Length; i++)
             {
@@ -135,15 +138,18 @@ namespace StreetSkate.Editor
 
             // Rejoin the original roof at its authored height, with a rolling transition after the last landing.
             float rise = start.y - lip.y;
-            float width = Mathf.Max(14f, Mathf.Abs(rise) * 3.5f);
-            var runout = new Vector2[43];
-            for (int i = 0; i < runout.Length - 1; i++)
+            if (Mathf.Abs(rise) < 0.001f) return lip;
+
+            float width = Mathf.Max(6f, Mathf.Abs(rise) * 3.5f);
+            int samples = Mathf.CeilToInt(width / 0.34f);
+            var runout = new Vector2[samples + 1];
+            for (int i = 0; i <= samples; i++)
             {
-                float t = i / (float)(runout.Length - 2);
+                float t = i / (float)samples;
                 runout[i] = lip + new Vector2(width * t, rise * (0.5f - 0.5f * Mathf.Cos(t * Mathf.PI)));
             }
             runout[0] += Vector2.left * 0.045f;
-            runout[runout.Length - 1] = new Vector2(lip.x + width + 0.045f, start.y);
+            runout[samples] += Vector2.right * 0.045f;
             AddDeck(group, runout, contact, oneWay: false);
             return new Vector2(lip.x + width, start.y);
         }
@@ -153,11 +159,14 @@ namespace StreetSkate.Editor
             if (next != plan.Length)
                 throw new InvalidOperationException($"{run.gameObject.scene.name} has no flat rooftop at {NextSplice:0.0} m.");
 
-            if (anchors.Count == 0) return;
-
             var settings = new SerializedObject(run);
             SerializedProperty serializedLines = settings.FindProperty("streetLines");
             serializedLines.arraySize = anchors.Count;
+            if (anchors.Count == 0)
+            {
+                settings.ApplyModifiedPropertiesWithoutUndo();
+                return;
+            }
             for (int i = 0; i < anchors.Count; i++)
                 serializedLines.GetArrayElementAtIndex(i).objectReferenceValue = anchors[i];
 
