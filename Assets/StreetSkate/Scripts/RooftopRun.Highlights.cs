@@ -12,7 +12,9 @@ namespace StreetSkate
         FlipFive = 5,
         Loop,
         LongGap,
-        PerfectJump
+        PerfectJump,
+        PickupLetsDoThis,
+        PickupNotAfraid
     }
 
     public sealed partial class RooftopRun
@@ -33,6 +35,7 @@ namespace StreetSkate
         private readonly List<Bounds> jumpObstacles = new List<Bounds>();
         private readonly Queue<RooftopHighlight> highlights = new Queue<RooftopHighlight>();
         private int flipStreak;
+        private bool useSecondPickupPraise;
         private float lastFlipLandedAt = float.NegativeInfinity;
         private float nextSilentHighlightAt;
         private float nextLongGapAt;
@@ -121,6 +124,12 @@ namespace StreetSkate
 
             highlights.Enqueue(highlight);
             return true;
+        }
+
+        private void QueuePickupPraise()
+        {
+            RooftopHighlight highlight = useSecondPickupPraise ? RooftopHighlight.PickupNotAfraid : RooftopHighlight.PickupLetsDoThis;
+            if (QueueHighlight(highlight)) useSecondPickupPraise = !useSecondPickupPraise;
         }
 
         private float CrossedGapWidth(float start, float end)

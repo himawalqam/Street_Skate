@@ -15,8 +15,8 @@ namespace StreetSkate
         [SerializeField] private AudioClip crash;
         [SerializeField] private AudioClip menuClick;
         [SerializeField] private AudioClip clear;
+        [SerializeField] private AudioClip pickup;
         [SerializeField, Range(0f, 1f)] private float highlightVolume = 0.74f;
-        [SerializeField] private AudioClip flipTwoPraise;
         [SerializeField] private AudioClip flipThreePraise;
         [SerializeField] private AudioClip flipFourPraise;
         [SerializeField] private AudioClip flipFivePraise;
@@ -147,6 +147,8 @@ namespace StreetSkate
         internal void PlayMenuClick() => Play(menuClick, 0.32f);
         internal void PlayClear() => Play(clear, 0.66f);
 
+        internal void PlayPickup() => Play(pickup, 0.66f);
+
         internal void PlayHazardAlarm(HazardWarning owner, AudioClip clip)
         {
             if (clip == null || !EffectsEnabled || (hazardAlarm != null && hazardAlarm.isPlaying)) return;
@@ -186,6 +188,8 @@ namespace StreetSkate
                 RooftopHighlight.FlipFive => flipFivePraise,
                 RooftopHighlight.LongGap => longGapPraise,
                 RooftopHighlight.PerfectJump => perfectJumpPraise,
+                RooftopHighlight.PickupLetsDoThis => flipThreePraise,
+                RooftopHighlight.PickupNotAfraid => longGapPraise,
                 _ => null
             };
         }
@@ -193,14 +197,13 @@ namespace StreetSkate
         private AudioClip PickBasicFlipPraise()
         {
             AudioClip fallback = null;
-            const int variantCount = 4;
+            const int variantCount = 3;
             for (int variant = 0; variant < variantCount; variant++)
             {
                 AudioClip clip = nextBasicPraise switch
                 {
-                    0 => flipTwoPraise,
-                    1 => flipThreePraise,
-                    2 => flipFourPraise,
+                    0 => flipThreePraise,
+                    1 => flipFourPraise,
                     _ => flipFivePraise
                 };
                 nextBasicPraise = (nextBasicPraise + 1) % variantCount;

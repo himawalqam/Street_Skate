@@ -9,7 +9,7 @@ namespace StreetSkate
     {
         [SerializeField] private Text stageTitle;
         [SerializeField] private Text districtLabel;
-        [SerializeField] private Font webChineseFont;
+        [SerializeField] private Font hudFont;
         [SerializeField] private Text collectionLabel;
         [SerializeField] private Text speedLabel;
         [SerializeField] private Text statusLabel;
@@ -45,7 +45,7 @@ namespace StreetSkate
         private static Sprite[] highlightStickers;
         private UnityEngine.UI.Image highlightImage;
         private CanvasGroup highlightGroup;
-        private Text highlightCount;
+        private Text highlightLabel;
         private Sequence highlightTween;
         private Sequence mapMotion;
         private Sequence resultMotion;
@@ -74,10 +74,14 @@ namespace StreetSkate
         private void Awake()
         {
             if (speedLabel != null) normalSpeedColor = speedLabel.color;
-            if (Application.platform != RuntimePlatform.WebGLPlayer || webChineseFont == null) return;
+            ApplyHudFont();
+        }
 
+        private void ApplyHudFont()
+        {
+            if (hudFont == null) return;
             foreach (Text label in GetComponentsInChildren<Text>(true))
-                RooftopScreenLayout.SetWebFont(label, webChineseFont);
+                label.font = hudFont;
         }
 
         public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index, RooftopComicTheme theme = null)
@@ -165,19 +169,9 @@ namespace StreetSkate
 
         internal void ShowHighlight(RooftopHighlight highlight, bool onResult)
         {
-            if (highlightStickers == null)
-                highlightStickers = Resources.LoadAll<Sprite>("Highlight Voice/Praise Lettering");
-
-            string artwork = highlight switch
-            {
-                RooftopHighlight.Loop => "Loop",
-                RooftopHighlight.LongGap => "Gap",
-                RooftopHighlight.PerfectJump => "Perfect",
-                _ => "Flip"
-            };
-            Sprite sticker = Array.Find(highlightStickers, item => item.name == artwork);
+            Sprite sticker = GetHighlightSticker(highlight);
             RectTransform frame = safeFrame != null ? safeFrame : transform as RectTransform;
-            if (sticker == null || frame == null) return;
+            if (frame == null || sticker == null) return;
 
             if (highlightImage == null) CreateHighlightPopup(frame);
 
@@ -186,7 +180,10 @@ namespace StreetSkate
             RectTransform rect = highlightImage.rectTransform;
             bool isFlip = highlight >= RooftopHighlight.FlipOne && highlight <= RooftopHighlight.FlipFive;
             Vector2 anchor = onResult ? new Vector2(0.5f, 0.85f) : highlightAnchor;
-            float width = Mathf.Min(highlightWidth, frame.rect.width * 0.36f);
+            bool mobile = RooftopScreenLayout.UseLargerControls;
+            if (mobile && !onResult) anchor.y = Mathf.Min(anchor.y, 0.67f);
+            float preferredWidth = mobile ? highlightWidth * 1.22f : highlightWidth;
+            float width = Mathf.Min(preferredWidth, frame.rect.width * 0.36f);
             rect.anchorMin = anchor;
             rect.anchorMax = anchor;
             rect.sizeDelta = new Vector2(width, width * sticker.rect.height / sticker.rect.width);
@@ -196,8 +193,8 @@ namespace StreetSkate
             rect.localRotation = Quaternion.Euler(0f, 0f, -9f);
             rect.localScale = Vector3.one;
             highlightImage.sprite = sticker;
-            highlightCount.gameObject.SetActive(isFlip);
-            if (isFlip) highlightCount.text = $"×{(int)highlight}";
+            highlightLabel.gameObject.SetActive(isFlip);
+            if (isFlip) highlightLabel.text = $"×{(int)highlight}";
             highlightGroup.alpha = 0f;
             highlightImage.gameObject.SetActive(true);
 
@@ -217,6 +214,21 @@ namespace StreetSkate
             });
         }
 
+        private static Sprite GetHighlightSticker(RooftopHighlight highlight)
+        {
+            if (highlightStickers == null)
+                highlightStickers = Resources.LoadAll<Sprite>("Highlight Voice/Praise Lettering");
+
+            string artwork = highlight switch
+            {
+                RooftopHighlight.Loop => "Loop",
+                RooftopHighlight.LongGap => "Gap",
+                RooftopHighlight.PerfectJump or RooftopHighlight.PickupLetsDoThis or RooftopHighlight.PickupNotAfraid => "Perfect",
+                _ => "Flip"
+            };
+            return Array.Find(highlightStickers, item => item.name == artwork);
+        }
+
         private void CreateHighlightPopup(RectTransform frame)
         {
             var popup = new GameObject("Highlight lettering", typeof(RectTransform), typeof(UnityEngine.UI.Image), typeof(CanvasGroup));
@@ -228,22 +240,22 @@ namespace StreetSkate
             highlightGroup.blocksRaycasts = false;
             highlightGroup.interactable = false;
 
-            var badge = new GameObject("Flip streak count", typeof(RectTransform), typeof(Text), typeof(Outline));
+            var badge = new GameObject("Highlight text", typeof(RectTransform), typeof(Text), typeof(Outline));
             badge.transform.SetParent(popup.transform, false);
-            highlightCount = badge.GetComponent<Text>();
-            highlightCount.raycastTarget = false;
+            highlightLabel = badge.GetComponent<Text>();
+            highlightLabel.raycastTarget = false;
             Font statusFont = statusLabel != null ? statusLabel.font : null;
-            highlightCount.font = statusFont != null ? statusFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
-            highlightCount.fontSize = 38;
-            highlightCount.fontStyle = FontStyle.BoldAndItalic;
-            highlightCount.alignment = TextAnchor.MiddleLeft;
-            highlightCount.color = ChargeGold;
-            RectTransform rect = highlightCount.rectTransform;
-            rect.anchorMin = new Vector2(1f, 0.53f);
-            rect.anchorMax = rect.anchorMin;
-            rect.pivot = new Vector2(0f, 0.5f);
-            rect.sizeDelta = new Vector2(70f, 54f);
-            rect.anchoredPosition = new Vector2(3f, 0f);
+            highlightLabel.font = statusFont != null ? statusFont : Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            highlightLabel.fontSize = 38;
+            highlightLabel.fontStyle = FontStyle.BoldAndItalic;
+            highlightLabel.color = ChargeGold;
+            highlightLabel.alignment = TextAnchor.MiddleLeft;
+            RectTransform badgeRect = highlightLabel.rectTransform;
+            badgeRect.anchorMin = new Vector2(1f, 0.53f);
+            badgeRect.anchorMax = badgeRect.anchorMin;
+            badgeRect.pivot = new Vector2(0f, 0.5f);
+            badgeRect.sizeDelta = new Vector2(70f, 54f);
+            badgeRect.anchoredPosition = new Vector2(3f, 0f);
             Outline outline = badge.GetComponent<Outline>();
             outline.effectColor = new Color32(11, 22, 34, 255);
             outline.effectDistance = new Vector2(2f, -2f);
@@ -280,7 +292,7 @@ namespace StreetSkate
 
         public void SetCollection(int count, int total)
         {
-            collectionLabel.text = comicHud ? $"◆  {count:00}/{total:00}" : $"{count:00} / {total:00}";
+            collectionLabel.text = comicHud ? $"{count:00}/{total:00}" : $"{count:00} / {total:00}";
         }
 
         public void SetScore(int score, int chain)
@@ -432,7 +444,7 @@ namespace StreetSkate
 #else
             const string checkpointRetryLabel = "看广告 · 检查点继续";
 #endif
-            SetRetryLabel(checkpoint && !finished ? checkpointRetryLabel : campaign == null ? "回车重试" : "再试一次");
+            SetRetryLabel(checkpoint && !finished ? checkpointRetryLabel : "再试一次");
             if (retryButton != null) retryButton.gameObject.SetActive(!finished);
             if (nextButton != null) nextButton.gameObject.SetActive(finished && campaign != null && stageIndex + 1 < campaign.Count);
             if (touchControls != null) touchControls.SetActive(false);

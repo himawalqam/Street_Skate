@@ -9,9 +9,6 @@ namespace StreetSkate
     public sealed class RooftopHoldButton : MonoBehaviour, IPointerDownHandler, IPointerUpHandler
     {
         [SerializeField] private RooftopSkater.Control control;
-        [SerializeField] private Image touchIcon;
-        [SerializeField] private Text touchCaption;
-        [SerializeField] private Text[] keyboardCaptions;
 
         private readonly HashSet<int> pointers = new HashSet<int>();
         private RooftopSkater rider;
@@ -31,52 +28,46 @@ namespace StreetSkate
         public void Bind(RooftopSkater target)
         {
             rider = target;
-            ShowPlatformFace(RooftopScreenLayout.UseLargerControls);
-        }
-
-        internal void ShowPlatformFace(bool touch)
-        {
-            if (touchIcon == null || touchCaption == null) return;
-
-            touchIcon.enabled = touch;
-            touchCaption.enabled = touch;
-            foreach (Text key in keyboardCaptions)
-                key.enabled = !touch;
         }
 
 #if UNITY_EDITOR
-        internal void BakeComicFace(Color color)
+        internal void BakeComicFace(Sprite artwork)
         {
-            RooftopComicUi.Plate(GetComponent<Image>(), color);
+            var background = GetComponent<Image>();
+            RooftopComicUi.Flat(background, artwork != null ? Color.white : RooftopComicUi.Paper);
+            background.sprite = artwork;
             var rect = (RectTransform)transform;
-            if (touchCaption == null)
+            if (control != RooftopSkater.Control.Manual)
             {
-                keyboardCaptions = GetComponentsInChildren<Text>(true);
-                Text caption = transform.Find("Control")?.GetComponent<Text>();
-                if (caption == null) return;
-
-                touchCaption = Instantiate(caption, rect, false);
-                touchCaption.name = "Touch caption";
-                touchCaption.raycastTarget = false;
+                bool right = control == RooftopSkater.Control.Right;
+                rect.anchorMin = right ? Vector2.right : Vector2.zero;
+                rect.anchorMax = rect.anchorMin;
+                rect.pivot = rect.anchorMin;
+                float left = control == RooftopSkater.Control.Jump ? 32f : 208f;
+                rect.anchoredPosition = new Vector2(right ? -32f : left, 32f);
+                rect.sizeDelta = new Vector2(144f, 61.5f);
             }
 
-            touchCaption.rectTransform.anchorMin = new Vector2(0f, 0.08f);
-            touchCaption.rectTransform.anchorMax = new Vector2(1f, 0.31f);
-            touchCaption.rectTransform.offsetMin = Vector2.zero;
-            touchCaption.rectTransform.offsetMax = Vector2.zero;
-            touchCaption.resizeTextForBestFit = true;
-            touchCaption.resizeTextMinSize = 10;
-            touchCaption.resizeTextMaxSize = 19;
-            touchCaption.alignment = TextAnchor.MiddleCenter;
+            foreach (string name in new[] { "Key hint", "Touch caption", "Control icon", "Control baseline" })
+            {
+                Transform child = transform.Find(name);
+                if (child != null) DestroyImmediate(child.gameObject);
+            }
 
-            touchIcon = RooftopComicUi.Decoration(rect, "Control icon", RooftopComicUi.Paper);
-            touchIcon.sprite = Resources.Load<Sprite>("Urban Comic/Control " + control);
-            touchIcon.preserveAspect = true;
-            touchIcon.rectTransform.anchorMin = new Vector2(0.24f, 0.34f);
-            touchIcon.rectTransform.anchorMax = new Vector2(0.76f, 0.88f);
-            touchIcon.rectTransform.offsetMin = Vector2.zero;
-            touchIcon.rectTransform.offsetMax = Vector2.zero;
-            ShowPlatformFace(false);
+            var label = transform.Find("Control").GetComponent<Text>();
+            label.enabled = true;
+            label.rectTransform.anchorMin = new Vector2(artwork != null ? 0.36f : 0.08f, 0.12f);
+            label.rectTransform.anchorMax = new Vector2(0.93f, 0.9f);
+            label.rectTransform.offsetMin = Vector2.zero;
+            label.rectTransform.offsetMax = Vector2.zero;
+            label.raycastTarget = false;
+            label.fontSize = 25;
+            label.fontStyle = FontStyle.Bold;
+            label.color = RooftopComicUi.HudInk;
+            label.alignment = TextAnchor.MiddleCenter;
+            label.resizeTextForBestFit = true;
+            label.resizeTextMinSize = 16;
+            label.resizeTextMaxSize = 25;
         }
 #endif
 

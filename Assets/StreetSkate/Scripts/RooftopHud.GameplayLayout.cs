@@ -13,19 +13,19 @@ namespace StreetSkate
         [SerializeField] private RooftopHoldButton manualButton;
 
         // 顶部信息簇的设计尺寸（scale = 1 时，单位与 HUD 1280x720 基准一致）。
-        private const float HeaderMargin = 18f;
-        private const float HeaderLevelsWidth = 94f;
-        private const float HeaderMastheadOffset = 124f;
-        private const float HeaderMastheadWidth = 218f;
-        private const float HeaderRouteWidth = 258f;
-        private const float HeaderRowTop = 16f;
-        private const float HeaderStatusTop = 69f;
+        private const float HeaderMargin = 24f;
+        private const float HeaderLevelsWidth = 66f;
+        private const float HeaderMastheadWidth = 272f;
+        private const float HeaderRouteWidth = 238f;
+        private const float HeaderPanelHeight = 68f;
+        private const float HeaderRowTop = 20f;
+        private const float HeaderStatusTop = 96f;
         private const float HeaderGap = 24f;
-        private const float HeaderBaseScale = 1.16f;
+        private const float HeaderBaseScale = 1.42f;
         private const float HeaderMinScale = 0.5f;
 
         // 左簇右缘（Masthead 结束）与 Route 半宽之和，用于计算不重叠的最大缩放。
-        private const float HeaderLeftExtent = HeaderMastheadOffset + HeaderMastheadWidth;
+        private const float HeaderLeftExtent = HeaderMargin + HeaderMastheadWidth;
         private const float HeaderRouteHalf = HeaderRouteWidth * 0.5f;
 
         private RooftopControlLayout controlLayout;
@@ -33,7 +33,6 @@ namespace StreetSkate
 
         internal RooftopHoldButton[] LayoutControls => holdButtons;
         internal RectTransform LayoutMeter => chargePanel != null ? (RectTransform)chargePanel.transform : null;
-        internal Font LayoutWebFont => webChineseFont;
 
         private void BindGameplayLayout(RooftopSkater rider, bool enableManual)
         {
@@ -87,6 +86,7 @@ namespace StreetSkate
             gameplayFrameSize = size;
             float scale = ResolveHeaderScale(size.x);
             ApplyHeaderModules(scale, size.x);
+            if (chargePanel != null) chargePanel.transform.localScale = Vector3.one * RooftopControlLayout.MeterScale(size);
 
             if (controlLayout == null) return;
 
@@ -97,7 +97,7 @@ namespace StreetSkate
         }
 
         /// <summary>
-        /// 常规情况使用 1.16（触屏设备放大），宽度不足时整体等比缩小，
+        /// 触屏设备放大，宽度不足时整体等比缩小，
         /// 保证左簇与居中的 Route 不重叠。
         /// </summary>
         internal static float ResolveHeaderScale(float width)
@@ -113,8 +113,8 @@ namespace StreetSkate
             if (gameplayHeader != null) gameplayHeader.localScale = Vector3.one;
 
             float top = -HeaderRowTop * scale;
-            PlaceHeader(levelsBlock, new Vector2(HeaderMargin * scale, top), scale);
-            PlaceHeader(mastheadBlock, new Vector2(HeaderMastheadOffset * scale, top), scale);
+            PlaceHeader(mastheadBlock, new Vector2(HeaderMargin * scale, top), scale);
+            PlaceHeader(levelsBlock, new Vector2((HeaderMargin + 7f) * scale, top - 16f * scale), scale);
             if (statusBlock != null)
             {
                 float width = Mathf.Clamp(availableWidth / scale - HeaderMargin * 2f, 0f, TutorialBarWidth);
@@ -124,8 +124,6 @@ namespace StreetSkate
             // Route 居中、Scoreboard 贴右，锚点负责定位，只同步缩放与纵向偏移。
             PlaceHeader(routeBlock, new Vector2(0f, top), scale);
             PlaceHeader(scoreboardBlock, new Vector2(-HeaderMargin * scale, top), scale);
-
-            if (chargePanel != null) chargePanel.transform.localScale = Vector3.one * scale;
         }
 
         private static void PlaceHeader(RectTransform block, Vector2 position, float scale)

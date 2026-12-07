@@ -36,6 +36,16 @@ namespace StreetSkate
                 sizes[index] = rect.sizeDelta;
                 Vector2 center = rect.anchoredPosition + Vector2.Scale(rect.sizeDelta, Vector2.one * 0.5f - rect.pivot);
                 defaults[index] = rect.anchorMin + new Vector2(center.x / ReferenceSize.x, center.y / ReferenceSize.y);
+                if (RooftopScreenLayout.UseLargerControls)
+                {
+                    float offset = button.Action switch
+                    {
+                        RooftopSkater.Control.Left => 54f,
+                        RooftopSkater.Control.Right => -14f,
+                        _ => 14f
+                    };
+                    defaults[index].x += offset / ReferenceSize.x;
+                }
             }
 
             RestoreDefaults();
@@ -81,8 +91,13 @@ namespace StreetSkate
         internal static float Scale(Vector2 frame)
         {
             float scale = FitArtwork(frame);
-            return RooftopScreenLayout.UseLargerControls ? scale * 1.16f : scale;
+            if (!RooftopScreenLayout.UseLargerControls || frame.y <= 0f) return scale;
+
+            float wide = Mathf.InverseLerp(16f / 9f, 2.05f, frame.x / frame.y);
+            return scale * Mathf.Lerp(1.26f, 1.36f, wide);
         }
+
+        internal static float MeterScale(Vector2 frame) => FitArtwork(frame) * (RooftopScreenLayout.UseLargerControls ? 1.24f : 1f);
 
         internal float SizeOf(RooftopSkater.Control action) => scales[(int)action];
 
@@ -178,7 +193,7 @@ namespace StreetSkate
 
         private Rect MeterBounds(Vector2 frame, float artworkScale = 1f)
         {
-            float scale = Scale(frame) / Mathf.Max(0.01f, artworkScale);
+            float scale = MeterScale(frame) / Mathf.Max(0.01f, artworkScale);
             Vector2 size = chargeMeter.sizeDelta * scale;
             Vector2 corner = Vector2.Scale(chargeMeter.anchorMin, frame) +
                 chargeMeter.anchoredPosition * scale - Vector2.Scale(size, chargeMeter.pivot);
@@ -238,7 +253,7 @@ namespace StreetSkate
 
         internal bool IsOpen => gameObject.activeSelf;
 
-        internal void Bind(RooftopHoldButton[] controls, RectTransform meter, Font webFont, Action closed)
+        internal void Bind(RooftopHoldButton[] controls, RectTransform meter, Action closed)
         {
             source = controls;
             sourceMeter = meter;
@@ -268,9 +283,8 @@ namespace StreetSkate
                 RooftopHoldButton face = Instantiate(control, handle, false);
                 face.name = "HUD artwork";
                 face.enabled = false;
-                face.ShowPlatformFace(RooftopScreenLayout.UseLargerControls);
                 RooftopScreenLayout.Stretch((RectTransform)face.transform);
-                ConfigureArtwork(face.transform, webFont);
+                ConfigureArtwork(face.transform);
                 var artwork = face.GetComponent<Image>();
                 var outline = artwork.gameObject.AddComponent<Outline>();
                 outline.effectColor = new Color32(255, 219, 135, 255);
@@ -291,7 +305,7 @@ namespace StreetSkate
                 artwork.name = "HUD artwork";
                 artwork.gameObject.SetActive(true);
                 RooftopScreenLayout.Stretch(artwork);
-                ConfigureArtwork(artwork, webFont);
+                ConfigureArtwork(artwork);
             }
         }
 
@@ -301,13 +315,10 @@ namespace StreetSkate
             if (target.TryGetComponent(out Image plate)) plate.color = Color.clear;
         }
 
-        private static void ConfigureArtwork(Transform artwork, Font webFont)
+        private static void ConfigureArtwork(Transform artwork)
         {
             artwork.localScale = Vector3.one;
             foreach (Graphic graphic in artwork.GetComponentsInChildren<Graphic>(true)) graphic.raycastTarget = false;
-            if (Application.platform != RuntimePlatform.WebGLPlayer || webFont == null) return;
-
-            foreach (Text label in artwork.GetComponentsInChildren<Text>(true)) RooftopScreenLayout.SetWebFont(label, webFont);
         }
 
         internal void Open()
@@ -355,9 +366,8 @@ namespace StreetSkate
             if (previewMeter != null && sourceMeter != null)
             {
                 float artworkScale = RooftopControlLayout.FitArtwork(size);
-                float headerScale = RooftopHud.ResolveHeaderScale(size.x / artworkScale);
                 previewMeter.anchoredPosition = sourceMeter.anchoredPosition * artworkScale;
-                previewMeter.localScale = Vector3.one * (artworkScale * headerScale);
+                previewMeter.localScale = Vector3.one * RooftopControlLayout.MeterScale(size);
             }
             RefreshHandles();
         }

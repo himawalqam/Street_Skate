@@ -45,6 +45,8 @@ namespace StreetSkate
 
         private const float CameraHeight = 1.55f;
         private const float PickupRadiusSquared = 0.65f;
+        private const float PickupPraiseWindow = 2f;
+        private const int PickupsPerPraise = 10;
         private const float RouteGuideInterval = 0.08f;
         private const int TagPoints = 100;
         private static readonly float PickupRadius = Mathf.Sqrt(PickupRadiusSquared);
@@ -71,6 +73,8 @@ namespace StreetSkate
         private (Vector2 position, GameObject target)[] pickupsByX;
         private bool loading;
         private float elapsed;
+        private float lastPickupAt;
+        private int pickupStreak;
         private float cameraVelocity;
         private float verticalVelocity;
         private float legacyCameraSize;
@@ -609,6 +613,8 @@ namespace StreetSkate
             ResetHighlightRules();
             Vector3 restart = checkpointIndex >= 0 ? checkpoints[checkpointIndex].position : spawn.position;
             collected = 0;
+            lastPickupAt = float.NegativeInfinity;
+            pickupStreak = 0;
             trickScore = checkpointIndex >= 0 ? savedTrickScore : 0;
             comboScore = checkpointIndex >= 0 ? savedComboScore : 0;
             gantryProgress = GantryProgress.None;
@@ -689,6 +695,10 @@ namespace StreetSkate
 
                 target.SetActive(false);
                 collected++;
+                pickupStreak = elapsed - lastPickupAt <= PickupPraiseWindow ? pickupStreak + 1 : 1;
+                lastPickupAt = elapsed;
+                if (pickupStreak % PickupsPerPraise == 0) QueuePickupPraise();
+                else audioFeedback?.PlayPickup();
             }
 
             if (collected != previousCount) hud.SetCollection(collected, pickups.Length);

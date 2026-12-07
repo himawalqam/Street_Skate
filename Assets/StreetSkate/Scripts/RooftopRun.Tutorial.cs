@@ -79,7 +79,7 @@ namespace StreetSkate
             if (position.x >= gantryExitRail.bounds.min.x) return "吊梁接力 · 杆尾轻跳，顺坡回主线";
             if (gantryProgress == GantryProgress.Balance) return "平衡完成 · 松开平衡，从桥尾轻跳上杆";
 
-            return rider.IsManual ? "平衡滑行 · 保持到分数亮起" : "落上吊梁前按住平衡键（E）";
+            return rider.IsManual ? "平衡滑行 · 保持到分数亮起" : "落上吊梁前按住平衡";
         }
 
         private static string MechanismGuide(RooftopMechanism mechanism, Vector2 position, bool introductory)

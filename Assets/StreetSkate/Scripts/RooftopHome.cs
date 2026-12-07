@@ -23,10 +23,9 @@ namespace StreetSkate
 #if UNITY_WEBGL && !UNITY_EDITOR
         private static bool reportedHomeReady;
         private double startedAwake;
-#if DEVELOPMENT_BUILD
         private double finishedAwake;
         private double startDuration;
-#endif
+        private bool splashFinishedAtAwake;
 
         [DllImport("__Internal")]
         private static extern int StreetSkatePresentHome();
@@ -91,6 +90,7 @@ namespace StreetSkate
             using var sample = InitializeHome.Auto();
 #if UNITY_WEBGL && !UNITY_EDITOR
             startedAwake = Time.realtimeSinceStartupAsDouble;
+            splashFinishedAtAwake = UnityEngine.Rendering.SplashScreen.isFinished;
 #endif
             ApplyWebFont(gameObject, includeInactive: false);
 
@@ -114,7 +114,7 @@ namespace StreetSkate
 
             if (controlLayoutSource != null && controlLayoutButton != null && controlLayoutEditor != null)
                 controlLayoutButton.onClick.AddListener(OpenControlLayout);
-#if UNITY_WEBGL && !UNITY_EDITOR && DEVELOPMENT_BUILD
+#if UNITY_WEBGL && !UNITY_EDITOR
             finishedAwake = Time.realtimeSinceStartupAsDouble;
 #endif
         }
@@ -142,7 +142,7 @@ namespace StreetSkate
         private void Start()
         {
             using var sample = StartHome.Auto();
-#if UNITY_WEBGL && !UNITY_EDITOR && DEVELOPMENT_BUILD
+#if UNITY_WEBGL && !UNITY_EDITOR
             double started = Time.realtimeSinceStartupAsDouble;
 #endif
             if (canvasFrame.rect.width <= 0f || canvasFrame.rect.height <= 0f) Canvas.ForceUpdateCanvases();
@@ -152,9 +152,7 @@ namespace StreetSkate
 #if UNITY_WEBGL && !UNITY_EDITOR
             if (!reportedHomeReady)
             {
-#if DEVELOPMENT_BUILD
                 startDuration = Time.realtimeSinceStartupAsDouble - started;
-#endif
                 StartCoroutine(ReportHomeReady());
 #if DEVELOPMENT_BUILD
                 StartCoroutine(MeasureStartupFrames());
@@ -169,11 +167,16 @@ namespace StreetSkate
         private IEnumerator ReportHomeReady()
         {
             // Give Unity a frame to present the laid-out menu before handing over the display.
+            double waitStarted = Time.realtimeSinceStartupAsDouble;
             while (lastCanvasSize.x <= 0f || lastCanvasSize.y <= 0f) yield return null;
+            double layoutReady = Time.realtimeSinceStartupAsDouble;
             yield return null;
 
-            double elapsed = Time.realtimeSinceStartupAsDouble - startedAwake;
-            Debug.Log($"[StreetSkate][Startup] Home frame ready, homeToFrameMs={elapsed * 1000:F0}");
+            double frameReady = Time.realtimeSinceStartupAsDouble;
+            Debug.Log($"[StreetSkate][Startup] Home frame ready, homeToFrameMs={(frameReady - startedAwake) * 1000:F0} " +
+                      $"awakeMs={(finishedAwake - startedAwake) * 1000:F1} startMs={startDuration * 1000:F1} " +
+                      $"layoutWaitMs={(layoutReady - waitStarted) * 1000:F1} frameWaitMs={(frameReady - layoutReady) * 1000:F1} " +
+                      $"splashFinishedAtAwake={splashFinishedAtAwake} splashFinishedAtHomeFrame={UnityEngine.Rendering.SplashScreen.isFinished}");
 
             const int maxAttempts = 12;
             var retryDelay = new WaitForSecondsRealtime(0.25f);
@@ -213,8 +216,7 @@ namespace StreetSkate
                 previous = now;
             }
 
-            Debug.Log($"[StreetSkate][Startup] homeAwakeMs={(finishedAwake - startedAwake) * 1000:F1} " +
-                      $"homeStartMs={startDuration * 1000:F1} longestFrameMs={longest * 1000:F1} " +
+            Debug.Log($"[StreetSkate][Startup] longestFrameMs={longest * 1000:F1} " +
                       $"longestAfterHomeAwakeMs={longestAt * 1000:F1} framesOver50ms={longFrames}");
         }
 #endif
@@ -428,8 +430,7 @@ namespace StreetSkate
             if (!controlLayoutBound)
             {
                 ApplyWebFont(controlLayoutEditor.gameObject);
-                controlLayoutEditor.Bind(controlLayoutSource.LayoutControls, controlLayoutSource.LayoutMeter,
-                    controlLayoutSource.LayoutWebFont, () =>
+                controlLayoutEditor.Bind(controlLayoutSource.LayoutControls, controlLayoutSource.LayoutMeter, () =>
                     {
                         settings.SetActive(true);
                         Focus(controlLayoutButton);

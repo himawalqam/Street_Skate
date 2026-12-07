@@ -3,12 +3,14 @@ using UnityEngine.UI;
 
 namespace StreetSkate
 {
-    internal static class RooftopComicUi
+    public static class RooftopComicUi
     {
         internal static readonly Color Ink = new Color32(23, 43, 56, 255);
-        internal static readonly Color Paper = new Color32(255, 240, 205, 255);
+        public static readonly Color Paper = new Color32(255, 240, 205, 255);
         internal static readonly Color Gold = new Color32(255, 212, 59, 255);
         internal static readonly Color Dull = new Color32(131, 155, 169, 255);
+        internal static readonly Color HudInk = new Color32(10, 34, 47, 244);
+        internal static readonly Color HudTeal = new Color32(125, 213, 202, 255);
 
         private static readonly Color32[] DistrictColors =
         {
@@ -27,6 +29,14 @@ namespace StreetSkate
             if (plate == null) plate = Resources.Load<Sprite>("Urban Comic/Cut Plate");
             image.sprite = plate;
             image.type = Image.Type.Sliced;
+            image.color = color;
+        }
+
+        public static void Flat(Image image, Color color)
+        {
+            if (image == null) return;
+            image.sprite = null;
+            image.type = Image.Type.Simple;
             image.color = color;
         }
 
@@ -81,7 +91,7 @@ namespace StreetSkate
             return icons;
         }
 
-        internal static Image Decoration(RectTransform parent, string name, Color color)
+        public static Image Decoration(RectTransform parent, string name, Color color)
         {
             Image image = parent.Find(name)?.GetComponent<Image>();
             if (image == null)
@@ -104,7 +114,7 @@ namespace StreetSkate
             }
         }
 
-        internal static void PlaceText(Text label, Vector2 topLeft, Vector2 size, int fontSize, Color color)
+        public static void PlaceText(Text label, Vector2 topLeft, Vector2 size, int fontSize, Color color)
         {
             RectTransform rect = label.rectTransform;
             rect.anchorMin = Vector2.up;

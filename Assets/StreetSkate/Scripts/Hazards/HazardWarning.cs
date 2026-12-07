@@ -11,6 +11,7 @@ namespace StreetSkate
         [SerializeField] private LineRenderer[] borders;
         [SerializeField] private SpriteRenderer landingMark;
         [SerializeField] private ParticleSystem anticipation;
+        [SerializeField] private HazardParticleEffect anticipationEffect;
         [SerializeField] private Color tint = new Color(1f, 0.18f, 0.25f);
         [SerializeField, Range(0.02f, 0.4f)] private float fillOpacity = 0.19f;
         [SerializeField, Min(0.05f)] private float dashLength = 0.45f;
@@ -65,6 +66,7 @@ namespace StreetSkate
                 SetSpriteRect(landingMark, new Rect(area.xMin, area.yMin, area.width, 0.1f));
                 landingMark.enabled = true;
             }
+            if (anticipation == null && anticipationEffect != null) anticipation = anticipationEffect.GetInstance();
             if (anticipation != null)
             {
                 anticipation.transform.position = source;

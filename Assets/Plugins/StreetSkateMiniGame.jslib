@@ -1,4 +1,17 @@
 mergeInto(LibraryManager.library, {
+    StreetSkateIsTouchDevice: function () {
+        try {
+            if (typeof tap !== "undefined" && typeof tap.getSystemInfoSync === "function") {
+                var info = tap.getSystemInfoSync();
+                var platform = info && String(info.platform).toLowerCase();
+                if (platform === "android" || platform === "ios") return 1;
+            }
+        } catch (error) {
+            // Unity's own device classification remains available.
+        }
+        return 0;
+    },
+
     StreetSkateReadPreference: function (key) {
         if (typeof tap === "undefined" || typeof tap.getStorageSync !== "function") return 0;
 

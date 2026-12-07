@@ -21,6 +21,8 @@ namespace StreetSkate.Editor
         private const string Shared = "Assets/StreetSkate/Resources/Urban Comic/";
         private const string Home = "Assets/Scenes/ForbiddenMechanicsHome.unity";
         private const string CampaignHud = "Assets/StreetSkate/Campaign/Shared/Campaign HUD.prefab";
+        private const string HomeButtons = Art + "Home Menu Buttons.png";
+        private const string HudArtwork = Art + "Retro HUD.png";
         private const string FarName = "Comic - Distant city";
         private const string BackgroundName = "Comic - Background";
         private const string LegacyBackgroundName = "Comic - Static Background";
@@ -48,6 +50,7 @@ namespace StreetSkate.Editor
             {
                 string file = Path.GetFileNameWithoutExtension(path);
                 string assetPath = Art + Path.GetFileName(path);
+                if (assetPath == HomeButtons || assetPath == HudArtwork) continue;
                 if (file.EndsWith(" Scrolling Skyline")) ConfigureSkylineTexture(assetPath);
                 else ConfigureImage(assetPath);
             }
@@ -217,27 +220,7 @@ namespace StreetSkate.Editor
                     if (layoutBackdrop != null) layoutBackdrop.sprite = backdrop.GetComponent<Image>().sprite;
                 }
 
-                var menuPlate = (RectTransform)menu.transform.Find("Canva menu panel");
-                menuPlate.GetComponent<Image>().enabled = false;
-                menuPlate.anchorMin = new Vector2(0f, 0.5f);
-                menuPlate.anchorMax = menuPlate.anchorMin;
-                menuPlate.anchoredPosition = new Vector2(288f, 236f);
-                var menuStack = (RectTransform)data.FindProperty("menuStack").objectReferenceValue;
-                menuStack.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, 391f);
-                foreach (Text label in menu.GetComponentsInChildren<Text>(true))
-                {
-                    if (label.text.Trim() == "主菜单") label.enabled = false;
-                    if (label.name != "Tagline") continue;
-                    label.text = "都市屋顶 · 极限滑板";
-                    label.gameObject.SetActive(true);
-                    label.enabled = true;
-                    label.color = Hex("FFF0CD");
-                    label.rectTransform.anchoredPosition = new Vector2(16f, -226f);
-                }
-                var logo = menu.GetComponentsInChildren<Image>(true).First(item => item.name == "Canva title artwork");
-                logo.sprite = Sprite("Home Logo");
-                foreach (string item in new[] { "Foreground base", "Canva foreground railing" })
-                    menu.transform.Find(item).GetComponent<Image>().enabled = false;
+                ConfigureHomeMenu(data, (RectTransform)menu.transform);
 
                 var hero = (RectTransform)menu.transform.Find("Canva roof and skater");
                 hero.GetComponent<Image>().sprite = Sprite("Home Skater");
@@ -252,13 +235,9 @@ namespace StreetSkate.Editor
                     string text = label.text.Trim();
                     if (text == "关卡" || text == "区域" || text == "通关星级") label.enabled = false;
                 }
-                ConfigureHomeButton(data, "startButton", 391f, 108f, Hex("F5CE48"), Hex("172B38"));
-                ConfigureHomeButton(data, "levelsButton", 326f, 82f, Hex("FFF0CD"), Hex("172B38"));
-                ConfigureHomeButton(data, "settingsButton", 226f, 66f, Hex("243B54"), Hex("FFF0CD"));
-                ConfigureHomeButton(data, "exitButton", 198f, 66f, Hex("243B54"), Hex("FFF0CD"));
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save home artwork");
-                return "Home poster, four action buttons and restored key-art hierarchy.";
+                return "Home title and four illustrated menu actions.";
             }
             finally
             {
@@ -272,7 +251,9 @@ namespace StreetSkate.Editor
             try
             {
                 var hud = contents.GetComponent<RooftopHud>();
-                hud.BakeComicArtwork();
+                var artwork = AssetDatabase.LoadAllAssetsAtPath(HudArtwork).OfType<Sprite>().ToDictionary(sprite => sprite.name);
+                var font = AssetDatabase.LoadAssetAtPath<Font>("Assets/StreetSkate/Art/NotoSansSC-UI.ttf");
+                hud.BakeComicArtwork(artwork, font);
                 PrefabUtility.SaveAsPrefabAsset(contents, CampaignHud, out bool saved);
                 if (!saved) throw new IOException("Could not save " + CampaignHud);
                 return CampaignHud;
@@ -525,53 +506,108 @@ namespace StreetSkate.Editor
             AssetDatabase.SaveAssets();
         }
 
-        private static void ConfigureHomeButton(SerializedObject data, string field, float width, float height,
-            Color background, Color foreground)
+        private static void ConfigureHomeMenu(SerializedObject data, RectTransform menu)
+        {
+            var buttons = AssetDatabase.LoadAllAssetsAtPath(HomeButtons).OfType<Sprite>().ToDictionary(sprite => sprite.name);
+            var title = (RectTransform)data.FindProperty("titleArtwork").objectReferenceValue;
+            var menuStack = (RectTransform)data.FindProperty("menuStack").objectReferenceValue;
+            var tagline = title.Find("Tagline").GetComponent<Text>();
+            const float left = 140f;
+
+            menuStack.SetParent(menu, false);
+            foreach (string old in new[] { "Canva menu panel", "Foreground base", "Canva foreground railing" })
+            {
+                Transform obsolete = menu.Find(old);
+                if (obsolete != null) Object.DestroyImmediate(obsolete.gameObject);
+            }
+            data.FindProperty("foregroundBase").objectReferenceValue = null;
+            data.ApplyModifiedPropertiesWithoutUndo();
+
+            PlaceHomeItem(title, new Vector2(left, -144f), new Vector2(620f, 193f));
+            Transform oldTitle = title.Find("Canva title artwork");
+            if (oldTitle != null) Object.DestroyImmediate(oldTitle.gameObject);
+            var titleLabel = title.Find("Game title")?.GetComponent<Text>();
+            if (titleLabel == null)
+            {
+                titleLabel = new GameObject("Game title", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+                titleLabel.transform.SetParent(title, false);
+            }
+            titleLabel.font = tagline.font;
+            titleLabel.text = "禁忌力学";
+            titleLabel.raycastTarget = false;
+            RooftopComicUi.PlaceText(titleLabel, new Vector2(-5f, 5f), new Vector2(620f, 128f), 110, RooftopComicUi.Paper);
+            titleLabel.resizeTextForBestFit = false;
+            titleLabel.verticalOverflow = VerticalWrapMode.Overflow;
+            var rule = RooftopComicUi.Decoration(title, "Title rule", Hex("F07A60"));
+            PlaceHomeItem(rule.rectTransform, new Vector2(1f, -133f), new Vector2(82f, 5f));
+            RooftopComicUi.PlaceText(tagline, new Vector2(0f, -151f), new Vector2(530f, 41f), 31, Hex("E5DCC3"));
+            tagline.text = "都市屋顶 · 极限滑板";
+            tagline.fontStyle = FontStyle.Normal;
+
+            PlaceHomeItem(menuStack, new Vector2(left, -378f), new Vector2(510f, 496f));
+            var stack = menuStack.GetComponent<VerticalLayoutGroup>();
+            stack.padding = new RectOffset();
+            stack.childControlWidth = true;
+            stack.childControlHeight = true;
+            stack.childForceExpandWidth = false;
+            stack.childForceExpandHeight = false;
+            stack.childAlignment = TextAnchor.UpperLeft;
+            stack.spacing = 15f;
+            ConfigureHomeButton(data, "startButton", buttons["Level Select"], true);
+            ConfigureHomeButton(data, "levelsButton", buttons["Workshop"], false);
+            ConfigureHomeButton(data, "settingsButton", buttons["Settings"], false);
+            ConfigureHomeButton(data, "exitButton", buttons["Quit"], false);
+            LayoutRebuilder.ForceRebuildLayoutImmediate(menuStack);
+        }
+
+        private static void ConfigureHomeButton(SerializedObject data, string field, Sprite artwork, bool primary)
         {
             var button = (Button)data.FindProperty(field).objectReferenceValue;
-            button.image.sprite = AssetDatabase.LoadAssetAtPath<Sprite>(Shared + "Cut Plate.png");
-            button.image.type = Image.Type.Sliced;
-            button.image.color = background;
-            var rect = (RectTransform)button.transform;
-            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Horizontal, width);
-            rect.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, height);
+            RooftopComicUi.Flat(button.image, primary ? new Color32(49, 100, 102, 247) : new Color32(18, 41, 53, 215));
+            button.transition = Selectable.Transition.ColorTint;
+            ColorBlock colors = button.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = Hex("FBF2AE");
+            colors.selectedColor = colors.highlightedColor;
+            colors.pressedColor = Hex("ACCCD4");
+            colors.fadeDuration = 0.12f;
+            button.colors = colors;
             if (!button.TryGetComponent(out LayoutElement layout)) layout = button.gameObject.AddComponent<LayoutElement>();
-            layout.preferredWidth = width;
+            layout.preferredWidth = 510f;
             layout.flexibleWidth = 0f;
-            layout.preferredHeight = height;
+            layout.preferredHeight = primary ? 112f : 94f;
             layout.flexibleHeight = 0f;
-            if (button.transform.parent.TryGetComponent(out VerticalLayoutGroup stack))
-            {
-                stack.childControlWidth = true;
-                stack.childControlHeight = true;
-                stack.childForceExpandWidth = false;
-                stack.childForceExpandHeight = false;
-                stack.childAlignment = TextAnchor.UpperLeft;
-                stack.spacing = 10f;
-            }
+
             Text label = button.GetComponentInChildren<Text>(true);
-            label.color = foreground;
-            label.fontStyle = FontStyle.BoldAndItalic;
-            label.fontSize = field == "startButton" ? 41 : field == "levelsButton" ? 34 : 28;
-            label.rectTransform.anchorMin = Vector2.zero;
-            label.rectTransform.anchorMax = Vector2.one;
-            label.rectTransform.offsetMin = new Vector2(8f, 0f);
-            label.rectTransform.offsetMax = new Vector2(-8f, 0f);
+            RooftopComicUi.PlaceText(label, new Vector2(258f, 0f), new Vector2(238f, layout.preferredHeight),
+                primary ? 40 : 33, RooftopComicUi.Paper);
+            var rect = (RectTransform)button.transform;
+            rect.localScale = Vector3.one;
+            var icon = RooftopComicUi.Decoration(rect, "Menu artwork", Color.white);
+            icon.sprite = artwork;
+            icon.preserveAspect = true;
+            float artworkHeight = 234f * artwork.rect.height / artwork.rect.width;
+            float artworkTop = (layout.preferredHeight - artworkHeight) * -0.5f;
+            PlaceHomeItem(icon.rectTransform, new Vector2(10f, artworkTop), new Vector2(234f, artworkHeight));
             Transform stripe = button.transform.Find("Signal stripe");
-            if (stripe != null) stripe.gameObject.SetActive(false);
+            if (stripe != null) Object.DestroyImmediate(stripe.gameObject);
+        }
+
+        private static void PlaceHomeItem(RectTransform rect, Vector2 position, Vector2 size)
+        {
+            rect.anchorMin = Vector2.up;
+            rect.anchorMax = Vector2.up;
+            rect.pivot = Vector2.up;
+            rect.anchoredPosition = position;
+            rect.sizeDelta = size;
+            rect.localRotation = Quaternion.identity;
+            rect.localScale = Vector3.one;
         }
 
         private static void MakeHomeArt()
         {
             const string homeArt = "Assets/StreetSkate/Art/Home/";
             var source = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            source.LoadImage(File.ReadAllBytes(homeArt + "Title.png"));
-            Color[] title = source.GetPixels();
-            for (int y = 0; y < 37; y++)
-            for (int x = 0; x < source.width; x++) title[y * source.width + x] = Color.clear;
-            source.SetPixels(title);
-            File.WriteAllBytes(Art + "Home Logo.png", source.EncodeToPNG());
-
             source.LoadImage(File.ReadAllBytes(homeArt + "Hero.png"));
             const int width = 142;
             const int height = 134;

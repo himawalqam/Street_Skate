@@ -10,6 +10,7 @@ namespace StreetSkate
         [SerializeField] private BoxCollider2D hitZone;
         [SerializeField] private SpriteRenderer core;
         [SerializeField] private ParticleSystem plume;
+        [SerializeField] private HazardParticleEffect plumeEffect;
 
         private float Width => width * AttackScale;
         // 可见核心区域保持放大，实际伤害宽度取其 70%。
@@ -27,6 +28,9 @@ namespace StreetSkate
 
         protected override void BeginWarning()
         {
+            if (plume == null && plumeEffect != null) plume = plumeEffect.GetInstance();
+            if (plume == null) return;
+
             var emission = plume.emission;
             if (!emissionCached)
             {
@@ -43,6 +47,8 @@ namespace StreetSkate
 
         protected override void TickWarning(float progress)
         {
+            if (plume == null) return;
+
             var emission = plume.emission;
             emission.rateOverTime = Mathf.Lerp(7f, 22f, progress);
         }
@@ -50,6 +56,8 @@ namespace StreetSkate
         protected override void BeginAttack()
         {
             previousHeight = 0f;
+            if (plume == null) return;
+
             plume.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
             plume.transform.position = Origin;
             var particles = plume.main;
@@ -94,6 +102,8 @@ namespace StreetSkate
 
         protected override void PauseAttackEffects(bool value)
         {
+            if (plume == null) return;
+
             if (value && plume.isPlaying) plume.Pause();
             else if (!value && plume.isPaused) plume.Play();
         }
@@ -102,7 +112,7 @@ namespace StreetSkate
         {
             hitZone.enabled = false;
             core.enabled = false;
-            plume.Stop(true, ParticleSystemStopBehavior.StopEmitting);
+            if (plume != null) plume.Stop(true, ParticleSystemStopBehavior.StopEmitting);
         }
 
         protected override void ClearResidualEffects()

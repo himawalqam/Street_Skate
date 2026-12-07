@@ -1,3 +1,4 @@
+using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.UI;
 
@@ -25,18 +26,13 @@ namespace StreetSkate
         }
 
 #if UNITY_EDITOR
-        public void BakeComicArtwork()
+        public void BakeComicArtwork(IReadOnlyDictionary<string, Sprite> artwork, Font font)
         {
             comicArtwork = true;
+            hudFont = font;
             ResolveHeaderModules();
             Color accent = RooftopComicUi.District(0);
-            Color inset = new Color32(40, 62, 80, 255);
-            foreach (RectTransform panel in new[] { mastheadBlock, scoreboardBlock, statusBlock })
-            {
-                if (panel != null) RooftopComicUi.Plate(panel.GetComponent<Image>(), RooftopComicUi.Ink);
-            }
-            if (routeBlock != null) RooftopComicUi.Plate(routeBlock.GetComponent<Image>(), inset);
-            if (chargePanel != null) RooftopComicUi.Plate(chargePanel.GetComponent<Image>(), RooftopComicUi.Ink);
+            BakeGameplayPanels(artwork);
             if (routeFill != null && routeFill.TryGetComponent(out Image progress))
             {
                 progress.sprite = null;
@@ -49,10 +45,8 @@ namespace StreetSkate
                 pushFill.type = Image.Type.Simple;
                 pushFill.color = ChargeGold;
                 pushFill.rectTransform.anchorMax = new Vector2(0f, 1f);
-                AddChargeDividers((RectTransform)pushFill.transform.parent);
             }
             if (pushLabel != null) pushLabel.text = "跳跃蓄力";
-            RooftopComicUi.Button(mapButton, inset);
             RooftopComicUi.SkinOverlay(mapPanel);
             if (mapPanel != null)
             {
@@ -63,7 +57,7 @@ namespace StreetSkate
             RooftopComicUi.Button(retryButton, new Color32(166, 67, 49, 255));
             RooftopComicUi.Button(nextButton, new Color32(38, 100, 110, 255));
 
-            speedLabel.fontStyle = FontStyle.BoldAndItalic;
+            speedLabel.fontStyle = FontStyle.Bold;
             speedLabel.color = RooftopComicUi.Paper;
             if (stageTitle != null) stageTitle.color = RooftopComicUi.Paper;
             if (districtLabel != null) districtLabel.color = accent;
@@ -74,8 +68,17 @@ namespace StreetSkate
                 scoreLabel.fontStyle = FontStyle.Bold;
             }
 
-            foreach (RooftopHoldButton hold in holdButtons) hold.BakeComicFace(inset);
-            if (manualButton != null) manualButton.BakeComicFace(inset);
+            foreach (RooftopHoldButton hold in holdButtons)
+            {
+                string artName = hold.Action switch
+                {
+                    RooftopSkater.Control.Jump => "Jump",
+                    RooftopSkater.Control.Left => "Brake",
+                    _ => "Accelerate"
+                };
+                hold.BakeComicFace(artwork[artName]);
+            }
+            if (manualButton != null) manualButton.BakeComicFace(null);
             BakeMapTickets();
             if (resultCard != null)
             {
@@ -87,20 +90,94 @@ namespace StreetSkate
                 resultTitle.color = RooftopComicUi.Paper;
                 resultTitle.fontStyle = FontStyle.Bold;
             }
+            ApplyHudFont();
         }
 
-        private static void AddChargeDividers(RectTransform meter)
+        private void BakeGameplayPanels(IReadOnlyDictionary<string, Sprite> artwork)
         {
+            levelsBlock.sizeDelta = new Vector2(HeaderLevelsWidth, 34f);
+            levelsBlock.SetAsLastSibling();
+            RooftopComicUi.Flat(mapButton.image, new Color32(70, 112, 117, 32));
+            mastheadBlock.sizeDelta = new Vector2(HeaderMastheadWidth, HeaderPanelHeight);
+            routeBlock.sizeDelta = new Vector2(HeaderRouteWidth, HeaderPanelHeight);
+            scoreboardBlock.sizeDelta = new Vector2(198f, HeaderPanelHeight);
+            SetPanelArtwork(mastheadBlock, artwork["Stage"]);
+            SetPanelArtwork(routeBlock, artwork["Route"]);
+            SetPanelArtwork(scoreboardBlock, artwork["Score"]);
+            SetPanelArtwork(statusBlock, artwork["Hint"]);
+            statusBlock.GetComponent<Image>().type = Image.Type.Sliced;
+            statusBlock.GetComponent<Image>().pixelsPerUnitMultiplier = 2f;
+
+            ApplyHeaderModules(1f, 1280f);
+            ConfigureTutorialBar();
+            Text mapLabel = levelsBlock.GetComponentInChildren<Text>(true);
+            mapLabel.fontSize = 17;
+            mapLabel.fontStyle = FontStyle.Bold;
+            mapLabel.color = RooftopComicUi.HudInk;
+            statusLabel.color = RooftopComicUi.HudInk;
+            statusLabel.fontStyle = FontStyle.Bold;
+
+            RooftopComicUi.PlaceText(stageTitle, new Vector2(78f, -15f), new Vector2(109f, 25f), 18, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(districtLabel, new Vector2(79f, -36f), new Vector2(104f, 24f), 14, RooftopComicUi.HudTeal);
+            districtLabel.verticalOverflow = VerticalWrapMode.Overflow;
+            var routeLabel = routeBlock.Find("Route label").GetComponent<Text>();
+            RooftopComicUi.PlaceText(routeLabel, new Vector2(23f, -13f), new Vector2(88f, 25f), 15, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(speedLabel, new Vector2(110f, -12f), new Vector2(105f, 27f), 19, RooftopComicUi.Paper);
+            speedLabel.alignment = TextAnchor.MiddleRight;
+            var routeTrack = (RectTransform)routeFill.parent;
+            routeTrack.anchoredPosition = new Vector2(24f, 16f);
+            routeTrack.sizeDelta = new Vector2(188f, 9f);
+            RooftopComicUi.Flat(routeTrack.GetComponent<Image>(), Color.clear);
+            BakeScoreboard();
+            BakeChargeMeter(artwork["Charge"]);
+        }
+
+        private void BakeScoreboard()
+        {
+            var scoreCaption = scoreboardBlock.Find("Score caption").GetComponent<Text>();
+            var tagCaption = scoreboardBlock.Find("Tag caption").GetComponent<Text>();
+            RooftopComicUi.PlaceText(scoreCaption, new Vector2(44f, -10f), new Vector2(47f, 23f), 14, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(tagCaption, new Vector2(131f, -10f), new Vector2(53f, 23f), 14, RooftopComicUi.Paper);
+            scoreCaption.verticalOverflow = VerticalWrapMode.Overflow;
+            tagCaption.verticalOverflow = VerticalWrapMode.Overflow;
+            RooftopComicUi.PlaceText(scoreLabel, new Vector2(17f, -31f), new Vector2(73f, 24f), 20, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(collectionLabel, new Vector2(110f, -31f), new Vector2(74f, 24f), 17, RooftopComicUi.Gold);
+            scoreLabel.alignment = TextAnchor.MiddleCenter;
+            collectionLabel.alignment = TextAnchor.MiddleCenter;
+        }
+
+        private void BakeChargeMeter(Sprite artwork)
+        {
+            var meter = (RectTransform)chargePanel.transform;
+            meter.anchorMin = new Vector2(0.5f, 32f / 720f);
+            meter.anchorMax = meter.anchorMin;
+            meter.anchoredPosition = Vector2.zero;
+            meter.sizeDelta = new Vector2(323f, 79f);
+            SetPanelArtwork(meter, artwork);
+            RooftopComicUi.PlaceText(pushLabel, new Vector2(46f, -13f), new Vector2(152f, 29f), 19, RooftopComicUi.Paper);
+            var peakLabel = meter.Find("Peak label").GetComponent<Text>();
+            peakLabel.gameObject.SetActive(true);
+            RooftopComicUi.PlaceText(peakLabel, new Vector2(201f, -13f), new Vector2(96f, 29f), 14, RooftopComicUi.HudTeal);
+            peakLabel.alignment = TextAnchor.MiddleRight;
+            var chargeTrack = (RectTransform)pushFill.transform.parent;
+            chargeTrack.anchoredPosition = new Vector2(37f, 22f);
+            chargeTrack.sizeDelta = new Vector2(256f, 11f);
+            RooftopComicUi.Flat(chargeTrack.GetComponent<Image>(), Color.clear);
+            var peakMarker = (RectTransform)chargeTrack.Find("Peak charge marker");
+            peakMarker.anchoredPosition = new Vector2(0f, -3f);
+            peakMarker.sizeDelta = new Vector2(0f, 3f);
             for (int index = 1; index < 5; index++)
             {
-                Image divider = RooftopComicUi.Decoration(meter, "Charge segment " + index, RooftopComicUi.Ink);
-                RectTransform rect = divider.rectTransform;
-                float at = index / 5f;
-                rect.anchorMin = new Vector2(at, 0f);
-                rect.anchorMax = new Vector2(at, 1f);
-                rect.anchoredPosition = Vector2.zero;
-                rect.sizeDelta = new Vector2(1.5f, 0f);
+                Transform old = chargeTrack.Find("Charge segment " + index);
+                if (old != null) DestroyImmediate(old.gameObject);
             }
+        }
+
+        private static void SetPanelArtwork(RectTransform panel, Sprite artwork)
+        {
+            var image = panel.GetComponent<Image>();
+            RooftopComicUi.Flat(image, Color.white);
+            image.sprite = artwork;
         }
 
         private void BakeMapTickets()

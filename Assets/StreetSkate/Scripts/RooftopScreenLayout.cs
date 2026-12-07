@@ -1,6 +1,10 @@
 using UnityEngine;
 using UnityEngine.UI;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+using System.Runtime.InteropServices;
+#endif
+
 namespace StreetSkate
 {
     /// <summary>
@@ -10,6 +14,11 @@ namespace StreetSkate
     internal static class RooftopScreenLayout
     {
         private static bool? cachedLargerControls;
+
+#if UNITY_WEBGL && !UNITY_EDITOR
+        [DllImport("__Internal")]
+        private static extern int StreetSkateIsTouchDevice();
+#endif
 
         /// <summary>
         /// 是否需要放大交互控件（按钮、HUD 信息块）。
@@ -29,6 +38,9 @@ namespace StreetSkate
                 else
                     larger = Input.touchSupported && SystemInfo.deviceType != DeviceType.Desktop;
 
+#if UNITY_WEBGL && !UNITY_EDITOR
+                larger = larger || StreetSkateIsTouchDevice() != 0;
+#endif
                 cachedLargerControls = larger;
                 return larger;
             }
