@@ -80,8 +80,13 @@ namespace StreetSkate
         private void ApplyHudFont()
         {
             if (hudFont == null) return;
+
+            bool web = Application.platform == RuntimePlatform.WebGLPlayer;
             foreach (Text label in GetComponentsInChildren<Text>(true))
-                label.font = hudFont;
+            {
+                if (web) RooftopScreenLayout.SetWebFont(label, hudFont);
+                else label.font = hudFont;
+            }
         }
 
         public void Bind(RooftopRun run, RooftopSkater rider, RooftopCampaign stages, int index, RooftopComicTheme theme = null)

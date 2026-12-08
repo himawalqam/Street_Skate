@@ -109,7 +109,7 @@ namespace StreetSkate.Editor
     syncWindow();
     setTimeout(syncWindow, 100);
   });
-  // 先让随后加载的 weapp-adapter 建好窗口对象。
+  // 等宿主适配器初始化后再同步横屏尺寸，保留宿主提供的原始像素比。
   setTimeout(syncWindow, 0);
 })();
 ";

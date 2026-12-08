@@ -24311,10 +24311,6 @@ PrefabInstance:
       value: Falling Object Hazard
       objectReference: {fileID: 0}
     - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
-      propertyPath: prop
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
       propertyPath: warningTime
       value: 1.46
       objectReference: {fileID: 0}

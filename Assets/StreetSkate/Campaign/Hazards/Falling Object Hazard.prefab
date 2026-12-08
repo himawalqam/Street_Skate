@@ -205,6 +205,7 @@ MonoBehaviour:
   - {fileID: 6813581765691330925}
   landingMark: {fileID: 4447636296078585227}
   anticipation: {fileID: 0}
+  anticipationEffect: {fileID: 0}
   tint: {r: 1, g: 0.18, b: 0.25, a: 1}
   fillOpacity: 0.19
   dashLength: 0.45
@@ -234,10 +235,7 @@ MonoBehaviour:
   motionMaterial: {fileID: 2100000, guid: fc3278d03e2b82a4dabefbe03f81283c, type: 2}
   speed: 13
   rotationSpeed: 0
-  prop: 0
-  props:
-  - {fileID: 21300000, guid: 4a68003dc520567418c520043ca4f905, type: 3}
-  - {fileID: 21300000, guid: 5b506d5b8694b6045b1b50fc1903ad60, type: 3}
+  airConditioner: {fileID: 21300000, guid: 4a68003dc520567418c520043ca4f905, type: 3}
   dropHeight: 5.8
   objectSize: {x: 1.15, y: 1}
   acceleration: 14

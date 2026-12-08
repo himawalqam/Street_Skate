@@ -178,7 +178,6 @@ namespace StreetSkate
             comboScore += StreetLinePoints;
             trickText = $"接线落地 · +{StreetLinePoints}";
             trickTimer = 1.65f;
-            surfaceFeedback?.PlayRelayBurst(position, rider.HorizontalSpeed);
         }
 
         private Vector2? StreetLineCameraFocus()
@@ -224,8 +223,6 @@ namespace StreetSkate
                 if (i == next)
                     streetLineEffects.Chevron(anchor.Takeoff + Vector2.up * 0.82f, new Vector2(0.68f, 0.73f),
                         0.55f, 0.1f, StreetLinePink);
-                if (i == next || live || i == landingStreetLine && elapsed <= streetLineLandingDeadline)
-                    DrawStreetLineLanding(anchor, live || i == landingStreetLine);
                 if (!live) continue;
 
                 DrawStreetLineRope(rider.StreetLineAttachment, anchor.Pivot);
@@ -262,17 +259,6 @@ namespace StreetSkate
             }
 
             streetLineEffects.Ring(hand, Vector2.one * 0.16f, 0.055f, Pale);
-        }
-
-        private void DrawStreetLineLanding(RooftopStreetLineCrossing anchor, bool active)
-        {
-            Vector2 start = anchor.Landing + new Vector2(0.32f, 0.14f);
-            Vector2 end = new Vector2(anchor.LandingEndX, start.y);
-            Color tint = Opacity(Mint, active ? 0.9f : 0.52f);
-            streetLineEffects.Stroke(start, end, 0.13f, Opacity(Steel, 0.86f));
-            for (int i = 1; i <= 5; i++)
-                streetLineEffects.Chevron(Vector2.Lerp(start, end, i / 6f),
-                    Vector2.right, 0.3f, 0.062f, tint);
         }
     }
 }

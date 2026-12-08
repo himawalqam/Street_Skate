@@ -3557,7 +3557,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: 2b2379816afedb14dbff2955dddb4e89, type: 3}
+  m_Sprite: {fileID: 21300000, guid: bbf78029491d78748bee744e355b5609, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -27377,10 +27377,6 @@ PrefabInstance:
       value: Falling Object Hazard
       objectReference: {fileID: 0}
     - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
-      propertyPath: prop
-      value: 1
-      objectReference: {fileID: 0}
-    - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
       propertyPath: warningTime
       value: 1.28
       objectReference: {fileID: 0}
@@ -27541,10 +27537,6 @@ PrefabInstance:
     - target: {fileID: 523954815483037316, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
       propertyPath: m_Name
       value: Falling Object Hazard
-      objectReference: {fileID: 0}
-    - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
-      propertyPath: prop
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
       propertyPath: warningTime
@@ -28120,10 +28112,6 @@ PrefabInstance:
     - target: {fileID: 523954815483037316, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
       propertyPath: m_Name
       value: Falling Object Hazard
-      objectReference: {fileID: 0}
-    - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
-      propertyPath: prop
-      value: 1
       objectReference: {fileID: 0}
     - target: {fileID: 1715054718083491904, guid: 028767c3e1fc23e4b8f1ea161c067cef, type: 3}
       propertyPath: warningTime

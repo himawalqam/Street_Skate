@@ -63,7 +63,7 @@ MonoBehaviour:
     enableRenderAnalysis: 0
     iOSAutoGCInterval: 10000
     enableIOSPerformancePlus: 0
-    brotliMT: 1
+    brotliMT: 0
     enableIOSPerformancePlusMetal: 0
   PlayerPrefsKeys: []
   FontOptions:

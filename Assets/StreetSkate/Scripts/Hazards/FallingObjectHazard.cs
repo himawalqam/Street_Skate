@@ -4,10 +4,7 @@ namespace StreetSkate
 {
     public sealed class FallingObjectHazard : ProjectileHazard
     {
-        public enum Prop { AirConditioner, Bucket }
-
-        [SerializeField] private Prop prop;
-        [SerializeField] private Sprite[] props;
+        [SerializeField] private Sprite airConditioner;
         [SerializeField, Min(1f)] private float dropHeight = 5.8f;
         [SerializeField, Min(0.1f)] private Vector2 objectSize = new Vector2(1.15f, 1f);
         [SerializeField, Min(0f)] private float acceleration = 14f;
@@ -24,7 +21,7 @@ namespace StreetSkate
         // 伤害只覆盖坠落物主体；灰尘、拖尾、阴影、落地粒子均不参与判定。
         protected override Vector2 HitSize => VisualSize * 0.82f;
         protected override Vector2 VisualSize => objectSize * AttackScale;
-        protected override Sprite ProjectileSprite => props != null && (int)prop < props.Length ? props[(int)prop] : null;
+        protected override Sprite ProjectileSprite => airConditioner;
         protected override Color TrailTint => new Color(0.93f, 0.82f, 0.65f, 0.72f);
         protected override float Travel(float time, float length) => base.Travel(time, length) + 0.5f * acceleration * time * time;
 

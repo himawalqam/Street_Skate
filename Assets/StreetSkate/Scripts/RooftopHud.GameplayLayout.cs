@@ -1,4 +1,5 @@
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace StreetSkate
 {
@@ -49,7 +50,17 @@ namespace StreetSkate
 
             ResolveHeaderModules();
             ConfigureTutorialBar();
-            controlLayout = new RooftopControlLayout(holdButtons, LayoutMeter);
+            controlLayout = new RooftopControlLayout(holdButtons);
+            if (chargePanel != null)
+            {
+                foreach (Graphic graphic in chargePanel.GetComponentsInChildren<Graphic>(true))
+                    graphic.raycastTarget = false;
+
+                Transform meter = chargePanel.transform;
+                Transform controls = touchControls != null ? touchControls.transform : null;
+                if (controls != null && meter.parent == controls.parent && meter.GetSiblingIndex() > controls.GetSiblingIndex())
+                    meter.SetSiblingIndex(controls.GetSiblingIndex());
+            }
             Canvas.ForceUpdateCanvases();
             RefreshGameplayLayout();
         }

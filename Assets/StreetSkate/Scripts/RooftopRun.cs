@@ -106,7 +106,6 @@ namespace StreetSkate
             {
                 rider.OllieLaunched += ShowOllieInk;
                 rider.BoardTrickCaught += ShowTrickInk;
-                rider.BoardLanded += ShowLandingInk;
                 rider.StreetLineReleased += ShowReleaseInk;
             }
             InitializeParallax();
@@ -162,7 +161,6 @@ namespace StreetSkate
 
             rider.OllieLaunched -= ShowOllieInk;
             rider.BoardTrickCaught -= ShowTrickInk;
-            rider.BoardLanded -= ShowLandingInk;
             rider.StreetLineReleased -= ShowReleaseInk;
             rider.BoardTrickLanded -= OnBoardTrickLanded;
             rider.BoardTrickCaught -= OnBoardTrickCaught;
@@ -904,8 +902,6 @@ namespace StreetSkate
 
         private void ShowTrickInk(string trick, int points) =>
             surfaceFeedback.PlayMotionArc(rider.TrackPosition, rider.FacingDirection, true);
-
-        private void ShowLandingInk(float impact) => surfaceFeedback.PlayLandingInk(rider.TrackPosition, impact);
 
         private void ShowReleaseInk(bool boosted)
         {

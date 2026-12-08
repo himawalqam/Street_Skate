@@ -217,22 +217,6 @@ namespace StreetSkate
             }
         }
 
-        internal void PlayLandingInk(Vector2 board, float impact)
-        {
-            if (impact < 1.5f || shard == null) return;
-
-            float spread = Mathf.Lerp(1.5f, 4.3f, Mathf.InverseLerp(1.5f, 9f, impact));
-            for (int index = 0; index < 6; index++)
-            {
-                float direction = index < 3 ? -1f : 1f;
-                Vector2 velocity = new Vector2(direction * spread * (0.6f + Sample() * 0.55f), 0.38f + Sample() * 0.9f);
-                ref Fleck fleck = ref Emit(shard, board + new Vector2(direction * 0.28f, 0.03f), velocity,
-                    new Vector2(0.24f + 0.28f * Sample(), 0.065f), new Color32(255, 237, 195, 192), 0.19f);
-                fleck.Gravity = 2.7f;
-                fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, direction * (8f + 21f * Sample()));
-            }
-        }
-
         private ref Fleck Emit(Sprite sprite, Vector2 position, Vector2 velocity, Vector2 size, Color tint, float duration)
         {
             ref Fleck fleck = ref flecks[next];

@@ -345,11 +345,6 @@ namespace StreetSkate.Editor
                 data.FindProperty("startsHigh").boolValue = kind == Attack.High;
                 data.FindProperty("alternateHeights").boolValue = false;
                 data.FindProperty("speed").floatValue = 32f;
-                data.FindProperty("board").objectReferenceValue = LoadArt("Incoming Skateboard");
-            }
-            else if (kind == Attack.Drop)
-            {
-                data.FindProperty("prop").enumValueIndex = (stage + variation) % 2;
             }
             else if (kind == Attack.Cable)
             {
@@ -376,7 +371,7 @@ namespace StreetSkate.Editor
                 if ((variation & 1) != 0)
                     ((SpriteRenderer)data.FindProperty("load").objectReferenceValue).sprite = LoadArt("Steel Beams");
             }
-            else
+            else if (kind == Attack.Steam)
             {
                 data.FindProperty("width").floatValue = variation % 3 == 0 ? 1.55f : 1.12f;
                 data.FindProperty("height").floatValue = variation % 2 == 0 ? 2.55f : 3.45f;

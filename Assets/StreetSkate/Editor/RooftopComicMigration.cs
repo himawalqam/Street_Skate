@@ -21,14 +21,13 @@ namespace StreetSkate.Editor
         private const string Shared = "Assets/StreetSkate/Resources/Urban Comic/";
         private const string Home = "Assets/Scenes/ForbiddenMechanicsHome.unity";
         private const string CampaignHud = "Assets/StreetSkate/Campaign/Shared/Campaign HUD.prefab";
-        private const string HomeButtons = Art + "Home Menu Buttons.png";
         private const string HudArtwork = Art + "Retro HUD.png";
         private const string FarName = "Comic - Distant city";
         private const string BackgroundName = "Comic - Background";
         private const string LegacyBackgroundName = "Comic - Static Background";
+        private const string SharedSky = "Terrace Static Background";
         private const string SharedSkyline = Art + "Terrace Scrolling Skyline.png";
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown" };
-        private static readonly string[] Backgrounds = { "Terrace", "Sundown" };
         private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
 
         // Sky, shadow and highlight for each district theme.
@@ -50,7 +49,7 @@ namespace StreetSkate.Editor
             {
                 string file = Path.GetFileNameWithoutExtension(path);
                 string assetPath = Art + Path.GetFileName(path);
-                if (assetPath == HomeButtons || assetPath == HudArtwork) continue;
+                if (assetPath == HudArtwork) continue;
                 if (file.EndsWith(" Scrolling Skyline")) ConfigureSkylineTexture(assetPath);
                 else ConfigureImage(assetPath);
             }
@@ -108,11 +107,7 @@ namespace StreetSkate.Editor
         public static string PrepareBackgroundAssets()
         {
             RequireCleanEditor();
-            foreach (string name in Backgrounds)
-            {
-                string assetName = name + " Static Background";
-                ConfigureImage(Art + assetName + ".png");
-            }
+            ConfigureImage(Art + SharedSky + ".png");
             ConfigureSkylineTexture(SharedSkyline);
             foreach (string name in Districts)
             {
@@ -121,19 +116,16 @@ namespace StreetSkate.Editor
                 EditorUtility.SetDirty(theme);
                 AssetDatabase.SaveAssetIfDirty(theme);
             }
-            return "Imported two sky sprites and the shared skyline texture.";
+            return "Imported the shared sky sprite and skyline texture.";
         }
 
         private static void AssignBackdrop(RooftopComicTheme theme)
         {
-            string background = theme.district == "Foundry" || theme.district == "Harbor" ? "Terrace" : theme.district;
-            theme.background = Sprite(background + " Static Background");
+            theme.background = Sprite(SharedSky);
             theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SharedSkyline);
-            theme.skylineTint = background switch
-            {
-                "Sundown" => new Color32(185, 136, 162, 255),
-                _ => new Color32(129, 190, 215, 255)
-            };
+            theme.skylineTint = theme.district == "Sundown"
+                ? new Color32(185, 136, 162, 255)
+                : new Color32(129, 190, 215, 255);
         }
 
         internal static void PrepareFacadeAtlas()
@@ -237,7 +229,7 @@ namespace StreetSkate.Editor
                 }
                 EditorSceneManager.MarkSceneDirty(scene);
                 if (!EditorSceneManager.SaveScene(scene)) throw new IOException("Could not save home artwork");
-                return "Home title and four illustrated menu actions.";
+                return "Home title and four text-only menu actions.";
             }
             finally
             {
@@ -508,7 +500,6 @@ namespace StreetSkate.Editor
 
         private static void ConfigureHomeMenu(SerializedObject data, RectTransform menu)
         {
-            var buttons = AssetDatabase.LoadAllAssetsAtPath(HomeButtons).OfType<Sprite>().ToDictionary(sprite => sprite.name);
             var title = (RectTransform)data.FindProperty("titleArtwork").objectReferenceValue;
             var menuStack = (RectTransform)data.FindProperty("menuStack").objectReferenceValue;
             var tagline = title.Find("Tagline").GetComponent<Text>();
@@ -553,14 +544,14 @@ namespace StreetSkate.Editor
             stack.childForceExpandHeight = false;
             stack.childAlignment = TextAnchor.UpperLeft;
             stack.spacing = 15f;
-            ConfigureHomeButton(data, "startButton", buttons["Level Select"], true);
-            ConfigureHomeButton(data, "levelsButton", buttons["Workshop"], false);
-            ConfigureHomeButton(data, "settingsButton", buttons["Settings"], false);
-            ConfigureHomeButton(data, "exitButton", buttons["Quit"], false);
+            ConfigureHomeButton(data, "startButton", true);
+            ConfigureHomeButton(data, "levelsButton", false);
+            ConfigureHomeButton(data, "settingsButton", false);
+            ConfigureHomeButton(data, "exitButton", false);
             LayoutRebuilder.ForceRebuildLayoutImmediate(menuStack);
         }
 
-        private static void ConfigureHomeButton(SerializedObject data, string field, Sprite artwork, bool primary)
+        private static void ConfigureHomeButton(SerializedObject data, string field, bool primary)
         {
             var button = (Button)data.FindProperty(field).objectReferenceValue;
             RooftopComicUi.Flat(button.image, primary ? new Color32(49, 100, 102, 247) : new Color32(18, 41, 53, 215));
@@ -579,18 +570,27 @@ namespace StreetSkate.Editor
             layout.flexibleHeight = 0f;
 
             Text label = button.GetComponentInChildren<Text>(true);
-            RooftopComicUi.PlaceText(label, new Vector2(258f, 0f), new Vector2(238f, layout.preferredHeight),
+            RooftopComicUi.PlaceText(label, Vector2.zero, new Vector2(layout.preferredWidth, layout.preferredHeight),
                 primary ? 40 : 33, RooftopComicUi.Paper);
-            var rect = (RectTransform)button.transform;
-            rect.localScale = Vector3.one;
-            var icon = RooftopComicUi.Decoration(rect, "Menu artwork", Color.white);
-            icon.sprite = artwork;
-            icon.preserveAspect = true;
-            float artworkHeight = 234f * artwork.rect.height / artwork.rect.width;
-            float artworkTop = (layout.preferredHeight - artworkHeight) * -0.5f;
-            PlaceHomeItem(icon.rectTransform, new Vector2(10f, artworkTop), new Vector2(234f, artworkHeight));
+            button.transform.localScale = Vector3.one;
+            SetHomeButtonTextOnly(button);
             Transform stripe = button.transform.Find("Signal stripe");
             if (stripe != null) Object.DestroyImmediate(stripe.gameObject);
+        }
+
+        private static void SetHomeButtonTextOnly(Button button)
+        {
+            Transform icon = button.transform.Find("Menu artwork");
+            if (icon != null) Object.DestroyImmediate(icon.gameObject);
+
+            Text label = button.GetComponentInChildren<Text>(true);
+            RectTransform rect = label.rectTransform;
+            rect.anchorMin = Vector2.zero;
+            rect.anchorMax = Vector2.one;
+            rect.offsetMin = new Vector2(24f, 0f);
+            rect.offsetMax = new Vector2(-24f, 0f);
+            label.alignment = TextAnchor.MiddleCenter;
+            if (label.fontSize <= 0) label.fontSize = Mathf.Max(1, label.resizeTextMaxSize);
         }
 
         private static void PlaceHomeItem(RectTransform rect, Vector2 position, Vector2 size)

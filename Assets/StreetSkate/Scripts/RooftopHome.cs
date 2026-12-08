@@ -487,6 +487,7 @@ namespace StreetSkate
             int stars = campaign.GetStars(index);
             row.interactable = campaign.IsUnlocked(index);
             StyleLevelRow(row, index, stars, index == nextUncleared);
+            ApplyWebFont(row.gameObject);
             row.onClick.AddListener(() => RequestLevel(index, row));
             row.gameObject.SetActive(true);
         }
