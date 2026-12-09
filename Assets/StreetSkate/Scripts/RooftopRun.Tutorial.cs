@@ -5,11 +5,119 @@ namespace StreetSkate
 {
     public sealed partial class RooftopRun
     {
+        private enum TutorialStep { Waiting, Prompt, Complete }
+
+        private const float HookTutorialAirTime = 0.28f;
+        private const float HookTutorialHeight = 0.9f;
+        private const float TutorialFadeTime = 0.22f;
+        private const float DuctTutorialLead = 4f;
+        private const string HookTutorialText = "按住跳跃 · 挂住前方挂点";
+        private const string DuctTutorialText = "按住跳跃蹲下 · 滑出低顶通道后再松手";
         private readonly List<BoxCollider2D> tutorialHurdles = new List<BoxCollider2D>();
+        private RooftopCrouchDuct tutorialDuct;
+        private TutorialStep tutorialStep;
+        private bool tutorialPaused;
+        private bool tutorialButtonVisible;
+        private bool tutorialNeedsJumpRelease;
+        private float tutorialTimeScale;
+        private float tutorialStartedAt;
+
+        private bool IsFirstHookTutorial => stageIndex == 0 && campaign != null && rider.UsesTrackControls;
+
+        private bool CanPromptHookTutorial => tutorialStep == TutorialStep.Waiting && IsFirstHookTutorial &&
+            rider.IsOllieClearOfTakeoff(HookTutorialAirTime, HookTutorialHeight);
+
+        private bool UpdateTutorial(Vector2 position)
+        {
+            if (tutorialStep == TutorialStep.Prompt) return WaitForTutorialInput();
+            if (tutorialStep != TutorialStep.Waiting || campaign == null || !rider.UsesTrackControls) return false;
+            if (!CanPromptDuctTutorial(position) && (!CanPromptHookTutorial || FindCatchableStreetLine(position) != 0))
+                return false;
+
+            PauseForTutorial();
+            return true;
+        }
+
+        private bool CanPromptDuctTutorial(Vector2 position)
+        {
+            if (tutorialDuct == null || !tutorialDuct.isActiveAndEnabled || !rider.IsOnDeck ||
+                rider.HorizontalSpeed <= 0f || rider.IsGuided || rider.OnStreetLine) return false;
+
+            Vector2 entrance = tutorialDuct.transform.position;
+            float distance = entrance.x - position.x;
+            return distance > 0f && distance <= DuctTutorialLead && Mathf.Abs(position.y - entrance.y) <= 1.2f;
+        }
+
+        private bool WaitForTutorialInput()
+        {
+            if (!tutorialPaused)
+            {
+                PauseForTutorial();
+                return true;
+            }
+
+            bool held = rider.IsHoldingJump;
+            if (!tutorialButtonVisible)
+            {
+                float progress = Mathf.Clamp01((Time.unscaledTime - tutorialStartedAt) / TutorialFadeTime);
+                hud.SetTutorialReveal(progress);
+                if (progress >= 1f)
+                {
+                    tutorialButtonVisible = true;
+                    tutorialNeedsJumpRelease = held;
+                }
+                return true;
+            }
+
+            if (tutorialNeedsJumpRelease)
+            {
+                if (!held) tutorialNeedsJumpRelease = false;
+                return true;
+            }
+            if (!held) return true;
+
+            if (tutorialDuct != null) rider.BeginDuctTutorialCharge();
+            tutorialStep = TutorialStep.Complete;
+            ReleaseTutorialPause();
+            return false;
+        }
+
+        private void PauseForTutorial()
+        {
+            if (tutorialPaused) return;
+
+            tutorialStep = TutorialStep.Prompt;
+            tutorialButtonVisible = false;
+            tutorialStartedAt = Time.unscaledTime;
+            tutorialTimeScale = Time.timeScale;
+            tutorialPaused = true;
+            // Freeze physics while the regular jump input remains available.
+            Time.timeScale = 0f;
+            hud.ShowTutorial(tutorialDuct != null ? DuctTutorialText : HookTutorialText);
+        }
+
+        private void ReleaseTutorialPause()
+        {
+            if (!tutorialPaused) return;
+
+            tutorialPaused = false;
+            if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = tutorialTimeScale;
+            if (hud != null) hud.HideTutorial();
+        }
 
         private void InitializeRouteGuide()
         {
             if (campaign == null || spawn.parent == null) return;
+
+            if (stageIndex == 1 && rider.UsesTrackControls)
+            {
+                foreach (RooftopMechanism mechanism in routeMechanisms)
+                {
+                    if (mechanism is RooftopCrouchDuct duct &&
+                        (tutorialDuct == null || duct.transform.position.x < tutorialDuct.transform.position.x))
+                        tutorialDuct = duct;
+                }
+            }
 
             foreach (BoxCollider2D obstacle in spawn.parent.GetComponentsInChildren<BoxCollider2D>())
             {

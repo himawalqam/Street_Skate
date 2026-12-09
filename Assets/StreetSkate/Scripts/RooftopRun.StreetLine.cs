@@ -113,15 +113,21 @@ namespace StreetSkate
 
         private void OnStreetLineRequested()
         {
-            if (!CanRegisterHighlight) return;
+            if (!CanRegisterHighlight || tutorialPaused) return;
 
             Vector2 board = rider.TrackPosition;
             int index = FindCatchableStreetLine(board);
             if (index < 0) return;
+            if (index == 0 && CanPromptHookTutorial)
+            {
+                PauseForTutorial();
+                return;
+            }
 
             RooftopStreetLineCrossing anchor = streetLines[index];
             if (!rider.TryBeginStreetLine(anchor.Pivot)) return;
 
+            if (index == 0 && IsFirstHookTutorial) tutorialStep = TutorialStep.Complete;
             streetLineThrows++;
             lastStreetLine = index;
             ridingStreetLine = index;

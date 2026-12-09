@@ -130,12 +130,12 @@ namespace StreetSkate.Editor
 
         private void PlaceCheckpoints(float spawnX)
         {
-            var final = new List<Vector2>(pendingCheckpoints);
+            var final = new List<(Vector2 point, float runUp)>(pendingCheckpoints);
             pendingCheckpoints.Clear();
 
             if (stageIndex >= 3 && stageIndex <= 6)
             {
-                final.AddRange(checkpointCandidates);
+                foreach (Vector2 point in checkpointCandidates) final.Add((point, CheckpointRunUp));
             }
             else
             {
@@ -151,34 +151,36 @@ namespace StreetSkate.Editor
                         next++;
                     }
 
-                    final.Add(checkpointCandidates[next++]);
+                    final.Add((checkpointCandidates[next++], CheckpointRunUp));
                 }
 
-                if (earlyCombinationCheckpoint.HasValue) final.Add(earlyCombinationCheckpoint.Value);
+                if (earlyCombinationCheckpoint.HasValue) final.Add((earlyCombinationCheckpoint.Value, CheckpointRunUp));
             }
 
-            final.Sort((left, right) => left.x.CompareTo(right.x));
+            final.Sort((left, right) => left.point.x.CompareTo(right.point.x));
 
             float previousX = spawnX + 6f;
-            var placed = new List<Vector2>();
-            foreach (Vector2 candidate in final)
+            var placed = new List<(Vector2 point, float runUp)>();
+            foreach (var candidate in final)
             {
-                if (!TryPlaceCheckpoint(candidate, out Vector2 point) || point.x < previousX + 12f) continue;
+                if (!TryPlaceCheckpoint(candidate.point, candidate.runUp, out Vector2 point) || point.x < previousX + 12f) continue;
 
-                placed.Add(point);
+                placed.Add((point, candidate.runUp));
                 previousX = point.x;
             }
 
             // 检查点必须在此时一次性生成 Marker：Marker 直接写进已合并的网格，
             // 之后再改坐标会导致「复活点和旗子对不上」。
-            foreach (Vector2 point in placed)
+            foreach (var checkpoint in placed)
             {
-                Checkpoints.Add(point + Vector2.up * 0.05f);
-                Marker(point, false);
+                Vector2 spawn = checkpoint.point + Vector2.up * 0.05f;
+                Checkpoints.Add(spawn);
+                if (checkpoint.runUp < CheckpointRunUp) shortRunCheckpoints.Add(spawn);
+                Marker(checkpoint.point, false);
             }
         }
 
-        private bool TryPlaceCheckpoint(Vector2 candidate, out Vector2 point)
+        private bool TryPlaceCheckpoint(Vector2 candidate, float runUp, out Vector2 point)
         {
             point = candidate;
             float offset = RouteX(candidate.x) - candidate.x;
@@ -190,7 +192,6 @@ namespace StreetSkate.Editor
                 if (x < start || x > end) continue;
 
                 // 教学短跳允许用较短的复活助跑，机关跨楼仍需要完整助跑。
-                float runUp = CheckpointRunUp;
                 if (stageIndex == 0 && landings.Exists(landing => RouteX(landing.x) - end is >= 7f and <= 10.6f))
                     runUp = 11f;
                 if (stageIndex == 1 && Loops.Exists(loop => x - RouteX(loop.Center.x) - loop.Radius is >= 2f and <= 5f))
@@ -210,10 +211,11 @@ namespace StreetSkate.Editor
             return false;
         }
 
-        private readonly List<Vector2> pendingCheckpoints = new List<Vector2>();
+        private readonly List<(Vector2 point, float runUp)> pendingCheckpoints = new List<(Vector2 point, float runUp)>();
+        private readonly List<Vector2> shortRunCheckpoints = new List<Vector2>();
 
         /// <summary>登记检查点候选。真正生成在 PlaceCheckpoints 里统一做（需要全量 hazardEdges）。</summary>
-        private void AddCheckpoint(Vector2 point) => pendingCheckpoints.Add(point);
+        private void AddCheckpoint(Vector2 point, float runUp = CheckpointRunUp) => pendingCheckpoints.Add((point, runUp));
 
         private void Slope(float width, float change)
         {

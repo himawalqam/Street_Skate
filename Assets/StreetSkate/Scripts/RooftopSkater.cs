@@ -150,6 +150,7 @@ namespace StreetSkate
         public bool HitBarrier { get; private set; }
 
         internal bool IsHoldingBrake => braking;
+        internal bool IsHoldingJump => jumpButtonHeld;
 
         private Vector2 pendingSpringLaunch;
 
@@ -427,6 +428,15 @@ namespace StreetSkate
                 ReleaseStreetLine(true, true);
             }
             jump.SetJumpHeld(held, Time.time, chargeDuration, IsGuided || OnStreetLine);
+        }
+
+        internal void BeginDuctTutorialCharge()
+        {
+            if (!jumpButtonHeld || (jump.IsCharging && !jump.HasBufferedJump)) return;
+
+            // A release during the tutorial can queue an ollie while physics is paused.
+            jump.ClearInput();
+            SetJumpInput();
         }
 
         private int ReadDirection()

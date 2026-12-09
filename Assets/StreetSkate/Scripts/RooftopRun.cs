@@ -147,6 +147,7 @@ namespace StreetSkate
 
         private void OnDisable()
         {
+            ReleaseTutorialPause();
             checkpointAdPending = false;
             CancelHazards(false);
         }
@@ -247,6 +248,7 @@ namespace StreetSkate
                 FailRun();
                 return;
             }
+            if (UpdateTutorial(position)) return;
 
             float progress = Mathf.InverseLerp(spawn.position.x, finish.position.x, position.x);
             if (rider.UsesTrackControls)
@@ -293,6 +295,7 @@ namespace StreetSkate
 
         private void FailRun()
         {
+            ReleaseTutorialPause();
             state = RunState.Fell;
             string impact = hazardImpact;
             CancelHazards(false);
@@ -503,6 +506,7 @@ namespace StreetSkate
         {
             if (campaign == null || loading || checkpointAdPending) return;
 
+            ReleaseTutorialPause();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -516,6 +520,7 @@ namespace StreetSkate
             hud.ShowMap(false);
             rider.SetPaused(false);
             PauseMechanisms(state != RunState.Riding);
+            if (state == RunState.Riding && tutorialStep == TutorialStep.Prompt) PauseForTutorial();
         }
 
         public void Advance()
@@ -537,6 +542,7 @@ namespace StreetSkate
 
             if (!RooftopStageLoader.TryLoad(campaign.GetLevel(index), hud.HazardFont, ResumeAfterFailedLoad)) return;
             loading = true;
+            ReleaseTutorialPause();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -556,6 +562,7 @@ namespace StreetSkate
             if (loading || !Application.CanStreamedLevelBeLoaded(RooftopHome.SceneName)) return;
 
             loading = true;
+            ReleaseTutorialPause();
             StopHighlight();
             rider.SetPaused(true);
             PauseMechanisms(true);
@@ -611,6 +618,9 @@ namespace StreetSkate
 
         private void ResetRun()
         {
+            ReleaseTutorialPause();
+            if (tutorialStep != TutorialStep.Complete) tutorialStep = TutorialStep.Waiting;
+
             checkpointAdPending = false;
             state = RunState.Ready;
             CancelHazards(true);

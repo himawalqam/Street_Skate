@@ -15931,6 +15931,7 @@ Transform:
   - {fileID: 3430353015973042663}
   - {fileID: 8610496353971426233}
   - {fileID: 2378073297402387474}
+  - {fileID: 1734684848645834644}
   m_Father: {fileID: 3968433926999295977}
   m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!33 &7035674843228564395
@@ -18507,6 +18508,37 @@ SpriteRenderer:
   m_WasSpriteAssigned: 1
   m_MaskInteraction: 0
   m_SpriteSortPoint: 0
+--- !u!1 &8619601546688703109
+GameObject:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  serializedVersion: 6
+  m_Component:
+  - component: {fileID: 1734684848645834644}
+  m_Layer: 0
+  m_Name: Rail approach checkpoint
+  m_TagString: Untagged
+  m_Icon: {fileID: 0}
+  m_NavMeshLayer: 0
+  m_StaticEditorFlags: 0
+  m_IsActive: 1
+--- !u!4 &1734684848645834644
+Transform:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 8619601546688703109}
+  serializedVersion: 2
+  m_LocalRotation: {x: 0, y: 0, z: 0, w: 1}
+  m_LocalPosition: {x: 261.59998, y: -3.3144433, z: 0}
+  m_LocalScale: {x: 1, y: 1, z: 1}
+  m_ConstrainProportionsScale: 0
+  m_Children: []
+  m_Father: {fileID: 5249502699617565829}
+  m_LocalEulerAnglesHint: {x: 0, y: 0, z: 0}
 --- !u!1 &8622780363815406615
 GameObject:
   m_ObjectHideFlags: 0
@@ -20640,47 +20672,8 @@ EdgeCollider2D:
   m_EdgeRadius: 0.018
   m_Points:
   - {x: 196.2111, y: -3.3644433}
-  - {x: 208.59999, y: -3.3644433}
-  - {x: 208.74998, y: -3.3667545}
-  - {x: 208.9, y: -3.3736959}
-  - {x: 209.04999, y: -3.3852863}
-  - {x: 209.2, y: -3.4015598}
-  - {x: 209.34999, y: -3.4225636}
-  - {x: 209.49998, y: -3.4483604}
-  - {x: 209.65, y: -3.4790277}
-  - {x: 209.79999, y: -3.5146608}
-  - {x: 209.95, y: -3.5553737}
-  - {x: 210.09999, y: -3.6012993}
-  - {x: 210.24998, y: -3.652595}
-  - {x: 210.4, y: -3.709443}
-  - {x: 210.54999, y: -3.7662916}
-  - {x: 210.7, y: -3.8175874}
-  - {x: 210.84999, y: -3.863513}
-  - {x: 210.99998, y: -3.9042258}
-  - {x: 211.15, y: -3.939859}
-  - {x: 211.29999, y: -3.9705262}
-  - {x: 211.45, y: -3.996323}
-  - {x: 211.59999, y: -4.017327}
-  - {x: 211.74998, y: -4.0336003}
-  - {x: 211.9, y: -4.045191}
-  - {x: 212.04999, y: -4.052132}
-  - {x: 212.2, y: -4.0544434}
-  - {x: 212.34999, y: -4.05155}
-  - {x: 212.5, y: -4.042856}
-  - {x: 212.65, y: -4.028323}
-  - {x: 212.8, y: -4.0078845}
-  - {x: 212.95, y: -3.9814453}
-  - {x: 213.09999, y: -3.94888}
-  - {x: 213.25, y: -3.9100287}
-  - {x: 213.4, y: -3.8646934}
-  - {x: 213.55, y: -3.819358}
-  - {x: 213.7, y: -3.7805068}
-  - {x: 213.84999, y: -3.7479415}
-  - {x: 214, y: -3.7215023}
-  - {x: 214.15, y: -3.7010639}
-  - {x: 214.3, y: -3.6865308}
-  - {x: 214.45, y: -3.6778371}
-  - {x: 214.59999, y: -3.6749434}
+  - {x: 208.59998, y: -3.3644433}
+  - {x: 214.59998, y: -3.3644433}
   m_AdjacentStartPoint: {x: 0, y: 0}
   m_AdjacentEndPoint: {x: 0, y: 0}
   m_UseAdjacentStartPoint: 0
@@ -21485,6 +21478,7 @@ MonoBehaviour:
   - {fileID: 163577895010496811}
   checkpoints:
   - {fileID: 4568791006049343916}
+  - {fileID: 1734684848645834644}
   - {fileID: 8610496353971426233}
   routeCamera: {fileID: 2412498733864670978}
   shotCamera: {fileID: 8825513168094741483}

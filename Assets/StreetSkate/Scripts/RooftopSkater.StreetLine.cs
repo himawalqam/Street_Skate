@@ -28,6 +28,9 @@ namespace StreetSkate
             !OnStreetLine && !IsOnDeck && !IsGrinding && jump.IsAirborne && !HitBarrier && !FlipBailed;
         internal bool IsOllieAirborne => jump.LaunchedOllie && jump.IsAirborne;
 
+        internal bool IsOllieClearOfTakeoff(float airTime, float height) =>
+            IsOllieAirborne && jump.AirTime >= airTime && JumpBoardPosition.y - jump.TakeoffHeight >= height;
+
         internal bool CanAttachStreetLine(Vector2 pivot) =>
             CanCatchStreetLine && pendingSpringLaunch.y <= 0f && body.velocity.x >= 2.6f &&
             pivot.x - body.position.x >= 0.65f && pivot.y - body.position.y >= 1f;

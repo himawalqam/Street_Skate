@@ -143,7 +143,11 @@ namespace StreetSkate
             }
         }
 
-        private void LateUpdate() => ApplySafeArea(RooftopScreenLayout.SafeArea(), RooftopScreenLayout.UseLargerControls);
+        private void LateUpdate()
+        {
+            ApplySafeArea(RooftopScreenLayout.SafeArea(), RooftopScreenLayout.UseLargerControls);
+            RefreshTutorialCutout();
+        }
 
         private void ApplySafeArea(Rect area, bool largerControls)
         {
@@ -331,10 +335,7 @@ namespace StreetSkate
             SetRouteProgress(progress);
             string idleStatus = campaign != null ? BasicControlsGuide : string.Empty;
             string status = actionStatus ?? (grinding ? "滑杆中" : idleStatus);
-            if (statusLabel.text != status) statusLabel.text = status;
-            GameObject statusPanel = statusLabel.transform.parent.gameObject;
-            bool showStatus = status.Length > 0;
-            if (statusPanel.activeSelf != showStatus) statusPanel.SetActive(showStatus);
+            SetActionStatus(status);
             if (swinging)
             {
                 pushLabel.text = "挂线中";

@@ -156,7 +156,13 @@ namespace StreetSkate.Editor
                 if (stage >= 1)
                     FillLongIntervals(waves, roofs, ducts, course, stage, first, last, plan.WarningSeconds,
                         Mathf.Lerp(148f, 100f, Mathf.InverseLerp(3.5f, 9f, plan.Difficulty)));
-                for (int i = 0; i < waves.Count; i++) triggers.Add(MakeWave(group, waves[i], stage, i));
+                for (int i = 0; i < waves.Count; i++)
+                {
+                    var wave = waves[i];
+                    // Apply the route exclusion after scheduling so the other waves keep their positions and variants.
+                    wave.RemoveAll(attack => attack.kind == Attack.Steam && course.SuppressesSteamAt(attack.site.x));
+                    if (wave.Count > 0) triggers.Add(MakeWave(group, wave, stage, i));
+                }
             }
 
             var runData = new SerializedObject(run);

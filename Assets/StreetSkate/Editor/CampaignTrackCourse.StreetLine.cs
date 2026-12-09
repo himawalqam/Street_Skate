@@ -85,6 +85,7 @@ namespace StreetSkate.Editor
             for (int i = 0; i < Starts.Count; i++) Starts[i] = RouteX(Starts[i]);
             ShiftRoutePoints(Tags);
             ShiftRoutePoints(Checkpoints);
+            ShiftRoutePoints(shortRunCheckpoints);
             ShiftRoutePoints(landmarks);
             ShiftRoutePoints(hazardEdges);
             ShiftRoutePoints(landings);

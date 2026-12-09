@@ -354,12 +354,20 @@ namespace StreetSkate.Editor
         }
 
         /// <summary>进入区：一段下坡蓄速 + 一小段回坡，保证核心地形起点有足够速度。</summary>
-        private float SectionRunIn(float budget)
+        private float SectionRunIn(float budget, bool flat = false)
         {
             float run = Mathf.Clamp(budget * 0.24f, 6f, 15f);
-            ArcSlope(run * 0.6f, -run * 0.115f);
-            ArcSlope(run * 0.4f, run * 0.115f * 0.55f);
-            return run;
+            float dip = run * 0.115f;
+            float recovery = dip * 0.55f;
+            if (flat)
+            {
+                QuietFlat(run);
+                return recovery - dip;
+            }
+
+            ArcSlope(run * 0.6f, -dip);
+            ArcSlope(run * 0.4f, recovery);
+            return 0f;
         }
 
         private void BuildArcBuilding(float end, float difficulty, int index)
@@ -453,7 +461,9 @@ namespace StreetSkate.Editor
             float extra = stageIndex == 1 ? 0.12f : Mathf.Lerp(0.43f, 0.75f, stageIndex / 19f);
             float depthMax = (bowlBudget - BowlFloorWidth - 0.9f) / (2f * BowlArcFactor) / (1f + extra);
             float depth = Mathf.Clamp(Mathf.Lerp(6.2f, 8.6f, difficulty / 9f), 5.2f, Mathf.Max(5.2f, depthMax));
+            float bowlStart = cursor.x;
             BowlWithin(bowlBudget, depth);
+            if (stageIndex == 1) stageTwoSteamFreeBowl = (bowlStart, cursor.x);
             RooftopLoopTrack loop = BoostLoop(radius, false, strip);
             if (stageIndex == 0)
                 FrameTerrain(loop.Center.x - 13f, loop.Center.x + radius + 5f,
@@ -464,6 +474,10 @@ namespace StreetSkate.Editor
 
         private const float BowlFloorWidth = 5.5f;
         private const float BowlArcFactor = 2.06f;
+        private (float start, float end)? stageTwoSteamFreeBowl;
+
+        internal bool SuppressesSteamAt(float x) => stageTwoSteamFreeBowl is { } bowl &&
+            x >= RouteX(bowl.start) && x <= RouteX(bowl.end);
 
         /// <summary>按预算生成碗池：两侧弧长自适应，深度与预算同时成立。</summary>
         private void BowlWithin(float budget, float depth)
@@ -514,7 +528,15 @@ namespace StreetSkate.Editor
         private void BuildRailRelaySection(float end, float difficulty)
         {
             float remain = end - cursor.x;
-            SectionRunIn(remain * 0.5f);
+            bool flatApproach = stageIndex == 2;
+            float originalLipOffset = SectionRunIn(remain * 0.5f, flat: flatApproach);
+            if (flatApproach)
+            {
+                // The marker is beyond the cable and leaves a short run-up to the first rail.
+                const float railRunUp = 5f;
+                AddCheckpoint(cursor - Vector2.right * railRunUp, railRunUp);
+            }
+
             Segment("两段转杆接力跨过整条街，杆尾跳到对面屋顶。", true, new Vector2(26f, 3.5f));
             float room = end - cursor.x;
             float gap = Mathf.Clamp(Mathf.Lerp(24f, 33f, difficulty / 9f), 20f, Mathf.Max(20f, room - 14f));
@@ -523,9 +545,10 @@ namespace StreetSkate.Editor
             float between = Mathf.Lerp(6.4f, 7.6f, difficulty / 9f);
             float secondStart = firstRun + firstLength + between;
             float secondLength = Mathf.Max(8f, gap - secondStart - 1.5f);
-            RailCrossing(Mathf.Lerp(0.6f, 1.2f, difficulty / 9f), gap, end,
-                new RailSpan(firstRun, firstRun + firstLength, 1.05f, 0.72f),
-                new RailSpan(secondStart, secondStart + secondLength, 0.62f, 1.35f));
+            // Keep the rails and landing at their original heights when the approach is raised.
+            RailCrossing(Mathf.Lerp(0.6f, 1.2f, difficulty / 9f) + originalLipOffset, gap, end,
+                new RailSpan(firstRun, firstRun + firstLength, 1.05f + originalLipOffset, 0.72f + originalLipOffset),
+                new RailSpan(secondStart, secondStart + secondLength, 0.62f + originalLipOffset, 1.35f + originalLipOffset));
         }
 
         private void BuildRailPractice(float end, float difficulty)

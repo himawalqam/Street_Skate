@@ -201,8 +201,16 @@ namespace StreetSkate.Editor
                 foreach (SpriteRenderer art in mechanism.GetComponentsInChildren<SpriteRenderer>())
                     bounds.Add(art.bounds);
             }
-            foreach (Vector2 point in HazardEdges.Concat(Landings).Concat(Checkpoints))
-                bounds.Add(new Bounds(point, new Vector3(3f, 2f, 1f)));
+            Vector3 routeClearance = new Vector3(3f, 2f, 1f);
+            foreach (Vector2 point in HazardEdges.Concat(Landings))
+                bounds.Add(new Bounds(point, routeClearance));
+
+            foreach (Vector2 checkpoint in Checkpoints)
+            {
+                // A short runway starts just after a hazard. Reserve clearance toward the jump.
+                Vector2 point = shortRunCheckpoints.Contains(checkpoint) ? checkpoint + Vector2.right : checkpoint;
+                bounds.Add(new Bounds(point, routeClearance));
+            }
 
             return bounds.ToArray();
         }
