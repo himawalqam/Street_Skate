@@ -15,7 +15,7 @@ namespace StreetSkate
         private Vector2 target;
         private ParticleSystem impact;
 
-        protected override string HitLabel => "被高空坠物击中";
+        protected override string HitLabel => "被坠落的空调外机击中";
         protected override Vector2 LaunchPoint => hasRoute ? launch : TargetPoint + Vector2.up * dropHeight;
         protected override Vector2 TargetPoint => hasRoute ? target : Origin + Vector2.up * (VisualSize.y * 0.5f);
         // 伤害只覆盖坠落物主体；灰尘、拖尾、阴影、落地粒子均不参与判定。

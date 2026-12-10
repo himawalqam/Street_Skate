@@ -139,3 +139,11 @@ crashlytics-build.properties
 
 # WorkBuddy agent workspace data (AI tooling, not part of the game project)
 .workbuddy/
+
+# Generated deliverables: promo renders, npm deps, screenshots, AI review artifacts
+# These are outputs, not game source - keep them out of version control.
+/output/
+/artifacts/
+/Docs/snapshots/
+/Docs/Promotion/*.png
+/Docs/Promotion/Gameplay/

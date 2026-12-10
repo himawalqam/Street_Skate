@@ -88,4 +88,4 @@ MonoBehaviour:
     district: "\u65E5\u843D\u57CE"
     twoStars: 6000
     threeStars: 8900
-  unlockAllLevels: 1
+  unlockAllLevels: 0

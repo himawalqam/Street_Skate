@@ -18,7 +18,7 @@ namespace StreetSkate.Editor
         private const float StanceSeconds = 0.42f;     // 下蹲↔起跳姿态切换 + 落地恢复
         private const float MaxJumpSpan = 11.2f;       // 满蓄水平跨距
 
-        private enum Attack { Low, High, Drop, Cable, Crane, Steam }
+        private enum Attack { Low, High, Drop, Cable, Crane }
         private enum Stance { Neutral, Crouch, Jump }
 
         private static Stance StanceOf(Attack kind) => kind switch
@@ -40,7 +40,6 @@ namespace StreetSkate.Editor
         private static float ActiveSeconds(Attack kind) => kind switch
         {
             Attack.Crane => 0.92f,
-            Attack.Steam => 0.76f,
             _ => 0.8f
         };
 
@@ -61,26 +60,26 @@ namespace StreetSkate.Editor
             return CruiseSpeed * time;
         }
 
-        // 02–15 关的候选攻击顺序（D 坠物 / L 低位飞袭 / H 高位飞袭 / E 电缆 / C 起重机 / S 蒸汽）。
+        // 02–15 关的候选攻击顺序（D 空调坠落 / L 低位飞袭 / H 高位飞袭 / E 电缆 / C 起重机）。
         // 一个配方里的多个字母由 Bind 按安全间隔顺序选址，不是同一时刻叠加互斥姿态。
         // 低难度关以单次攻击为主，高难度关才出现顺序双 / 三连。
         private static readonly string[][] Waves =
         {
             Array.Empty<string>(),                                              // 01 教学关
-            new[] { "D", "H", "S", "L", "E", "C", "DH" },                     // 02
-            new[] { "S", "D", "H", "E", "L", "C", "SL" },                     // 03
-            new[] { "H", "D", "S", "E", "C", "DL", "SH" },                    // 04
-            new[] { "C", "S", "DL", "E", "H", "SL", "D" },                    // 05
-            new[] { "C", "D", "EH", "S", "L", "CH", "DL" },                   // 06
-            new[] { "E", "H", "DL", "S", "CH", "L", "ED" },                   // 07
-            new[] { "D", "SL", "C", "EH", "DL", "S", "HL" },                  // 08
-            new[] { "HL", "D", "E", "CH", "SD", "L", "DH" },                  // 09
-            new[] { "H", "S", "ED", "L", "CH", "D", "SL" },                   // 10
-            new[] { "CL", "DH", "E", "SD", "HL", "CH", "DHD" },               // 11
-            new[] { "D", "H", "S", "E", "C", "L", "SH" },                     // 12
-            new[] { "EH", "LD", "C", "SH", "DH", "ELD", "HL" },               // 13
-            new[] { "DL", "S", "CH", "EH", "DD", "CLH", "SD" },               // 14
-            new[] { "EL", "DHL", "SE", "CH", "HLH", "CLD", "SDL" }            // 15
+            new[] { "D", "H", "D", "L", "E", "C", "DH" },                     // 02
+            new[] { "D", "D", "H", "E", "L", "C", "DL" },                     // 03
+            new[] { "H", "D", "D", "E", "C", "DL", "DH" },                    // 04
+            new[] { "C", "D", "DL", "E", "H", "DL", "D" },                    // 05
+            new[] { "C", "D", "EH", "D", "L", "CH", "DL" },                   // 06
+            new[] { "E", "H", "DL", "D", "CH", "L", "ED" },                   // 07
+            new[] { "D", "DL", "C", "EH", "DL", "D", "HL" },                  // 08
+            new[] { "HL", "D", "E", "CH", "DD", "L", "DH" },                  // 09
+            new[] { "H", "D", "ED", "L", "CH", "D", "DL" },                   // 10
+            new[] { "CL", "DH", "E", "DD", "HL", "CH", "DHD" },               // 11
+            new[] { "D", "H", "D", "E", "C", "L", "DH" },                     // 12
+            new[] { "EH", "LD", "C", "DH", "DH", "ELD", "HL" },               // 13
+            new[] { "DL", "D", "CH", "EH", "DD", "CLH", "DD" },               // 14
+            new[] { "EL", "DHL", "DE", "CH", "HLH", "CLD", "DDL" }            // 15
         };
 
         internal static void Bind(RooftopRun run, Transform parent, CampaignTrackCourse course, int stage, float spawn)
@@ -134,13 +133,13 @@ namespace StreetSkate.Editor
                         if (!site.HasValue || (IsExclusivePair(previousKind, kind) &&
                             site.Value.x - previousEncounter < MinSwitchDistance))
                         {
-                            // 无解组合：优先换成不要求互斥姿态的兼容机关，而不是硬塞进去。
-                            Attack replacement = kind is Attack.Low or Attack.High or Attack.Cable
-                                ? Attack.Drop : Attack.Steam;
-                            Vector2? alternative = FindSite(roofs, ducts, replacement, next, next - 3f,
+                            if (kind == Attack.Drop) continue;
+
+                            // 坠落空调可作为没有固定姿态要求的备用机关。
+                            Vector2? alternative = FindSite(roofs, ducts, Attack.Drop, next, next - 3f,
                                 maximum, previousEncounter, previousKind, plan.WarningSeconds);
                             if (!alternative.HasValue) continue;
-                            kind = replacement;
+                            kind = Attack.Drop;
                             site = alternative;
                         }
                         encounters.Add((kind, site.Value));
@@ -159,8 +158,8 @@ namespace StreetSkate.Editor
                 for (int i = 0; i < waves.Count; i++)
                 {
                     var wave = waves[i];
-                    // Apply the route exclusion after scheduling so the other waves keep their positions and variants.
-                    wave.RemoveAll(attack => attack.kind == Attack.Steam && course.SuppressesSteamAt(attack.site.x));
+                    // 排程完成后再排除碗池内的坠落空调，保留其他波次的排程结果。
+                    wave.RemoveAll(attack => attack.kind == Attack.Drop && course.SuppressesDropAt(attack.site.x));
                     if (wave.Count > 0) triggers.Add(MakeWave(group, wave, stage, i));
                 }
             }
@@ -307,10 +306,7 @@ namespace StreetSkate.Editor
                 SerializedProperty entry = steps.GetArrayElementAtIndex(step);
                 entry.FindPropertyRelative("hazard").objectReferenceValue = hazard;
                 entry.FindPropertyRelative("encounterOffset").floatValue = encounter.site.x - root.transform.position.x;
-                entry.FindPropertyRelative("flightLead").floatValue = encounter.kind switch
-                {
-                    Attack.Low or Attack.High => 0.35f, Attack.Drop => 0.43f, Attack.Crane => 0.29f, _ => 0f
-                };
+                entry.FindPropertyRelative("flightLead").floatValue = FlightLead(encounter.kind);
             }
 
             data.ApplyModifiedPropertiesWithoutUndo();
@@ -323,7 +319,7 @@ namespace StreetSkate.Editor
             return symbol switch
             {
                 'L' => Attack.Low, 'H' => Attack.High, 'D' => Attack.Drop,
-                'E' => Attack.Cable, 'C' => Attack.Crane, 'S' => Attack.Steam,
+                'E' => Attack.Cable, 'C' => Attack.Crane,
                 _ => throw new ArgumentOutOfRangeException(nameof(symbol))
             };
         }
@@ -333,7 +329,7 @@ namespace StreetSkate.Editor
             string prefabName = kind switch
             {
                 Attack.Drop => "Falling Object", Attack.Cable => "Electric Arc",
-                Attack.Crane => "Crane", Attack.Steam => "Steam", _ => "Skateboard"
+                Attack.Crane => "Crane", _ => "Skateboard"
             };
             GameObject prefab = AssetDatabase.LoadAssetAtPath<GameObject>(Prefabs + prefabName + " Hazard.prefab");
             if (prefab == null) throw new InvalidOperationException($"Missing {prefabName} Hazard prefab.");
@@ -341,7 +337,6 @@ namespace StreetSkate.Editor
             Transform pose = instance.transform;
             pose.position = origin;
             if (kind == Attack.Crane) pose.position += Vector3.up * ((variation & 1) == 0 ? 3.3f : 2.62f);
-            if (kind == Attack.Steam) pose.position += Vector3.up * 0.23f;
             var hazard = instance.GetComponent<HazardBase>();
             var data = new SerializedObject(hazard);
             data.FindProperty("warningTime").floatValue = CampaignStageTuning.For(stage + 1).WarningSeconds;
@@ -377,13 +372,6 @@ namespace StreetSkate.Editor
                 if ((variation & 1) != 0)
                     ((SpriteRenderer)data.FindProperty("load").objectReferenceValue).sprite = LoadArt("Steel Beams");
             }
-            else if (kind == Attack.Steam)
-            {
-                data.FindProperty("width").floatValue = variation % 3 == 0 ? 1.55f : 1.12f;
-                data.FindProperty("height").floatValue = variation % 2 == 0 ? 2.55f : 3.45f;
-                AddArt(parent, "Steam manifold", origin + new Vector2(0f, -0.07f), new Vector2(4.6f, 1.65f), 4);
-            }
-
             data.ApplyModifiedPropertiesWithoutUndo();
             return hazard;
         }

@@ -463,7 +463,7 @@ namespace StreetSkate.Editor
             float depth = Mathf.Clamp(Mathf.Lerp(6.2f, 8.6f, difficulty / 9f), 5.2f, Mathf.Max(5.2f, depthMax));
             float bowlStart = cursor.x;
             BowlWithin(bowlBudget, depth);
-            if (stageIndex == 1) stageTwoSteamFreeBowl = (bowlStart, cursor.x);
+            if (stageIndex == 1) stageTwoDropFreeBowl = (bowlStart, cursor.x);
             RooftopLoopTrack loop = BoostLoop(radius, false, strip);
             if (stageIndex == 0)
                 FrameTerrain(loop.Center.x - 13f, loop.Center.x + radius + 5f,
@@ -474,9 +474,9 @@ namespace StreetSkate.Editor
 
         private const float BowlFloorWidth = 5.5f;
         private const float BowlArcFactor = 2.06f;
-        private (float start, float end)? stageTwoSteamFreeBowl;
+        private (float start, float end)? stageTwoDropFreeBowl;
 
-        internal bool SuppressesSteamAt(float x) => stageTwoSteamFreeBowl is { } bowl &&
+        internal bool SuppressesDropAt(float x) => stageTwoDropFreeBowl is { } bowl &&
             x >= RouteX(bowl.start) && x <= RouteX(bowl.end);
 
         /// <summary>按预算生成碗池：两侧弧长自适应，深度与预算同时成立。</summary>
