@@ -147,3 +147,7 @@ crashlytics-build.properties
 /Docs/snapshots/
 /Docs/Promotion/*.png
 /Docs/Promotion/Gameplay/
+
+# Local-only offline package mirror and MCP installer (kept on disk, not in repo)
+/Packages/UnityMcpOffline/
+/Tools/UnityMcp/
