@@ -374,9 +374,11 @@ namespace StreetSkate
             {
                 case Control.Left:
                     touchLeft = held;
+                    braking = ReadBrake();
                     break;
                 case Control.Right:
                     touchRight = held;
+                    driveDirection = ReadDirection();
                     break;
                 case Control.Manual:
                     SetManualInput(held, touch: true);
@@ -427,7 +429,7 @@ namespace StreetSkate
                 streetLineArmed = false;
                 ReleaseStreetLine(true, true);
             }
-            jump.SetJumpHeld(held, Time.time, chargeDuration, IsGuided || OnStreetLine);
+            jump.SetJumpHeld(held, Time.time, chargeDuration, IsGuided || OnStreetLine, body.velocity.y < 0f);
         }
 
         internal void BeginDuctTutorialCharge()
@@ -618,10 +620,8 @@ namespace StreetSkate
             AirTrick caughtTrick = landed ? CatchAutomaticTrick() : AirTrick.None;
 
             bool turning = wall == null && driveDirection != 0 && velocity.x * driveDirection < -0.15f;
-            // v7：刹车起刹延迟全关统一（原来只有 02 关有）。
             float targetBrake = grounded && (braking || turning) ? 1f : 0f;
-            railSchoolBrake = Mathf.MoveTowards(railSchoolBrake, targetBrake,
-                step * (targetBrake > 0f ? 4.5f : 8f));
+            railSchoolBrake = Mathf.MoveTowards(railSchoolBrake, targetBrake, step * (targetBrake > 0f ? 10f : 20f));
 
             Vector2 tangent = trackControls || rail != null ? new Vector2(normal.y, -normal.x) : Vector2.right;
             float speedAlongSurface = Vector2.Dot(velocity, tangent);
@@ -765,7 +765,19 @@ namespace StreetSkate
                 if (railSchoolMotion) FollowUphillCurve(ref velocity, rawNormal, contactCount, step);
             }
 
-            if (!grounded && wall == null && !IsGuided) velocity.y += AirGravityBias(velocity.y) * step;
+            if (!grounded && wall == null && !IsGuided)
+            {
+                velocity.y += AirGravityBias(velocity.y) * step;
+                // 允许原地起跳后再按前进，保留高速飞渡和机关发射的惯性。
+                if (jump.LaunchedOllie && driveDirection > 0 && !brakeHeld && assistedLandingSpeed <= 0f)
+                {
+                    float airCap = equippedTopSpeed * 0.75f;
+                    if (velocity.x < airCap)
+                    {
+                        velocity.x = Mathf.MoveTowards(velocity.x, airCap, pushLaunchAccel * accelerationScale * 0.55f * step);
+                    }
+                }
+            }
 
             UpdateManual(step, velocity.x);
             jump.AgeJumpBuffer(step);

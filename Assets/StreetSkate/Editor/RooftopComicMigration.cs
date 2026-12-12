@@ -546,8 +546,8 @@ namespace StreetSkate.Editor
             stack.spacing = 15f;
             ConfigureHomeButton(data, "startButton", true);
             ConfigureHomeButton(data, "levelsButton", false);
+            ConfigureHomeButton(data, "workshopButton", false);
             ConfigureHomeButton(data, "settingsButton", false);
-            ConfigureHomeButton(data, "exitButton", false);
             LayoutRebuilder.ForceRebuildLayoutImmediate(menuStack);
         }
 

@@ -8,7 +8,7 @@ namespace StreetSkate
     {
         internal enum Phase { Grounded, Takeoff, Rising, Falling, Trick, Landing }
 
-        private const float GroundGraceDuration = 0.15f;
+        private const float GroundGraceDuration = 0.18f;
         private const float JumpBufferDuration = 0.18f;
 
         private readonly List<AirTrick> completedTricks = new List<AirTrick>(2);
@@ -38,7 +38,9 @@ namespace StreetSkate
 
         internal float GetCharge(float now, float duration)
         {
-            return chargeStart.HasValue ? stabilizedCharge ?? Mathf.Clamp01((now - chargeStart.Value) / duration) : 0f;
+            if (!chargeStart.HasValue) return 0f;
+
+            return stabilizedCharge ?? Mathf.Clamp((now - chargeStart.Value) / duration, 0f, RooftopSkater.ChargePeak);
         }
 
         internal void StabilizeCharge(float value)
@@ -46,7 +48,7 @@ namespace StreetSkate
             if (IsCharging) stabilizedCharge = value;
         }
 
-        internal void SetJumpHeld(bool held, float now, float chargeDuration, bool guided)
+        internal void SetJumpHeld(bool held, float now, float chargeDuration, bool guided, bool descending)
         {
             if (jumpHeld == held) return;
 
@@ -54,15 +56,17 @@ namespace StreetSkate
             if (held)
             {
                 if (guided) return;
-                if (IsAirborne)
+                if (IsAirborne && groundGrace > 0f)
                 {
-                    if (groundGrace > 0f && !HasBufferedJump)
+                    if (!HasBufferedJump)
                     {
                         bufferedCharge = 0f;
                         jumpBuffer = JumpBufferDuration;
                     }
                     return;
                 }
+                // 下落时可提前按住蓄力，松手后的跳跃仍须在缓冲期内接地才能触发。
+                if (IsAirborne && !descending) return;
                 if (HasBufferedJump && groundGrace > 0f) return;
 
                 stabilizedCharge = null;

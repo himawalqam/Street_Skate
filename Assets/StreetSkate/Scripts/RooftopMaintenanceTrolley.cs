@@ -24,6 +24,12 @@ namespace StreetSkate
         {
             body = GetComponent<Rigidbody2D>();
             blocker = GetComponent<BoxCollider2D>();
+            if (blocker != null)
+            {
+                Vector2 size = blocker.size;
+                blocker.size = size * 0.9f;
+                blocker.offset -= Vector2.up * (size.y * 0.05f);
+            }
             dock = body.position;
             ResetCycle();
         }

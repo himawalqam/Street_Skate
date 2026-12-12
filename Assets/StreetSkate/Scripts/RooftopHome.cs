@@ -36,7 +36,6 @@ namespace StreetSkate
         [SerializeField] private GameObject home;
         [SerializeField] private GameObject levels;
         [SerializeField] private GameObject settings;
-        [SerializeField] private GameObject exitScreen;
         [SerializeField] private GameObject levelConfirmation;
         [SerializeField] private CanvasGroup levelBrowserControls;
         [SerializeField] private Text selectedLevelLabel;
@@ -46,10 +45,10 @@ namespace StreetSkate
         [SerializeField] private Button startButton;
         [SerializeField] private Button levelsButton;
         [SerializeField] private Button settingsButton;
-        [SerializeField] private Button exitButton;
+        [SerializeField] private Button workshopButton;
+        [SerializeField] private Text startProgress;
         [SerializeField] private Button levelsBackButton;
         [SerializeField] private Button settingsBackButton;
-        [SerializeField] private Button exitBackButton;
         [SerializeField] private Text musicStatus;
         [SerializeField] private Text effectsStatus;
         [SerializeField] private RectTransform titleArtwork;
@@ -68,12 +67,9 @@ namespace StreetSkate
         private RectTransform designFrame;
         private RectTransform canvasFrame;
         private Vector2 designSize = new Vector2(1920f, 1080f);
-        private RectTransform keyArtwork;
-        private Vector2 keyArtworkSize;
         private Vector2 backdropArtworkSize;
         private RectTransform levelsCard;
         private RectTransform settingsCard;
-        private RectTransform exitCard;
         private RectTransform confirmationCard;
         private Vector2 lastCanvasSize;
         private Rect lastSafeArea;
@@ -83,7 +79,7 @@ namespace StreetSkate
         private bool levelBrowserPrepared;
         private bool controlLayoutBound;
         private bool settingsPrepared;
-        private bool exitPrepared;
+        private int nextUncleared;
 
         private void Awake()
         {
@@ -101,9 +97,6 @@ namespace StreetSkate
             Vector2 currentDesign = designFrame.rect.size;
             designSize = currentDesign.x > 0f && currentDesign.y > 0f ? currentDesign : new Vector2(1920f, 1080f);
 
-            keyArtwork = designFrame.Find("Harbor key art") as RectTransform;
-            if (keyArtwork != null && keyArtwork.TryGetComponent(out Image keyImage) && keyImage.sprite != null)
-                keyArtworkSize = keyImage.sprite.rect.size;
             if (screenBackdrop != null)
             {
                 if (screenBackdrop.TryGetComponent(out Image image) && image.sprite != null)
@@ -147,6 +140,9 @@ namespace StreetSkate
 #endif
             if (canvasFrame.rect.width <= 0f || canvasFrame.rect.height <= 0f) Canvas.ForceUpdateCanvases();
             LateUpdate();
+            nextUncleared = campaign.FirstUnclearedLevel();
+            startButton.interactable = campaign.Count > 0;
+            startProgress.text = campaign.Count > 0 ? $"第 {StartIndex + 1:00} 关" : string.Empty;
             audioFeedback.Bind(gameplay: false);
             Focus(startButton);
 #if UNITY_WEBGL && !UNITY_EDITOR
@@ -238,15 +234,18 @@ namespace StreetSkate
         private void ApplyLayout(Vector2 canvasSize, Rect safeArea, bool largerControls)
         {
             if (screenBackdrop != null)
+            {
                 RooftopScreenLayout.CoverArtwork(screenBackdrop, backdropArtworkSize, canvasSize);
+                // 宽屏从底部裁切，窄屏保留左侧菜单底色和右侧滑手。
+                Vector2 crop = screenBackdrop.sizeDelta - canvasSize;
+                screenBackdrop.anchoredPosition = new Vector2(crop.x * 0.08f, -crop.y * 0.5f);
+            }
 
             Vector2 safeSize = Vector2.Scale(canvasSize, safeArea.size);
             // 高度/宽度双向取小，保证 4:3 等窄屏时整体等比缩小、不溢出。
             float safetyScale = Mathf.Min(1f, RooftopScreenLayout.FitScale(safeSize, designSize));
 
-            // 关键：设计框宽度跟随可用宽度生长（宽屏不再两侧留白），
-            // 左侧元素贴左、右侧面板贴右，从而获得真正的响应式布局；
-            // 16:9 下 designWidth == 1920，与原有构图完全一致。
+            // 宽屏按安全区宽度计算菜单留白。
             float designWidth = safetyScale > 0.0001f ? safeSize.x / safetyScale : designSize.x;
             designWidth = Mathf.Max(designSize.x, designWidth);
 
@@ -256,15 +255,14 @@ namespace StreetSkate
             designFrame.sizeDelta = new Vector2(designWidth, designSize.y);
             designFrame.anchoredPosition = Vector2.Scale(canvasSize, safeArea.center - Vector2.one * 0.5f);
 
-            // 主视觉背景按 Cover 等比铺满设计框（允许裁切），宽屏下与全屏背景无接缝。
-            if (keyArtwork != null)
-                RooftopScreenLayout.CoverArtwork(keyArtwork, keyArtworkSize, new Vector2(designWidth, designSize.y));
+            float inset = designWidth * 0.06f;
+            titleArtwork.anchoredPosition = new Vector2(inset, titleArtwork.anchoredPosition.y);
+            menuStack.anchoredPosition = new Vector2(inset, menuStack.anchoredPosition.y);
             FitForegroundBase();
 
             float dialogScale = largerControls ? 1.25f : 1f;
             RooftopScreenLayout.FitCard(levelsCard, safeArea, canvasSize, largerControls ? 1.15f : 1f);
             RooftopScreenLayout.FitCard(settingsCard, safeArea, canvasSize, dialogScale);
-            RooftopScreenLayout.FitCard(exitCard, safeArea, canvasSize, dialogScale);
             RooftopScreenLayout.FitCard(confirmationCard, safeArea, canvasSize, dialogScale);
             if (workshop != null) RooftopScreenLayout.FitCard(workshop.Card, safeArea, canvasSize, 1f);
         }
@@ -299,8 +297,15 @@ namespace StreetSkate
                 return;
             }
 
-            if (levels.activeSelf || settings.activeSelf || exitScreen.activeSelf || workshop?.Root.activeSelf == true)
+            if (levels.activeSelf || settings.activeSelf || workshop?.Root.activeSelf == true)
                 BackToHome();
+        }
+
+        private int StartIndex => nextUncleared >= 0 ? nextUncleared : campaign.Count - 1;
+
+        public void StartGame()
+        {
+            if (home.activeSelf && campaign.Count > 0) OpenLevel(StartIndex);
         }
 
         public void ShowLevels()
@@ -381,8 +386,7 @@ namespace StreetSkate
             }
 
             PlayClick();
-            Button focus = levels.activeSelf ? startButton : settings.activeSelf ? settingsButton :
-                workshop?.Root.activeSelf == true ? levelsButton : exitButton;
+            Button focus = levels.activeSelf ? levelsButton : settings.activeSelf ? settingsButton : workshopButton;
             SetScreen(home);
             Focus(focus);
         }
@@ -399,30 +403,6 @@ namespace StreetSkate
             RooftopAudio.SetEffectsEnabled(!RooftopAudio.EffectsEnabled);
             PlayClick();
             RefreshAudio();
-        }
-
-        public void Quit()
-        {
-            if (loading) return;
-
-            PlayClick();
-            if (Application.isEditor || Application.platform == RuntimePlatform.WebGLPlayer)
-            {
-                if (!exitPrepared)
-                {
-                    exitCard = PrepareOverlay(exitScreen, canvasFrame);
-                    FitOverlay(exitCard);
-                    ApplyWebFont(exitScreen);
-                    RooftopComicUi.SkinOverlay(exitScreen);
-                    exitPrepared = true;
-                }
-
-                SetScreen(exitScreen);
-                Focus(exitBackButton);
-                return;
-            }
-
-            Application.Quit();
         }
 
         private void OpenControlLayout()
@@ -447,15 +427,6 @@ namespace StreetSkate
         {
             yield return null;
 
-            int nextUncleared = -1;
-            for (int index = 0; index < campaign.Count; index++)
-            {
-                if (!campaign.IsUnlocked(index) || campaign.GetStars(index) != 0) continue;
-
-                nextUncleared = index;
-                break;
-            }
-
             while (levels.activeSelf && !loading && nextLevelRow < campaign.Count)
             {
                 using (BuildLevelRows.Auto())
@@ -464,7 +435,7 @@ namespace StreetSkate
                     int batchEnd = Mathf.Min(nextLevelRow + 4, campaign.Count);
                     do
                     {
-                        CreateLevelRow(nextLevelRow, nextUncleared);
+                        CreateLevelRow(nextLevelRow);
                         nextLevelRow++;
                     }
                     while (nextLevelRow < batchEnd && Time.realtimeSinceStartupAsDouble < deadline);
@@ -476,7 +447,7 @@ namespace StreetSkate
             levelListLoad = null;
         }
 
-        private void CreateLevelRow(int index, int nextUncleared)
+        private void CreateLevelRow(int index)
         {
             RooftopCampaign.Level level = campaign.GetLevel(index);
             Button row = Instantiate(levelTemplate, levelList.content);
@@ -611,7 +582,6 @@ namespace StreetSkate
             home.SetActive(active == home);
             levels.SetActive(active == levels);
             settings.SetActive(active == settings);
-            exitScreen.SetActive(active == exitScreen);
             if (workshop != null) workshop.Root.SetActive(active == workshop.Root);
             if (active == home)
                 AnimateHome();

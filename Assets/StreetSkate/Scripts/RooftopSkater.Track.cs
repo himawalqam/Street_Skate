@@ -198,6 +198,7 @@ namespace StreetSkate
             // 推蹬加速：S 曲线——起步猛，接近巡航时收力
             float t = Mathf.Clamp01(speed / (boost ? cap : equippedTopSpeed));
             float push = Mathf.Lerp(pushLaunchAccel, pushCruiseAccel, t * t) * accelerationScale * SkatePace;
+            push *= Mathf.Lerp(1.2f, 1f, t);
             if (boost) push *= 1.35f;
             return Mathf.MoveTowards(speed, cap, push * step);
         }

@@ -66,7 +66,9 @@ namespace StreetSkate
         public bool IsCharging => jump.IsCharging;
         public float JumpCharge => jump.GetCharge(Time.time, chargeDuration);
 
-        internal static bool IsPeakCharge(float charge) => Mathf.Abs(charge - ChargePeak) <= ChargePeakTolerance + 0.0001f;
+        internal const float FullCharge = ChargePeak - ChargePeakTolerance;
+
+        internal static bool IsPeakCharge(float charge) => charge >= FullCharge;
 
         private Vector2 JumpBoardPosition => trackControls ? TrackPosition :
             new Vector2(body.position.x, footprint.bounds.min.y);
@@ -98,19 +100,12 @@ namespace StreetSkate
         {
             if (!jump.TryConsumeJump(out float charge)) return false;
 
-            float peakStart = ChargePeak - ChargePeakTolerance;
-            float peakEnd = ChargePeak + ChargePeakTolerance;
-            float power = charge < peakStart
-                ? Mathf.SmoothStep(0f, 1f, charge / peakStart)
-                : Mathf.SmoothStep(1f, 0f, (charge - peakEnd) / (1f - peakEnd));
-            float speed = Mathf.Abs(velocity.x);
-            float speedBoost = Mathf.Clamp(speed * jumpSpeedTransfer, 0f, jumpSpeedTransferMax);
+            // 以原平地巡航时的跳高为基准，起步和刹停时也能越过同样的障碍。
+            float power = Mathf.SmoothStep(0.3f, 1f, charge / FullCharge);
+            float cruiseLift = Mathf.Min(TopSpeed * jumpSpeedTransfer, jumpSpeedTransferMax);
             float rampLift = grounded ? Mathf.Clamp(-velocity.x * normal.x / normal.y, 0f, 2.3f) : 0f;
             float jumpVelocity = Mathf.Lerp(shortJump, peakJump, power);
-            velocity.y = jumpVelocity * jumpPowerScale + rampLift + speedBoost * jumpPowerScale +
-                (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
-            if (trickBoard != null)
-                velocity.y *= Mathf.Lerp(0.32f, 1f, Mathf.InverseLerp(0.6f, 7.4f, speed));
+            velocity.y = (jumpVelocity + cruiseLift) * jumpPowerScale + rampLift + (grounded ? Mathf.Max(0f, liftSpeed) : 0f);
 
             flightStart = grounded ? JumpBoardPosition : lastSupportedJumpPosition;
             flightCharge = charge;

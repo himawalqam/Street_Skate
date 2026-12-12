@@ -11,8 +11,8 @@ namespace StreetSkate
         [SerializeField] private bool startsHigh;
         [SerializeField] private bool alternateHeights = true;
 
-        // 可见实体是扁平矩形；伤害盒取可见实体的 80%，不再使用近似正方形。
-        private const float HitScale = 0.8f;
+        // 伤害盒按扁平板身等比内缩。
+        private const float HitScale = 0.75f;
         // 高位需下蹲通过、低位需跳跃通过。旧的 3.05 高于站立受击范围，永远打不到人。
         private const float HighFlightHeight = 1.78f;
         private const float LowFlightHeight = 0.58f;
@@ -36,7 +36,7 @@ namespace StreetSkate
             float cos = Mathf.Abs(Mathf.Cos(angle));
             float sin = Mathf.Abs(Mathf.Sin(angle));
             Vector2 visual = VisualSize;
-            // 旋转后的可见实体 AABB，再乘同一 80% 伤害系数。
+            // 旋转包围盒与水平板身使用相同的内缩比例。
             Vector2 rotated = new Vector2(visual.x * cos + visual.y * sin,
                 visual.x * sin + visual.y * cos) * HitScale;
             Vector2 flat = base.HitSizeAt(elapsed);

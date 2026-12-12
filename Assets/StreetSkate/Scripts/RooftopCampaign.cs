@@ -63,6 +63,15 @@ namespace StreetSkate
             return index >= 0 && index < levels.Length && (unlockAllLevels || index == 0 || GetStars(index - 1) > 0);
         }
 
+        internal int FirstUnclearedLevel()
+        {
+            for (int index = 0; index < Count; index++)
+            {
+                if (IsUnlocked(index) && GetStars(index) == 0) return index;
+            }
+            return -1;
+        }
+
         internal bool TryRecordFirstPlay(int index)
         {
             if (!IsUnlocked(index) || GetStars(index) > 0) return false;

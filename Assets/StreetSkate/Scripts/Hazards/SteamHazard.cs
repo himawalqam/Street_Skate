@@ -13,8 +13,8 @@ namespace StreetSkate
         [SerializeField] private HazardParticleEffect plumeEffect;
 
         private float Width => width * AttackScale;
-        // 可见核心区域保持放大，实际伤害宽度取其 70%。
-        private float HitWidth => Width * 0.70f;
+        private float HitWidth => Width * 0.65f;
+        private const float HitHeightRatio = 0.86f;
         private float Height => height * AttackScale;
         private float JetSpeed => jetSpeed * AttackScale;
         protected override string HitLabel => "被高压蒸汽喷中";
@@ -75,7 +75,7 @@ namespace StreetSkate
         {
             get
             {
-                float reached = Mathf.Min(Height, JetSpeed * ActiveTime);
+                float reached = Mathf.Min(Height, JetSpeed * ActiveTime) * HitHeightRatio;
                 return new Rect(Origin - Vector2.right * (HitWidth * 0.5f), new Vector2(HitWidth, reached));
             }
         }
@@ -86,18 +86,19 @@ namespace StreetSkate
             float reached = Mathf.Min(Height, JetSpeed * elapsed);
             if (reached <= 0f) return;
 
-            // 视觉/发光仍用完整 Width；伤害高度严格跟随当前喷射高度 reached。
+            // 从喷口向上扩展伤害核心，顶部雾气只参与显示。
             Rect area = new Rect(Origin - Vector2.right * (Width * 0.5f), new Vector2(Width, reached));
-            hitZone.transform.position = area.center;
-            hitZone.size = new Vector2(HitWidth, reached);
+            float hitHeight = reached * HitHeightRatio;
+            Vector2 center = Origin + Vector2.up * (hitHeight * 0.5f);
+            hitZone.transform.position = center;
+            hitZone.size = new Vector2(HitWidth, hitHeight);
             hitZone.enabled = true;
             Vector2 previous = Origin + Vector2.up * (previousHeight * 0.5f);
-            CheckExpandingHit(previous, area.center, new Vector2(HitWidth, previousHeight),
-                new Vector2(HitWidth, reached));
+            CheckExpandingHit(previous, center, new Vector2(HitWidth, previousHeight), hitZone.size);
             HazardWarning.SetSpriteRect(core, area);
             core.color = new Color(1f, 1f, 1f, 0.74f + Mathf.Sin(elapsed * 29f) * 0.15f);
             core.enabled = true;
-            previousHeight = reached;
+            previousHeight = hitHeight;
         }
 
         protected override void PauseAttackEffects(bool value)

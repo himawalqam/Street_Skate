@@ -65,7 +65,6 @@ namespace StreetSkate
         private int stageIndex;
         private static readonly Color ChargeGold = new Color32(255, 212, 74, 255);
         private static readonly Color SweetSpot = new Color32(152, 242, 196, 255);
-        private static readonly Color OverchargeOrange = new Color32(255, 130, 98, 255);
 
         public bool MapOpen => mapPanel != null && mapPanel.activeSelf;
         internal Font HazardFont => stageTitle != null ? stageTitle.font : null;
@@ -400,13 +399,12 @@ namespace StreetSkate
         private void UpdateCharge(bool charging, float charge)
         {
             if (!charging) charge = 0f;
-            float peakEnd = RooftopSkater.ChargePeak + RooftopSkater.ChargePeakTolerance;
             bool sweet = RooftopSkater.IsPeakCharge(charge);
             string label = "跳跃蓄力";
-            if (charging) label = sweet ? "蓄力完成" : charge > peakEnd ? "力度下降" : "蓄力中";
+            if (charging) label = sweet ? "蓄力完成" : "蓄力中";
             if (pushLabel.text != label) pushLabel.text = label;
-            pushFill.color = sweet ? SweetSpot : charge > peakEnd ? OverchargeOrange : ChargeGold;
-            pushFill.rectTransform.anchorMax = new Vector2(charge, 1f);
+            pushFill.color = sweet ? SweetSpot : ChargeGold;
+            pushFill.rectTransform.anchorMax = new Vector2(Mathf.Clamp01(charge / RooftopSkater.FullCharge), 1f);
             if (charging && sweet && !chargeWasSweet && Application.isPlaying)
             {
                 chargeMotion?.Kill();

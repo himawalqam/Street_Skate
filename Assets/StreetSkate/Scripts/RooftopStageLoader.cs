@@ -116,6 +116,7 @@ namespace StreetSkate
             using (CloneStage.Auto())
             {
                 stage = Instantiate(prefab);
+                ExtendLandingEdges(stage);
             }
             yield return null;
 
@@ -140,6 +141,25 @@ namespace StreetSkate
             using (ActivateStage.Auto())
             {
                 stage.SetActive(true);
+            }
+        }
+
+        private static void ExtendLandingEdges(GameObject stage)
+        {
+            // 只改关卡实例的静态屋顶入口，保留起跳端、斜坡轮廓、钢轨和机关原有的几何形状。
+            const float margin = 0.32f;
+            foreach (EdgeCollider2D edge in stage.GetComponentsInChildren<EdgeCollider2D>(true))
+            {
+                if (edge.usedByEffector || edge.attachedRigidbody != null || edge.pointCount < 2 ||
+                    !edge.name.StartsWith("Rideable deck", StringComparison.Ordinal)) continue;
+
+                Vector2[] points = edge.points;
+                if (points[1].x <= points[0].x) continue;
+
+                var extended = new Vector2[points.Length + 1];
+                extended[0] = points[0] - Vector2.right * margin;
+                points.CopyTo(extended, 1);
+                edge.points = extended;
             }
         }
 

@@ -19,7 +19,7 @@ namespace StreetSkate
 
         private Vector2 LoadSize => loadSize * AttackScale;
         // 吊载视觉保持放大；钢索、吊臂、拖影均不参与判定。
-        private Vector2 HitSize => LoadSize * 0.82f;
+        private Vector2 HitSize => LoadSize * 0.76f;
         private Vector2 LoadStart => Origin - AttackDirection * (travel * 0.5f);
         private Vector2 LoadEnd => Origin + AttackDirection * (travel * 0.5f);
         protected override string HitLabel => "被起重机吊载扫中";

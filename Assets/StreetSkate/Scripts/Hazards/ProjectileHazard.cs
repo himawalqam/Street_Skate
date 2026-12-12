@@ -42,7 +42,7 @@ namespace StreetSkate
             Vector2 path = TargetPoint - LaunchPoint;
             float length = path.magnitude;
             float distance = Mathf.Min(length, Travel(ActiveTime, length));
-            return SweptArea(LaunchPoint, LaunchPoint + path.normalized * distance, HitSize);
+            return SweptArea(LaunchPoint, LaunchPoint + path.normalized * distance, VisualSize);
         }
 
         protected override void BeginAttack()
