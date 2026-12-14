@@ -276,6 +276,7 @@ namespace StreetSkate
             using var sample = SimulateRoute.Auto();
             elapsed += Time.fixedDeltaTime;
             if (hazardImpact != null || rider.HitBarrier || rider.FlipBailed || rider.LoopFallImpact || BelowRoute(position)) return;
+            if (TryPauseAtBrakeBridge(position)) return;
 
             SampleHazardRoute(position.x);
             RegisterRelayMove(pendingFlightMove);

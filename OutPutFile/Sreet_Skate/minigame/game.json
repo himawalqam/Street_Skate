@@ -1,0 +1,42 @@
+{
+  "deviceOrientation": "landscape",
+  "appId": "tapmcqr094yavuioep",
+  "companyName": "DefaultCompany",
+  "productName": "禁忌力学",
+  "productVersion": "1.0",
+  "buildDescription": "",
+  "isWasmSplitSupport": false,
+  "convertScriptVersion": "0.1.1",
+  "convertToolVersion": "1.1.1",
+  "openDataContext": "open-data",
+  "iOSHighPerformance": true,
+  "iOSHighPerformance+": false,
+  "subpackages": [
+    {
+      "name": "wasmcode",
+      "root": "wasmcode/"
+    },
+    {
+      "name": "data-package",
+      "root": "data-package/"
+    }
+  ],
+  "parallelPreloadSubpackages": [
+    {
+      "name": "wasmcode"
+    },
+    {
+      "name": "data-package"
+    }
+  ],
+  "plugins": {
+    "UnityPlugin": {
+      "contexts": [
+        {
+          "type": "isolatedContext"
+        }
+      ]
+    }
+  },
+  "workers": "workers"
+}

@@ -124,6 +124,7 @@ namespace StreetSkate
         private bool paused;
         private Pose currentPose;
         private float lowPoseHold;
+        private bool brakeTutorialPaused;
 
         internal enum HurtPose { Standing, Crouch, Charge, Tuck, Air, Grind, Transition }
 
@@ -441,6 +442,22 @@ namespace StreetSkate
             SetJumpInput();
         }
 
+        internal void StopOnTutorialPad(float boardX)
+        {
+            body.position += Vector2.right * (boardX - TrackPosition.x);
+            body.velocity = Vector2.zero;
+            approachVelocity = Vector2.zero;
+            approachSpeed = 0f;
+            speedTuck = false;
+            SetPose(Pose.Coast);
+        }
+
+        internal void SetBrakeTutorialPaused(bool value)
+        {
+            brakeTutorialPaused = value;
+            jump.ClearInput();
+        }
+
         private int ReadDirection()
         {
             bool right = touchRight || Input.GetKey(KeyCode.D) || Input.GetKey(KeyCode.RightArrow);
@@ -493,7 +510,7 @@ namespace StreetSkate
 
         private void FixedUpdate()
         {
-            if (!IsRiding || paused || HitBarrier || FlipBailed || LoopFallImpact) return;
+            if (!IsRiding || paused || brakeTutorialPaused || HitBarrier || FlipBailed || LoopFallImpact) return;
 
             float step = Time.fixedDeltaTime;
             if (HandleStreetLine(step)) return;

@@ -13,12 +13,15 @@ namespace StreetSkate
         private const float DuctTutorialLead = 4f;
         private const string HookTutorialText = "按住跳跃 · 挂住前方挂点";
         private const string DuctTutorialText = "按住跳跃蹲下 · 滑出低顶通道后再松手";
+        private const string BrakeTutorialText = "按住刹车 · 等绿灯亮起、桥面展开";
+        private const string BrakeTutorialSeenKey = "StreetSkate.Tutorial.BrakeBridge";
         private readonly List<BoxCollider2D> tutorialHurdles = new List<BoxCollider2D>();
         private RooftopCrouchDuct tutorialDuct;
+        private RooftopBrakeBridge tutorialBrakeBridge;
         private TutorialStep tutorialStep;
         private bool tutorialPaused;
         private bool tutorialButtonVisible;
-        private bool tutorialNeedsJumpRelease;
+        private bool tutorialNeedsControlRelease;
         private float tutorialTimeScale;
         private float tutorialStartedAt;
 
@@ -26,6 +29,28 @@ namespace StreetSkate
 
         private bool CanPromptHookTutorial => tutorialStep == TutorialStep.Waiting && IsFirstHookTutorial &&
             rider.IsOllieClearOfTakeoff(HookTutorialAirTime, HookTutorialHeight);
+
+        private bool TryPauseAtBrakeBridge(Vector2 position)
+        {
+            if (tutorialBrakeBridge == null || tutorialStep != TutorialStep.Waiting ||
+                !tutorialBrakeBridge.isActiveAndEnabled || !rider.IsOnDeck || rider.IsGuided || rider.OnStreetLine)
+                return false;
+
+            Vector2 start = tutorialBrakeBridge.BrakePadStart;
+            float end = start.x + tutorialBrakeBridge.BrakePadWidth;
+            const float inset = 0.35f;
+            float nextX = position.x + Mathf.Max(0f, rider.HorizontalSpeed) * Time.fixedDeltaTime;
+            if (position.x > end || nextX < start.x + inset || Mathf.Abs(position.y - start.y) >= 0.6f)
+                return false;
+
+            // Route sampling runs before the physics step moves the board across the pad.
+            float stopX = Mathf.Clamp(position.x, start.x + inset, end - inset);
+            rider.StopOnTutorialPad(stopX);
+            hud.SetTelemetry(0f, Mathf.Max(trackProgress, Mathf.InverseLerp(spawn.position.x, finish.position.x, stopX)),
+                false, false, 0f, BrakeTutorialText);
+            PauseForTutorial();
+            return true;
+        }
 
         private bool UpdateTutorial(Vector2 position)
         {
@@ -56,7 +81,7 @@ namespace StreetSkate
                 return true;
             }
 
-            bool held = rider.IsHoldingJump;
+            bool held = tutorialBrakeBridge != null ? rider.IsHoldingBrake : rider.IsHoldingJump;
             if (!tutorialButtonVisible)
             {
                 float progress = Mathf.Clamp01((Time.unscaledTime - tutorialStartedAt) / TutorialFadeTime);
@@ -64,19 +89,30 @@ namespace StreetSkate
                 if (progress >= 1f)
                 {
                     tutorialButtonVisible = true;
-                    tutorialNeedsJumpRelease = held;
+                    tutorialNeedsControlRelease = held;
+                    if (tutorialBrakeBridge != null && held)
+                        hud.SetTutorialPrompt("松开刹车后重新按住 · 等绿灯亮起");
                 }
                 return true;
             }
 
-            if (tutorialNeedsJumpRelease)
+            if (tutorialNeedsControlRelease)
             {
-                if (!held) tutorialNeedsJumpRelease = false;
+                if (!held)
+                {
+                    tutorialNeedsControlRelease = false;
+                    if (tutorialBrakeBridge != null) hud.SetTutorialPrompt(BrakeTutorialText);
+                }
                 return true;
             }
             if (!held) return true;
 
-            if (tutorialDuct != null) rider.BeginDuctTutorialCharge();
+            if (tutorialBrakeBridge != null)
+            {
+                RooftopPreferences.SetInt(BrakeTutorialSeenKey, 1);
+                RooftopPreferences.Save();
+            }
+            else if (tutorialDuct != null) rider.BeginDuctTutorialCharge();
             tutorialStep = TutorialStep.Complete;
             ReleaseTutorialPause();
             return false;
@@ -91,9 +127,11 @@ namespace StreetSkate
             tutorialStartedAt = Time.unscaledTime;
             tutorialTimeScale = Time.timeScale;
             tutorialPaused = true;
-            // Freeze physics while the regular jump input remains available.
+            if (tutorialBrakeBridge != null) rider.SetBrakeTutorialPaused(true);
+            // Freeze physics while the regular controls remain available.
             Time.timeScale = 0f;
-            hud.ShowTutorial(tutorialDuct != null ? DuctTutorialText : HookTutorialText);
+            if (tutorialBrakeBridge != null) hud.ShowTutorial(BrakeTutorialText, RooftopSkater.Control.Left);
+            else hud.ShowTutorial(tutorialDuct != null ? DuctTutorialText : HookTutorialText);
         }
 
         private void ReleaseTutorialPause()
@@ -101,6 +139,7 @@ namespace StreetSkate
             if (!tutorialPaused) return;
 
             tutorialPaused = false;
+            if (tutorialBrakeBridge != null) rider.SetBrakeTutorialPaused(false);
             if (Mathf.Approximately(Time.timeScale, 0f)) Time.timeScale = tutorialTimeScale;
             if (hud != null) hud.HideTutorial();
         }
@@ -116,6 +155,16 @@ namespace StreetSkate
                     if (mechanism is RooftopCrouchDuct duct &&
                         (tutorialDuct == null || duct.transform.position.x < tutorialDuct.transform.position.x))
                         tutorialDuct = duct;
+                }
+            }
+
+            if (stageIndex == 4 && rider.UsesTrackControls && RooftopPreferences.GetInt(BrakeTutorialSeenKey, 0) == 0)
+            {
+                foreach (RooftopMechanism mechanism in routeMechanisms)
+                {
+                    if (mechanism is RooftopBrakeBridge bridge &&
+                        (tutorialBrakeBridge == null || bridge.BrakePadStart.x < tutorialBrakeBridge.BrakePadStart.x))
+                        tutorialBrakeBridge = bridge;
                 }
             }
 

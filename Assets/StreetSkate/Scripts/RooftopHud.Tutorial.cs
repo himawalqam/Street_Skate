@@ -18,18 +18,21 @@ namespace StreetSkate
         private Text tutorialLabel;
         private Outline tutorialOutline;
 
-        internal void ShowTutorial(string prompt)
+        internal void ShowTutorial(string prompt, RooftopSkater.Control action = RooftopSkater.Control.Jump)
         {
             if (tutorialOverlay == null) CreateTutorialOverlay();
             if (tutorialOverlay == null) return;
 
-            tutorialLabel.text = prompt;
+            SelectTutorialButton(action);
+            SetTutorialPrompt(prompt);
             SetTutorialShadeBounds(tutorialShade[0], Vector2.zero, Vector2.one);
             for (int i = 1; i < tutorialShade.Length; i++) tutorialShade[i].gameObject.SetActive(false);
             tutorialOverlay.SetAsLastSibling();
             tutorialOverlay.gameObject.SetActive(true);
             SetTutorialReveal(0f);
         }
+
+        internal void SetTutorialPrompt(string prompt) => tutorialLabel.text = prompt;
 
         internal void SetTutorialReveal(float progress)
         {
@@ -72,7 +75,7 @@ namespace StreetSkate
                 RooftopScreenLayout.Stretch(tutorialShade[i].rectTransform);
             }
 
-            var label = new GameObject("Hold jump", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
+            var label = new GameObject("Control prompt", typeof(RectTransform), typeof(CanvasRenderer), typeof(Text));
             label.transform.SetParent(tutorialOverlay, false);
             tutorialLabel = label.GetComponent<Text>();
             tutorialLabel.font = statusLabel != null ? statusLabel.font : HazardFont;
@@ -86,10 +89,17 @@ namespace StreetSkate
             tutorialLabel.rectTransform.offsetMin = Vector2.zero;
             tutorialLabel.rectTransform.offsetMax = Vector2.zero;
             label.SetActive(false);
+        }
+
+        private void SelectTutorialButton(RooftopSkater.Control action)
+        {
+            if (tutorialOutline != null) tutorialOutline.enabled = false;
+            tutorialButton = null;
+            tutorialOutline = null;
 
             foreach (RooftopHoldButton hold in holdButtons)
             {
-                if (hold == null || hold.Action != RooftopSkater.Control.Jump) continue;
+                if (hold == null || hold.Action != action) continue;
 
                 tutorialButton = (RectTransform)hold.transform;
                 tutorialOutline = hold.gameObject.AddComponent<Outline>();

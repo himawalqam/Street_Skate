@@ -74,6 +74,8 @@ namespace StreetSkate
         private Vector2 lastCanvasSize;
         private Rect lastSafeArea;
         private RooftopWorkshopPage workshop;
+        private RooftopTutorialPage tutorial;
+        private Button tutorialButton;
         private int nextLevelRow;
         private Coroutine levelListLoad;
         private bool levelBrowserPrepared;
@@ -96,6 +98,7 @@ namespace StreetSkate
             // 因此基准尺寸必须在首次布局前缓存，避免被自身宽高影响缩放系数。
             Vector2 currentDesign = designFrame.rect.size;
             designSize = currentDesign.x > 0f && currentDesign.y > 0f ? currentDesign : new Vector2(1920f, 1080f);
+            AddTutorialButton();
 
             if (screenBackdrop != null)
             {
@@ -118,6 +121,18 @@ namespace StreetSkate
 
             foreach (Text label in root.GetComponentsInChildren<Text>(includeInactive))
                 RooftopScreenLayout.SetWebFont(label, webChineseFont);
+        }
+
+        private void AddTutorialButton()
+        {
+            tutorialButton = Instantiate(settingsButton, menuStack);
+            tutorialButton.name = "Tutorial";
+            tutorialButton.transform.SetSiblingIndex(settingsButton.transform.GetSiblingIndex());
+            tutorialButton.GetComponentInChildren<Text>(true).text = RooftopTutorialPage.Title;
+            // The source button has a persistent scene callback, so replace the event.
+            tutorialButton.onClick = new Button.ButtonClickedEvent();
+            tutorialButton.onClick.AddListener(ShowTutorial);
+            menuStack.GetComponent<VerticalLayoutGroup>().spacing = 12f;
         }
 
         private static RectTransform PrepareOverlay(GameObject overlay, RectTransform parent)
@@ -265,6 +280,7 @@ namespace StreetSkate
             RooftopScreenLayout.FitCard(settingsCard, safeArea, canvasSize, dialogScale);
             RooftopScreenLayout.FitCard(confirmationCard, safeArea, canvasSize, dialogScale);
             if (workshop != null) RooftopScreenLayout.FitCard(workshop.Card, safeArea, canvasSize, 1f);
+            if (tutorial != null) RooftopScreenLayout.FitCard(tutorial.Card, safeArea, canvasSize, 1f);
         }
 
         private void FitForegroundBase()
@@ -297,7 +313,8 @@ namespace StreetSkate
                 return;
             }
 
-            if (levels.activeSelf || settings.activeSelf || workshop?.Root.activeSelf == true)
+            if (levels.activeSelf || settings.activeSelf || workshop?.Root.activeSelf == true ||
+                tutorial?.Root.activeSelf == true)
                 BackToHome();
         }
 
@@ -375,6 +392,23 @@ namespace StreetSkate
             Focus(settingsBackButton);
         }
 
+        private void ShowTutorial()
+        {
+            if (loading) return;
+
+            if (tutorial == null)
+            {
+                bool useWebFont = Application.platform == RuntimePlatform.WebGLPlayer && webChineseFont != null;
+                Font font = useWebFont ? webChineseFont : selectedLevelLabel.font;
+                tutorial = new RooftopTutorialPage(canvasFrame, font, useWebFont, PlayClick, BackToHome);
+                FitOverlay(tutorial.Card, 1f);
+            }
+
+            PlayClick();
+            SetScreen(tutorial.Root);
+            Focus(tutorial.ActiveTopic);
+        }
+
         public void BackToHome()
         {
             if (loading) return;
@@ -386,7 +420,8 @@ namespace StreetSkate
             }
 
             PlayClick();
-            Button focus = levels.activeSelf ? levelsButton : settings.activeSelf ? settingsButton : workshopButton;
+            Button focus = levels.activeSelf ? levelsButton : settings.activeSelf ? settingsButton :
+                tutorial?.Root.activeSelf == true ? tutorialButton : workshopButton;
             SetScreen(home);
             Focus(focus);
         }
@@ -583,6 +618,7 @@ namespace StreetSkate
             levels.SetActive(active == levels);
             settings.SetActive(active == settings);
             if (workshop != null) workshop.Root.SetActive(active == workshop.Root);
+            if (tutorial != null) tutorial.Root.SetActive(active == tutorial.Root);
             if (active == home)
                 AnimateHome();
             else

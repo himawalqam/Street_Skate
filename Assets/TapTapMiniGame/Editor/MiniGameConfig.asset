@@ -18,7 +18,7 @@ MonoBehaviour:
     assetLoadType: 1
     compressDataPackage: 1
     VideoUrl: 
-    DST: E:/PrivateFile/OutPutFile/Sreet_Skate
+    DST: C:/OutPutFile/Sreet_Skate
     StreamCDN: 
     bundleHashLength: 32
     bundlePathIdentifier: StreamingAssets;
