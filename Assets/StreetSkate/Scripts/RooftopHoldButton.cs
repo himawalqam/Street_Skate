@@ -10,7 +10,7 @@ namespace StreetSkate
     {
         [SerializeField] private RooftopSkater.Control control;
 
-        private readonly HashSet<int> pointers = new HashSet<int>();
+        private readonly List<int> pointers = new List<int>(2);
         private RooftopSkater rider;
         private Image face;
         private Color restingColor;
@@ -73,8 +73,9 @@ namespace StreetSkate
 
         public void OnPointerDown(PointerEventData eventData)
         {
-            if (eventData.button != PointerEventData.InputButton.Left || !pointers.Add(eventData.pointerId)) return;
+            if (eventData.button != PointerEventData.InputButton.Left || pointers.Contains(eventData.pointerId)) return;
 
+            pointers.Add(eventData.pointerId);
             face.color = PressedTint(restingColor);
             if (pointers.Count == 1) rider?.SetTouch(control, true);
         }
@@ -83,8 +84,38 @@ namespace StreetSkate
         {
             if (!pointers.Remove(eventData.pointerId) || pointers.Count != 0) return;
 
+            ReleasePress(PointerPhase(eventData.pointerId) == TouchPhase.Canceled);
+        }
+
+        private void LateUpdate()
+        {
+            // 等 EventSystem 分发完本帧事件，再补处理漏掉的抬手。滑出按钮仍允许继续蓄力。
+            for (int i = pointers.Count - 1; i >= 0; i--)
+            {
+                TouchPhase phase = PointerPhase(pointers[i]);
+                if (phase != TouchPhase.Ended && phase != TouchPhase.Canceled) continue;
+
+                pointers.RemoveAt(i);
+                if (pointers.Count == 0) ReleasePress(phase == TouchPhase.Canceled);
+            }
+        }
+
+        private static TouchPhase PointerPhase(int pointerId)
+        {
+            if (pointerId < 0) return Input.GetMouseButton(0) ? TouchPhase.Stationary : TouchPhase.Ended;
+
+            for (int i = 0; i < Input.touchCount; i++)
+            {
+                Touch touch = Input.GetTouch(i);
+                if (touch.fingerId == pointerId) return touch.phase;
+            }
+            return TouchPhase.Ended;
+        }
+
+        private void ReleasePress(bool cancelled)
+        {
             face.color = restingColor;
-            rider?.SetTouch(control, false);
+            rider?.SetTouch(control, false, cancelled);
         }
 
         private void OnDisable()
@@ -107,8 +138,7 @@ namespace StreetSkate
             if (pointers.Count == 0) return;
 
             pointers.Clear();
-            face.color = restingColor;
-            rider?.SetTouch(control, false, true);
+            ReleasePress(true);
         }
     }
 }

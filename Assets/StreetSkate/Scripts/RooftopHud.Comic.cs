@@ -13,6 +13,12 @@ namespace StreetSkate
             if (!comicArtwork) return;
 
             comicHud = true;
+            // 兼容仍带旧蓄力区间的远程关卡资源。
+            if (chargePanel != null)
+            {
+                chargePanel.transform.Find("Peak label")?.gameObject.SetActive(false);
+                chargePanel.transform.Find("Charge track/Peak charge marker")?.gameObject.SetActive(false);
+            }
             normalSpeedColor = speedLabel.color;
             if (theme != null)
             {
@@ -173,17 +179,10 @@ namespace StreetSkate
             meter.sizeDelta = new Vector2(323f, 79f);
             SetPanelArtwork(meter, artwork);
             RooftopComicUi.PlaceText(pushLabel, new Vector2(46f, -13f), new Vector2(152f, 29f), 19, RooftopComicUi.Paper);
-            var peakLabel = meter.Find("Peak label").GetComponent<Text>();
-            peakLabel.gameObject.SetActive(true);
-            RooftopComicUi.PlaceText(peakLabel, new Vector2(201f, -13f), new Vector2(96f, 29f), 14, RooftopComicUi.HudTeal);
-            peakLabel.alignment = TextAnchor.MiddleRight;
             var chargeTrack = (RectTransform)pushFill.transform.parent;
             chargeTrack.anchoredPosition = new Vector2(37f, 22f);
             chargeTrack.sizeDelta = new Vector2(256f, 11f);
             RooftopComicUi.Flat(chargeTrack.GetComponent<Image>(), Color.clear);
-            var peakMarker = (RectTransform)chargeTrack.Find("Peak charge marker");
-            peakMarker.anchoredPosition = new Vector2(0f, -3f);
-            peakMarker.sizeDelta = new Vector2(0f, 3f);
             for (int index = 1; index < 5; index++)
             {
                 Transform old = chargeTrack.Find("Charge segment " + index);
