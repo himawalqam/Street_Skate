@@ -81,11 +81,11 @@ namespace StreetSkate
 
     internal sealed class RooftopMechanismEffects
     {
-        internal static readonly Color Amber = new Color32(255, 180, 78, 255);
-        internal static readonly Color Coral = new Color32(250, 104, 76, 255);
-        internal static readonly Color Mint = new Color32(109, 244, 220, 255);
+        internal static readonly Color Amber = new Color32(255, 185, 50, 255);
+        internal static readonly Color Coral = new Color32(255, 70, 54, 255);
+        internal static readonly Color Mint = new Color32(90, 255, 197, 255);
         internal static readonly Color Pale = new Color32(226, 255, 245, 255);
-        internal static readonly Color Steel = new Color32(46, 62, 72, 255);
+        internal static readonly Color Steel = new Color32(11, 33, 54, 255);
 
         private static readonly int MainTexture = Shader.PropertyToID("_MainTex");
         private readonly Mesh mesh = new Mesh { name = "Rooftop mechanism effects" };
@@ -200,8 +200,16 @@ namespace StreetSkate
         {
             Vector2 back = tip - direction * size;
             Vector2 side = Vector2.Perpendicular(direction) * (0.66f * size);
-            Stroke(back - side, tip, width, tint);
-            Stroke(back + side, tip, width, tint);
+            // Joined point and square heels, still two quads per arrow.
+            Vector2 cut = direction * (width * 1.8f);
+            Vertex(back - side, tint);
+            Vertex(back - side + cut, tint);
+            Vertex(tip, tint);
+            Vertex(tip - cut, tint);
+            Vertex(tip - cut, tint);
+            Vertex(tip, tint);
+            Vertex(back + side + cut, tint);
+            Vertex(back + side, tint);
         }
 
         internal void Ring(Vector2 center, Vector2 radius, float width, Color tint, int corners = 12)
@@ -230,7 +238,7 @@ namespace StreetSkate
         {
             Vector2 depth = Vector2.down * 0.09f;
             Stroke(left + depth, right + depth, 0.17f, Steel);
-            Stroke(left, right, 0.055f, tint);
+            Stroke(left, right, 0.078f, tint);
         }
 
         internal static Color Opacity(Color tint, float alpha)

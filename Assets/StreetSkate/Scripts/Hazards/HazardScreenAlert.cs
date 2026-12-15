@@ -28,7 +28,7 @@ namespace StreetSkate
             canvas.renderMode = RenderMode.ScreenSpaceOverlay;
             canvas.sortingOrder = 15;
 
-            var frame = new GameObject("Danger edges", typeof(RectTransform), typeof(HazardScreenAlert));
+            var frame = new GameObject("Danger edges", typeof(RectTransform), typeof(CanvasRenderer), typeof(HazardScreenAlert));
             frame.transform.SetParent(root.transform, false);
             var alert = frame.GetComponent<HazardScreenAlert>();
             alert.overlay = canvas;
@@ -109,14 +109,24 @@ namespace StreetSkate
             }
 
             bool showBanner = showWarning || dodge;
-            if (banner.enabled != showBanner) banner.enabled = showBanner;
+            if (banner.enabled != showBanner)
+            {
+                banner.enabled = showBanner;
+                SetVerticesDirty();
+            }
             if (!showBanner) return;
 
             banner.text = dodge ? "PERFECT DODGE" : progress > 0.84f ? "DANGER" : "WARNING";
-            banner.color = dodge ? (Color)DodgeGold : new Color(1f, 0.73f - progress * 0.21f, 0.6f, 0.93f);
+            banner.color = dodge ? (Color)DodgeGold : RooftopComicUi.Paper;
             Rect safe = Screen.safeArea;
-            banner.fontSize = Mathf.Clamp(Mathf.RoundToInt(safe.height * 0.033f), 16, 40);
-            banner.rectTransform.anchoredPosition = new Vector2(safe.center.x, safe.yMin + safe.height * 0.82f);
+            int size = Mathf.Clamp(Mathf.RoundToInt(safe.height * 0.033f), 16, 40);
+            var anchor = new Vector2(safe.center.x, safe.yMin + safe.height * 0.82f);
+            if (banner.fontSize != size || banner.rectTransform.anchoredPosition != anchor)
+            {
+                banner.fontSize = size;
+                banner.rectTransform.anchoredPosition = anchor;
+                SetVerticesDirty();
+            }
         }
 
         protected override void OnPopulateMesh(VertexHelper mesh)
@@ -133,6 +143,22 @@ namespace StreetSkate
             AddQuad(mesh, new Vector2(right - edge, y), new Vector2(right, y), new Vector2(right, top), new Vector2(right - edge, top), fade, rim, rim, fade);
             AddQuad(mesh, new Vector2(x, top - edge), new Vector2(right, top - edge), new Vector2(right, top), new Vector2(x, top), fade, fade, rim, rim);
             AddQuad(mesh, new Vector2(x, y), new Vector2(right, y), new Vector2(right, y + edge), new Vector2(x, y + edge), rim, rim, fade, fade);
+            // Use the existing warning mesh so the lettering stays legible over bright skies.
+            if (banner != null && banner.enabled)
+            {
+                Vector2 center = banner.rectTransform.anchoredPosition + rect.min;
+                float unit = banner.fontSize;
+                float half = unit * (dodge ? 5.1f : 3.25f);
+                var rise = new Vector2(unit * 0.21f, unit * 0.85f);
+                var span = new Vector2(half, 0);
+                Color32 ink = RooftopComicUi.Ink;
+                AddQuad(mesh, center - span - rise, center + span - rise,
+                    center + span + rise, center - span + rise, ink, ink, ink, ink);
+                Color32 tab = dodge ? DodgeGold : new Color32(255, 65, 39, 255);
+                Vector2 mark = Vector2.right * (unit * 0.34f);
+                AddQuad(mesh, center - span - rise, center - span - rise + mark,
+                    center - span + rise + mark, center - span + rise, tab, tab, tab, tab);
+            }
             if (dodge) return;
 
             float stripe = Mathf.Max(5f, edge * 0.15f);

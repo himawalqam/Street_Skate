@@ -82,17 +82,27 @@ namespace StreetSkate
             float timer = crossing ? 1f : timeLeft / openSeconds;
             Color status = IsOpen ? Mint : Amber;
             Vector2 pad = (Vector2)transform.position + Vector2.up * 0.08f;
+            Vector2 span = Vector2.right * padHalfWidth;
+            layer.Stroke(pad - span, pad + span, 0.19f, Steel);
             const int segments = 12;
             for (int i = 0; i < segments; i++)
             {
                 float fraction = (i + 0.5f) / segments;
                 float distance = Mathf.Abs(fraction - 0.5f) * 2f;
-                float alpha = IsOpen ? (distance <= timer ? 0.92f : 0.24f) : (distance <= charge ? 0.95f : 0.31f);
+                float alpha = IsOpen ? (distance <= timer ? 0.95f : 0.28f) : (distance <= charge ? 1f : 0.54f);
                 Vector2 tick = pad + Vector2.right * Mathf.Lerp(-padHalfWidth, padHalfWidth, fraction);
-                layer.Stroke(tick, tick + Vector2.right * (padHalfWidth / segments * 1.35f), 0.085f, Opacity(status, alpha));
+                layer.Stroke(tick - Vector2.up * 0.06f, tick + new Vector2(0.065f, 0.06f),
+                    padHalfWidth / segments * 1.15f, Opacity(status, alpha));
             }
 
-            Vector2 lamp = new Vector2(switchArt.bounds.center.x, switchArt.bounds.max.y + 0.18f);
+            // Cover the always-green lens in the switch sprite with the actual bridge state.
+            Bounds housing = switchArt.bounds;
+            Vector2 lamp = housing.min + Vector3.Scale(housing.size, new Vector3(0.778f, 0.605f));
+            Color light = IsOpen ? Mint : Coral;
+            Vector2 radius = Vector2.right * 0.126f;
+            layer.Stroke(lamp - radius, lamp + radius, 0.21f, light);
+            layer.Stroke(lamp - radius * 0.78f, lamp + radius * 0.78f, 0.255f, light);
+            layer.Stroke(lamp + new Vector2(-0.07f, 0.05f), lamp + Vector2.up * 0.05f, 0.05f, Pale);
             if (charge > 0f || IsOpen)
             {
                 float pulse = Mathf.Repeat(EffectTime * (IsOpen ? 1.8f : 3.4f), 1f);

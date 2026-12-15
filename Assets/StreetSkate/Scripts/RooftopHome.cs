@@ -127,6 +127,7 @@ namespace StreetSkate
         {
             tutorialButton = Instantiate(settingsButton, menuStack);
             tutorialButton.name = "Tutorial";
+            if (tutorialButton.TryGetComponent(out RooftopMenuGraphic icon)) icon.UseGuideSymbol();
             tutorialButton.transform.SetSiblingIndex(settingsButton.transform.GetSiblingIndex());
             tutorialButton.GetComponentInChildren<Text>(true).text = RooftopTutorialPage.Title;
             // The source button has a persistent scene callback, so replace the event.
@@ -339,6 +340,7 @@ namespace StreetSkate
                 ApplyWebFont(levels);
                 RooftopComicUi.SkinOverlay(levels);
                 RooftopComicUi.SkinOverlay(levelConfirmation);
+                RooftopComicUi.Emphasize(levelsBackButton, RooftopComicUi.Paper);
                 PrepareLevelGrid();
                 levelBrowserPrepared = true;
             }
@@ -384,6 +386,8 @@ namespace StreetSkate
                 FitOverlay(settingsCard);
                 ApplyWebFont(settings);
                 RooftopComicUi.SkinOverlay(settings);
+                RooftopComicUi.Emphasize(settingsBackButton, RooftopComicUi.Paper);
+                RooftopComicUi.Emphasize(controlLayoutButton, RooftopComicUi.HudTeal);
                 settingsPrepared = true;
             }
 
@@ -500,6 +504,20 @@ namespace StreetSkate
 
         private void PrepareLevelGrid()
         {
+            // The original table headings don't correspond to the two-column grid.
+            Transform card = levelList.transform.parent;
+            foreach (string name in new[] { "Stage column", "District column", "Progress column" })
+                card.Find(name)?.gameObject.SetActive(false);
+            if (card.Find("Campaign instruction")?.GetComponent<Text>() is Text instruction)
+                RooftopComicUi.PlaceText(instruction, new Vector2(24, -107), new Vector2(1100, 62), 31, RooftopComicUi.HudTeal);
+            var scroll = (RectTransform)levelList.transform;
+            scroll.anchoredPosition += Vector2.up * 40f;
+            scroll.sizeDelta += Vector2.up * 72f;
+            levelList.viewport.SetSizeWithCurrentAnchors(RectTransform.Axis.Vertical, scroll.rect.height);
+            if (levelList.verticalScrollbar != null)
+                ((RectTransform)levelList.verticalScrollbar.transform).SetSizeWithCurrentAnchors(
+                    RectTransform.Axis.Vertical, scroll.rect.height);
+            if (card.Find("Header divider") is RectTransform divider) divider.anchoredPosition += Vector2.up * 40f;
             RectTransform original = levelList.content;
             var levelGrid = new GameObject("Level grid", typeof(RectTransform), typeof(GridLayoutGroup), typeof(ContentSizeFitter));
             var content = (RectTransform)levelGrid.transform;
@@ -525,17 +543,20 @@ namespace StreetSkate
         private static void StyleLevelRow(Button row, int index, int stars, bool nextUncleared)
         {
             Color accent = RooftopComicUi.District(index);
-            RooftopComicUi.Button(row, nextUncleared ? new Color32(42, 63, 79, 255) : RooftopComicUi.Ink);
+            bool current = nextUncleared && row.interactable;
+            RooftopComicUi.Button(row, current ? RooftopComicUi.Flame : RooftopComicUi.Slate);
+            if (current) accent = RooftopComicUi.Ink;
             Text number = row.transform.Find("Number").GetComponent<Text>();
             RooftopComicUi.PlaceText(number, new Vector2(24f, -27f), new Vector2(104f, 82f), 70, accent);
             number.fontStyle = FontStyle.BoldAndItalic;
             Text title = row.transform.Find("Name").GetComponent<Text>();
-            RooftopComicUi.PlaceText(title, new Vector2(142f, -24f), new Vector2(442f, 50f), 40, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(title, new Vector2(142f, -19f), new Vector2(442f, 58f), 40,
+                current ? RooftopComicUi.Ink : RooftopComicUi.Paper);
             Text district = row.transform.Find("District").GetComponent<Text>();
             RooftopComicUi.PlaceText(district, new Vector2(144f, -84f), new Vector2(236f, 34f), 25, accent);
             Text progress = row.transform.Find("Progress").GetComponent<Text>();
             progress.text = !row.interactable ? "未解锁" : nextUncleared ? "当前进度" : $"{stars}/3";
-            Color statusTint = nextUncleared ? RooftopComicUi.Gold : RooftopComicUi.Dull;
+            Color statusTint = current ? RooftopComicUi.Ink : row.interactable ? RooftopComicUi.Gold : RooftopComicUi.Dull;
             RooftopComicUi.PlaceText(progress, new Vector2(390f, -84f), new Vector2(190f, 34f), 25, statusTint);
             progress.alignment = TextAnchor.MiddleRight;
         }

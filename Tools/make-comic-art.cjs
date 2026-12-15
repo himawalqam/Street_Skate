@@ -8,7 +8,6 @@ fs.mkdirSync(output, { recursive: true });
 fs.mkdirSync(shared, { recursive: true });
 
 const rgb = (hex) => [0, 2, 4].map((index) => parseInt(hex.slice(index, index + 2), 16));
-const mix = (left, right, factor) => left.map((value, index) => Math.round(value + (right[index] - value) * factor));
 const palette = [
     ['Terrace', '71C5EE', 'D2EEDE', 'FFF0A5', '85BCD0', '579BB9', 'F0C484', 'DD714F'],
     ['Foundry', '85BFE0', 'D6E7E2', 'FFE7A7', '88ACBE', '557D92', 'E9B949', 'C96B45'],
@@ -105,120 +104,6 @@ function canvas(width, height) {
     return { box, shape, line, disc, save };
 }
 
-function noise(seed) {
-    return () => {
-        seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-        return seed / 0x100000000;
-    };
-}
-
-function staticBackground(name, colors, district) {
-    const [skyTint, cloud, sun] = colors;
-    const art = canvas(960, 540);
-    art.box(0, 0, 960, 540, skyTint);
-
-    const lightX = [659, 705, 735, 683, 713][district];
-    const lightY = district === 3 ? 177 : 136;
-    const radius = district === 3 ? 49 : 35;
-    art.disc(lightX, lightY, radius, mix(skyTint, sun, 0.78));
-    if (district === 4) art.disc(lightX + 11, lightY - 7, radius - 1, skyTint);
-
-    for (const [x, y, width] of [[156, 174, 94], [398, 232, 67]]) {
-        const tint = mix(skyTint, cloud, 0.57);
-        art.disc(x, y, width, tint, 0.092);
-        art.disc(x - width * 0.22, y - 6, width * 0.52, tint, 0.22);
-        art.disc(x + width * 0.16, y - 5, width * 0.38, tint, 0.23);
-    }
-
-    art.save(name + ' Static Background');
-}
-
-function scrollingSkyline() {
-    const art = canvas(1024, 256);
-    const roofHeights = [65, 82, 34, 52, 79, 38, 98, 64, 23, 67, 55, 65];
-    const silhouette = [240, 240, 240];
-    const roof = [246, 246, 246];
-    const windows = [255, 255, 255];
-    roofHeights.forEach((y, index) => {
-        const left = Math.floor(index * 1024 / roofHeights.length);
-        const width = Math.floor((index + 1) * 1024 / roofHeights.length) - left;
-        art.box(left, y, width, 256 - y, silhouette);
-        art.box(left, y, width, 2, roof);
-        if (index === 0 || index === roofHeights.length - 1) return;
-        if (index % 2 === 0) art.box(left + 12, y - 8, 38, 8, silhouette);
-        if (index % 3 === 0) art.box(left + 28, y - 18, 3, 18, silhouette);
-        for (let floor = 0; floor < 3; floor++) {
-            for (let bay = 0; bay < 3; bay++) {
-                if ((index + floor + bay) % 4 === 1) continue;
-                art.box(left + 13 + bay * 19, y + 19 + floor * 15, 7, 5, windows);
-            }
-        }
-    });
-    art.save('Terrace Scrolling Skyline');
-}
-
-function facade(kind) {
-    const art = canvas(160, 128);
-    const cream = rgb('FFF0D1');
-    const wall = rgb('F0DFBF');
-    const shade = rgb('B0B5C5');
-    const ink = rgb('4D627D');
-    const glass = rgb('7698A9');
-    const cool = rgb('C6D8DC');
-    art.box(0, 0, 160, 128, wall);
-    for (let y = 4; y < 128; y += 16) {
-        art.box(0, y, 160, 1, mix(wall, ink, 0.13));
-        for (let x = y % 32 ? -11 : 17; x < 160; x += 33) art.box(x, y, 1, 16, mix(wall, ink, 0.13));
-    }
-    const window = (x, y, width, height) => {
-        art.shape([[x, y + height - 2], [x + width + 2, y + height - 2], [x + width + 13, y + height + 13],
-            [x + 9, y + height + 13]], shade);
-        art.box(x - 3, y - 3, width + 6, height + 6, cream);
-        art.box(x, y, width, height, ink);
-        art.box(x + 3, y + 3, width - 6, height - 6, glass);
-        art.shape([[x + 4, y + 5], [x + width * 0.62, y + 5], [x + 4, y + height * 0.64]], cool);
-        art.box(x + width * 0.5, y + 2, 3, height - 5, ink);
-        art.box(x + 2, y + height * 0.56, width - 4, 3, ink);
-        art.box(x - 5, y + height + 1, width + 10, 3, ink);
-        art.box(x - 5, y + height + 4, width + 10, 4, cream);
-    };
-    if (kind === 'Double bay') {
-        window(39, 25, 31, 70);
-        window(89, 25, 31, 70);
-    } else if (kind === 'Dock grille') {
-        art.box(36, 32, 89, 60, ink);
-        art.box(40, 35, 79, 53, glass);
-        for (let y = 39; y < 88; y += 7) {
-            art.box(44, y, 71, 3, ink);
-            art.box(44, y - 1, 71, 1, cool);
-        }
-        art.box(37, 89, 86, 5, cream);
-    } else if (kind === 'Blank bay') {
-        art.box(40, 29, 80, 75, shade);
-        art.box(44, 33, 72, 65, wall);
-        art.box(45, 32, 69, 2, cream);
-        art.line(84, 87, 103, 79, 2, mix(shade, wall, 0.5));
-    } else {
-        window(48, kind === 'Capped bay' ? 39 : 24, 65, kind === 'Capped bay' ? 56 : 70);
-        if (kind === 'End bay') {
-            art.box(0, 0, 12, 128, cream);
-            art.box(12, 0, 7, 128, shade);
-        }
-        if (kind === 'Capped bay') {
-            art.box(0, 6, 160, 5, cream);
-            art.box(0, 11, 160, 7, ink);
-            art.shape([[0, 18], [160, 18], [160, 37], [0, 24]], shade);
-        }
-    }
-    const random = noise(17 + kind.length * 11);
-    for (let i = 0; i < 58; i++) {
-        const x = Math.floor(random() * 155) + 2;
-        const y = Math.floor(random() * 125) + 1;
-        if (x < 31 || x > 133) art.box(x, y, 1 + (i % 4 === 0), 1, mix(wall, shade, 0.42));
-    }
-    art.save(kind);
-}
-
 function streetMark(name, colors, district) {
     const paint = canvas(256, 112);
     const ink = rgb('263C53');
@@ -301,11 +186,7 @@ function extras() {
 
 palette.forEach(([name, ...colors], district) => {
     const parsed = colors.map(rgb);
-    if (name === 'Terrace' || name === 'Sundown') {
-        staticBackground(name, parsed, district);
-    }
     streetMark(name, parsed, district);
 });
-scrollingSkyline();
-['Double bay', 'Dock grille', 'Blank bay', 'End bay', 'Capped bay', 'Wide bay'].forEach(facade);
+// Sky, city, roof, facade and tutorial plates are generated by rooftop-print.cjs.
 extras();

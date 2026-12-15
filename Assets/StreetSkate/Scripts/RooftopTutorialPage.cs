@@ -7,26 +7,42 @@ namespace StreetSkate
     internal sealed class RooftopTutorialPage
     {
         internal const string Title = "滑板图解";
-        private static readonly Color InactiveTopic = new Color32(48, 70, 84, 255);
-        private static readonly (string title, string image)[] Topics =
+
+        // Each plate has three beats. Text stays in uGUI so it remains sharp at the device scale.
+        private static readonly (string title, string image, (string action, string detail)[] steps)[] Topics =
         {
-            ("加速、刹车与跳跃", "01-controls"),
-            ("挂钩甩线", "02-hook"),
-            ("低顶管道", "03-duct"),
-            ("磨杆供电", "04-grind"),
-            ("弧坡与圆环", "05-curves"),
-            ("刹车桥", "06-brake-bridge"),
-            ("弹射板与风扇", "07-launch"),
-            ("蓄能踏板与滚轮", "08-kinetic"),
-            ("落点开关与升降台", "09-platforms"),
-            ("巡逻车与裂缝板", "10-obstacles"),
-            ("信标与吊梁接力", "11-relay")
+            ("挂钩甩线", "02-hook", new[]
+            {
+                ("蓄力起跳", "在屋檐按住跳跃，\n松手后飞向挂点。"),
+                ("空中再按", "离地后再次按住跳跃，\n抓住前方挂点。"),
+                ("亮绿松手", "挂点变绿时松开跳跃，\n顺势飞向对面的接板区。")
+            }),
+            ("低顶管道", "03-duct", new[]
+            {
+                ("提前蹲下", "靠近管道入口时，\n按住跳跃压低身体。"),
+                ("保持低姿态", "按住跳跃不松手，\n贴着屋顶滑过管道。"),
+                ("出管再松手", "等身体和滑板都离开管道，\n再松开跳跃。")
+            }),
+            ("刹车桥", "06-brake-bridge", new[]
+            {
+                ("停在橙色条上", "按住刹车，\n让滑板停在感应条内。"),
+                ("等绿灯亮起", "继续按住刹车，\n桥面展开后再松手。"),
+                ("分两次跳", "加速跳上桥面，\n再起跳到对面的屋顶。")
+            }),
+            ("信标与吊梁接力", "11-relay", new[]
+            {
+                ("点亮信标", "完成两种不同的动作充能，\n充满后滑过信标领奖。"),
+                ("金杆接吊梁", "起跳滑上金杆，\n落上吊梁前按住平衡。"),
+                ("轻跳接杆", "分数亮起后松开平衡，\n从梁尾轻跳到下一根杆。")
+            })
         };
 
         private readonly Font font;
         private readonly bool webFont;
-        private readonly Action playClick;
         private readonly Button[] topicButtons = new Button[Topics.Length];
+        private readonly Text[] captions = new Text[Topics.Length];
+        private readonly Text[] actions = new Text[3];
+        private readonly Text[] details = new Text[3];
         private readonly Image illustration;
         private int selected;
 
@@ -38,68 +54,102 @@ namespace StreetSkate
         {
             this.font = font;
             this.webFont = webFont;
-            this.playClick = playClick;
             var backdrop = CreateImage(parent, "Tutorial", true);
             Root = backdrop.gameObject;
             Root.SetActive(false);
             RooftopScreenLayout.Stretch(backdrop.rectTransform);
-            backdrop.color = new Color32(10, 22, 36, 230);
+            backdrop.color = new Color32(4, 16, 31, 202);
 
             var plate = CreateImage(backdrop.rectTransform, "Tutorial card", false);
             Card = plate.rectTransform;
-            Card.sizeDelta = new Vector2(1620f, 920f);
+            Card.sizeDelta = new Vector2(1620, 920);
             RooftopComicUi.Plate(plate, RooftopComicUi.Ink);
-            AddLabel(Card, Title, new Vector2(40f, -24f), new Vector2(300f, 72f), 51);
-            AddButton("返回主页", new Vector2(1360f, -30f), new Vector2(220f, 62f), back);
+            for (int i = 0; i < 2; i++)
+            {
+                var slash = Block("Speed stripe", 51 + i * 23, 36, 15, 51, i == 0 ? RooftopComicUi.Flame : RooftopComicUi.HudTeal);
+                slash.rectTransform.localRotation = Quaternion.Euler(0, 0, -13);
+            }
+            Label(Card, Title, 115, 14, 370, 86, 54, RooftopComicUi.Paper);
+            var exit = ButtonAt("返回主页", 1362, 25, 216, 67, back, out var exitLabel);
+            exit.image.color = RooftopComicUi.Paper;
+            exitLabel.color = RooftopComicUi.Ink;
 
             for (int i = 0; i < Topics.Length; i++)
             {
                 int index = i;
-                topicButtons[i] = AddButton(Topics[i].title, new Vector2(40f, -116f - 70f * i),
-                    new Vector2(320f, 60f), () =>
-                    {
-                        playClick();
-                        Select(index);
-                    });
+                topicButtons[i] = ButtonAt(Topics[i].title, 42 + 387 * i, 116, 375, 90, () =>
+                {
+                    playClick();
+                    Select(index);
+                }, out captions[i]);
             }
 
-            illustration = CreateImage(Card, "Illustrated instructions", false);
-            Place(illustration.rectTransform, new Vector2(386f, -116f), new Vector2(1194f, 770f));
+            illustration = Block("Sequence", 42, 222, 1536, 480, Color.white);
             illustration.preserveAspect = true;
+            Block("Captions", 42, 702, 1536, 182, RooftopComicUi.Paper);
+            for (int i = 0; i < actions.Length; i++)
+            {
+                int x = 42 + 512 * i;
+                if (i > 0) Block("Divider", x, 729, 2, 126, new Color32(205, 188, 156, 255));
+                var number = Label(Card, "0" + (i + 1), x + 28, 712, 69, 60, 40, new Color32(184, 59, 23, 255));
+                number.fontStyle = webFont ? FontStyle.Italic : FontStyle.BoldAndItalic;
+                actions[i] = Label(Card, "", x + 102, 712, 395, 60, 39, RooftopComicUi.Ink);
+                details[i] = Label(Card, "", x + 32, 772, 460, 98, 33, RooftopComicUi.Slate);
+                details[i].fontStyle = FontStyle.Normal;
+            }
             Select(0);
         }
 
         private void Select(int index)
         {
-            topicButtons[selected].image.color = InactiveTopic;
+            topicButtons[selected].image.color = RooftopComicUi.Slate;
+            captions[selected].color = RooftopComicUi.Paper;
             selected = index;
-            topicButtons[selected].image.color = new Color32(40, 116, 112, 255);
-            illustration.sprite = Resources.Load<Sprite>("Tutorial/" + Topics[selected].image);
+            topicButtons[index].image.color = RooftopComicUi.Flame;
+            captions[index].color = RooftopComicUi.Ink;
+            var topic = Topics[index];
+            illustration.sprite = Resources.Load<Sprite>("Tutorial/" + topic.image);
+            for (int i = 0; i < actions.Length; i++)
+            {
+                actions[i].text = topic.steps[i].action;
+                details[i].text = topic.steps[i].detail;
+            }
         }
 
-        private Button AddButton(string caption, Vector2 topLeft, Vector2 size, Action onClick)
+        private Button ButtonAt(string caption, int x, int y, int w, int h, Action click, out Text label)
         {
-            var image = CreateImage(Card, caption, true);
-            Place(image.rectTransform, topLeft, size);
+            Image image = Block(caption, x, y, w, h, RooftopComicUi.Slate);
+            image.raycastTarget = true;
             Button button = image.gameObject.AddComponent<Button>();
             button.targetGraphic = image;
-            RooftopComicUi.Button(button, InactiveTopic);
-            button.onClick.AddListener(() => onClick());
-            Text label = AddLabel(image.rectTransform, caption, new Vector2(14f, 0f), size - new Vector2(28f, 0f), 30);
+            RooftopComicUi.Button(button, RooftopComicUi.Slate);
+            button.onClick.AddListener(() => click());
+            label = Label(image.rectTransform, caption, 10, 0, w - 20, h, h > 70 ? 37 : 31, RooftopComicUi.Paper);
             label.alignment = TextAnchor.MiddleCenter;
             return button;
         }
 
-        private Text AddLabel(RectTransform parent, string caption, Vector2 topLeft, Vector2 size, int fontSize)
+        private Text Label(RectTransform parent, string caption, int x, int y, int w, int h, int size, Color color)
         {
-            var label = new GameObject(caption, typeof(RectTransform), typeof(Text)).GetComponent<Text>();
+            var label = new GameObject("Label", typeof(RectTransform), typeof(Text)).GetComponent<Text>();
             label.transform.SetParent(parent, false);
             label.font = font;
-            if (webFont) RooftopScreenLayout.SetWebFont(label, font);
             label.text = caption;
             label.raycastTarget = false;
-            RooftopComicUi.PlaceText(label, topLeft, size, fontSize, RooftopComicUi.Paper);
+            RooftopComicUi.PlaceText(label, new Vector2(x, -y), new Vector2(w, h), size, color);
+            if (webFont) RooftopScreenLayout.SetWebFont(label, font);
             return label;
+        }
+
+        private Image Block(string name, int x, int y, int w, int h, Color tint)
+        {
+            var image = CreateImage(Card, name, false);
+            RectTransform rect = image.rectTransform;
+            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
+            rect.anchoredPosition = new Vector2(x, -y);
+            rect.sizeDelta = new Vector2(w, h);
+            image.color = tint;
+            return image;
         }
 
         private static Image CreateImage(RectTransform parent, string name, bool raycast)
@@ -108,13 +158,6 @@ namespace StreetSkate
             image.transform.SetParent(parent, false);
             image.raycastTarget = raycast;
             return image;
-        }
-
-        private static void Place(RectTransform rect, Vector2 topLeft, Vector2 size)
-        {
-            rect.anchorMin = rect.anchorMax = rect.pivot = Vector2.up;
-            rect.anchoredPosition = topLeft;
-            rect.sizeDelta = size;
         }
     }
 }

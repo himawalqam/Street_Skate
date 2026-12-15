@@ -24,6 +24,17 @@ namespace StreetSkate
 
             public void Restore()
             {
+                // Facade cells already carry vertex colours. Vary the masonry and recess
+                // upper floors without extra tiles, renderers or per-frame work.
+                int block = Mathf.Abs(Mathf.RoundToInt(map.transform.position.x * 3f)) % 4;
+                Color32 wall = block switch
+                {
+                    1 => new Color32(220, 240, 255, 255),
+                    2 => new Color32(255, 222, 204, 255),
+                    3 => new Color32(192, 217, 241, 255),
+                    _ => new Color32(255, 255, 255, 255)
+                };
+                Color recess = (Color)wall * new Color(0.79f, 0.86f, 0.94f, 1f);
                 int count = 0;
                 foreach (byte cell in cells)
                 {
@@ -39,7 +50,9 @@ namespace StreetSkate
                     if (cell == 0) continue;
 
                     TileAppearance appearance = palette[cell - 1];
-                    changes[changeIndex++] = new TileChangeData(position, appearance.tile, Color.white, appearance.transform);
+                    bool shaded = ((position.x + block) % 5 == 0 || position.y == bounds.yMax - 1);
+                    changes[changeIndex++] = new TileChangeData(position, appearance.tile,
+                        shaded ? recess : (Color)wall, appearance.transform);
                 }
 
                 map.SetTiles(changes, ignoreLockFlags: true);

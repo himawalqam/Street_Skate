@@ -54,15 +54,15 @@ namespace StreetSkate
             Vector2 left = new Vector2(transform.position.x, indicator.bounds.min.y + 0.03f);
             Vector2 right = left + Vector2.right * length;
             Color status = occupied ? (clear ? Mint : Coral) : Amber;
-            layer.Stroke(left, right, 0.068f, Opacity(Steel, 0.81f));
+            layer.Stroke(left, right, 0.145f, Steel);
             for (int i = 0; i < 14; i++)
             {
                 float fraction = (i + 0.08f) / 14f;
                 float scan = Mathf.Repeat(fraction - EffectTime * (clear ? 0.95f : 0.34f), 1f);
                 float alpha = scan < 0.23f ? 0.94f - scan * 2.2f : 0.36f;
                 Vector2 start = Vector2.Lerp(left, right, fraction);
-                Vector2 end = start + Vector2.right * (length / 25f);
-                layer.Stroke(start, end, 0.055f, Opacity(status, alpha));
+                Vector2 end = start + new Vector2(0.065f, 0.052f);
+                layer.Stroke(start - Vector2.up * 0.052f, end, Mathf.Min(0.14f, length / 28f), Opacity(status, alpha));
             }
 
             layer.Chevron(left + new Vector2(0.35f, -0.34f), Vector2.down, 0.25f, 0.057f, status);

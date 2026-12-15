@@ -25,7 +25,6 @@ namespace StreetSkate.Editor
         private const string FarName = "Comic - Distant city";
         private const string BackgroundName = "Comic - Background";
         private const string LegacyBackgroundName = "Comic - Static Background";
-        private const string SharedSky = "Terrace Static Background";
         private const string SharedSkyline = Art + "Terrace Scrolling Skyline.png";
         private static readonly string[] Districts = { "Terrace", "Foundry", "Harbor", "Sundown" };
         private static readonly string[] ModuleNames = { "Wide bay", "Double bay", "Dock grille", "Blank bay", "Capped bay", "End bay" };
@@ -107,7 +106,7 @@ namespace StreetSkate.Editor
         public static string PrepareBackgroundAssets()
         {
             RequireCleanEditor();
-            ConfigureImage(Art + SharedSky + ".png");
+            foreach (string district in Districts) ConfigureImage(Art + district + " Static Background.png");
             ConfigureSkylineTexture(SharedSkyline);
             foreach (string name in Districts)
             {
@@ -116,16 +115,20 @@ namespace StreetSkate.Editor
                 EditorUtility.SetDirty(theme);
                 AssetDatabase.SaveAssetIfDirty(theme);
             }
-            return "Imported the shared sky sprite and skyline texture.";
+            return "Imported four district skies and the shared skyline.";
         }
 
         private static void AssignBackdrop(RooftopComicTheme theme)
         {
-            theme.background = Sprite(SharedSky);
+            theme.background = Sprite(theme.district + " Static Background");
             theme.skyline = AssetDatabase.LoadAssetAtPath<Texture2D>(SharedSkyline);
-            theme.skylineTint = theme.district == "Sundown"
-                ? new Color32(185, 136, 162, 255)
-                : new Color32(129, 190, 215, 255);
+            theme.skylineTint = theme.district switch
+            {
+                "Foundry" => new Color32(150, 146, 168, 255),
+                "Harbor" => new Color32(76, 172, 187, 255),
+                "Sundown" => new Color32(145, 97, 135, 255),
+                _ => new Color32(129, 190, 215, 255)
+            };
         }
 
         internal static void PrepareFacadeAtlas()
@@ -340,6 +343,9 @@ namespace StreetSkate.Editor
             }
             skyline.texture = theme.skyline;
             skyline.color = theme.skylineTint;
+            var uv = skyline.uvRect;
+            uv.x = Mathf.Repeat(0.082f + data.FindProperty("stageIndex").intValue * 0.273f, 1f);
+            skyline.uvRect = uv;
             skyline.raycastTarget = false;
             skyline.rectTransform.anchorMin = Vector2.zero;
             skyline.rectTransform.anchorMax = new Vector2(1f, 0.68f);

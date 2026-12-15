@@ -7,7 +7,13 @@ namespace StreetSkate
     [RequireComponent(typeof(Image))]
     public sealed class RooftopMenuGraphic : BaseMeshEffect
     {
-        private enum Symbol { Play, Levels, Board, Settings }
+        private enum Symbol { Play, Levels, Board, Settings, Guide }
+
+        internal void UseGuideSymbol()
+        {
+            symbol = Symbol.Guide;
+            graphic.SetVerticesDirty();
+        }
 
         [SerializeField] private Symbol symbol;
 
@@ -64,6 +70,15 @@ namespace StreetSkate
                     Stroke(mesh, center + along, center + new Vector2(25f, 17f), 8f, color);
                     Stroke(mesh, center + new Vector2(-15f, -17f), center + new Vector2(-6f, -13f), 10f, color);
                     Stroke(mesh, center + new Vector2(14f, -4f), center + new Vector2(23f, 0f), 10f, color);
+                    break;
+                case Symbol.Guide:
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        Vector2 spine = center + Vector2.right * (side * 2);
+                        Vector2 edge = center + new Vector2(side * 23, 6);
+                        Vector2 height = Vector2.up * 16;
+                        Quad(mesh, spine - height, spine + height, edge + height, edge - height, color);
+                    }
                     break;
                 case Symbol.Settings:
                     for (int i = -1; i <= 1; i++)

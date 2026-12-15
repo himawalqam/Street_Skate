@@ -15,6 +15,8 @@ namespace StreetSkate
         private void OnEnable()
         {
             skyline = GetComponent<RawImage>();
+            // Start on a different part of the seamless strip for each course.
+            phase = skyline.uvRect.x;
             Advance(0f);
         }
 

@@ -3473,7 +3473,7 @@ MonoBehaviour:
   m_OnCullStateChanged:
     m_PersistentCalls:
       m_Calls: []
-  m_Sprite: {fileID: 21300000, guid: bbf78029491d78748bee744e355b5609, type: 3}
+  m_Sprite: {fileID: 21300000, guid: c46e64afcb3740eaa3aabf6f92e08535, type: 3}
   m_Type: 0
   m_PreserveAspect: 0
   m_FillCenter: 1
@@ -26438,7 +26438,7 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   m_Material: {fileID: 0}
-  m_Color: {r: 0.7254902, g: 0.53333336, b: 0.63529414, a: 1}
+  m_Color: {r: 0.5686275, g: 0.38039216, b: 0.5294118, a: 1}
   m_RaycastTarget: 0
   m_RaycastPadding: {x: 0, y: 0, z: 0, w: 0}
   m_Maskable: 1
@@ -26448,7 +26448,7 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: d08ccbb670961cc4bb3c23feb76c0f4e, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0
+    x: 0.631
     y: 0
     width: 0.65359473
     height: 1

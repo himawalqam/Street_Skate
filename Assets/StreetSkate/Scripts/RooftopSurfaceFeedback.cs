@@ -175,12 +175,12 @@ namespace StreetSkate
             {
                 Vector2 position = board + new Vector2(-direction * (0.14f + 0.16f * Sample()), 0.025f);
                 Vector2 velocity = new Vector2(-direction * (1.7f + 2.7f * Sample()), 0.4f + 1.4f * Sample());
-                Vector2 size = new Vector2(0.22f + 0.21f * Sample(), 0.075f);
+                Vector2 size = new Vector2(0.27f + 0.23f * Sample(), index == 0 ? 0.09f : 0.055f);
                 Color tint = index == 0 ? new Color(1f, 0.88f, 0.29f, opacity) : new Color(1f, 0.54f, 0.19f, opacity);
                 ref Fleck fleck = ref Emit(shard != null ? shard : ice, position, velocity, size, tint, 0.16f + Sample() * 0.12f);
                 fleck.Gravity = 8f;
-                fleck.Spin = direction * 150f;
-                fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, -direction * 23f);
+                fleck.Spin = direction * 90f;
+                fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, Mathf.Atan2(velocity.y, velocity.x) * Mathf.Rad2Deg);
             }
         }
 
@@ -190,10 +190,10 @@ namespace StreetSkate
             windCooldown = relayBoost ? 0.047f : Mathf.Lerp(0.2f, 0.07f, intensity);
             Vector2 position = board + new Vector2(-direction * (0.55f + 1.65f * Sample()), 0.18f + 1.25f * Sample());
             Vector2 velocity = Vector2.left * (direction * (2f + 3f * intensity));
-            Vector2 size = new Vector2(0.45f + intensity * 0.85f + 0.3f * Sample(), 0.052f);
+            Vector2 size = new Vector2(0.44f + intensity * 1.08f + 0.3f * Sample(), 0.035f + intensity * 0.032f);
             Color tint = relayBoost
                 ? new Color(0.45f, 1f, 0.88f, Mathf.Lerp(0.33f, 0.76f, intensity))
-                : new Color(0.42f, 0.94f, 0.97f, intensity * opacity);
+                : new Color(1f, 0.96f, 0.78f, intensity * opacity);
             ref Fleck fleck = ref Emit(shard != null ? shard : wind, position, velocity, size, tint, 0.19f + 0.12f * Sample());
             fleck.Renderer.flipX = direction < 0f;
         }
@@ -210,8 +210,9 @@ namespace StreetSkate
                 float angle = Mathf.Lerp(-0.12f, 1.23f, index / (segments - 1f));
                 Vector2 ray = new Vector2(-direction * Mathf.Cos(angle), Mathf.Sin(angle));
                 Vector2 position = board + ray * (wide ? 0.92f : 0.66f);
-                float length = wide ? 0.61f : 0.44f;
-                ref Fleck fleck = ref Emit(shard, position, ray * 1.4f, new Vector2(length, 0.11f),
+                float taper = 1f - 0.55f * index / (segments - 1f);
+                float length = (wide ? 0.74f : 0.55f) * taper;
+                ref Fleck fleck = ref Emit(shard, position, ray * 1.4f, new Vector2(length, 0.14f * taper),
                     index % 2 == 0 ? cyan : cream, 0.18f + index * 0.022f);
                 fleck.Renderer.transform.rotation = Quaternion.Euler(0f, 0f, direction * (angle * Mathf.Rad2Deg + 64f));
             }

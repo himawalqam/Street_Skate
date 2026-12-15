@@ -4229,7 +4229,7 @@ MonoBehaviour:
   m_Texture: {fileID: 2800000, guid: d08ccbb670961cc4bb3c23feb76c0f4e, type: 3}
   m_UVRect:
     serializedVersion: 2
-    x: 0
+    x: 0.082
     y: 0
     width: 0.65359473
     height: 1

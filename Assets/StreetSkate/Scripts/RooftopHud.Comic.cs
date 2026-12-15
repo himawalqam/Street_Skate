@@ -20,15 +20,62 @@ namespace StreetSkate
                 chargePanel.transform.Find("Charge track/Peak charge marker")?.gameObject.SetActive(false);
             }
             normalSpeedColor = speedLabel.color;
-            if (theme != null)
-            {
-                if (routeFill != null && routeFill.TryGetComponent(out Image progress)) progress.color = theme.accent;
-                if (districtLabel != null) districtLabel.color = theme.accent;
-            }
             mapStars = new Image[levelButtons.Length][];
             for (int index = 0; index < levelButtons.Length; index++)
                 mapStars[index] = RooftopComicUi.FindStars((RectTransform)levelButtons[index].transform);
             resultStars = resultCard != null ? RooftopComicUi.FindStars(resultCard) : System.Array.Empty<Image>();
+            StyleRacePanels(theme != null ? theme.accent : RooftopComicUi.District(stageIndex));
+        }
+
+        private void StyleRacePanels(Color accent)
+        {
+            foreach (var block in new[] { mastheadBlock, routeBlock, scoreboardBlock, resultCard, mapCard })
+                if (block != null && block.TryGetComponent(out Image panel)) panel.color = RooftopComicUi.Ink;
+            if (districtLabel != null) districtLabel.color = accent;
+            if (routeFill != null && routeFill.TryGetComponent(out Image bar)) bar.color = accent;
+            RooftopComicUi.Emphasize(mapButton, RooftopComicUi.Flame);
+            RooftopComicUi.Emphasize(closeMapButton, RooftopComicUi.Paper);
+            RooftopComicUi.Emphasize(nextButton, RooftopComicUi.HudTeal);
+            RooftopComicUi.Emphasize(retryButton, RooftopComicUi.Flame);
+            if (resultCard != null && resultCard.Find("Result stripe")?.GetComponent<Image>() is Image stripe)
+                stripe.color = accent;
+            if (resultTitle != null) resultTitle.color = RooftopComicUi.Paper;
+            if (resultDetail != null) resultDetail.color = RooftopComicUi.HudTeal;
+            if (mapCard == null) return;
+            if (mapCard.Find("Map title")?.GetComponent<Text>() is Text title)
+            {
+                title.fontSize = 36;
+                title.verticalOverflow = VerticalWrapMode.Overflow;
+            }
+
+            // Older HUDs reserve five districts. Expand the existing tickets into the free column.
+            if (campaign == null || campaign.Count <= 12 || campaign.Count > 16) return;
+            int heading = 0, rule = 0;
+            foreach (RectTransform child in mapCard)
+            {
+                if (child.name == "District heading") PositionColumn(child, heading++);
+                if (child.name == "District stripe") PositionColumn(child, rule++);
+            }
+            for (int i = 0; i < Mathf.Min(levelButtons.Length, campaign.Count); i++)
+                PositionColumn((RectTransform)levelButtons[i].transform, i / 4);
+        }
+
+        private static void PositionColumn(RectTransform rect, int column)
+        {
+            if (column >= 4)
+            {
+                rect.gameObject.SetActive(false);
+                return;
+            }
+            rect.anchoredPosition = new Vector2(27 + column * 209, rect.anchoredPosition.y);
+            rect.sizeDelta = new Vector2(198, rect.sizeDelta.y);
+            if (rect.TryGetComponent(out Text heading))
+            {
+                heading.color = RooftopComicUi.District(column * 4);
+                heading.fontSize = 19;
+            }
+            else if (rect.name == "District stripe")
+                rect.GetComponent<Image>().color = RooftopComicUi.District(column * 4);
         }
 
 #if UNITY_EDITOR

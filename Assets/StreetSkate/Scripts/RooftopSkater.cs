@@ -266,7 +266,26 @@ namespace StreetSkate
 
             InitializeTrickVisuals();
             InitializeJumpAnimator();
+            ApplyRiderPalette();
             ApplyWorkshopEquipment();
+        }
+
+        private void ApplyRiderPalette()
+        {
+            if (visual == null) return;
+            // Keep the rear limbs in shadow even on bright roofs. No material instances.
+            void Tint(string part, Color32 tint)
+            {
+                if (visual.Find(part)?.GetComponent<SpriteRenderer>() is SpriteRenderer sprite)
+                    sprite.color = tint;
+            }
+            var jacket = new Color32(255, 201, 160, 255);
+            Tint("Shirt", jacket);
+            Tint("Front upper", jacket);
+            Tint("Back upper", new Color32(199, 146, 137, 255));
+            Tint("Back shoe", new Color32(154, 175, 204, 255));
+            Tint("Front shoe", new Color32(255, 252, 238, 255));
+            Tint("Deck", new Color32(255, 239, 174, 255));
         }
 
         /// <summary>

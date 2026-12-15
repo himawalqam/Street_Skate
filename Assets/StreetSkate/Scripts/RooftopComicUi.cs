@@ -5,7 +5,9 @@ namespace StreetSkate
 {
     public static class RooftopComicUi
     {
-        internal static readonly Color Ink = new Color32(23, 43, 56, 255);
+        internal static readonly Color Ink = new Color32(8, 28, 49, 255);
+        internal static readonly Color Flame = new Color32(255, 128, 58, 255);
+        internal static readonly Color Slate = new Color32(32, 62, 84, 255);
         public static readonly Color Paper = new Color32(255, 240, 205, 255);
         internal static readonly Color Gold = new Color32(255, 212, 59, 255);
         internal static readonly Color Dull = new Color32(131, 155, 169, 255);
@@ -61,7 +63,15 @@ namespace StreetSkate
             Transform card = root.transform.GetChild(0);
             Plate(card.GetComponent<Image>(), Ink);
             foreach (Button item in card.GetComponentsInChildren<Button>(true))
-                Button(item, new Color32(57, 76, 100, 255));
+                Button(item, Slate);
+        }
+
+        internal static void Emphasize(Button button, Color background)
+        {
+            if (button == null) return;
+            Button(button, background);
+            var text = button.GetComponentInChildren<Text>(true);
+            if (text != null) text.color = Ink;
         }
 
         internal static Image[] CreateStars(RectTransform parent, Vector2 anchor, Vector2 offset, float size)
